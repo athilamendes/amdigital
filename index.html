@@ -197,6 +197,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--signal);outline-off
 .brandv iframe{border:0;width:100%;height:100%;display:block}
 .brandv .back{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));background:rgba(11,15,79,.88);color:#fff;border-color:transparent;z-index:31;font-size:14px}
 @media (hover:none) and (pointer:coarse){.kbhint{display:none}}
+/* telas grandes (notebook grande, TV): tudo cresce junto com a altura da tela */
+@media (min-width:1200px) and (min-height:800px){
+  .arena{gap:2.4svh}
+  .arena h2{font-size:9svh}.arena .lead{font-size:2.6svh}.small{font-size:2.1svh}
+  .btn{font-size:4svh}.btn.ghost{font-size:2.6svh}
+  .hud,.bar{width:min(100%,110svh)}.hud{font-size:3.4svh}.bar{height:1svh;border-radius:.5svh}
+  .pad{width:min(100%,120svh);height:46svh;font-size:8svh}
+  .tiles{width:min(100%,54svh)}.tiles button{font-size:4.6svh}
+  .word{font-size:13svh}.eq{font-size:12svh}
+  .choices{width:min(100%,80svh);gap:2svh}.choices button{font-size:3.8svh;padding:3.6svh 10px}
+  .fbtxt{font-size:3svh}.score{font-size:18svh}.count{font-size:32svh}
+  .zone .amd{font-size:2.6svh}.zone img.logo{width:38svh}.ig{font-size:2.4svh}
+  .ctl .back{font-size:2svh}
+}
+@media (min-width:1600px){.menu{zoom:1.3}}
 /* celular em pé (tela alta): jogo maior, ocupando a tela de forma equilibrada */
 @media (orientation:portrait) and (max-width:700px) and (min-height:600px){
   .arena{gap:2.6svh}
