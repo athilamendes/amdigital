@@ -195,6 +195,29 @@ body.play .nhlogo{width:min(42vw,200px,22svh)}
   #hunt .hud{max-width:none}
   #result{gap:6px}#result .big{font-size:15svh}#result .medal{font-size:10svh}#result .btn{font-size:1.4rem}#result .lead{font-size:.9rem}
 }
+
+/* celular em pé: jogo ocupa a tela, logos compactas (topo livre para os botões do portal) */
+@media (orientation:portrait) and (max-width:700px){
+  body{height:100dvh}
+  header.top{flex:none;padding:calc(60px + env(safe-area-inset-top,0px)) 0 6px}
+  .nhlogo,body.play .nhlogo{width:auto;height:min(44px,6svh);max-width:60vw}
+  main{flex:1 1 auto;min-height:0;align-items:center}
+  .amzone{flex:none;padding:4px 0 0}
+  .amlogo{width:auto;height:min(28px,4svh)}
+  footer.sig{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+  .insta{font-size:13px}
+  .app{gap:clamp(8px,1.6svh,16px)}
+  .ws{width:min(90vw,44svh)}
+  .wl .w img{height:clamp(34px,5.5svh,80px)}
+  #lcv{width:94vw;aspect-ratio:16/15}
+  #dcv{width:94vw;aspect-ratio:16/13}
+  .meter{width:94vw}
+  .mode .pic{min-height:96px}
+}
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px){
+  .ws{width:min(92vw,42svh)}.wl .w img{height:34px}
+  #lcv{aspect-ratio:16/11}#dcv{aspect-ratio:16/12}
+}
 @media (prefers-reduced-motion:reduce){.float,.timebar i{transition:none}}
 </style>
 </head><body>
@@ -372,7 +395,7 @@ function lEnd(){lStop();const tier=lPts>=430?['Mestre de obras!','ouro']:lPts>=3
 function lDraw(){const cv=$('lcv');if(cv.offsetParent===null)return;const {w,h}=fit(cv),x=cv.getContext('2d');concrete(x,w,h,7);
   const pos=lFrozen!==null?lFrozen:lPos,col=lSet[lRound]?lSet[lRound][0]:'#1f4fa0';
   x.save();x.translate(w/2,h*.64);x.rotate(pos*.07);
-  const L=w*.9,H=h*.25;
+  const L=w*.9,H=Math.min(h*.25,w*.15);
   // sombra
   x.fillStyle='rgba(0,0,0,.18)';rrect(x,-L/2+6,-H/2+10,L,H,H*.12);x.fill();
   // corpo de alumínio
@@ -392,7 +415,7 @@ function lDraw(){const cv=$('lcv');if(cv.offsetParent===null)return;const {w,h}=
   x.restore();
   // marca Novo Horizonte na régua
   x.save();x.translate(w/2,h*.64);x.rotate(pos*.07);x.fillStyle='rgba(30,32,36,.55)';x.font=`700 ${Math.round(H*.24)}px Barlow,system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText('NOVO HORIZONTE ALUMÍNIOS',0,H*.2);x.restore();
-  if(lFrozen!==null){const e=Math.abs(lFrozen);x.fillStyle=e<.06?'#3f7f12':'rgba(30,31,35,.8)';x.font=`700 ${Math.round(h*.075)}px Barlow,system-ui`;x.textAlign='center';x.fillText(e<.06?'Nível perfeito':'Fora do nível: '+Math.round(e*100)+'%',w/2,h*.93)}
+  if(lFrozen!==null){const e=Math.abs(lFrozen);x.fillStyle=e<.06?'#3f7f12':'rgba(30,31,35,.8)';x.font=`700 ${Math.round(Math.min(h*.075,w*.045))}px Barlow,system-ui`;x.textAlign='center';x.fillText(e<.06?'Nível perfeito':'Fora do nível: '+Math.round(e*100)+'%',w/2,h*.93)}
 }
 const lcv=$('lcv');lcv.addEventListener('pointerdown',e=>{e.preventDefault();lTap()});$('lbtn').addEventListener('pointerdown',e=>{e.preventDefault();lTap()});
 $('lbtn').addEventListener('click',e=>{if(e.detail===0)lTap()});
