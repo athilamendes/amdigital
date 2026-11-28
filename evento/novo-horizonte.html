@@ -178,7 +178,7 @@ body.play .nhlogo{width:min(42vw,200px,22svh)}
 @media (max-height:820px){.hint{display:none}}
 /* celular deitado: jogo à esquerda, placar e botão à direita */
 @media (orientation:landscape) and (max-height:560px){
-  header.top{padding-top:calc(8px + env(safe-area-inset-top,0px));justify-content:flex-start;padding-left:4px}
+  header.top{padding-top:calc(8px + env(safe-area-inset-top,0px))}
   body.play .nhlogo,.nhlogo{width:min(24vw,150px)}
   #level,#door{display:grid;grid-template-columns:auto minmax(200px,300px);grid-template-areas:"cv s1" "cv s2";align-items:center;justify-content:center;column-gap:18px;row-gap:10px}
   #level .cv,#door .cv{grid-area:cv;width:min(62vw,calc(68svh*1.9))}
