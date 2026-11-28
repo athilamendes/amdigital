@@ -1,5 +1,5 @@
 # Áthila Mendes Digital
 
-Portal com 22 jogos rápidos para PDV: `index.html` (instalável, funciona offline). Os jogos das marcas do evento Nilo Maia aparecem só até 29/11/2026 06:00 (horário de Fortaleza) e depois somem sozinhos.
+Portal com 22 jogos rápidos para PDV: `index.html` (instalável, funciona offline). Tem os jogos das marcas (Roco, 3M, Mundial Prime) e os jogos sem marca.
 
 @athilamendes
