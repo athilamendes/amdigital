@@ -94,7 +94,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--signal);outline-off
 .sec{display:flex;flex-direction:column;gap:14px}
 .sec h2{font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0;display:flex;align-items:center;gap:12px}
 .sec h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.card p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card{position:relative;text-align:left;border:0;border-radius:16px;background:var(--card);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;min-height:176px;
   transition:transform .15s ease, background .15s ease}
 .card:hover{background:var(--card-hi);transform:translateY(-2px)}
@@ -109,6 +110,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--signal);outline-off
 .tags{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:700;letter-spacing:.04em;padding:.35em .7em;border-radius:6px;background:rgba(255,255,255,.08);color:var(--muted)}
 .tag.rec{background:rgba(255,201,51,.16);color:var(--signal)}
+@media (max-width:620px){.grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card{padding:12px 12px 11px;gap:7px;min-height:0;border-radius:14px}
+  .card .num{top:9px;right:10px;font-size:11px}
+  .card .ico{width:40px;height:40px;border-radius:10px}.card .ico svg{width:24px;height:24px}
+  .card .logo{height:38px;max-width:calc(100% - 24px);padding:4px 8px;border-radius:8px}.card .logo img{max-height:30px;max-width:100%;object-fit:contain}
+  .card h3{font-size:1.02rem;line-height:1.12}
+  .card p{font-size:12.5px;line-height:1.3;-webkit-line-clamp:2}
+  .tags{gap:4px}.tag{font-size:10.5px;padding:.3em .55em}.tags .tag:nth-child(n+2):not(.rec){display:none}}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;color:var(--muted);font-size:15px;line-height:1.4}
 .how b{display:block;color:var(--ink);font-weight:900;font-size:1.05rem;margin-bottom:2px}
 .foot{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
@@ -662,5 +671,21 @@ renderMenu();
 </script>
 <script src="novos-jogos.js"></script>
 
-<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+<div id="upd" hidden style="position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#ffc933;color:#0b0f4f;font:800 16px/1.2 Inter,system-ui,sans-serif;padding:14px 22px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap">Nova versão: toque para atualizar</div>
+<script>
+/* Atualização automática do app instalado: procura versão nova ao abrir e sempre que o app volta para a tela.
+   Na tela inicial do portal recarrega sozinho; no meio de um jogo mostra o aviso para não atrapalhar a partida. */
+(function(){if(!('serviceWorker' in navigator))return;
+let had=!!navigator.serviceWorker.controller;let reg=null,done=false;
+const inGame=()=>{const m=document.getElementById('menu');return !m||m.hidden;};
+function apply(){if(done)return;done=true;location.reload();}
+function fresh(){const u=document.getElementById('upd');if(!inGame())return apply();u.hidden=false;u.onclick=apply;
+  const iv=setInterval(()=>{if(!inGame()){clearInterval(iv);apply();}},1000);}
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)fresh();had=true;});
+function check(){if(reg)reg.update().catch(()=>{});}
+addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;check();}).catch(()=>{}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+addEventListener('pageshow',e=>{if(e.persisted)check();});addEventListener('focus',check);
+setInterval(check,5*60*1000);})();
+</script>
 </body></html>
