@@ -1,5 +1,5 @@
 // Guarda os jogos no aparelho: depois da primeira abertura, funciona sem internet.
-const CACHE='amd-befc7fb0e9';
+const CACHE='amd-desvia-joy-1';
 const FILES=["./", "index.html", "novos-jogos.js", "acerte-o-tempo.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "evento/", "evento/index.html", "evento/conexao-roco.html", "evento/desafios-3m.html", "evento/resolve-para-voce.html"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});

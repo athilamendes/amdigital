@@ -58,24 +58,30 @@ const css=`
 .field{position:relative;width:min(100%,560px,calc(36svh*1.333));aspect-ratio:4/3;border-radius:18px;background:var(--card);overflow:hidden;display:grid;place-items:center}
 .field i{position:absolute;width:11%;aspect-ratio:1;background:var(--sym) center/contain no-repeat;transform:translate(-50%,-50%)}
 .field span{font-weight:900;font-size:clamp(1.2rem,4vw,2rem);color:var(--muted)}
-.choices.q4{grid-template-columns:repeat(4,1fr);gap:10px}.choices.dim button{opacity:.3;pointer-events:none}
+.choices.q4{grid-template-columns:repeat(4,1fr);gap:10px}.joy{position:relative;width:min(100%,560px);height:clamp(64px,12svh,120px);flex:none;border-radius:18px;border:2px dashed rgba(255,201,51,.5);background:rgba(255,201,51,.08);touch-action:none;cursor:pointer;display:grid;place-items:center;overflow:hidden}
+.joy.on{background:rgba(255,201,51,.16);border-style:solid}
+.joy span{font-weight:900;font-size:clamp(1rem,4.2vw,1.35rem);color:var(--signal);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;line-height:1.1}
+.joy small{font-weight:700;font-size:.62em;color:var(--muted)}
+.joy i{position:absolute;top:10%;bottom:10%;width:clamp(30px,8vw,48px);transform:translateX(-50%);border-radius:12px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);pointer-events:none}
+.cv.nave{--cvh:min(40svh,500px)}
+.choices.dim button{opacity:.3;pointer-events:none}
 @media (min-width:1200px) and (min-height:800px){
   .duo{width:min(100%,130svh)}.duopad{height:40svh;font-size:6svh}.duopad small{font-size:2svh}
   .duoscore{font-size:8svh}.eqs{font-size:9svh}.duocol button{font-size:3.4svh;padding:4svh 6px}.duocol small{font-size:2svh}
   .rope{width:min(100%,130svh);height:8svh}.troco{width:min(100%,80svh)}.troco b{font-size:5svh}.troco small{font-size:1.9svh}
-  .cv{--cvh:52svh}.track{width:min(100%,110svh);height:11svh}.bigarrow{width:26svh}.legend{font-size:2.2svh}
+  .cv{--cvh:52svh}.cv.nave{--cvh:48svh}.joy{width:min(100%,70svh);height:12svh}.joy span{font-size:2.6svh}.track{width:min(100%,110svh);height:11svh}.bigarrow{width:26svh}.legend{font-size:2.2svh}
   .dpad{width:min(100%,60svh)}.field{width:min(100%,80svh,calc(44svh*1.333))}
 }
 @media (orientation:portrait) and (max-width:700px) and (min-height:600px){
   .duo{width:100%}.duopad{height:36svh;font-size:7vw}.duopad small{font-size:3.4vw}
   .duoscore{font-size:12vw}.eqs{font-size:12vw}.duocol button{font-size:5.6vw;padding:4.2svh 4px}
-  .troco b{font-size:7.4vw}.cv{--cvh:46svh}.track{width:100%}.bigarrow{width:30vw;max-width:26svh}
+  .troco b{font-size:7.4vw}.cv{--cvh:46svh}.cv.nave{--cvh:38svh}.joy{width:100%;height:13svh}.track{width:100%}.bigarrow{width:30vw;max-width:26svh}
   .dpad{width:100%}.dpad button{padding:3.2svh 0}.field{width:min(100%,calc(32svh*1.333))}.choices.q4 button{padding:3.4svh 4px;font-size:7vw}
 }
 @media (max-height:520px) and (orientation:landscape){
   .duopad{height:44svh;font-size:1.6rem}.duoscore{font-size:2.2rem}.eqs{font-size:2.2rem}
   .duocol button{padding:10px 4px;font-size:1rem}.rope{height:44px}
-  .troco b{font-size:1.4rem}.troco div{padding:6px}.cv{--cvh:64svh}.track{height:52px}
+  .troco b{font-size:1.4rem}.troco div{padding:6px}.cv{--cvh:64svh}.cv.nave{--cvh:50svh}.joy{height:22svh;min-height:56px}.track{height:52px}
   .bigarrow{width:28svh}.dpad{width:min(100%,300px);gap:6px}.dpad button{padding:8px 0}.dpad button svg{width:24px;height:24px}
   .field{width:min(100%,calc(46svh*1.333))}
 }`;
@@ -338,11 +344,11 @@ const SPR={
 const PAL={W:'#ffffff',Y:'#ffc933',N:'#0b0f4f',O:'#ff8a1f',R:'#ff5a5f',B:'#b8600f',K:'#ffd27a',G:'#8a8fb8',L:'#c4c7e6'};
 function sprite(c,s,x,y,col){for(let j=0;j<s.length;j++)for(let i=0;i<s[j].length;i++){const k=s[j][i];if(k==='.'||k===' ')continue;c.fillStyle=col||PAL[k];c.fillRect(x+i,y+j,1,1);}}
 def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie das pedras e das paredes e acerte os alvos para fazer pontos.',tags:['até 1 min','Agilidade','Tiro'],
-  how:'<b>Arraste o dedo</b> para mover a nave. Com o dedo na tela, ela <b>atira sozinha</b>. Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. Pedras e paredes não quebram: desvie. São <b>3 vidas</b> e até 1 minuto.',
+  how:'<b>Arraste o dedo na faixa de baixo</b> para mover a nave. Enquanto o dedo estiver lá, ela <b>atira sozinha</b>. Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. Pedras e paredes não quebram: desvie. São <b>3 vidas</b> e até 1 minuto.',
   kb:'Setas ← e → movem a nave. Segure a barra de espaço para atirar.',
   better:'high',fmt:pts,label:'pontos em até 1 minuto',
   play(A,api){
-    const cv=h('canvas','cv'),fx=h('div','small','Arraste para mover · com o dedo na tela, a nave atira');A.append(api.hudEl(),api.barEl(),cv,fx);
+    const cv=h('canvas','cv nave'),joy=h('div','joy','<i></i><span>◀ Arraste aqui ▶<small>segurando, a nave atira</small></span>'),knob=joy.firstChild,fx=joy.lastChild;A.append(api.hudEl(),api.barEl(),cv,joy);
     const G=canvasOf(cv),LW=72,off=document.createElement('canvas'),o=off.getContext('2d');let LH=128;
     const ship={x:36,tx:36,inv:0},RH=6;let rows=[],obs=[],shots=[],parts=[],stars=[],score=0,lives=3,over=false,down=false,spaceHeld=false,held={l:0,r:0},cool=0,cx=36,hw=24,last=performance.now(),spawnIn=30,hits=0;
     const t0=last;const eng=RETRO.engine();
@@ -395,11 +401,12 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie das pedr
       o.fillStyle='#fff';shots.forEach(s=>o.fillRect(s.x,Math.round(s.y),1,3));o.fillStyle='#ffc933';shots.forEach(s=>o.fillRect(s.x,Math.round(s.y)+3,1,1));
       if(!(over&&lives<=0)&&!(ship.inv>0&&Math.floor(now/90)%2)){const x=Math.round(ship.x)-4,y=LH-14;sprite(o,SPR.nave,x,y);if(!over&&Math.floor(now/70)%2)sprite(o,SPR.fogo,x,y+8);}
       parts.forEach(p=>{if(p.txt){o.fillStyle=p.c;o.font='bold 5px monospace';o.textAlign='center';o.fillText(p.txt,Math.round(p.x),Math.round(p.y));}else{o.fillStyle=p.c;o.fillRect(Math.round(p.x),Math.round(p.y),1,1);}});
-      c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);c.drawImage(off,0,0,LW,LH,0,0,W,H);}
-    const toX=e=>{const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*LW;};
-    cv.addEventListener('pointerdown',e=>{e.preventDefault();down=true;ship.tx=toX(e);try{cv.setPointerCapture(e.pointerId);}catch(_){}});
-    cv.addEventListener('pointermove',e=>{if(down)ship.tx=toX(e);});
-    ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,()=>{down=false;}));
+      c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);c.drawImage(off,0,0,LW,LH,0,0,W,H);knob.style.left=(ship.x/LW*100)+'%';joy.classList.toggle('on',down);}
+    /* controle: faixa de arrasto embaixo do jogo (o dedo não cobre a nave); tocar no próprio jogo também vale */
+    const toX=(el,e)=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*LW;};
+    [cv,joy].forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();down=true;ship.tx=toX(el,e);try{el.setPointerCapture(e.pointerId);}catch(_){}});
+      el.addEventListener('pointermove',e=>{if(down)ship.tx=toX(el,e);});
+      ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,()=>{down=false;}));});
     const kd=e=>{if(!cv.isConnected){cleanup();return;}if(e.key==='ArrowLeft')held.l=1;else if(e.key==='ArrowRight')held.r=1;else if(e.code==='Space'||e.key===' ')spaceHeld=true;};
     const ku=e=>{if(e.key==='ArrowLeft'){held.l=0;ship.tx=ship.x;}else if(e.key==='ArrowRight'){held.r=0;ship.tx=ship.x;}else if(e.code==='Space'||e.key===' ')spaceHeld=false;};
     function cleanup(){document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);clearInterval(watch);if(eng&&!over)eng.stop();}
