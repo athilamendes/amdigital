@@ -199,6 +199,27 @@ h1 span{color:var(--hi);text-shadow:0 2px 0 #0006}
 }
 @media (orientation:portrait) and (max-width:700px){.ws{width:min(92vw,37svh)}.wl .ph{width:min(100%,8.4svh)}}
 @media (orientation:portrait) and (max-width:700px) and (max-height:720px){.ws{width:min(86vw,35svh)}.wl .ph{width:min(100%,7.6svh)}}
+/* celular em pé: logos pequenas, o jogo ocupa o resto da tela (topo de 60 px livre para os botões do portal) */
+@media (orientation:portrait) and (max-width:700px){
+  .top{flex:none;padding:calc(60px + env(safe-area-inset-top,0px)) 0 4px}
+  .atlaslogo{padding:4px 12px;border-radius:10px}.atlaslogo img{height:36px!important}
+  .app{flex:1 0 auto;padding-block:6px}
+  .amzone{flex:none;padding:2px 0 0}.amlogo{width:auto!important;height:28px;max-width:60vw}
+  .sig{padding-bottom:max(6px,env(safe-area-inset-bottom,0px));line-height:1}.insta{font-size:13px!important}
+  h1{font-size:clamp(2.8rem,13vw,4.4rem)}
+  .mode{padding:14px 14px}.mode img{width:64px;height:64px}
+  .wall{width:min(94vw,58svh);aspect-ratio:1/1}
+  .prod{width:min(88vw,380px)}.prod img{height:clamp(110px,30svh,300px)}
+  .bin{padding:16px 6px 14px}
+  .tapebox{width:96vw}.target{font-size:clamp(2rem,9vw,3rem)}.stop{padding:.4em 0}
+  .ws{width:min(94vw,38svh)}.wl .ph{width:min(100%,8.6svh)}#hunt{gap:8px}
+}
+@media (orientation:portrait) and (max-width:700px) and (max-height:720px){
+  .mode{padding:8px 12px}.mode img{width:46px;height:46px}
+  .wall{width:min(92vw,50svh)}
+  .prod img{height:clamp(90px,24svh,220px)}.bin{padding:10px 4px 8px}
+  .ws{width:min(90vw,36svh)}.wl .ph{width:min(100%,7.6svh)}
+}
 @media (prefers-reduced-motion:reduce){.float,.timebar i,.prod{transition:none}.prod.bad{animation:none}}
 </style>
 </head><body>
