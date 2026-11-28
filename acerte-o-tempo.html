@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dedada Premiada</title>
+<title>Acerte o Tempo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>@font-face {
   font-family: 'Inter';
@@ -278,7 +278,7 @@ body{height:auto!important;min-height:100vh;min-height:100dvh;box-sizing:border-
 <div class="frame">
   <header><div class="amd">Áthila Mendes<b>Digital</b></div></header>
   <main id="start">
-    <h1>Dedada <em>Premiada</em></h1>
+    <h1>Acerte o <em>Tempo</em></h1>
     <p class="lead">Pare o cronômetro em <b>5,00 segundos</b> cravados. Toque no botão ou aperte a barra de espaço.</p>
     <button class="btn" id="go">Começar</button>
     <div class="row"><div class="best" id="bestbox" hidden>Mais perto hoje: <span id="best">–</span></div></div>
@@ -295,7 +295,7 @@ body{height:auto!important;min-height:100vh;min-height:100dvh;box-sizing:border-
     <div class="target">ou aperte a barra de espaço</div>
   </main>
   <main id="win" hidden>
-    <p class="wow big5">Parabéns, você é bom de dedada!</p>
+    <p class="wow big5">No timer certo! Parabéns!</p>
     <div class="res hit" id="winval">5,00</div>
     <div class="row"><button class="btn" id="again1">Próximo jogador</button></div>
   </main>
@@ -346,7 +346,7 @@ function stop(e){if(!running)return;e&&e.preventDefault();const t=(performance.n
   if(best===null||d<best){best=d;try{localStorage.setItem('dedada-best',JSON.stringify({day:new Date().toDateString(),diff:d}))}catch(e){}}
   setTimeout(()=>{
     if(d===0){$('winval').textContent='5,00';show('win');confetti();[660,880,1175,1568].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110))}
-    else{$('missval').textContent=fmt(t);$('missmsg').textContent=shown>5?'Sua dedada está muito lenta!':shown>=4.5?'Treine mais a dedada!':'Dedada apressada!';
+    else{$('missval').textContent=fmt(t);$('missmsg').textContent=shown>5?'Passou do tempo!':shown>=4.5?'Quase! Treine mais o tempo.':'Apressado demais!';
       $('missdiff').innerHTML=(shown<5?'Parou <b>'+fmt(d)+'s antes</b> do 5,00.':'Passou <b>'+fmt(d)+'s</b> do 5,00.')+(d<=.05?' Foi por um triz!':d<=.2?' Quase!':'');
       show('miss');beep(220,.25,'triangle',.06)}
     showBest()},450)}
