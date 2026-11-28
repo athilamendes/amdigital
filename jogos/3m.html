@@ -315,6 +315,30 @@ body{height:auto!important;min-height:100vh;min-height:100dvh;box-sizing:border-
 @media (max-height:720px){#hunt .ws{width:min(86vw,36svh)}#hunt .wl .ph{width:min(100%,8svh);padding:4%}#hunt .hhint{display:none}#hunt .hhud strong{font-size:1.4rem}}
 #hunt{--hcell:#f0f0f0;--hpanel:#e2e2e2;--hhi:#ffc400;--hok:#0a9d4b}
 .mode.alt4{background:#6b2fb3;box-shadow:0 7px 0 #3d1866}
+/* PADRAO-CELULAR-2: celular em pé com logos menores e o jogo ocupando o resto da tela */
+@media (orientation:portrait) and (max-width:700px){
+  header,.top{flex:none!important;min-height:0!important;padding-top:calc(60px + env(safe-area-inset-top,0px))!important;padding-bottom:4px!important;margin:0!important}
+  header img,.top img,.mplogo img,.rocologo img{height:44px!important;max-height:44px!important;width:auto!important;max-width:60vw}
+  header .amd{font-size:30px!important;line-height:44px!important}
+  .mplogo,.rocologo{padding:0 8px!important;border-radius:8px!important}
+  .amzone{flex:none!important;min-height:0!important;padding:4px 0 0!important;margin:0!important}
+  .amzone img,.amlogo{height:28px!important;width:auto!important;max-width:70vw!important}
+  .sig{flex:none!important;padding:1px 0 max(4px,env(safe-area-inset-bottom,0px))!important;margin:0!important;line-height:1.1}
+  .insta{font-size:13px!important}
+  .app,main:not([hidden]){flex:1 0 auto!important;justify-content:center}
+  .frame{gap:0!important}
+  .frame{padding-top:0!important;padding-bottom:0!important}
+  #hunt{gap:8px!important}
+  /* área do jogo maior: cada peça cresce com a altura que sobrou */
+  .dcv{width:min(94vw,calc((100svh - 330px)*.75))!important}
+  .can .photo{height:clamp(80px,calc((100svh - 590px)/2),190px)!important}
+  .pstage{width:min(80vw,calc(100svh - 590px))!important}
+  .tap{width:min(86vw,calc(100svh - 480px))!important}
+  .hold{padding:14px 26px 14px 14px!important}.meter{height:36px!important}
+  #hunt .ws{width:min(92vw,calc(100svh - 500px))!important}
+  #hunt .wl .ph{width:min(100%,8svh)!important}
+}
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px){.app,main:not([hidden]){gap:6px!important}.mode{padding:8px 12px!important}}
 </style>
 </head><body>
 

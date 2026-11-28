@@ -249,6 +249,98 @@ body{height:auto!important;min-height:100vh;min-height:100dvh;box-sizing:border-
 @media (max-height:720px){.ws{width:min(88vw,40svh)}.wl span{font-size:.95rem;padding:2px 10px 2px 3px}.wl span img{width:20px;height:20px}.hint{font-size:.8rem}.mode span{font-size:.85rem}.mode{padding:10px 14px}}
 @media (max-height:440px){.mode span{display:none}#fs{display:none}.hint{display:none}}
 @media (orientation:landscape) and (max-height:900px){.modes{flex-wrap:nowrap}.mode{flex:1 1 0}}
+/* Jogo 3: grafite com seu nome / Jogo 4: pinte a peça */
+.mode.m3{background:#c21f3a;color:#fff;box-shadow:0 7px 0 #6a0c1c}
+.gstep{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6svh,16px);width:100%}
+.gname{max-width:560px}
+.gname input{font-family:"Bungee",var(--display);font-size:clamp(1.5rem,5.5vw,2.4rem);text-transform:uppercase;width:100%;box-sizing:border-box;padding:.3em .5em;border-radius:10px;border:3px solid var(--hi);background:var(--panel);color:var(--fg);text-align:center;user-select:text;-webkit-user-select:text}
+.gname input:focus{outline:4px solid var(--fg);outline-offset:3px}
+.wall{position:relative;width:min(92vw,46svh,600px);aspect-ratio:1;border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px var(--line);touch-action:none;cursor:crosshair}
+.wall canvas,.pstage canvas{position:absolute;inset:0;width:100%;height:100%}
+.pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:680px}
+.pal .sw{width:clamp(34px,5.4svh,50px);aspect-ratio:1;border-radius:50%;border:3px solid #fff4;background:var(--c);cursor:pointer;padding:0;flex:none}
+.pal .sw.on{border-color:#fff;transform:scale(1.15);box-shadow:0 0 0 3px var(--hi)}
+.pal .prod{height:clamp(40px,6.4svh,60px);background:#fff;border-radius:8px;padding:3px;flex:none}
+.cname{font-family:var(--display);font-size:clamp(1.1rem,3svh,1.6rem);color:var(--hi);margin:0;line-height:1}
+.gbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gbtns .btn{font-size:clamp(1.2rem,3.4svh,1.8rem)!important;padding:.3em .9em;box-shadow:0 5px 0 #a37d00}
+.gbtns .btn.sec{background:var(--panel);color:var(--fg);box-shadow:0 5px 0 #000;border:2px solid var(--line)}
+.shot{width:min(78vw,36svh,420px);border-radius:12px;box-shadow:0 0 0 3px var(--hi);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.ptask{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;background:var(--panel);border:3px solid var(--hi);border-radius:14px;padding:8px 12px;box-sizing:border-box;text-align:left}
+.ptask img{height:clamp(44px,8svh,80px);background:#fff;border-radius:8px;padding:3px;flex:none}
+.ptask p{margin:0;font-family:var(--display);font-size:clamp(1.4rem,4svh,2.3rem);line-height:1}
+.ptask p em{font-style:normal;color:var(--hi)}
+.ptask small{display:block;color:var(--muted);font-weight:800;letter-spacing:.06em;font-size:clamp(.75rem,1.8svh,.95rem);margin-top:3px}
+.ptask.ok{border-color:var(--ok)}.ptask.bad{border-color:var(--bad);animation:shake .3s}
+.pstage{position:relative;width:min(80vw,34svh,460px);aspect-ratio:1;background:radial-gradient(circle at 50% 40%,#2c2f37,#1b1d22);border-radius:14px;border:3px solid var(--line);touch-action:none;box-sizing:border-box}
+.pstage.go{border-color:var(--hi);cursor:crosshair}
+.pcov{width:min(80vw,460px);height:12px;background:var(--panel);border-radius:9px;overflow:hidden;border:2px solid var(--line)}
+.pcov i{display:block;height:100%;width:0;background:var(--ok);transition:width .1s}
+.pcans{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:560px}
+.pcan{border:0;background:none;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--fg);font-family:var(--display);font-size:clamp(.95rem,2.4svh,1.3rem);line-height:1;min-width:0;border-radius:10px}
+.pcan i{display:block;width:clamp(30px,5.4svh,52px);height:clamp(48px,9svh,86px);border-radius:10px 10px 6px 6px;background:linear-gradient(90deg,#0005,#fff4 30%,#0000 55%,#0006),var(--c);position:relative;margin-top:8px}
+.pcan i::before{content:"";position:absolute;left:30%;right:30%;top:-8px;height:8px;background:#ddd;border-radius:3px 3px 0 0}
+.pcan span{min-height:1em;visibility:hidden;text-align:center}
+.pcan.right span,.pcan.wrong span{visibility:visible}
+.pcan.right i{outline:4px solid var(--ok);outline-offset:3px}.pcan.wrong i{outline:4px solid var(--bad);outline-offset:3px;opacity:.45}
+.pcan:disabled{cursor:default}
+@media (max-height:720px){.wall{width:min(86vw,40svh)}.pstage{width:min(70vw,30svh)}.pcan i{height:7svh;width:4.4svh}.ptask img{height:6svh}.ptask p{font-size:1.25rem}.gname input{font-size:1.4rem}}
+@media (max-height:440px){.ptask small{display:none}.pcan span{display:none}.pal .prod{display:none}}
+@media (orientation:portrait) and (max-width:700px){
+  .wall{width:min(86vw,38svh)}.pal{gap:6px}.pal .sw{width:30px}.pal .prod{height:40px}
+  .gbtns{gap:8px}.gbtns .btn{font-size:1.15rem!important;padding:.3em .7em}
+  .pstage{width:min(72vw,30svh)}.ptask{padding:6px 10px}.ptask p{font-size:clamp(1.25rem,5.4vw,1.7rem)}.ptask img{height:52px}
+  .pcan i{height:clamp(44px,7svh,70px);width:clamp(28px,4.4svh,44px)}.pcans{gap:6px}
+}
+@media (max-height:440px){.wall{width:min(60vw,52svh)}.pstage{width:min(50vw,40svh)}}
+.prow{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.8svh,18px);width:100%}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pstage .ph{position:absolute;left:6px;right:6px;bottom:6px;margin:0;text-align:center;font-weight:800;font-size:clamp(.8rem,1.9svh,1rem);color:#fff;background:#141518cc;border-radius:8px;padding:3px 6px;pointer-events:none}
+.pcov{width:100%!important}
+@media (orientation:landscape){
+  .prow{flex-direction:row;justify-content:center;gap:clamp(16px,4vw,48px)}
+  .pstage{width:min(40vw,44svh,520px)!important}
+  .pcans{grid-template-columns:repeat(2,1fr);width:auto;max-width:none;gap:clamp(8px,2svh,18px) clamp(14px,3vw,30px)}
+  .pcan i{height:clamp(48px,11svh,110px)!important;width:clamp(30px,6.6svh,66px)!important}
+}
+@media (orientation:landscape) and (max-height:720px){.pstage{width:min(40vw,40svh)!important}.pcan i{height:9svh!important;width:5.4svh!important}}
+@media (orientation:landscape) and (max-height:440px){.pstage{width:min(40vw,34svh)!important}.ptask{padding:4px 10px}.ptask img{height:40px}}
+@media (orientation:portrait){.pstage{width:min(72vw,27svh)!important}}
+@media (orientation:landscape){.pstage{width:min(40vw,38svh,500px)!important}}
+@media (orientation:landscape) and (max-height:720px){.pstage{width:min(40vw,34svh)!important}.pcan i{height:8svh!important;width:5svh!important}}
+@media (orientation:landscape) and (max-height:440px){.pstage{width:min(40vw,28svh)!important}.pcan i{height:7svh!important;width:4.4svh!important}.pcans{gap:6px 14px}.ptask p{font-size:1.1rem}}
+@media (orientation:landscape) and (max-height:440px){#paint .timebar{display:none}.pstage{width:min(40vw,24svh)!important}.pcol{gap:4px}.ptask img{height:34px}}
+.pcov{position:relative;height:clamp(22px,3.4svh,30px)!important;border-radius:999px!important}
+.pcov b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(.78rem,1.9svh,1rem);color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
+.pcov{height:clamp(20px,2.6svh,26px)!important}
+@media (orientation:portrait){.pstage{width:min(72vw,25svh)!important}}
+@media (orientation:landscape) and (max-height:900px){.pstage{width:min(40vw,35svh,500px)!important}}
+@media (orientation:landscape) and (max-height:720px){.pstage{width:min(40vw,32svh)!important}}
+@media (orientation:landscape) and (max-height:440px){.pstage{width:min(40vw,22svh)!important}}
+/* PADRAO-CELULAR-2: celular em pé com logos menores e o jogo ocupando o resto da tela */
+@media (orientation:portrait) and (max-width:700px){
+  header,.top{flex:none!important;min-height:0!important;padding-top:calc(60px + env(safe-area-inset-top,0px))!important;padding-bottom:4px!important;margin:0!important}
+  header img,.top img,.mplogo img,.rocologo img{height:44px!important;max-height:44px!important;width:auto!important;max-width:60vw}
+  header .amd{font-size:30px!important;line-height:44px!important}
+  .mplogo,.rocologo{padding:0 8px!important;border-radius:8px!important}
+  .amzone{flex:none!important;min-height:0!important;padding:4px 0 0!important;margin:0!important}
+  .amzone img,.amlogo{height:28px!important;width:auto!important;max-width:70vw!important}
+  .sig{flex:none!important;padding:1px 0 max(4px,env(safe-area-inset-bottom,0px))!important;margin:0!important;line-height:1.1}
+  .insta{font-size:13px!important}
+  .app,main:not([hidden]){flex:1 0 auto!important;justify-content:center}
+  .frame{gap:0!important}
+  .frame{padding-top:0!important;padding-bottom:0!important}
+  #hunt{gap:8px!important}
+  /* área do jogo maior: cada peça cresce com a altura que sobrou */
+  .dcv{width:min(94vw,calc((100svh - 330px)*.75))!important}
+  .can .photo{height:clamp(80px,calc((100svh - 590px)/2),190px)!important}
+  .pstage{width:min(80vw,calc(100svh - 590px))!important}
+  .tap{width:min(86vw,calc(100svh - 480px))!important}
+  .hold{padding:14px 26px 14px 14px!important}.meter{height:36px!important}
+  #hunt .ws{width:min(92vw,calc(100svh - 500px))!important}
+  #hunt .wl .ph{width:min(100%,8svh)!important}
+}
+@media (orientation:portrait) and (max-width:700px) and (max-height:700px){.app,main:not([hidden]){gap:6px!important}.mode{padding:8px 12px!important}}
 </style>
 </head><body>
 
@@ -273,6 +365,38 @@ body{height:auto!important;min-height:100vh;min-height:100dvh;box-sizing:border-
   <div class="ws" id="ws"></div>
   <div class="wl" id="wl"></div>
   <p class="hint">Arraste o dedo sobre a palavra · setas + espaço</p>
+</div>
+
+<div class="app" id="graf" hidden>
+  <div class="gstep gname" id="gs1">
+    <span class="tag">Grafite com seu nome</span>
+    <p class="lead">Digite seu nome. Depois é só pintar no muro com a Tinta Spray Mundial Prime.</p>
+    <input id="gin" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SEU NOME" enterkeyhint="go" aria-label="Seu nome">
+    <button class="btn" id="gok">Pintar</button>
+  </div>
+  <div class="gstep" id="gs2" hidden>
+    <div class="wall" id="wall"><canvas id="gw" width="1000" height="1000"></canvas><canvas id="gwp" width="1000" height="1000"></canvas><canvas id="gol" width="1000" height="1000"></canvas><canvas id="glt" width="1000" height="1000"></canvas></div>
+    <p class="cname" id="gcname"></p>
+    <div class="pal" id="gpal"></div>
+    <div class="gbtns"><button class="btn sec" id="gauto">Spray automático</button><button class="btn sec" id="gmode">Pintar: só letras</button><button class="btn" id="gdone">Pronto!</button></div>
+  </div>
+  <div class="gstep" id="gs3" hidden>
+    <img class="shot" id="gshot" alt="Seu grafite">
+    <p class="hint" id="ghint">Também dá para tocar e segurar na imagem para salvar.</p>
+    <div class="gbtns"><button class="btn" id="gshare">Enviar no WhatsApp</button><button class="btn sec" id="gsave">Baixar imagem</button><button class="btn sec" id="gagain">Pintar de novo</button></div>
+  </div>
+</div>
+
+<div class="app" id="paint" hidden>
+  <div class="hud">
+    <div class="box"><small>Peças pintadas</small><strong id="pscore">0</strong></div>
+    <div class="box"><small>Tempo</small><strong id="ptm">60</strong></div>
+  </div>
+  <div class="timebar"><i id="pbar"></i></div>
+  <div class="ptask" id="ptask"><img id="p4img" alt="Tinta Spray Mundial Prime"><div><p id="p4text"></p><small id="p4line"></small></div></div>
+  <div class="prow"><div class="pcol"><div class="pstage" id="pstage"><canvas id="pu" width="400" height="400"></canvas><canvas id="pp" width="400" height="400"></canvas><canvas id="po" width="400" height="400"></canvas></div>
+  <div class="pcov"><i id="pcov"></i><b id="phint">Escolha a lata com a cor certa</b></div></div>
+  <div class="pcans" id="pcans"></div></div>
 </div>
 
 <div class="app" id="result" hidden>
