@@ -338,6 +338,36 @@ body{height:auto!important;min-height:100vh;min-height:100dvh;box-sizing:border-
   #hunt .wl .ph{width:min(100%,8svh)!important}
 }
 @media (orientation:portrait) and (max-width:700px) and (max-height:700px){.app,main:not([hidden]){gap:6px!important}.mode{padding:8px 12px!important}}
+/* CACA-3M-GRADE-GRANDE: grade de letras o maior possível, fotos pequenas */
+#hunt:not([hidden]){display:flex;flex-direction:column;flex:1 1 auto!important;min-height:0}
+.frame:has(#hunt:not([hidden])) header,.frame:has(#hunt:not([hidden])) .amzone{flex:none!important}
+#hunt .hhud>div{padding:2px 10px}#hunt .hhud small{font-size:.62rem}#hunt .hhud strong{font-size:clamp(1.15rem,3.2svh,1.7rem)!important;line-height:1.1}
+#hunt .hwrap{flex:1 1 0;min-height:min(240px,45svh);width:100%;container-type:size;display:flex;align-items:center;justify-content:center}
+#hunt .hgrid{--g:min(100cqh,calc(100cqw - 2*var(--c) - 40px),900px);--c:clamp(50px,calc((100cqh - 24px)/3 - 18px),120px);display:grid;grid-template-columns:var(--c) var(--g) var(--c);grid-template-rows:repeat(3,1fr);gap:8px clamp(8px,2vw,22px);height:var(--g);align-items:center;justify-items:center}
+#hunt .hgrid .wl{display:contents}
+#hunt .hgrid .ws{grid-column:2;grid-row:1/4;width:var(--g)!important;height:var(--g);gap:clamp(2px,calc(var(--g)/150),5px);padding:clamp(3px,calc(var(--g)/90),9px)}
+#hunt .hgrid .ws i{font-size:calc(var(--g)/15)!important;border-radius:clamp(3px,calc(var(--g)/70),9px)}
+#hunt .hgrid .wl>div{width:min(var(--c),calc(var(--g)/3 - 26px));gap:2px}
+#hunt .hgrid .wl>div:nth-child(-n+3){grid-column:1}#hunt .hgrid .wl>div:nth-child(n+4){grid-column:3}
+#hunt .hgrid .wl>div:nth-child(3n+1){grid-row:1}#hunt .hgrid .wl>div:nth-child(3n+2){grid-row:2}#hunt .hgrid .wl>div:nth-child(3n){grid-row:3}
+#hunt .hgrid .wl .ph{width:100%!important;padding:6%!important;border-radius:10px;border-width:2px}
+#hunt .hgrid .wl b{font-size:clamp(.5rem,calc(var(--g)/45),.85rem)}
+#hunt .hgrid .wl div.ok::after{width:18px;height:18px;font-size:.7rem;top:-5px;right:-5px}
+/* celular e tablet em pé: grade ocupando a largura, fotos numa fileira fina embaixo */
+@media (orientation:portrait){
+  #hunt .hwrap{container-type:normal;flex:none;min-height:0}
+  #hunt .hgrid{--g:min(96vw,calc(100svh - 590px),760px);display:flex;flex-direction:column;align-items:center;gap:8px;height:auto}
+  #hunt .hgrid .wl{display:flex;flex-wrap:nowrap;justify-content:center;gap:6px;width:min(100%,var(--g))}
+  #hunt .hgrid .wl>div{width:auto;flex:1 1 0;max-width:min(15vw,90px);min-width:0}
+  #hunt .hgrid .ws i{font-size:calc(var(--g)/14)!important}
+  #hunt .hgrid .wl b{font-size:clamp(.5rem,2.2vw,.8rem)}
+}
+@media (orientation:portrait) and (max-width:700px){
+  #hunt{gap:6px!important}
+  #hunt .hgrid{--g:min(calc(100vw - 16px),calc(100svh - 308px))}
+  #hunt .hhint{display:none}
+}
+@media (orientation:landscape){#hunt .hhint{display:none}}
 </style>
 </head><body>
 
