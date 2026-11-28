@@ -552,6 +552,8 @@ def({id:'maior',name:'Qual é Maior?',desc:'Duas contas ou números aparecem. To
   }});
 
 const QUICK=['reflexo','numeros','cor','conta','sequencia','alvo','pares','turbo','maior'];
+/* mais jogos em arquivo separado (novos-jogos.js) usam este motor */
+window.AMD={def,QUICK,ICON,GAMES,h,rnd,shuffle,dec,SND,feedback,renderMenu};
 /* jogos em arquivo próprio (abrem em tela cheia), genéricos, sem marca: aparecem primeiro na lista */
 const EXT=[{id:'dedada',name:'Dedada Premiada',desc:'Vamos ver se você é bom de dedada! Pare o cronômetro em 5,00 segundos cravados.',tags:['10 s','Reflexo'],ico:'tempo'}];
 
@@ -582,7 +584,7 @@ function recLine(){const r=loadRec().g[cur.id];return r!=null?`<div class="small
 let spaceFn=null;
 function intro(){run++;clearTimers();spaceFn=null;const A=arena();
   A.innerHTML=`<h2>${cur.name}</h2><p class="lead">${cur.how}</p>`;
-  const b=h('button','btn','Começar');b.addEventListener('click',countdown);A.append(b);A.insertAdjacentHTML('beforeend',recLine()+'<div class="small kbhint">No teclado: '+(cur.id==='reflexo'?'a barra de espaço vale como toque.':'setas para escolher e barra de espaço para tocar.')+'</div>');b.focus();spaceFn=countdown;}
+  const b=h('button','btn','Começar');b.addEventListener('click',countdown);A.append(b);A.insertAdjacentHTML('beforeend',recLine()+'<div class="small kbhint">No teclado: '+(cur.kb||(cur.id==='reflexo'?'a barra de espaço vale como toque.':'setas para escolher e barra de espaço para tocar.'))+'</div>');b.focus();spaceFn=countdown;}
 function countdown(){run++;clearTimers();spaceFn=null;const my=run,A=arena();const c=h('div','count','3');A.append(h('div','small',cur.name),c);let n=3;
   const iv=setInterval(()=>{if(my!==run)return clearInterval(iv);n--;if(n>0)c.textContent=n;else{clearInterval(iv);play();}},700);timers.push(iv);}
 function play(){run++;clearTimers();spaceFn=null;kbi=-1;const my=run,A=arena();let hudEl=null,barEl=null;
@@ -605,13 +607,13 @@ function play(){run++;clearTimers();spaceFn=null;kbi=-1;const my=run,A=arena();l
 function result(score,detail){SND.end();
   const rec=loadRec(),prev=rec.g[cur.id];
   if(cur.better==='low'&&!cur.exact)score=Math.round(score*10)/10;
-  const isRec=prev==null||(cur.better==='low'?score<prev:score>prev);
+  const isRec=!cur.norec&&(prev==null||(cur.better==='low'?score<prev:score>prev));
   if(isRec&&(cur.better==='low'||score>0)){rec.g[cur.id]=score;saveRec(rec);}
   const A=arena();
   A.innerHTML=`<div class="small">${cur.name} · ${cur.label}</div><div class="score">${(f=>{const i=f.indexOf(' ');return i<0?f:f.slice(0,i)+'<small>'+f.slice(i+1)+'</small>';})(cur.fmt(score))}</div>`+
     (isRec&&prev!=null?'<p class="newrec">Novo recorde do dia!</p>':'')+
     (detail?`<p class="lead">${detail}</p>`:'')+(isRec&&prev!=null?'':recLine());
-  const r=h('div','row'),a=h('button','btn','Próximo jogador'),o=h('button','btn ghost','Escolher outro jogo');
+  const r=h('div','row'),a=h('button','btn',cur.again||'Próximo jogador'),o=h('button','btn ghost','Escolher outro jogo');
   a.addEventListener('click',countdown);o.addEventListener('click',closeGame);r.append(a,o);A.append(r);a.focus();spaceFn=null;setTimeout(()=>{if(!$('stage').hidden&&A.contains(a))spaceFn=countdown;},700);
 }
 $('back').addEventListener('click',closeGame);
@@ -653,5 +655,6 @@ renderMenu();
 })();
 </script>
 
+<script src="novos-jogos.js"></script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body></html>
