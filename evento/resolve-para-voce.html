@@ -162,6 +162,64 @@ body{height:auto!important;min-height:100vh;min-height:100dvh;box-sizing:border-
   .gboard{width:min(84vw,46vh)!important}
   .board{width:min(76vw,46vh,560px)!important}
 }
+
+
+/* telas médias (notebook, celular grande, tablet deitado): o jogo se ajusta à altura visível */
+@media (max-height:900px){
+  .board{width:min(92vw,44svh,560px)!important}
+  .gboard{width:min(94vw,42svh,520px)!important}
+  .dcv{width:min(92vw,36svh,420px)!important}
+  .tap{width:min(80vw,34svh,380px)!important}
+  .can .photo{height:clamp(60px,11svh,170px)!important}
+  .hand{width:min(50vw,26svh)!important}
+  .res{font-size:clamp(3.4rem,12svh,8rem)!important}
+  .mode{padding:12px 16px!important;gap:4px!important}
+  .mode.alt img{width:44px!important;height:44px!important}
+  h1{font-size:clamp(2.2rem,8svh,4.6rem)!important}
+  header img{height:clamp(40px,8svh,90px)!important}
+  .top img,.mplogo img,.rocologo img{height:clamp(34px,7svh,80px)!important}
+  .amlogo{width:min(50vw,220px)!important}
+  .app,main{gap:clamp(8px,2svh,24px)!important}
+  .stagewrap,.meter{width:min(94vw,560px)!important}
+  .splice{max-height:22svh;object-fit:contain}
+}
+@media (orientation:landscape) and (max-height:900px){
+  .modes{flex-wrap:nowrap!important;max-width:1100px!important}.mode{flex:1 1 0!important}
+  .cans{grid-template-columns:repeat(4,1fr)!important}
+  .lead{max-width:60ch!important}
+}
+/* telas baixas (Android pequeno, celular deitado): tudo cabe sem rolar */
+@media (max-height:720px){
+  .ctl button{padding:.45em .75em!important;font-size:.8rem!important}
+  header{padding-top:38px!important}.top{padding-top:40px!important}
+  header img{height:clamp(30px,6.5vh,52px)!important}
+  .top img,.mplogo img,.rocologo img{height:clamp(28px,6vh,48px)!important}
+  .mplogo,.rocologo{padding:4px 12px!important}
+  .amlogo{width:min(40vw,170px)!important}
+  .insta{font-size:.95rem!important}
+  .sig{padding-bottom:.6vh!important}
+  .app,main{gap:clamp(6px,1.6vh,14px)!important;padding-block:4px!important}
+  .frame{padding-block:.6vh!important}
+  .hud .box,.thud>div{padding:2px 8px!important}
+  .hud strong,.thud strong{font-size:clamp(1.3rem,4.4vh,1.9rem)!important}
+  .hud small,.thud small{font-size:.65rem!important}
+  .dcv{width:min(72vw,32vh)!important}
+  .board,.gboard{width:min(86vw,42vh)!important}
+  .can .photo{height:9vh!important;min-height:50px!important}
+  .can .pname{font-size:1rem!important}
+  .problem{padding:1vh 10px!important}.problem .ico{font-size:2rem!important}.problem p{font-size:clamp(1.2rem,3.6vh,1.8rem)!important}
+  .tap{width:min(64vw,34vh)!important}
+  .clock{font-size:clamp(4rem,14vh,9rem)!important}
+  .mode{padding:10px 14px!important;gap:4px!important}.mode b{font-size:1.2rem!important}.mode span{font-size:.85rem!important}
+  .mode.alt img{width:40px!important;height:40px!important}
+  h1{font-size:clamp(2rem,8vh,3.4rem)!important}
+  .lead{font-size:.95rem!important}
+  .btn{font-size:clamp(1.3rem,5vh,2rem)!important}
+  .hold img{width:48px!important;height:48px!important}.hold{padding:8px 22px 8px 8px!important;font-size:1.15rem!important}
+  .res{font-size:clamp(3.4rem,13vh,7rem)!important}.wow{font-size:clamp(1.5rem,5vh,2.6rem)!important}.hand{width:min(40vw,24vh)!important}
+  .big{font-size:clamp(2.6rem,10vh,5rem)!important}.medal{font-size:clamp(2rem,7vh,4rem)!important}
+  .hint,.target{font-size:.85rem!important}
+}
 </style>
 </head><body>
 
