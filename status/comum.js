@@ -42,7 +42,7 @@ ST.situacao=(d,dia,T)=>{T=T||ST.hoje();
   if(typeof d.v==='number')return d.st==='ok'?'aprovado':'conferir';
   if(dia>=ST.addDias(T,-1))return 'aguardando';
   return 'perdido';};
-ST.SIT={nao:['Ainda não postou','#9aa0d6'],faltou:['Não postou','#ff9a9d'],recusado:['Recusado','#ff6b70'],aprovado:['Aprovado ✔','#3ddc84'],conferir:['Fechado (a conferir)','#ffc933'],aguardando:['Postou: falta informar visualizações','#7fd3ff'],perdido:['Visualizações não informadas','#ff9a9d']};
+ST.SIT={nao:['Ainda não postou','#b5a69d'],faltou:['Não postou','#ff9a9d'],recusado:['Recusado','#ff6b70'],aprovado:['Aprovado ✔','#3ddc84'],conferir:['Fechado (a conferir)','#fb6a03'],aguardando:['Postou: falta informar visualizações','#7fd3ff'],perdido:['Visualizações não informadas','#ff9a9d']};
 /* placar: lista ordenada [{uid,n,l,pts,fechados,pend,ultimo}] */
 ST.placar=(c,time,posts)=>{time=time||{};posts=posts||{};const bonus=c&&c.bonus;
   const L=Object.keys(time).map(uid=>{const p=posts[uid]||{};let pts=0,fech=0,pend=0,ult=0;
