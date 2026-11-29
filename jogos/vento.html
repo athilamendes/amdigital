@@ -119,7 +119,7 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
   <h1>Velejando a <em>Vida</em></h1>
   <canvas id="hero" width="1040" height="650" aria-hidden="true"></canvas>
   <p class="lead">O vento muda o tempo todo. <b>Vento forte: diminua a vela. Vento fraco: aumente a vela.</b> Desvie de barcos, banhistas, peixes e tartarugas, salte as marolas e resgate pranchas perdidas.</p>
-  <p class="lead" style="background:var(--panel);border-left:4px solid var(--or);padding:10px 12px;text-align:left"><b>Objetivo: fazer o máximo de pontos.</b> Quanto mais tempo você velejar sem cair, mais pontos. Vela certa vale mais que o triplo, e saltos e pranchas resgatadas dão bônus. Com o tempo o vento muda mais rápido. São 3 vidas.</p>
+  <p class="lead" style="background:var(--panel);border-left:4px solid var(--or);padding:10px 12px;text-align:left"><b>Objetivo: fazer o máximo de pontos.</b> Quanto mais tempo você velejar sem cair, mais pontos. Kite bem trabalhado vale mais que o triplo, e saltos e pranchas resgatadas dão bônus. Com o tempo o vento muda mais rápido. São 3 vidas.</p>
   <div class="pills"><span class="pill">Sem limite de tempo</span><span class="pill">3 praias do Ceará</span><span class="pill">Kite ou Wing</span></div>
   <button class="btn" id="goSkin">Montar meu velejador</button>
   <div class="best" id="bestTxt"></div>
@@ -169,7 +169,7 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
   <div id="toast"></div>
   <div id="swipe" hidden></div>
   <button id="pause" aria-label="Pausar">❚❚ Pausa</button>
-  <div class="gest" id="gest">Arraste: desviar · <b>2 toques</b>: saltar · <b>deslize ↑</b> vela maior · <b>↓</b> menor</div>
+  <div class="gest" id="gest">Arraste: desvia · <b>2 toques</b>: salta · fraco: <b>↕</b> · forte: <b>dedo parado</b></div>
   <div class="ctrls" hidden>
     <button class="cb" id="bMinus"><big>−</big>Vela menor<small id="lMinus">9 m²</small></button>
     <button class="cb" id="bJump">SALTAR<small>toque</small></button>
@@ -219,7 +219,7 @@ const COL={wet:['#1b1b1f','#1f2b4d','#3b3f46','#4a1f5c','#0e4d3b','#7a2cf0'],
 const DEF={sex:'m',hairS:'curto',alt:'media',porte:'medio',skin:1,hair:0,suit:'longa',wet:0,lyc:0,lycOn:true,glass:'sol',har:'cintura',harC:1,board:'bi',boardC:0,gear:'kite',sail:0};
 let SK=Object.assign({},DEF,ls.get('kite-skin',{}));
 const BOARDS={bi:{n:'Bidirecional',d:'Salta mais alto e vira rápido, sem trocar o pé.'},foil:{n:'Foil',d:'Voa sobre a água: anda com pouco vento e é o mais rápido. Salta menos.'},surf:{n:'Surf',d:'Desvia fácil e surfa as marolas (bônus). Um pouco mais lento.'}};
-const GEARS={kite:{n:'Kite',d:'O tradicional: puxa forte e dá saltos altos.'},wing:{n:'Wing',d:'Asa inflável na mão: mais controle e troca de vela rápida. Salta menos.'}};
+const GEARS={kite:{n:'Kite',d:'O tradicional: puxa forte e dá saltos altos.'},wing:{n:'Wing',d:'Asa inflável na mão: mais controle e mais fácil de trabalhar. Salta menos.'}};
 const TABS=[
  ['Prancha',()=>[chips('Tipo de prancha','board',Object.entries(BOARDS).map(([k,v])=>[k,v.n,v.d])),sw('Cor','boardC',COL.board)]],
  ['Kite ou Wing',()=>[chips('Equipamento','gear',Object.entries(GEARS).map(([k,v])=>[k,v.n,v.d])),swSail()]],
@@ -443,12 +443,12 @@ let beach='L',G=null,raf=0,lastT=0;
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,ppm=1,RY=0;
 function fit(){const r=$('sPlay').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ppm=W/LW;RY=H-Math.max(96,H*.15);}
 function sails(){return SK.gear==='wing'?WING:KITE;}
-function range(i){const sh=SK.board==='foil'?-3:0;return [RANGE[i][0]+sh,RANGE[i][1]+sh];}
+function range(i){const sh=SK.board==='foil'?-3:0;return [13+sh,22+sh];} // vela única: faixa boa de vento
 function bestIdx(w){let b=0,bd=1e9;for(let i=0;i<4;i++){const[r0,r1]=range(i);const d=w<r0?r0-w:w>r1?w-r1:-(Math.min(w-r0,r1-w));if(d<bd){bd=d;b=i;}}return b;}
 function startGame(){
   const B=BEACH[beach];show('sPlay');fit();
-  const w0=rnd(B.wind[0]+4,B.wind[1]-6);
-  G={B,t:0,el:0,carry:false,saved:0,score:0,lives:3,dist:0,total:0,dir:1,leg:0,x:LW/2,tx:LW/2,vx:0,v:0,z:0,vz:0,air:false,airT:0,sail:bestIdx(w0),swap:null,ctl:100,
+  const w0=SK.board==='foil'?rnd(12,17):rnd(15,20);
+  G={B,t:0,el:0,carry:false,saved:0,score:0,lives:3,dist:0,total:0,dir:1,leg:0,x:LW/2,tx:LW/2,vx:0,v:0,z:0,vz:0,air:false,airT:0,sail:2,swap:null,ctl:100,pump:0,hold:false,lastMove:0,
     wind:w0,wt:w0,wNext:rnd(B.chg[0],B.chg[1])+2,obs:[],genTo:0,inv:0,crash:0,turn:0,jumps:0,legs:0,falls:0,okT:0,allT:0,lastStat:'ok',toastT:0,parts:[],over:false,paused:false,started:false,fallWhy:{forte:0,fraco:0,bate:0},tick:0};
   newLeg(true);
   updLabels();countdown();
@@ -491,17 +491,17 @@ function setSail(d){if(!G||G.over||G.paused||!G.started||G.crash>0)return;const 
   G.swap={to,t:SK.gear==='wing'?.35:.55};SND.swap();buzz(15);}
 function jump(){if(!G||G.over||G.paused||!G.started||G.crash>0||G.air||G.turn>0)return;
   const st=status();let T=SK.gear==='wing'?.78:1.0;if(SK.board==='bi')T*=1.15;if(SK.board==='foil')T*=.9;if(SK.board==='surf')T*=.88;
-  if(st.k==='fraco')T*=.45;if(st.k==='forte')T*=1.15;if(G.swap)T*=.6;
+  if(st.k==='fraco'&&!st.worked)T*=.45;if(st.k==='forte')T*=1.15;if(G.swap)T*=.6;
   let big=false;for(const o of G.obs)if(o.t==='marola'&&overlap(o,1.6)){big=true;break;}
   if(big)T*=1.35;G.air=true;G.airT=0;G.airDur=T;G.big=big;SND.jump();buzz(20);}
-function status(){const [r0,r1]=range(G.sail);const w=G.wind;if(w<r0)return {k:'fraco',off:(r0-w)/4};if(w>r1)return {k:'forte',off:(w-r1)/4};return {k:'ok',off:0};}
+function status(){const [r0,r1]=range();const w=G.wind;let s;if(w<r0)s={k:'fraco',off:(r0-w)/4,worked:G.pump>=.5};else if(w>r1)s={k:'forte',off:(w-r1)/4,worked:G.hold};else s={k:'ok',off:0,worked:false};s.ok=s.k==='ok'||s.worked;return s;}
 function overlap(o,r){const dx=Math.abs(o.x-G.x),dd=Math.abs(o.d-G.dist);return dx<o.w/2+r&&dd<o.h/2+r*.8;}
 function toast(html,col,t){const e=$('toast');e.innerHTML=html;e.style.color=col||'#fff';e.style.opacity=1;G.toastT=t||1.4;}
 function countdown(){const cvr=$('cover');cvr.hidden=false;
   const S=sails();const tipo=SK.gear==='wing'?'wing':'kite';
   cvr.innerHTML=`<h2>${G.B.n}</h2><p>${G.B.lateral?'Vento lateral: você vai <b>entrar e sair do mar</b>'+(G.B.stem?', dentro do L.':'.'):'Vento maral: velejo <b>paralelo à areia</b>.'}</p>
-   <p><b>Objetivo:</b> velejar o máximo de tempo sem cair e fazer muitos pontos.</p><p><b>Arraste o dedo</b> para os lados: desvia. <b>Toque 2 vezes</b> na tela: salta (passa marolas, boias e troncos; nunca sobre banhistas).</p><p><b>Deslize rápido para cima ↑</b>: vela maior (vento fraco). <b>Para baixo ↓</b>: vela menor (vento forte).</p><p><b>Prancha perdida</b> (círculo amarelo): passe por cima para pegar. Ela vai nas suas costas e uma seta amarela mostra a areia. ${G.B.lateral?'Aqui você entrega na areia quando voltar para a beira, depois da virada.':'Aqui é só encostar na areia, à esquerda.'} Vale +300.</p>
-   <p>Fique de olho no vento: <b>forte → vela menor</b> · <b>fraco → vela maior</b>. Prancha <b>${BOARDS[SK.board].n}</b>, ${tipo} de ${S[G.sail]} m².</p>
+   <p><b>Objetivo:</b> velejar o máximo de tempo sem cair e fazer muitos pontos.</p><p><b>Arraste o dedo</b> para os lados: desvia. <b>Toque 2 vezes</b> na tela: salta (passa marolas, boias e troncos; nunca sobre banhistas).</p><p><b>Vento fraco</b>: deslize o dedo <b>para cima e para baixo sem parar ↕</b>. Assim você trabalha o kite e ele gera força.</p><p><b>Vento forte</b>: <b>segure o dedo parado</b> na tela. Assim você solta a barra e não é arrastado.</p><p><b>Prancha perdida</b> (círculo amarelo): passe por cima para pegar. Ela vai nas suas costas e uma seta amarela mostra a areia. ${G.B.lateral?'Aqui você entrega na areia quando voltar para a beira, depois da virada.':'Aqui é só encostar na areia, à esquerda.'} Vale +300.</p>
+   <p>Você entra com uma vela só, sem trocar. Prancha <b>${BOARDS[SK.board].n}</b>, ${tipo} de ${S[G.sail]} m².</p>
    <button class="btn" id="goPlay">Valendo!</button>`;
   $('goPlay').onclick=()=>{let n=3;cvr.innerHTML=`<div class="cnt">${n}</div>`;SND.alert();const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);cvr.hidden=true;G.started=true;SND.go();toast('Valendo!','#fb6a03',1);}else{cvr.innerHTML=`<div class="cnt">${n}</div>`;snd(700,.1,'square',.04);}},700);};
   lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -510,17 +510,17 @@ function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(G&&!G.pa
 function step(dt){const B=G.B;G.tick+=dt;
   G.t+=dt;G.el+=dt;const hard=Math.max(.45,1-G.el/240);
   // vento: muda de faixa a cada poucos segundos (às vezes uma rajada)
-  G.wNext-=dt;if(G.wNext<=0){G.wNext=rnd(B.chg[0],B.chg[1])*hard;const cur=bestIdx(G.wind);let tgt;
-    if(Math.random()<.75){const opts=[0,1,2,3].filter(i=>i!==cur&&(Math.abs(i-cur)===1||Math.random()<.35));const bi=pick(opts.length?opts:[cur]);const [r0,r1]=range(bi);tgt=rnd(r0+1,r1-1);}
-    else tgt=G.wind+rnd(-3,3);G.wt=clamp(tgt,B.wind[0],B.wind[1]);}
+  G.wNext-=dt;if(G.wNext<=0){G.wNext=rnd(B.chg[0],B.chg[1])*hard;const [r0,r1]=range();const cur=G.wind<r0?0:G.wind>r1?2:1;
+    const wt=beach==='cumbuco'?[.25,.3,.45]:beach==='icapui'?[.45,.3,.25]:[.37,.26,.37];let cat;do{let r=Math.random();cat=r<wt[0]?0:r<wt[0]+wt[1]?1:2;}while(cat===cur&&Math.random()<.8);
+    G.wt=cat===0?rnd(r0-8,r0-2):cat===2?rnd(r1+2,r1+9):rnd(r0+1.5,r1-1.5);}
   const rate=(beach==='cumbuco'?4:beach==='icapui'?2.2:3)/Math.sqrt(hard);G.wind+=clamp(G.wt-G.wind,-rate*dt,rate*dt);G.wind+=Math.sin(G.tick*2.3)*.02;
   // troca de vela
-  if(G.swap){G.swap.t-=dt;if(G.swap.t<=0){G.sail=G.swap.to;G.swap=null;updLabels();}}
+  G.pump=Math.max(0,G.pump-.42*dt);G.hold=(drag!=null&&performance.now()-G.lastMove>200)||!!keys.Shift;
   const st=status();
   if(st.k!==G.lastStat&&G.crash<=0&&G.turn<=0){if(st.k==='forte'){SND.alert();buzz([30,40,30]);}
     else if(st.k==='fraco'){SND.alert();buzz([30,40,30]);}
-    else{toast('Vela certa!','#1fc46b',.9);SND.pt();}G.lastStat=st.k;}
-  G.allT+=dt;if(st.k==='ok')G.okT+=dt;
+    else{toast('Vento bom!','#1fc46b',.9);SND.pt();}G.lastStat=st.k;}
+  G.allT+=dt;if(st.ok)G.okT+=dt;
   // queda: parado até levantar
   if(G.crash>0){G.crash-=dt;G.v=Math.max(0,G.v-30*dt);if(G.crash<=0){G.inv=2;G.ctl=100;G.obs=G.obs.filter(o=>o.d<G.dist-6||o.d>G.dist+28||(o.t==='marola'));}advance(dt);return;}
   if(G.inv>0)G.inv-=dt;
@@ -528,15 +528,15 @@ function step(dt){const B=G.B;G.tick+=dt;
   if(G.turn>0){G.turn-=dt;G.v=Math.max(4,G.v-25*dt);if(G.turn<=.45&&!G.turned){G.turned=true;newLeg(false);G.x=clamp(LW-G.x,...bounds());G.tx=G.x;}if(G.turn<=0){G.turned=false;}advance(dt*.3);return;}
   // potência → velocidade
   let base=SK.gear==='wing'?19:21;if(SK.board==='foil')base*=1.15;if(SK.board==='surf')base*=.92;
-  let vt=base;if(st.k==='fraco'){vt=base*clamp(1-st.off*.55,.12,1);}else if(st.k==='forte'){vt=base*(1+.3*Math.min(st.off,2));}
+  let vt=base;if(st.k==='fraco'){vt=st.worked?base*clamp(.6+.35*G.pump,.6,.98):base*clamp(1-st.off*.55,.12,1);}else if(st.k==='forte'){vt=st.worked?base*1.05:base*(1+.3*Math.min(st.off,2));}
   if(G.swap)vt*=.65;G.v+=clamp(vt-G.v,-14*dt,10*dt);
   // controle (perde fora da faixa ideal)
-  if(st.off>0){G.ctl-=(14+20*Math.min(st.off,2.5))*(SK.gear==='wing'?.8:1)*dt;}else G.ctl=Math.min(100,G.ctl+32*dt);
+  if(!st.ok){G.ctl-=(14+20*Math.min(st.off,2.5))*(SK.gear==='wing'?.8:1)*dt;}else G.ctl=Math.min(100,G.ctl+32*dt);
   if(G.ctl<=0){G.ctl=0;return fall(st.k==='forte'?'forte':'fraco');}
   // direção
-  const [bx0,bx1]=bounds();let steer=SK.board==='surf'?20:16;if(st.k==='forte')steer*=.8;
+  const [bx0,bx1]=bounds();let steer=SK.board==='surf'?20:16;if(st.k==='forte'&&!st.worked)steer*=.8;
   let want=clamp((G.tx-G.x)*4,-steer,steer);
-  if(st.k==='forte'){want+=windDir()*5*Math.min(st.off,2)+Math.sin(G.tick*13)*7*Math.min(st.off,2);} // arrastado para sotavento e tremendo
+  if(st.k==='forte'&&!st.worked){want+=windDir()*5*Math.min(st.off,2)+Math.sin(G.tick*13)*7*Math.min(st.off,2);} // arrastado para sotavento e tremendo
   if(G.air)want*=.6;G.vx+=clamp(want-G.vx,-60*dt,60*dt);G.x+=G.vx*dt;
   // limites: quebra-mar (bate), areia (encalha) ou borda
   if(B.stem&&((G.dir<0&&G.x<6.2)||(G.dir>0&&G.x>LW-6.2))){G.x=clamp(G.x,6.3,LW-6.3);if(G.inv<=0)return fall('pedra');}
@@ -547,7 +547,7 @@ function step(dt){const B=G.B;G.tick+=dt;
   if(G.air){G.airT+=dt;const p=G.airT/G.airDur;G.z=Math.sin(Math.PI*Math.min(1,p))*(G.big?7:4.5)*(SK.gear==='wing'?.8:1);if(p>=1){G.air=false;G.z=0;SND.land();}}
   advance(dt);
   // pontos: metros, e em dobro com a vela certa
-  G.score+=dt*(st.k==='ok'?10:3)*clamp(G.v/18,0,1.1);
+  G.score+=dt*(st.ok?10:3)*clamp(G.v/18,0,1.1);
   // obstáculos
   for(const o of G.obs){if(o.hit)continue;if(o.vx){o.x+=o.vx*dt;if(o.x<bx0+2||o.x>bx1-2)o.vx*=-1;}
     if(o.d<G.dist-12||o.d>G.dist+4)continue;
@@ -585,7 +585,7 @@ function end(){if(G.over)return;G.over=true;G.started=false;cancelAnimationFrame
   $('eScore').textContent=sc;$('eBest').textContent=Math.max(sc,prev);
   const pct=G.allT?Math.round(G.okT/G.allT*100):0;
   const tm=Math.floor(G.el/60)+':'+String(Math.floor(G.el%60)).padStart(2,'0');
-  $('eStats').innerHTML=`<div><small>Tempo velejando</small><b>${tm}</b></div><div><small>Pranchas resgatadas</small><b>${G.saved}</b></div><div><small>Distância</small><b>${Math.round(G.total).toLocaleString('pt-BR')} m</b></div><div><small>Vela certa</small><b>${pct}% do tempo</b></div>
+  $('eStats').innerHTML=`<div><small>Tempo velejando</small><b>${tm}</b></div><div><small>Pranchas resgatadas</small><b>${G.saved}</b></div><div><small>Distância</small><b>${Math.round(G.total).toLocaleString('pt-BR')} m</b></div><div><small>Kite bem trabalhado</small><b>${pct}% do tempo</b></div>
     <div><small>Saltos</small><b>${G.jumps}</b></div><div><small>${G.B.lateral?'Viradas':'Quedas'}</small><b>${G.B.lateral?G.legs:G.falls}</b></div>`;
   const f=G.fallWhy;let tip;
   if(f.forte>=f.fraco&&f.forte>0)tip='<b>Dica:</b> quando o vento aperta (ponteiro passa da faixa verde para a direita), diminua a vela logo. Vela grande demais arrasta você.';
@@ -603,26 +603,27 @@ function end(){if(G.over)return;G.over=true;G.started=false;cancelAnimationFrame
 /* ---------------- controles ---------------- */
 function px2x(clientX){const r=cv.getBoundingClientRect();return (clientX-r.left)/ppm;}
 let drag=null;
-/* gestos: arrastar = desviar; 2 toques = saltar; deslizar rápido para cima = vela maior, para baixo = vela menor */
+/* gestos: arrastar = desviar; 2 toques = saltar; subir e descer o dedo = bombear o kite (vento fraco); dedo parado = soltar a barra (vento forte) */
 let g0=null,lastTap=null;
 function flash(txt,x,y){const e=$('swipe');e.textContent=txt;e.style.left=x+'px';e.style.top=y+'px';e.hidden=false;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,400);},350);}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,now=performance.now();
   if(lastTap&&now-lastTap.t<330&&Math.hypot(x-lastTap.x,y-lastTap.y)<80){if(G)G.tx=lastTap.tx0;lastTap=null;jump();g0=null;return;}
   if(drag!=null&&drag!==e.pointerId){jump();return;} // segundo dedo na tela também salta
   drag=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
-  g0={x,y,t:now,tx:G?G.tx:0,id:e.pointerId,max:0};if(G)G.tx=px2x(e.clientX);});
+  g0={x,y,t:now,tx:G?G.tx:0,id:e.pointerId,max:0,py:y,ext:y,pd:0};if(G){G.tx=px2x(e.clientX);G.lastMove=now;}});
 cv.addEventListener('pointermove',e=>{if(drag!==e.pointerId||!G||!g0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   g0.max=Math.max(g0.max,Math.hypot(x-g0.x,y-g0.y));const dy=y-g0.y,dx=x-g0.x;
+  {const m=y-g0.py;if(Math.abs(m)>1.5||Math.abs(e.movementX||0)>1.5)G.lastMove=performance.now();if(Math.abs(m)>2){const d=m>0?1:-1;if(d!==g0.pd){if(Math.abs(g0.py-g0.ext)>22)G.pump=Math.min(1.3,G.pump+.32);g0.ext=g0.py;g0.pd=d;}g0.py=y;}} // bombear o kite
   if(Math.abs(dy)>Math.abs(dx)*1.4&&Math.abs(dy)>18)G.tx=g0.tx;else G.tx=px2x(e.clientX);});
 function gEnd(e){if(drag!==e.pointerId)return;drag=null;if(!g0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,dt=performance.now()-g0.t,dx=x-g0.x,dy=y-g0.y;
-  if(dt<450&&Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)*1.4){if(G)G.tx=g0.tx;if(dy<0){setSail(1);flash('↑',x,y);}else{setSail(-1);flash('↓',x,y);}lastTap=null;}
+  if(Math.abs(dy)>30&&Math.abs(dy)>Math.abs(dx)*1.4){if(G){G.tx=g0.tx;if(Math.abs(g0.py-g0.ext)>22)G.pump=Math.min(1.3,G.pump+.32);}lastTap=null;}
   else if(dt<260&&g0.max<14)lastTap={t:performance.now(),x,y,tx0:g0.tx};else lastTap=null;g0=null;}
 cv.addEventListener('pointerup',gEnd);cv.addEventListener('pointercancel',e=>{drag=null;g0=null;});
 function hold(id,fn){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');fn();});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>b.classList.remove('on')));
   b.addEventListener('click',e=>{if(e.detail===0)fn();});}
-hold('bJump',jump);hold('bMinus',()=>setSail(-1));hold('bPlus',()=>setSail(1));
+hold('bJump',jump);
 const keys={};addEventListener('keydown',e=>{if($('sPlay').hidden||!G)return;const k=e.key;
-  if(k===' '||k==='ArrowUp'){e.preventDefault();if(!e.repeat)jump();}else if(k==='-'||k==='z'||k==='Z'||k==='ArrowDown'&&e.shiftKey){if(!e.repeat)setSail(-1);}else if(k==='+'||k==='='||k==='x'||k==='X'){if(!e.repeat)setSail(1);}
+  if(k===' '||k==='ArrowUp'){e.preventDefault();if(!e.repeat)jump();}else if(k==='w'||k==='W'||k==='s'||k==='S'||k==='ArrowDown'){e.preventDefault();if(!e.repeat&&G.lastKey!==k.toLowerCase()){G.pump=Math.min(1.3,G.pump+.32);G.lastKey=k.toLowerCase();}}else if(k==='Shift'){keys.Shift=1;}
   else if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();keys[k]=1;}else if(k==='p'||k==='Escape')togglePause();});
 addEventListener('keyup',e=>{delete keys[e.key];});
 setInterval(()=>{if(!G||!G.started)return;if(keys.ArrowLeft)G.tx=Math.max(0,G.x-8);else if(keys.ArrowRight)G.tx=Math.min(LW,G.x+8);},50);
@@ -633,6 +634,7 @@ $('pause').onclick=togglePause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.started&&!G.paused&&!G.over)togglePause();});
 
 /* ---------------- desenho do jogo ---------------- */
+function riderK(){return ppm*.075;}
 function sy(d){return RY-(d-G.dist)*ppm;}
 function sx(x){return x*ppm;}
 function hash(n){const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);}
@@ -658,7 +660,7 @@ function draw(){const c=cx,B=G.B;c.setTransform(DPR,0,0,DPR,0,0);
   drawPlayer();
   drawWindStreaks();
   if(G.turn>0){const a=G.turn>.45?(1.1-G.turn)/.65:G.turn/.45;c.fillStyle=`rgba(10,8,7,${clamp(a,0,1)*.85})`;c.fillRect(0,0,W,H);}
-  {const st=status();if(G.started&&st.k!=='ok'&&G.crash<=0){const a=.45+.35*Math.sin(G.tick*14);c.strokeStyle=st.k==='forte'?`rgba(255,40,60,${a})`:`rgba(40,140,255,${a})`;c.lineWidth=14;c.strokeRect(7,7,W-14,H-14);}}
+  {const st=status();if(G.started&&!st.ok&&G.crash<=0){const a=.45+.35*Math.sin(G.tick*14);c.strokeStyle=st.k==='forte'?`rgba(255,40,60,${a})`:`rgba(40,140,255,${a})`;c.lineWidth=14;c.strokeRect(7,7,W-14,H-14);}}
   hud();
 }
 function drawShore(_,d0,side){/* side=1: areia para frente (d>d0); -1: areia para trás (d<d0) */const c=cx;const y0=sy(d0);
@@ -714,8 +716,8 @@ function drawObs(o){const c=cx,x=sx(o.x),y=sy(o.d),w=o.w*ppm,h=o.h*ppm;
   case 'banhista':{const b=Math.sin(G.tick*3+o.ph)*1.5;c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(x,y,w*.8,0,7);c.fill();
     c.fillStyle='#e2a77f';c.beginPath();c.arc(x,y+b,w*.38,0,7);c.fill();c.fillStyle=o.cap;c.beginPath();c.arc(x,y+b-w*.05,w*.38,Math.PI,0);c.fill();
     line(c,[x-w*.35,y+b+2,x-w*.8,y+b-4+Math.sin(G.tick*6+o.ph)*3],3,'#e2a77f');line(c,[x+w*.35,y+b+2,x+w*.8,y+b-4-Math.sin(G.tick*6+o.ph)*3],3,'#e2a77f');break;}
-  case 'kiter':{const s=Object.assign({},DEF,{gear:'kite',lyc:(o.ph*10|0)%COL.lyc.length,board:'bi',boardC:2,sex:o.ph>3?'f':'m',hairS:o.ph>3?'rabo':'curto'});const k=ppm*.042;
-    const sd=o.vx>0?1:-1,kx=x+sd*ppm*6,ky=y-ppm*11,yb=y+h/2;const tips=drawKite(c,kx,ky,ppm*7,o.kc,sd*.25);
+  case 'kiter':{const s=Object.assign({},DEF,{gear:'kite',lyc:(o.ph*10|0)%COL.lyc.length,board:'bi',boardC:2,sex:o.ph>3?'f':'m',hairS:o.ph>3?'rabo':'curto'});const k=riderK();
+    const sd=o.vx>0?1:-1,yb=y+h/2,kx=x+sd*ppm*10,ky=yb-ppm*26;const tips=drawKite(c,kx,ky,ppm*(4+(o.ph>3?12:9)*.75),o.kc,sd*.3);
     const r=drawPerson(c,x,yb,k,s,{view:'back',lean:-sd*.3,crouch:.3,kite:[(kx-x)/k,(ky-yb)/k],barDx:sd*10,wind:sd});drawLines(c,r.bar,tips,'rgba(255,255,255,.8)');break;}
   case 'curral':{// curral de pesca: cerca de estacas em forma de coração com a "espia" (cerca reta) indo para a areia
     c.strokeStyle='#4a3424';c.lineWidth=2;c.fillStyle='rgba(20,40,40,.18)';c.beginPath();c.moveTo(x,y+h*.45);c.bezierCurveTo(x-w*.75,y,x-w*.4,y-h*.6,x,y-h*.2);c.bezierCurveTo(x+w*.4,y-h*.6,x+w*.75,y,x,y+h*.45);c.fill();
@@ -725,8 +727,9 @@ function drawObs(o){const c=cx,x=sx(o.x),y=sy(o.d),w=o.w*ppm,h=o.h*ppm;
   }
 }
 function drawPlayer(){const c=cx;const x=sx(G.x),zp=G.z*ppm*1.1;const y=RY;
-  const k=Math.max(.36,Math.min(.68,W/640))*(1+G.z*.03);const st=status();
+  const k=riderK()*(1+G.z*.02);const st=status();
   c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x,y+4,ppm*3.4*(1-G.z*.05),ppm*1,0,0,7);c.fill();
+  c.strokeStyle='rgba(251,106,3,.9)';c.lineWidth=2.5;c.beginPath();c.ellipse(x,y+3,ppm*4,ppm*1.3,0,0,7);c.stroke(); // marca de quem está jogando
   if(G.inv>0&&Math.floor(G.inv*10)%2)c.globalAlpha=.4;
   const wd=windDir();const foilUp=SK.board==='foil'&&G.v>12&&G.crash<=0;const yy=y-zp-(foilUp?ppm*1.4:0);
   // postura: inclina contra a puxada, joelhos absorvem a água, encolhe no salto, cai de lado
@@ -736,11 +739,11 @@ function drawPlayer(){const c=cx;const x=sx(G.x),zp=G.z*ppm*1.1;const y=RY;
   const rot=G.crash>0?wd*Math.min(1.4,(1.6-G.crash)*3):0;
   const S=sails();const sz=S[G.swap?G.swap.to:G.sail];const pal=COL.sail[SK.sail];
   if(SK.gear==='kite'){
-    const kw=ppm*(4+sz*.75)*(G.swap?.6:1),kx=clamp(x+wd*ppm*10,kw*.55,W-kw*.55),ky=Math.max(150,yy-ppm*26-G.z*ppm*.6)+(G.crash>0?ppm*10:0);
+    const kw=ppm*(4+sz*.75)*(G.swap?.6:1),kx=clamp(x+wd*ppm*(G.hold&&st.k==='forte'?6:10)+Math.sin(G.tick*7)*ppm*5*Math.min(1,G.pump),kw*.55,W-kw*.55),ky=Math.max(140,yy-ppm*26-G.z*ppm*.6-Math.abs(Math.cos(G.tick*7))*ppm*3*Math.min(1,G.pump))+(G.crash>0?ppm*10:0);
     const tips=drawKite(c,kx,ky,kw,pal,wd*.3+(G.crash>0?wd*1:0));
     const r=drawPerson(c,x,yy,k,SK,{view:'back',lean,crouch,tuck,rot,foilUp,wind:wd,kite:[(kx-x)/k,(ky-yy)/k],barDx:wd*9,barDy:12});
     if(r.bar)drawLines(c,r.bar,tips);
-  }else{const ww=k*(52+sz*13)*(G.swap?.6:1);const wx=x+wd*k*14,wy=yy-k*100;
+  }else{const ww=k*(52+sz*13)*(G.swap?.6:1);const wx=x+wd*k*14+Math.sin(G.tick*7)*k*10*Math.min(1,G.pump),wy=yy-k*100-Math.abs(Math.cos(G.tick*7))*k*8*Math.min(1,G.pump);
     const hd=drawWing(c,wx,wy,ww,pal);
     drawPerson(c,x,yy,k,SK,{view:'back',lean:lean*.6,crouch,tuck,rot,foilUp,wind:wd,hands:hd.map(p=>[(p[0]-x)/k,(p[1]-yy)/k])});}
   if(G.carry){const B=G.B;const pulse=Math.sin(G.tick*8)*4;c.fillStyle='#ffd23f';c.strokeStyle='#181311';c.lineWidth=3;c.beginPath();
@@ -748,6 +751,7 @@ function drawPlayer(){const c=cx;const x=sx(G.x),zp=G.z*ppm*1.1;const y=RY;
     else if(G.dir<0){const ax=x,ay=yy-k*150-pulse;c.moveTo(ax,ay-22);c.lineTo(ax+14,ay);c.lineTo(ax+6,ay);c.lineTo(ax+6,ay+20);c.lineTo(ax-6,ay+20);c.lineTo(ax-6,ay);c.lineTo(ax-14,ay);c.closePath();}
     if(!B.lateral||G.dir<0){c.stroke();c.fill();c.fillStyle='#fff';c.font='900 12px sans-serif';c.textAlign='center';c.fillText('AREIA',!B.lateral?x-k*70:x,!B.lateral?yy-k*55-20:yy-k*150-28);}
     c.save();c.translate(x-wd*k*26,yy-k*40);c.rotate(-1.3*wd);c.scale(k*.55,k*.55);drawBoard(c,'surf','#ffd23f',false);c.restore();}
+  {const hy=yy-k*125-(SK.gear==='wing'?k*40:0);c.globalAlpha=1;c.fillStyle='#fb6a03';c.beginPath();c.moveTo(x-7,hy-9);c.lineTo(x+7,hy-9);c.lineTo(x,hy);c.closePath();c.fill();if(G.t<6){c.font='900 11px sans-serif';c.textAlign='center';c.fillText('VOCÊ',x,hy-13);}}
   c.globalAlpha=1;
   if(G.swap){c.fillStyle='#fff';c.font='800 13px sans-serif';c.textAlign='center';c.fillText('trocando vela…',x,y+20);}
 }
@@ -757,13 +761,13 @@ function drawWindStreaks(){const c=cx;const n=Math.round(10+G.wind*.6);const sp=
     const yy=(y+ (G.dist*ppm)%H)%H;c.beginPath();c.moveTo(x,yy);c.lineTo(x-wd*L,yy);c.stroke();}}
 function hud(){const st=status();const S=sails();
   $('hTime').textContent=Math.floor(G.t/60)+':'+String(Math.floor(G.t%60)).padStart(2,'0');
-  const al=$('alert');if(G.started&&st.k!=='ok'&&G.crash<=0&&G.turn<=0){al.hidden=false;al.className=st.k;al.innerHTML=st.k==='forte'?'⚠ VENTO FORTE!<small>Deslize o dedo para BAIXO ↓ (vela menor)</small>':'⚠ VENTO FRACO!<small>Deslize o dedo para CIMA ↑ (vela maior)</small>';}else al.hidden=true;
+  const al=$('alert');if(G.started&&!st.ok&&G.crash<=0&&G.turn<=0){al.hidden=false;al.className=st.k;al.innerHTML=st.k==='forte'?'⚠ VENTO FORTE!<small>Segure o dedo PARADO na tela (solte a barra)</small>':'⚠ VENTO FRACO!<small>Deslize o dedo para CIMA e para BAIXO sem parar ↕</small>';}else al.hidden=true;
   const cr=$('carry');cr.hidden=!G.carry;if(G.carry){const B=G.B;cr.textContent=!B.lateral?'🏄 Prancha com você: encoste na areia ← (à esquerda)':G.dir<0?'🏄 Leve a prancha até a areia ↑ faltam '+Math.max(0,Math.round(B.leg-G.dist))+' m':'🏄 Prancha com você: vire no '+(B.stem?'quebra-mar':'fundo')+' e entregue na areia';}
   $('hScore').textContent=Math.round(G.score);
   $('wKn').textContent=Math.round(G.wind);$('wArrow').textContent=windDir()>0?'→':'←';
   const lo=4,hi=36,pct=v=>clamp((v-lo)/(hi-lo)*100,0,100);const [r0,r1]=range(G.swap?G.swap.to:G.sail);
   $('zone').style.left=pct(r0)+'%';$('zone').style.width=(pct(r1)-pct(r0))+'%';$('needle').style.left=pct(G.wind)+'%';
-  const tag=$('tag');if(st.k==='ok'){tag.textContent='✓ Vela certa';tag.style.background='#1a9e57';}else if(st.k==='forte'){tag.textContent='Vento forte: vela menor!';tag.style.background='#d6283c';}else{tag.textContent='Vento fraco: vela maior!';tag.style.background='#1f74c9';}
+  const tag=$('tag');if(st.k==='ok'){tag.textContent='✓ Vento bom';tag.style.background='#1a9e57';}else if(st.worked){tag.textContent=st.k==='forte'?'✓ Barra solta':(SK.gear==='wing'?'✓ Trabalhando a wing':'✓ Trabalhando o kite');tag.style.background='#1a9e57';}else if(st.k==='forte'){tag.textContent='Forte: segure parado!';tag.style.background='#d6283c';}else{tag.textContent='Fraco: sobe e desce ↕';tag.style.background='#1f74c9';}
   const ci=$('ctl');ci.style.width=clamp(G.ctl,0,100)+'%';ci.style.background=G.ctl>60?'#1fc46b':G.ctl>30?'#ffd23f':'#ff3b4e';
   
   const B=G.B;if(B.lateral){const left=Math.max(0,Math.round(B.leg-G.dist));$('dist').textContent=(G.dir>0?(B.stem?'Quebra-mar':'Virada'):'Areia')+' '+left+' m';}else $('dist').textContent=Math.round(G.total)+' m velejados';
