@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel · Status do WhatsApp Premiado</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--bg:#0b0f4f;--card:#151b74;--card2:#1c2390;--line:rgba(255,255,255,.14);--ink:#fff;--muted:#b9bde8;--signal:#ffc933;--ok:#2fd36d;--bad:#ff6b70}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;min-height:100vh}
+main{max-width:1000px;margin:0 auto;display:grid;gap:16px}
+.top{display:flex;gap:12px;align-items:center}.top img{width:58px;height:58px}
+h1{font-size:22px;margin:0;font-weight:900;line-height:1.15}h1 span{color:var(--ok)}
+h2{font-size:18px;margin:0;font-weight:900}h3{margin:0;font-size:16px}
+.sub{color:var(--muted);margin:0}
+.box{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.btn{font:800 15px Inter,system-ui,sans-serif;border:0;border-radius:12px;padding:.7em 1.1em;cursor:pointer;background:var(--signal);color:var(--bg);text-decoration:none;display:inline-block;text-align:center}
+button.ok{background:var(--ok);color:#03250f}button.gh{background:transparent;border:2px solid var(--line);color:var(--ink)}
+button.bad{background:transparent;border:2px solid rgba(255,107,112,.6);color:#ff9a9d}button.bad.sure{background:var(--bad);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+label{display:grid;gap:4px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+input,textarea{font:700 15px Inter,system-ui,sans-serif;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0}
+textarea{min-height:70px;resize:vertical;font-weight:600}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.err{color:#ff9a9d;font-weight:800;margin:0}.okt{color:var(--ok);font-weight:800;margin:0}
+.clis{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cli{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:grid;gap:4px;text-align:left;color:var(--ink);font:inherit}
+.cli.on{border-color:var(--signal)}.cli .tag{justify-self:start}.cli b{font-size:16px}.cli small{color:var(--muted)}
+.tag{display:inline-block;font-size:11.5px;font-weight:900;padding:.2em .6em;border-radius:99px;background:rgba(255,255,255,.12);color:var(--muted)}
+.tag.ativa{background:rgba(47,211,109,.2);color:var(--ok)}.tag.antes{background:rgba(127,211,255,.18);color:#7fd3ff}.tag.pausada{background:rgba(255,107,112,.2);color:#ff9a9d}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{background:transparent;border:2px solid var(--line);color:var(--muted);padding:.5em .9em;font-size:14px}.tabs button.on{background:var(--signal);border-color:var(--signal);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stats div{background:var(--card2);border-radius:12px;padding:10px 12px}.stats b{display:block;font-size:28px;color:var(--signal);line-height:1.1}.stats span{color:var(--muted);font-size:13px}
+.qr{background:#fff;border-radius:14px;padding:12px;width:190px;height:190px}.qr svg{width:100%;height:100%;display:block}
+.lk{word-break:break-all;font-weight:800;color:var(--ok)}
+.prints{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pc{background:var(--card2);border-radius:14px;padding:12px;display:grid;gap:8px;border:2px solid var(--line)}
+.pc.ok{border-color:rgba(47,211,109,.6)}.pc.nao{border-color:rgba(255,107,112,.6)}
+.pc .im{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pc .im figure{margin:0;display:grid;gap:4px}.pc .im figcaption{font-size:11.5px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.pc .im img{width:100%;height:210px;object-fit:contain;background:#000;border-radius:8px;cursor:zoom-in}
+.pc .im .vazio{height:210px;border-radius:8px;background:rgba(0,0,0,.25);display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center;padding:8px}
+.pc .vv{font-size:22px;font-weight:900}.pc .row button{padding:.55em .8em;font-size:14px;flex:1}
+.pc .cor{display:flex;gap:6px}.pc .cor input{flex:1;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}td a{color:var(--ok);font-weight:800;text-decoration:none}
+.wrap{overflow-x:auto}
+.md{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:900;font-size:12px;color:var(--bg);background:#d5d8e8}
+.p1 .md{background:var(--signal)}.p3 .md{background:#e09a5b}
+.fx{display:grid;grid-template-columns:110px 1fr;gap:8px}
+.demo{background:#ffc933;color:#0b0f4f;border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:9;padding:16px;cursor:zoom-out}.zoom img{max-width:100%;max-height:100%;border-radius:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ok);color:#03250f;font-weight:900;padding:.8em 1.2em;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:10;max-width:90vw;text-align:center}
+.passo{counter-reset:p;display:grid;gap:6px;margin:0;padding:0;list-style:none}.passo li{counter-increment:p;display:grid;grid-template-columns:28px 1fr;gap:8px;color:var(--muted)}.passo li::before{content:counter(p);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--signal);color:var(--bg);font-weight:900;font-size:13px}.passo b{color:var(--ink)}
+@media (max-width:640px){body{padding:12px}.box{padding:13px}.tabs button{flex:1 1 auto}
+  #tRk thead{display:none}#tRk tr{display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}#tRk td{border:0;padding:0}
+  #tRk td:nth-child(n+4){grid-column:2/-1;color:var(--muted);font-size:13px}
+  #tEq thead{display:none}#tEq tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}#tEq td{border:0;padding:0}#tEq td:nth-child(n+3){grid-column:1/-1;color:var(--muted);font-size:13px}}
+</style></head><body><main>
+<div class="demo" id="demo" hidden>MODO DEMONSTRAÇÃO: você está vendo como dono (Áthila) e como cliente ao mesmo tempo. Nada vai para a internet. <a href="../?c=demo" style="color:#0b0f4f">Abrir o jogo da equipe de exemplo ›</a></div>
+<header class="top"><img src="../logo.png" alt=""><div><h1>Painel · <span>Status do WhatsApp Premiado</span></h1><p class="sub" id="quem">Sua audiência vale pontos</p></div></header>
+
+<section class="box" id="entrar" hidden><h2>Entrar</h2><p class="sub">Use a conta Google que o Áthila Mendes cadastrou para a sua empresa.</p>
+  <div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p>
+  <p class="sub" id="inapp" hidden>Abriu pelo WhatsApp ou Instagram? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b>.</p></section>
+<section class="box" id="carregando"><p class="sub">Carregando…</p></section>
+<section class="box" id="semAcesso" hidden><h2>Sua conta ainda não tem acesso</h2><p class="sub" id="semTxt"></p><div class="row"><button class="gh" id="sair2">Sair e entrar com outra conta</button></div></section>
+
+<div id="app" hidden style="display:grid;gap:16px">
+  <div class="row"><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
+
+  <section class="box" id="mestre" hidden><div class="row" style="justify-content:space-between"><h2>Seus clientes</h2><button id="novoBtn">＋ Novo cliente</button></div>
+    <form class="box" id="novo" hidden style="background:var(--card2)"><h3>Novo cliente</h3>
+      <ol class="passo"><li><span>Preencha o nome do cliente, as datas e o <b>e-mail Google</b> de quem vai administrar do lado dele.</span></li>
+        <li><span>Toque em <b>Criar</b>. O cliente entra neste mesmo painel com aquele e-mail e já vê só a campanha dele.</span></li>
+        <li><span>Mande para o cliente o link do painel. Ele baixa o cartaz com o QR Code e manda a mensagem pronta para o time.</span></li></ol>
+      <div class="g2"><label>Nome do cliente<input id="nNome" required maxlength="40" placeholder="Ex.: Revestir Home Center"></label>
+        <label>E-mail Google do responsável<input id="nEmail" type="email" maxlength="80" placeholder="gerente@empresa.com.br"></label>
+        <label>Início<input id="nIni" type="date" required></label><label>Fim<input id="nFim" type="date" required></label></div>
+      <p class="sub" style="font-size:13px">Prêmios, faixas e o que postar ficam com valores de exemplo. O cliente (ou você) ajusta depois na aba Configurar.</p>
+      <p class="err" id="nErr"></p><div class="row"><button type="submit">Criar cliente</button><button type="button" class="gh" id="nCanc">Cancelar</button></div></form>
+    <div class="clis" id="clis"></div></section>
+
+  <section class="box" id="campanha" hidden>
+    <div class="row" style="justify-content:space-between"><div><h2 id="cNome"></h2><p class="sub" id="cInfo"></p></div></div>
+    <div class="tabs" id="tabs"><button data-t="resumo" class="on">Resumo</button><button data-t="conferir">Conferir prints <span id="nPend"></span></button><button data-t="ranking">Ranking e apuração</button><button data-t="equipe">Equipe</button><button data-t="config">Configurar</button><button data-t="acesso" id="tabAcesso" hidden>Acesso (só você)</button></div>
+
+    <div id="t-resumo" style="display:grid;gap:14px">
+      <div class="stats" id="stats"></div>
+      <div class="row" style="align-items:flex-start;gap:16px"><div class="qr" id="qr"></div>
+        <div style="display:grid;gap:10px;flex:1;min-width:230px"><div><p class="sub">Link da equipe</p><p class="lk" id="lk"></p></div>
+          <div class="row"><button id="bCopia">Copiar link</button><button class="gh" id="bCartaz">⬇ Baixar cartaz com QR Code</button></div>
+          <div class="row"><button class="ok" id="bZap">Mandar convite no WhatsApp</button><button class="gh" id="bMsg">Copiar mensagem</button></div></div></div>
+      <div class="box" style="background:var(--card2)"><h3>Como usar no dia a dia</h3><ol class="passo">
+        <li><span><b>Antes de começar:</b> mande o convite no grupo do time ou cole o cartaz no balcão.</span></li>
+        <li><span><b>Todo dia:</b> abra a aba <b>Conferir prints</b>, olhe o número no print e toque em Aprovar ou Recusar. Se o número estiver diferente, corrija.</span></li>
+        <li><span><b>No fim:</b> a apuração sai sozinha no dia seguinte ao fechamento. Confira o Top 3 e quem bateu cada faixa na aba <b>Ranking e apuração</b>, e anuncie.</span></li></ol></div>
+    </div>
+
+    <div id="t-conferir" hidden style="display:grid;gap:12px">
+      <div class="row"><div class="tabs" id="fConf"><button data-f="pend" class="on">A conferir</button><button data-f="todos">Todos</button></div>
+        <button class="gh" id="bAprTodos">Aprovar todos os mostrados</button></div>
+      <div class="prints" id="prints"></div><p class="sub" id="pVazio"></p></div>
+
+    <div id="t-ranking" hidden style="display:grid;gap:12px">
+      <div id="apur" class="box" style="background:var(--card2)"></div>
+      <div class="row" style="justify-content:space-between"><h3>Ranking completo</h3><button class="gh" id="bCsv">⬇ Baixar planilha</button></div>
+      <div class="wrap"><table id="tRk"><thead><tr><th>#</th><th>Nome</th><th>Pontos</th><th>Setor</th><th>Dias fechados</th><th>Faixa</th></tr></thead><tbody></tbody></table></div></div>
+
+    <div id="t-equipe" hidden style="display:grid;gap:12px">
+      <p class="sub">Quem entrou pelo link. O WhatsApp só aparece para quem autorizou.</p>
+      <div class="wrap"><table id="tEq"><thead><tr><th>Nome</th><th></th><th>Setor</th><th>WhatsApp</th><th>Entrou em</th></tr></thead><tbody></tbody></table></div></div>
+
+    <form id="t-config" hidden style="display:grid;gap:12px">
+      <div class="g2"><label>Nome do cliente<input id="kNome" maxlength="40" required></label><label>Nome da campanha<input id="kCamp" maxlength="50"></label>
+        <label>Slogan<input id="kSlogan" maxlength="60"></label><label>Bônus por dia completo (pontos)<input id="kBonus" type="number" min="0" max="1000"></label>
+        <label>Início<input id="kIni" type="date" required></label><label>Fim<input id="kFim" type="date" required></label></div>
+      <label>O que a equipe deve postar (aparece na missão do dia)<textarea id="kOri" maxlength="300"></textarea></label>
+      <h3>Faixas de prêmio (todo mundo que chegar na pontuação ganha)</h3><div id="kFx" style="display:grid;gap:8px"></div>
+      <h3>Prêmio extra do Top 3</h3><div class="g2"><label>1º lugar<input id="kT1" maxlength="60"></label><label>2º lugar<input id="kT2" maxlength="60"></label><label>3º lugar<input id="kT3" maxlength="60"></label></div>
+      <p class="err" id="kErr"></p><div class="row"><button type="submit">Salvar</button></div></form>
+
+    <div id="t-acesso" hidden style="display:grid;gap:12px">
+      <p class="sub">Quem do lado do cliente pode entrar neste painel (precisa ser conta Google: Gmail ou e-mail da empresa no Google).</p>
+      <div id="aLista" style="display:grid;gap:8px"></div>
+      <div class="row"><input id="aEmail" type="email" placeholder="novo@empresa.com.br" style="flex:1;min-width:200px"><button id="aAdd">Liberar acesso</button></div>
+      <p class="err" id="aErr"></p>
+      <div class="box" style="background:var(--card2)"><h3>Campanha <span id="aSt"></span></h3><p class="sub">Pausada, a equipe não consegue mais postar nem entrar. Os dados ficam guardados.</p><div class="row"><button class="gh" id="aAtivo"></button></div></div></div>
+  </section>
+</div>
+</main>
+<script src="../comum.js"></script><script src="../qrcode.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);const DEMO=qs.has('demo');
+const R=()=>ST.R;
+let MASTER=false,EMAIL='',CLIS={},CID=null,C=null,TIME={},POSTS={},CONT={},ACESSO={},aba='resumo',filtro='pend';
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3000);};
+const base=()=>location.origin+location.pathname.replace(/painel\/?(index\.html)?$/,'');
+const linkTime=id=>base()+'?c='+encodeURIComponent(id);
+function mostra(id){for(const s of ['entrar','carregando','semAcesso','app'])$(s).hidden=s!==id;}
+function duasVezes(btn,fn,txt){if(btn.dataset.sure){fn();return;}btn.dataset.sure='1';const o=btn.textContent;btn.textContent=txt||'Toque de novo para confirmar';btn.classList.add('sure');
+  setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=o;btn.classList.remove('sure');}},3500);}
+
+async function inicia(){
+  try{await ST.inicia({demo:DEMO});}catch(e){$('carregando').innerHTML='<p class="err">Não consegui conectar. Confira a internet e atualize.</p>';return;}
+  if(DEMO){$('demo').hidden=false;MASTER=true;EMAIL='voce@demonstracao';$('quem').textContent='Demonstração';await abre();return;}
+  if(/Instagram|FBAN|FBAV|WhatsApp|Line\//i.test(navigator.userAgent))$('inapp').hidden=false;
+  ST.auth.getRedirectResult().catch(e=>{$('lerr').textContent=msgErro(e);});
+  ST.auth.onAuthStateChanged(async u=>{if(!u||u.isAnonymous){mostra('entrar');return;}
+    EMAIL=u.email||'';$('quem').textContent='Conectado como '+(u.displayName?u.displayName+' · ':'')+EMAIL;mostra('carregando');await abre();});
+}
+function msgErro(e){if(e.code==='auth/unauthorized-domain')return 'Falta autorizar este site no Firebase (Authentication > Configurações > Domínios autorizados).';
+  if(e.code==='auth/popup-closed-by-user')return '';return 'Não deu para entrar: '+(e.message||e.code);}
+$('login').onclick=()=>{$('lerr').textContent='';const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+  ST.auth.signInWithPopup(pr).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return ST.auth.signInWithRedirect(pr);$('lerr').textContent=msgErro(e);});};
+const sair=()=>{if(DEMO){location.href='../?c=demo';return;}ST.auth.signOut().then(()=>location.reload());};
+$('sair').onclick=sair;$('sair2').onclick=sair;$('atual').onclick=()=>abre(true);
+
+async function abre(manter){
+  // é o dono? (só o dono consegue ler a lista de acessos)
+  if(!DEMO){try{await ST.S.get(R()+'/acesso');MASTER=true;}catch(e){MASTER=false;}}
+  CLIS={};
+  if(MASTER){CLIS=await ST.S.get(R()+'/clientes')||{};}
+  else{let meus={};try{meus=await ST.S.get(R()+'/meus/'+ST.ek(EMAIL))||{};}catch(e){}
+    for(const id of Object.keys(meus)){const c=await ST.S.get(R()+'/clientes/'+id);if(c)CLIS[id]=c;}}
+  const ids=Object.keys(CLIS);
+  if(!MASTER&&!ids.length){$('semTxt').innerHTML='A conta <b>'+ST.esc(EMAIL)+'</b> não está liberada em nenhuma campanha. Peça ao Áthila Mendes para liberar este e-mail.';mostra('semAcesso');return;}
+  mostra('app');$('mestre').hidden=!MASTER&&ids.length<2;$('novoBtn').hidden=!MASTER;$('tabAcesso').hidden=!MASTER;
+  desenhaClis();
+  if(!manter||!CLIS[CID])CID=ids.sort((a,b)=>(CLIS[b].t||0)-(CLIS[a].t||0))[0]||null;
+  if(CID)await abreCli(CID);else $('campanha').hidden=true;
+}
+function tagFase(c){if(c.ativo===false)return '<span class="tag pausada">Pausada</span>';const f=ST.fase(c);
+  return {antes:'<span class="tag antes">Vai começar</span>',ativa:'<span class="tag ativa">No ar</span>',fechamento:'<span class="tag ativa">Fechando</span>',encerrada:'<span class="tag">Encerrada</span>'}[f]||'';}
+function desenhaClis(){const ids=Object.keys(CLIS).sort((a,b)=>(CLIS[b].t||0)-(CLIS[a].t||0));
+  $('clis').innerHTML=ids.map(id=>{const c=CLIS[id];return `<button class="cli ${id===CID?'on':''}" data-id="${ST.esc(id)}"><b>${ST.esc(c.nome)}</b><small>${ST.fmt(c.ini)} a ${ST.fmt(c.fim)}</small>${tagFase(c)}</button>`;}).join('')||'<p class="sub">Nenhum cliente ainda. Toque em Novo cliente.</p>';
+  $('clis').querySelectorAll('.cli').forEach(b=>b.onclick=()=>abreCli(b.dataset.id));}
+
+/* ---- novo cliente (só o dono) ---- */
+$('novoBtn').onclick=()=>{$('novo').hidden=false;const T=ST.hoje();if(!$('nIni').value){$('nIni').value=ST.addDias(T,1);$('nFim').value=ST.addDias(T,7);}$('nNome').focus();};
+$('nCanc').onclick=()=>{$('novo').hidden=true;};
+$('novo').onsubmit=async e=>{e.preventDefault();$('nErr').textContent='';
+  const nome=$('nNome').value.trim(),email=$('nEmail').value.trim().toLowerCase(),ini=$('nIni').value,fim=$('nFim').value;
+  if(fim<ini){$('nErr').textContent='O fim precisa ser depois do início.';return;}
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$('nErr').textContent='Confira o e-mail.';return;}
+  let id=ST.slug(nome),k=2;while(CLIS[id]||await ST.S.get(R()+'/clientes/'+id))id=ST.slug(nome).slice(0,26)+'-'+(k++);
+  const c={nome,camp:'Status do WhatsApp Premiado',slogan:'Sua audiência vale pontos',ini,fim,bonus:50,ativo:true,t:Date.now(),
+    ori:'Poste a oferta do dia da '+nome+' (foto do produto + preço) no seu status.',
+    faixas:[{p:400,pr:'Prêmio Bronze (defina)'},{p:800,pr:'Prêmio Prata (defina)'},{p:1200,pr:'Prêmio Ouro (defina)'}],top:['Prêmio do 1º lugar (defina)','','']};
+  try{await ST.S.set(R()+'/clientes/'+id,c);if(email)await libera(id,email);
+    $('novo').reset();$('novo').hidden=true;toast('Cliente criado!');CID=id;await abre(true);trocaAba('resumo');}
+  catch(err){$('nErr').textContent='Não consegui criar: '+(err.code||err.message);}};
+async function libera(id,email){const k=ST.ek(email);await ST.S.set(R()+'/acesso/'+id+'/'+k,true);await ST.S.set(R()+'/meus/'+k+'/'+id,true);}
+
+/* ---- abrir uma campanha ---- */
+async function abreCli(id){CID=id;C=Object.assign({id},CLIS[id]);desenhaClis();$('campanha').hidden=false;
+  const [t,p]=await Promise.all([ST.S.get(R()+'/time/'+id),ST.S.get(R()+'/posts/'+id)]);TIME=t||{};POSTS=p||{};
+  try{CONT=await ST.S.get(R()+'/contatos/'+id)||{};}catch(e){CONT={};}
+  ACESSO={};if(MASTER){try{ACESSO=await ST.S.get(R()+'/acesso/'+id)||{};}catch(e){}}
+  $('cNome').innerHTML=ST.esc(C.nome)+' '+tagFase(C);
+  $('cInfo').textContent=(C.camp||'Status do WhatsApp Premiado')+' · '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim)+' · bônus de '+(C.bonus||0)+' pontos por dia completo';
+  const pend=listaDias().filter(x=>x.d.st==null&&typeof x.d.v==='number').length;$('nPend').textContent=pend?'('+pend+')':'';
+  trocaAba(aba);}
+function listaDias(){const L=[];for(const uid in POSTS)for(const dia in POSTS[uid]){const d=POSTS[uid][dia];if(d&&d.p)L.push({uid,dia,d,n:(TIME[uid]||{}).n||'(saiu da campanha)'});}
+  return L.sort((a,b)=>b.dia.localeCompare(a.dia)||String(a.n).localeCompare(b.n));}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>trocaAba(b.dataset.t));
+function trocaAba(t){if(t==='acesso'&&!MASTER)t='resumo';aba=t;$('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  for(const x of ['resumo','conferir','ranking','equipe','config','acesso'])$('t-'+x).hidden=x!==t;
+  ({resumo:resumo,conferir:conferir,ranking:ranking,equipe:equipe,config:config,acesso:acesso})[t]();}
+
+/* ---- resumo ---- */
+function resumo(){const T=ST.hoje();const L=listaDias();
+  const hoje=L.filter(x=>x.dia===T).length,pend=L.filter(x=>x.d.st==null&&typeof x.d.v==='number').length,vis=L.reduce((s,x)=>s+(x.d.st!=='nao'&&typeof ST.vis(x.d)==='number'?ST.vis(x.d):0),0);
+  $('stats').innerHTML=`<div><b>${Object.keys(TIME).length}</b><span>pessoas na campanha</span></div><div><b>${hoje}</b><span>postaram hoje</span></div><div><b>${pend}</b><span>prints a conferir</span></div><div><b>${ST.num(vis)}</b><span>visualizações somadas</span></div>`;
+  const url=linkTime(CID);$('lk').textContent=url;
+  const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}
+const msgConvite=()=>`📣 *${C.camp||'Status do WhatsApp Premiado'}* · ${C.nome}\n_${C.slogan||'Sua audiência vale pontos'}_\n\nDe ${ST.fmt(C.ini)} a ${ST.fmt(C.fim)}: poste o status todo dia, no dia seguinte informe quantas pessoas viram (com o print) e acumule pontos. Tem prêmio por faixa e para o Top 3!\n\nEntre aqui (sem senha): ${linkTime(CID)}`;
+$('bCopia').onclick=()=>copia(linkTime(CID),'Link copiado!');
+$('bMsg').onclick=()=>copia(msgConvite(),'Mensagem copiada!');
+$('bZap').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(msgConvite()),'_blank');
+function copia(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(ok)).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(ok);}catch(e){}a.remove();});}
+$('bCartaz').onclick=async()=>{const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
+  const [lg,mc]=await Promise.all([img('../logo.png'),img('../marca-branca.png')]);
+  x.fillStyle='#0b0f4f';x.fillRect(0,0,W,H);
+  if(lg)x.drawImage(lg,W/2-130,50,260,260);
+  x.textAlign='center';x.fillStyle='#fff';x.font='900 64px Inter,system-ui,sans-serif';x.fillText(C.camp||'Status do WhatsApp Premiado',W/2,375,W-80);
+  x.fillStyle='#2fd36d';x.font='900 44px Inter,system-ui,sans-serif';x.fillText(C.slogan||'Sua audiência vale pontos',W/2,438,W-80);
+  x.fillStyle='#b9bde8';x.font='700 34px Inter,system-ui,sans-serif';x.fillText('Campanha da '+C.nome+' · '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim),W/2,492,W-80);
+  const q=qrcode(0,'M');q.addData(linkTime(CID));q.make();const n=q.getModuleCount(),S=500,cs=S/n,ox=(W-S)/2,oy=565;
+  x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(ox-44,oy-44,S+88,S+88,32):x.rect(ox-44,oy-44,S+88,S+88);x.fill();
+  x.fillStyle='#0b0f4f';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(ox+c*cs,oy+r*cs,Math.ceil(cs),Math.ceil(cs));
+  x.fillStyle='#ffc933';x.font='900 42px Inter,system-ui,sans-serif';x.fillText('Aponte a câmera e entre na campanha',W/2,1150,W-80);
+  if(mc){const w=380,h=w*mc.height/mc.width;x.drawImage(mc,W/2-w/2,1210,w,h);}
+  x.fillStyle='#b9bde8';x.font='700 26px Inter,system-ui,sans-serif';x.fillText('@athilamendes',W/2,1300);
+  const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='cartaz-status-premiado-'+CID+'.png';a.click();};
+
+/* ---- conferir prints ---- */
+$('fConf').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;$('fConf').querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));conferir();});
+function mostrados(){return listaDias().filter(x=>filtro==='todos'?true:(x.d.st==null&&typeof x.d.v==='number'));}
+function conferir(){const L=mostrados().slice(0,60);
+  $('pVazio').textContent=L.length?(mostrados().length>60?'Mostrando os 60 mais recentes.':''):(filtro==='pend'?'Nada para conferir agora. 👍':'Ninguém postou ainda.');
+  $('bAprTodos').hidden=filtro!=='pend'||!L.length;
+  $('prints').innerHTML=L.map((x,i)=>{const d=x.d,v=ST.vis(d);const cls=d.st==='ok'?'ok':d.st==='nao'?'nao':'';
+    return `<div class="pc ${cls}" data-i="${i}"><div class="row" style="justify-content:space-between"><b>${ST.esc(x.n)}</b><span class="sub">${ST.fmtLongo(x.dia)}</span></div>
+      <div class="im"><figure><figcaption>Status postado ${ST.hora(d.p)}</figcaption><div class="vazio" id="ia${i}">carregando…</div></figure>
+        <figure><figcaption>Visualizações</figcaption><div class="vazio" id="ib${i}">${typeof d.v==='number'?'carregando…':'Ainda não informou'}</div></figure></div>
+      <div class="row" style="justify-content:space-between"><span class="vv">${typeof v==='number'?ST.num(v)+' 👁':'–'}${typeof d.va==='number'?' <span class="sub" style="font-size:12px">(corrigido; informou '+ST.num(d.v)+')</span>':''}</span>
+        <span class="sub">${d.st==='ok'?'✔ Aprovado':d.st==='nao'?'✖ Recusado':typeof d.v==='number'?'A conferir':''}</span></div>
+      ${typeof d.v==='number'?`<div class="row"><button class="ok" data-a="ok">Aprovar</button><button class="bad" data-a="nao">Recusar</button></div>
+      <div class="cor"><input type="number" min="0" placeholder="Número certo" data-c><button class="gh" data-a="cor">Corrigir</button></div>`:''}</div>`;}).join('');
+  $('prints').querySelectorAll('.pc').forEach(el=>{const x=L[+el.dataset.i];
+    el.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>avalia(x,b.dataset.a,el));});
+  // carrega os prints aos poucos
+  (async()=>{for(let i=0;i<L.length;i++){const x=L[i];let pr=null;try{pr=await ST.S.get(R()+'/prints/'+CID+'/'+x.uid+'/'+x.dia);}catch(e){}
+    for(const k of ['a','b']){const box=$('i'+k+i);if(!box)return;if(pr&&pr[k]){const im=new Image();im.src=pr[k];im.alt='';im.onclick=()=>zoom(pr[k]);box.replaceWith(im);}
+      else if(k==='a'||typeof x.d.v==='number')box.textContent='Sem print';}}})();}
+function zoom(src){const z=document.createElement('div');z.className='zoom';z.innerHTML='<img alt="">';z.firstChild.src=src;z.onclick=()=>z.remove();document.body.appendChild(z);}
+async function avalia(x,a,el){const pth=R()+'/posts/'+CID+'/'+x.uid+'/'+x.dia;
+  try{if(a==='cor'){const n=parseInt(el.querySelector('[data-c]').value,10);if(!(n>=0)){toast('Digite o número certo.');return;}
+      await ST.S.update(pth,{va:n,st:'ok'});x.d.va=n;x.d.st='ok';toast('Corrigido para '+n+' e aprovado.');}
+    else{await ST.S.update(pth,{st:a});x.d.st=a;toast(a==='ok'?'Aprovado ✔':'Recusado');}
+    POSTS[x.uid][x.dia]=x.d;el.classList.remove('ok','nao');el.classList.add(x.d.st);
+    if(filtro==='pend')setTimeout(()=>{el.remove();if(!$('prints').children.length)conferir();},350);
+    const pend=listaDias().filter(z=>z.d.st==null&&typeof z.d.v==='number').length;$('nPend').textContent=pend?'('+pend+')':'';}
+  catch(e){toast('Não consegui salvar: '+(e.code||e.message));}}
+$('bAprTodos').onclick=function(){duasVezes(this,async()=>{const L=mostrados().slice(0,60);const up={};
+  for(const x of L){up[x.uid+'/'+x.dia+'/st']='ok';}
+  try{await ST.S.update(R()+'/posts/'+CID,up);toast(L.length+' aprovados');await abreCli(CID);}catch(e){toast('Não consegui: '+(e.code||e.message));}},'Toque de novo: aprovar '+mostrados().slice(0,60).length+' prints');};
+
+/* ---- ranking e apuração ---- */
+function nomeFaixa(f){const F=ST.faixas(C);const i=F.indexOf(f);return i<0?'':(ST.NOMES_FAIXA[i]||'Faixa '+(i+1));}
+function ranking(){const L=ST.placar(C,TIME,POSTS),F=ST.faixas(C),f=ST.fase(C);
+  const pend=listaDias().filter(x=>x.d.st==null&&typeof x.d.v==='number').length;
+  const top=L.filter(x=>x.pts>0).slice(0,3);
+  let h=`<h3>${f==='encerrada'?'🏆 Apuração final':'Apuração parcial (até agora)'}</h3>`;
+  h+=f==='encerrada'?`<p class="sub">A campanha fechou. Este é o resultado oficial, contando só o que não foi recusado.</p>`:`<p class="sub">O resultado oficial sai sozinho em ${ST.fmtLongo(ST.addDias(C.fim,2))}, depois do último dia de informar visualizações.</p>`;
+  if(pend)h+=`<p class="err">Ainda há ${pend} print(s) a conferir. Confira antes de anunciar, principalmente do Top 3.</p>`;
+  h+=`<div><b>Top 3</b>${top.length?top.map((x,i)=>`<div class="p${x.pos}" style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="md">${x.pos}º</span><span><b>${ST.esc(x.n)}</b> · ${ST.num(x.pts)} pts${(C.top||[])[i]?' → '+ST.esc(C.top[i]):''}${x.pend?' <span class="sub">('+x.pend+' a conferir)</span>':''}</span></div>`).join(''):'<p class="sub">Ninguém pontuou ainda.</p>'}</div>`;
+  F.slice().reverse().forEach(fx=>{const q=L.filter(x=>ST.faixaDe(C,x.pts).atual===fx);h+=`<div><b>Faixa ${nomeFaixa(fx)} (${ST.num(fx.p)}+ pts): ${ST.esc(fx.pr)}</b><p class="sub">${q.length?q.map(x=>ST.esc(x.n)+' ('+ST.num(x.pts)+')').join(', '):'Ninguém ainda.'}</p></div>`;});
+  $('apur').innerHTML=h;
+  $('tRk').querySelector('tbody').innerHTML=L.map(x=>{const fx=ST.faixaDe(C,x.pts).atual;return `<tr class="p${x.pos}"><td><span class="md">${x.pos}º</span></td><td><b>${ST.esc(x.n)}</b></td><td><b>${ST.num(x.pts)}</b></td><td>${ST.esc(x.l)}</td><td>${x.fechados} dia(s)${x.pend?' · '+x.pend+' a conferir':''}</td><td>${fx?nomeFaixa(fx):'–'}</td></tr>`;}).join('')||'<tr><td colspan="6" class="sub">Ninguém entrou ainda.</td></tr>';}
+$('bCsv').onclick=()=>{const L=ST.placar(C,TIME,POSTS);const dias=ST.dias(C.ini,C.fim);
+  const cel=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const lin=[['Posição','Nome','Setor','Pontos','Faixa',...dias.map(d=>'Visualizações '+ST.fmt(d))].map(cel).join(';')];
+  for(const x of L){const p=POSTS[x.uid]||{};const fx=ST.faixaDe(C,x.pts).atual;
+    lin.push([x.pos,x.n,x.l,x.pts,fx?nomeFaixa(fx):'',...dias.map(d=>{const z=p[d];if(!z||!z.p)return '';if(z.st==='nao')return 'recusado';const v=ST.vis(z);return typeof v==='number'?v:'postou';})].map(cel).join(';'));}
+  const b=new Blob(['﻿'+lin.join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ranking-'+CID+'.csv';a.click();};
+
+/* ---- equipe ---- */
+function equipe(){const L=ST.placar(C,TIME,POSTS);
+  $('tEq').querySelector('tbody').innerHTML=Object.keys(TIME).sort((a,b)=>String(TIME[a].n).localeCompare(TIME[b].n)).map(uid=>{const p=TIME[uid],c=CONT[uid],x=L.find(z=>z.uid===uid)||{};
+    return `<tr><td><b>${ST.esc(p.n)}</b> <span class="sub">${ST.num(x.pts||0)} pts</span></td><td style="text-align:right"><button class="bad" data-rm="${ST.esc(uid)}" style="padding:.4em .7em;font-size:13px">Tirar</button></td><td>${ST.esc(p.l)}</td>
+      <td>${c&&c.w?`<a href="https://wa.me/${ST.esc(c.w)}" target="_blank" rel="noopener">${ST.esc(c.w.replace(/^55(\d\d)(\d+)(\d{4})$/,'($1) $2-$3'))}</a>`:'<span class="sub">não informou</span>'}</td><td>${p.t?new Date(p.t).toLocaleDateString('pt-BR'):''}</td></tr>`;}).join('')||'<tr><td colspan="5" class="sub">Ninguém entrou ainda. Mande o convite na aba Resumo.</td></tr>';
+  $('tEq').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>duasVezes(b,async()=>{try{await ST.S.remove(R()+'/time/'+CID+'/'+b.dataset.rm);toast('Removido do ranking');await abreCli(CID);}catch(e){toast('Não consegui: '+(e.code||e.message));}},'Confirmar'));}
+
+/* ---- configurar ---- */
+function config(){$('kNome').value=C.nome||'';$('kCamp').value=C.camp||'';$('kSlogan').value=C.slogan||'';$('kBonus').value=C.bonus||0;$('kIni').value=C.ini;$('kFim').value=C.fim;$('kOri').value=C.ori||'';
+  const F=(C.faixas||[]).slice();while(F.length<5)F.push({p:'',pr:''});
+  $('kFx').innerHTML=F.slice(0,5).map((f,i)=>`<div class="fx"><input type="number" min="0" placeholder="${ST.NOMES_FAIXA[i]}: pontos" value="${f.p||''}" data-fp><input maxlength="60" placeholder="Prêmio da faixa ${ST.NOMES_FAIXA[i]}" value="${ST.esc(f.pr||'')}" data-fr></div>`).join('');
+  const T=C.top||[];$('kT1').value=T[0]||'';$('kT2').value=T[1]||'';$('kT3').value=T[2]||'';$('kErr').textContent='';}
+$('t-config').onsubmit=async e=>{e.preventDefault();$('kErr').textContent='';
+  if($('kFim').value<$('kIni').value){$('kErr').textContent='O fim precisa ser depois do início.';return;}
+  const fp=[...$('kFx').querySelectorAll('[data-fp]')],fr=[...$('kFx').querySelectorAll('[data-fr]')];
+  const faixas=fp.map((x,i)=>({p:parseInt(x.value,10)||0,pr:fr[i].value.trim()})).filter(f=>f.p>0&&f.pr).sort((a,b)=>a.p-b.p);
+  const up={nome:$('kNome').value.trim(),camp:$('kCamp').value.trim()||'Status do WhatsApp Premiado',slogan:$('kSlogan').value.trim()||'Sua audiência vale pontos',
+    bonus:Math.max(0,parseInt($('kBonus').value,10)||0),ini:$('kIni').value,fim:$('kFim').value,ori:$('kOri').value.trim(),faixas,top:[$('kT1').value.trim(),$('kT2').value.trim(),$('kT3').value.trim()]};
+  try{await ST.S.update(R()+'/clientes/'+CID,up);Object.assign(CLIS[CID],up);toast('Salvo!');await abreCli(CID);}catch(err){$('kErr').textContent='Não consegui salvar: '+(err.code||err.message);}};
+
+/* ---- acesso (só o dono) ---- */
+function acesso(){const ks=Object.keys(ACESSO||{});
+  $('aLista').innerHTML=ks.map(k=>`<div class="row" style="justify-content:space-between;background:var(--card2);padding:8px 12px;border-radius:12px"><b>${ST.esc(k.replace(/,/g,'.'))}</b><button class="bad" data-k="${ST.esc(k)}" style="padding:.4em .7em;font-size:13px">Tirar acesso</button></div>`).join('')||'<p class="sub">Ninguém liberado ainda.</p>';
+  $('aLista').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>duasVezes(b,async()=>{const k=b.dataset.k;try{await ST.S.remove(R()+'/acesso/'+CID+'/'+k);await ST.S.remove(R()+'/meus/'+k+'/'+CID);delete ACESSO[k];toast('Acesso retirado');acesso();}catch(e){toast('Não consegui: '+(e.code||e.message));}},'Confirmar'));
+  const on=C.ativo!==false;$('aSt').innerHTML=on?'<span class="tag ativa">ativa</span>':'<span class="tag pausada">pausada</span>';$('aAtivo').textContent=on?'Pausar campanha':'Reativar campanha';}
+$('aAdd').onclick=async()=>{const e=$('aEmail').value.trim().toLowerCase();$('aErr').textContent='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('aErr').textContent='Confira o e-mail.';return;}
+  try{await libera(CID,e);ACESSO[ST.ek(e)]=true;$('aEmail').value='';toast('Acesso liberado para '+e);acesso();}catch(err){$('aErr').textContent='Não consegui: '+(err.code||err.message);}};
+$('aAtivo').onclick=async()=>{const v=C.ativo===false;try{await ST.S.update(R()+'/clientes/'+CID,{ativo:v});CLIS[CID].ativo=v;C.ativo=v;toast(v?'Campanha reativada':'Campanha pausada');desenhaClis();acesso();}catch(e){toast('Não consegui: '+(e.code||e.message));}};
+
+inicia();
+</script>
+</body></html>

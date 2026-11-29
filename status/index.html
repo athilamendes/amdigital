@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Status do WhatsApp Premiado</title>
+<meta name="description" content="Sua audiência vale pontos. Poste o status, informe as visualizações e suba no ranking.">
+<meta property="og:title" content="Status do WhatsApp Premiado"><meta property="og:description" content="Sua audiência vale pontos.">
+<meta property="og:image" content="https://athilamendes.github.io/amdigital/status/logo.png">
+<meta name="theme-color" content="#0b0f4f">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-icon.png">
+<style>
+:root{--bg:#0b0f4f;--card:#151b74;--card2:#1c2390;--line:rgba(255,255,255,.14);--ink:#fff;--muted:#b9bde8;--signal:#ffc933;--ok:#2fd36d;--ok2:#139a4c;--bad:#ff6b70}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px 16px 40px;min-height:100vh}
+main{max-width:560px;margin:0 auto;display:grid;gap:16px}
+.top{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center}
+.top img{width:84px;height:84px}
+.top h1{font-size:22px;line-height:1.1;margin:0;font-weight:900}
+.top .sl{color:var(--ok);font-weight:900;margin:4px 0 0;font-size:15px}
+.top .cli{color:var(--muted);margin:2px 0 0;font-size:14px}
+.box{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+h2{font-size:18px;margin:0;font-weight:900}
+.sub{color:var(--muted);margin:0;font-size:14.5px}
+label{display:grid;gap:5px;font-weight:800;font-size:14px}
+input[type=text],input[type=tel],input[type=number]{font:700 17px Inter,system-ui,sans-serif;padding:.7em .85em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input:focus{outline:none;border-color:var(--signal)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:13.5px;color:var(--muted)}.ck input{width:22px;height:22px;flex:none;margin-top:1px}
+button,.btn{font:900 16px Inter,system-ui,sans-serif;border:0;border-radius:14px;padding:.85em 1.1em;cursor:pointer;background:var(--signal);color:var(--bg);text-decoration:none;display:block;text-align:center;width:100%}
+button.ok{background:var(--ok);color:#03250f}
+button.gh{background:transparent;border:2px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.err{color:#ff9a9d;font-weight:800;margin:0;font-size:14px}
+.big{font-size:44px;font-weight:900;color:var(--signal);line-height:1}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score>div{background:var(--card2);border-radius:14px;padding:12px}
+.score small{display:block;color:var(--muted);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.pos{font-size:44px;font-weight:900;line-height:1}.pos span{font-size:16px;color:var(--muted);font-weight:700}
+.bar{height:12px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--signal));border-radius:99px;width:0;transition:width .6s}
+.mis{border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--card2);border:2px solid var(--line)}
+.mis.feito{border-color:rgba(47,211,109,.6);background:rgba(47,211,109,.10)}
+.mis.vez{border-color:var(--signal)}
+.mis h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}.mis h3 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--signal);color:var(--bg);font-size:14px;flex:none}
+.mis.feito h3 b{background:var(--ok);color:#03250f}
+.foto{display:flex;align-items:center;gap:10px;border:2px dashed var(--line);border-radius:14px;padding:10px;cursor:pointer;font-weight:800;color:var(--muted);font-size:14.5px}
+.foto input{display:none}.foto img{width:54px;height:96px;object-fit:cover;border-radius:8px;background:#000}
+.foto.tem{border-style:solid;border-color:var(--ok);color:var(--ink)}
+.rk{display:grid;gap:6px}.rk div{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04)}
+.rk div.eu{background:rgba(255,201,51,.16);outline:2px solid var(--signal)}
+.rk .md{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:900;font-size:13px;background:#d5d8e8;color:var(--bg)}
+.rk .p1 .md{background:var(--signal)}.rk .p3 .md{background:#e09a5b}
+.rk em{display:block;font-style:normal;color:var(--muted);font-size:12.5px}
+.rk strong{font-size:17px}
+.pr{display:grid;gap:8px}.pr div{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.05)}
+.pr div.ja{background:rgba(47,211,109,.14)}.pr b{font-size:13px;background:var(--signal);color:var(--bg);padding:.25em .6em;border-radius:8px;white-space:nowrap}
+.pr .ja b{background:var(--ok);color:#03250f}
+.dias{display:grid;gap:6px}.dias div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:14px}
+.chip{font-weight:800;font-size:12.5px;white-space:nowrap}
+.demo{background:#ffc933;color:#0b0f4f;border-radius:14px;padding:10px 12px;font-weight:800;font-size:14px;display:grid;gap:8px}
+.demo .row{display:flex;gap:8px}.demo button{padding:.55em .7em;font-size:14px;background:#0b0f4f;color:#fff}
+.how ol{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--muted);font-size:14.5px}.how b{color:var(--ink)}
+footer{display:grid;justify-items:center;gap:6px;margin-top:8px}footer img{width:52%;max-width:240px;opacity:.95}footer span{color:var(--muted);font-size:13px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ok);color:#03250f;font-weight:900;padding:.8em 1.2em;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:9;max-width:90vw;text-align:center}
+.fim{text-align:center}.fim .big{font-size:52px}
+</style></head><body><main>
+<div class="demo" id="demo" hidden>MODO DEMONSTRAÇÃO: tudo fica só neste celular.
+  <div class="row"><button id="dMais">Simular próximo dia ▶</button><button id="dZera">Recomeçar</button></div></div>
+<header class="top"><img src="logo.png" alt="">
+  <div><h1 id="tCamp">Status do WhatsApp Premiado</h1><p class="sl" id="tSlogan">Sua audiência vale pontos</p><p class="cli" id="tCli"></p></div></header>
+
+<section class="box" id="carregando"><p class="sub">Carregando…</p></section>
+<section class="box" id="semLink" hidden><h2>Abra pelo link da sua empresa</h2><p class="sub">Este jogo é feito para cada empresa. Peça ao seu gerente o link ou o QR Code da campanha.</p>
+  <a class="btn" href="?c=demo">Ver uma demonstração</a></section>
+<section class="box" id="erro" hidden><h2>Algo deu errado</h2><p class="err" id="erroTxt"></p><button class="gh" onclick="location.reload()">Tentar de novo</button></section>
+
+<section class="box" id="entrar" hidden><h2>Entre na campanha</h2>
+  <p class="sub" id="eInfo"></p>
+  <label>Seu nome<input type="text" id="eNome" maxlength="30" autocomplete="name" placeholder="Como quer aparecer no ranking"></label>
+  <label>Setor ou loja <span class="sub" style="font-weight:600">(opcional)</span><input type="text" id="eSetor" maxlength="40" placeholder="Ex.: Vendas, Caixa, Loja Centro"></label>
+  <label>WhatsApp com DDD <span class="sub" style="font-weight:600">(opcional)</span><input type="tel" id="eZap" maxlength="16" inputmode="tel" placeholder="(81) 99999-9999"></label>
+  <div class="ck" id="eLgpdBox" hidden><input type="checkbox" id="eLgpd"><span id="eLgpdTxt"></span></div>
+  <p class="err" id="eErr"></p>
+  <button id="eBtn">Entrar e começar</button>
+  <p class="sub" style="font-size:12.5px">Não precisa de senha: este celular lembra de você. Seu WhatsApp nunca aparece no ranking.</p></section>
+
+<div id="app" hidden style="display:grid;gap:16px">
+  <section class="box" id="placar">
+    <div class="score"><div><small>Seus pontos</small><div class="big" id="pPts">0</div></div>
+      <div><small>Sua posição</small><div class="pos" id="pPos">–</div></div></div>
+    <div id="pFaixa" style="display:grid;gap:6px"><div class="bar"><i id="pBar"></i></div><p class="sub" id="pFaixaTxt"></p></div>
+  </section>
+
+  <section class="box" id="fimBox" hidden></section>
+
+  <section class="box" id="missoes"><h2 id="mTit">Missões de hoje</h2><p class="sub" id="mData"></p><div id="mLista" style="display:grid;gap:12px"></div></section>
+
+  <section class="box"><button class="gh" id="bLemb">📅 Colocar lembrete diário na agenda</button>
+    <p class="sub" style="font-size:13px">Cria um alarme às 9h todos os dias da campanha para você não esquecer da missão.</p></section>
+
+  <section class="box"><h2>Ranking</h2><div class="rk" id="rk"></div></section>
+  <section class="box"><h2>Prêmios</h2><div class="pr" id="pr"></div><p class="sub" style="font-size:13px" id="prObs"></p></section>
+  <section class="box"><h2>Meus dias</h2><div class="dias" id="dias"></div></section>
+  <section class="box how"><h2>Como funciona</h2><ol>
+    <li><b>Todo dia:</b> poste o status no seu WhatsApp e mande aqui o print do status postado.</li>
+    <li><b>No dia seguinte, de manhã:</b> abra o status de ontem, toque no olhinho 👁 e tire print de quantas pessoas viram. Informe o número aqui com o print.</li>
+    <li><b>Pontos:</b> cada visualização vale 1 ponto, e cada dia completo (postou + informou) ganha <span id="hBonus">bônus</span>.</li>
+    <li><b>Atenção:</b> o status some em 24 horas. Tire o print das visualizações antes disso.</li>
+    <li>A empresa confere os prints. Print falso ou de outro dia não vale.</li></ol></section>
+</div>
+<footer><img src="marca-branca.png" alt="Áthila Mendes"><span>@athilamendes</span></footer>
+</main>
+<script src="comum.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+let CID=qs.get('c');
+if(!CID){try{CID=localStorage.getItem('amd-status-ultimo');}catch(e){}}
+const DEMO=CID==='demo';
+let C=null,UID=null,EU=null,TIME={},POSTS={},MEUS={};
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);};
+const link=()=>location.origin+location.pathname+'?c='+encodeURIComponent(CID);
+function mostra(id){for(const s of ['carregando','semLink','erro','entrar','app'])$(s).hidden=s!==id;}
+function erro(t){$('erroTxt').textContent=t;mostra('erro');}
+
+async function inicia(){
+  if(!CID){mostra('semLink');return;}
+  try{await ST.inicia({demo:DEMO});}catch(e){erro('Não consegui conectar. Confira a internet e tente de novo.');return;}
+  $('demo').hidden=!DEMO;
+  C=await ST.S.get(ST.R+'/clientes/'+CID);
+  if(!C){erro('Não achei essa campanha. Confira o link com a sua empresa.');return;}
+  C.id=CID;
+  try{localStorage.setItem('amd-status-ultimo',CID);}catch(e){}
+  $('tCamp').textContent=C.camp||'Status do WhatsApp Premiado';$('tSlogan').textContent=C.slogan||'Sua audiência vale pontos';
+  $('tCli').textContent='Campanha da '+C.nome;document.title=(C.camp||'Status do WhatsApp Premiado')+' · '+C.nome;
+  $('hBonus').textContent=C.bonus?('+'+C.bonus+' pontos de bônus'):'bônus';
+  try{UID=await ST.entrarAnonimo();}catch(e){erro('Não consegui iniciar. Atualize a página. ('+(e.code||e.message)+')');return;}
+  await recarrega();
+}
+async function recarrega(){
+  const [t,p]=await Promise.all([ST.S.get(ST.R+'/time/'+CID),ST.S.get(ST.R+'/posts/'+CID)]);
+  TIME=t||{};POSTS=p||{};EU=TIME[UID]||null;MEUS=POSTS[UID]||{};
+  if(!EU){telaEntrar();return;}
+  mostra('app');desenha();
+}
+function telaEntrar(){
+  mostra('entrar');
+  const f=ST.fase(C);
+  $('eInfo').textContent=f==='antes'?('A campanha começa '+ST.fmtLongo(C.ini)+' e vai até '+ST.fmt(C.fim)+'. Já pode entrar.'):
+    f==='encerrada'?'Esta campanha já terminou, mas você pode ver o resultado.':('De '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim)+'. Poste o status todo dia e ganhe pontos com as visualizações.');
+  $('eLgpdTxt').textContent='Autorizo a '+C.nome+' e o Áthila Mendes a falar comigo pelo WhatsApp sobre esta campanha e novidades. Posso pedir para sair quando quiser.';
+}
+$('eZap').addEventListener('input',()=>{$('eLgpdBox').hidden=!$('eZap').value.trim();});
+$('eBtn').onclick=async()=>{
+  const n=$('eNome').value.trim().replace(/\s+/g,' '),l=$('eSetor').value.trim(),zr=$('eZap').value.replace(/\D/g,'');
+  $('eErr').textContent='';
+  if(n.length<2){$('eErr').textContent='Escreva seu nome.';return;}
+  let w='';if(zr){w=zr.length<=11?'55'+zr:zr;if(!/^55\d{10,11}$/.test(w)){$('eErr').textContent='Confira o WhatsApp: DDD + número.';return;}
+    if(!$('eLgpd').checked){$('eErr').textContent='Para guardar seu WhatsApp, marque a autorização. Ou apague o número.';return;}}
+  $('eBtn').disabled=true;
+  try{await ST.S.set(ST.R+'/time/'+CID+'/'+UID,{n,l,t:Date.now()});
+    if(w)await ST.S.set(ST.R+'/contatos/'+CID+'/'+UID,{n,w,autorizou:$('eLgpdTxt').textContent,t:Date.now()});
+    toast('Bem-vindo(a), '+n.split(' ')[0]+'!');await recarrega();}
+  catch(e){$('eErr').textContent='Não consegui salvar. Confira a internet. ('+(e.code||e.message)+')';}
+  $('eBtn').disabled=false;
+};
+
+function fotoCampo(id,txt){return `<label class="foto" id="${id}L"><input type="file" accept="image/*" id="${id}"><img hidden id="${id}I" alt=""><span id="${id}T">📷 ${txt}</span></label>`;}
+function ligaFoto(id){const inp=$(id);if(!inp)return;inp.onchange=async()=>{const f=inp.files[0];if(!f)return;$(id+'T').textContent='Preparando…';
+  try{const d=await ST.comprimir(f);inp.dataset.img=d;$(id+'I').src=d;$(id+'I').hidden=false;$(id+'T').textContent='Print escolhido ✔ (toque para trocar)';$(id+'L').classList.add('tem');}
+  catch(e){$(id+'T').textContent=e.message;}};}
+
+function desenha(){
+  const T=ST.hoje(),f=ST.fase(C),ontem=ST.addDias(T,-1);
+  const L=ST.placar(C,TIME,POSTS);const me=L.find(x=>x.uid===UID)||{pts:0,pos:L.length};
+  $('pPts').textContent=ST.num(me.pts);
+  $('pPos').innerHTML=me.pts>0?(me.pos+'º <span>de '+L.length+'</span>'):('– <span>'+L.length+' na disputa</span>');
+  const {atual,prox}=ST.faixaDe(C,me.pts);const F=ST.faixas(C);
+  if(F.length){const base=atual?atual.p:0,alvo=prox?prox.p:base||1;$('pBar').style.width=(prox?Math.min(100,Math.round((me.pts-base)/(alvo-base)*100)):100)+'%';
+    const nome=f2=>ST.NOMES_FAIXA[F.indexOf(f2)]||('Faixa '+(F.indexOf(f2)+1));
+    $('pFaixaTxt').innerHTML=prox?(`Faltam <b>${ST.num(prox.p-me.pts)} pontos</b> para a faixa <b>${nome(prox)}</b>: ${ST.esc(prox.pr)}`+(atual?`<br>Você já garantiu a faixa <b>${nome(atual)}</b>: ${ST.esc(atual.pr)}`:'')):
+      `🎉 Você chegou na faixa máxima, <b>${nome(atual)}</b>: ${ST.esc(atual.pr)}`;}
+  else $('pFaixa').hidden=true;
+
+  // missões
+  const M=[];const d1=MEUS[ontem],d0=MEUS[T];
+  $('mData').textContent=ST.fmtLongo(T).replace(/^./,c=>c.toUpperCase());
+  if(f==='antes'){$('mTit').textContent='A campanha ainda não começou';M.push(`<div class="mis"><h3><b>⏳</b>Começa ${ST.esc(ST.fmtLongo(C.ini))}</h3><p class="sub">Coloque o lembrete na agenda e volte no primeiro dia para postar.</p></div>`);}
+  else if(f==='encerrada'){$('missoes').hidden=true;}
+  else{
+    $('mTit').textContent=f==='fechamento'?'Último dia: feche sua campanha':'Missões de hoje';
+    // 1) fechar ontem
+    if(ontem>=C.ini&&ontem<=C.fim){
+      if(d1&&d1.p&&typeof d1.v!=='number'){
+        const lim=d1.p+24*3600e3;const venceu=ST.agora()>lim;
+        M.push(`<div class="mis vez"><h3><b>1</b>Informe as visualizações de ontem</h3>
+          <p class="sub">Abra seu status de ontem, toque no olhinho 👁 e tire print de quantas pessoas viram.${venceu?' <b style="color:#ff9a9d">Seu status já passou de 24 horas: se não tiver o print, ele não vale.</b>':' Seu status some às <b>'+ST.hora(lim)+'</b>.'}</p>
+          <label>Quantas pessoas viram?<input type="number" id="mV" min="0" max="5000" inputmode="numeric" placeholder="Ex.: 87"></label>
+          ${fotoCampo('mVP','Print das visualizações')}<p class="err" id="mVE"></p><button id="mVB">Confirmar visualizações</button></div>`);}
+      else if(d1&&typeof d1.v==='number')M.push(`<div class="mis feito"><h3><b>✔</b>Ontem: ${ST.num(ST.vis(d1))} visualizações</h3><p class="sub">${d1.st==='ok'?'Aprovado pela empresa.':d1.st==='nao'?'Recusado pela empresa.':'A empresa ainda vai conferir o print.'} Valeu ${ST.num(ST.pontosDia(d1,C.bonus))} pontos.</p></div>`);
+      else M.push(`<div class="mis"><h3><b>–</b>Ontem você não postou</h3><p class="sub">Sem problema: hoje é dia de recomeçar.</p></div>`);}
+    // 2) postar hoje
+    if(f==='ativa'){
+      const n=M.filter(m=>m.includes('mis vez')).length+1;
+      if(d0&&d0.p)M.push(`<div class="mis feito"><h3><b>✔</b>Status de hoje postado às ${ST.hora(d0.p)}</h3><p class="sub">Amanhã de manhã, volte aqui para informar quantas pessoas viram.</p></div>`);
+      else M.push(`<div class="mis vez"><h3><b>${n}</b>Poste seu status de hoje</h3>
+        ${C.ori?`<p class="sub"><b style="color:#fff">O que postar:</b> ${ST.esc(C.ori)}</p>`:''}
+        <p class="sub">Poste no status do seu WhatsApp, depois tire um print do status postado e mande aqui.</p>
+        ${fotoCampo('mPP','Print do status postado')}<p class="err" id="mPE"></p><button class="ok" id="mPB">Postei!</button></div>`);}
+    else if(f==='fechamento')M.push(`<div class="mis"><h3><b>🏁</b>Hoje não tem post novo</h3><p class="sub">A campanha terminou ontem. Só falta informar as visualizações do último dia. O resultado sai amanhã.</p></div>`);
+  }
+  $('mLista').innerHTML=M.join('');
+  ligaFoto('mVP');ligaFoto('mPP');
+  if($('mVB'))$('mVB').onclick=()=>fechaOntem(ontem);
+  if($('mPB'))$('mPB').onclick=()=>posta(T);
+
+  // final
+  if(f==='encerrada'){const top=L.filter(x=>x.pts>0).slice(0,3);
+    $('fimBox').hidden=false;
+    $('fimBox').innerHTML=`<div class="fim"><h2>🏆 Resultado final</h2><p class="sub">Campanha de ${ST.fmt(C.ini)} a ${ST.fmt(C.fim)}</p></div>`+
+      (top.length?`<div class="rk">${top.map(x=>linhaRk(x)).join('')}</div>`:'<p class="sub">Ninguém pontuou.</p>')+
+      (atual?`<p style="margin:0;font-weight:900;text-align:center">Você atingiu a faixa ${ST.NOMES_FAIXA[F.indexOf(atual)]||''}: ${ST.esc(atual.pr)} 🎉</p>`:'')+
+      `<p class="sub" style="font-size:13px">O resultado vale depois que a ${ST.esc(C.nome)} conferir os prints. Ela vai avisar os ganhadores.</p>`;}
+
+  // ranking
+  $('rk').innerHTML=L.length?L.slice(0,30).map(linhaRk).join('')+(me.pos>30?linhaRk(me):''):'<p class="sub">Ainda ninguém. Seja o primeiro!</p>';
+  // prêmios
+  const P=[];(C.top||[]).forEach((t,i)=>{if(t)P.push(`<div><b>${i+1}º lugar</b><span>${ST.esc(t)}</span></div>`);});
+  F.forEach((x,i)=>P.push(`<div class="${me.pts>=x.p?'ja':''}"><b>${ST.NOMES_FAIXA[i]||'Faixa '+(i+1)} · ${ST.num(x.p)} pts</b><span>${ST.esc(x.pr)}${me.pts>=x.p?' ✔':''}</span></div>`));
+  $('pr').innerHTML=P.join('')||'<p class="sub">A empresa ainda vai divulgar os prêmios.</p>';
+  $('prObs').textContent=F.length?'Faixas: todo mundo que chegar na pontuação ganha. Top 3: prêmio extra para os 3 primeiros.':'';
+  // meus dias
+  const ate=f==='antes'?null:(T>C.fim?C.fim:T);
+  $('dias').innerHTML=ate?ST.dias(C.ini,ate).reverse().map(dia=>{const d=MEUS[dia];const s=ST.situacao(d,dia,T);const [txt,cor]=ST.SIT[s];
+    const v=ST.vis(d);return `<div><span>${ST.fmtLongo(dia)}${typeof v==='number'?' · '+ST.num(v)+' 👁':''}</span><span class="chip" style="color:${cor}">${txt}${ST.pontosDia(d,C.bonus)?' · +'+ST.num(ST.pontosDia(d,C.bonus)):''}</span></div>`;}).join(''):'<p class="sub">Seus dias aparecem aqui quando a campanha começar.</p>';
+}
+function linhaRk(x){return `<div class="p${x.pos} ${x.uid===UID?'eu':''}"><span class="md">${x.pos}º</span><span>${ST.esc(x.n)}${x.uid===UID?' (você)':''}<em>${ST.esc(x.l)}</em></span><strong>${ST.num(x.pts)}</strong></div>`;}
+
+async function fechaOntem(dia){
+  const v=parseInt($('mV').value,10),img=$('mVP').dataset.img;$('mVE').textContent='';
+  if(!(v>=0&&v<=5000)){$('mVE').textContent='Digite quantas pessoas viram (só o número).';return;}
+  if(!img){$('mVE').textContent='Mande o print das visualizações.';return;}
+  $('mVB').disabled=true;
+  try{await ST.S.set(ST.R+'/prints/'+CID+'/'+UID+'/'+dia+'/b',img);
+    await ST.S.update(ST.R+'/posts/'+CID+'/'+UID+'/'+dia,{v,vt:ST.agora()});
+    toast('Visualizações confirmadas! +'+ST.num(v+(Number(C.bonus)||0))+' pontos');await recarrega();}
+  catch(e){$('mVE').textContent='Não consegui salvar. Confira a internet. ('+(e.code||e.message)+')';$('mVB').disabled=false;}
+}
+async function posta(dia){
+  const img=$('mPP').dataset.img;$('mPE').textContent='';
+  if(!img){$('mPE').textContent='Mande o print do status que você postou.';return;}
+  $('mPB').disabled=true;
+  try{await ST.S.set(ST.R+'/prints/'+CID+'/'+UID+'/'+dia+'/a',img);
+    await ST.S.update(ST.R+'/posts/'+CID+'/'+UID+'/'+dia,{p:ST.agora()});
+    toast('Status registrado! Amanhã informe as visualizações.');await recarrega();}
+  catch(e){$('mPE').textContent='Não consegui salvar. Confira a internet. ('+(e.code||e.message)+')';$('mPB').disabled=false;}
+}
+$('bLemb').onclick=()=>{ST.lembrete(C,link());toast('Abra o arquivo baixado para salvar na agenda.');};
+$('dMais').onclick=()=>{ST.avancaDia(1);toast('Agora é '+ST.fmtLongo(ST.hoje()));recarrega();};
+$('dZera').onclick=()=>{ST.zeraDemo();location.reload();};
+inicia();
+</script>
+</body></html>
