@@ -754,4 +754,109 @@ document.addEventListener('keydown',e=>{const k=e.key,sp=e.code==='Space'||k==='
 (function(){const src=(location.hash||'')+' '+(window.name||'');const m=/modo=([a-z-]+)/.exec(src);if(!m)return;const g=Object.keys(MODES).find(x=>MODES[x]===m[1]||x===m[1]);if(g)setTimeout(()=>start(g),60)})();
 show('menu');
 </script>
+<script id="amd-rank">/*amd-rank-inicio*/
+/* AM Digital · Ranking Top 3 dos jogos das marcas (guardado neste aparelho; nome, cargo e empresa, cargo e empresa opcionais).
+   Uso no fim de cada jogo: amdRank({id:'atlas-pinta',jogo:'Pinta a Parede',valor:87,texto:'87%',menor:false})
+   valor = número para comparar (maior é melhor, ou menor:true quando menos é melhor, ex. tempo). texto = como aparece no ranking. */
+(function(){if(window.AMDRank)return;
+const K='amd-rank',esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=()=>{try{const r=JSON.parse(localStorage.getItem(K)||'{}');return r&&typeof r==='object'?r:{};}catch(e){return{};}};
+const save=r=>{try{localStorage.setItem(K,JSON.stringify(r));}catch(e){}};
+const list=id=>{const L=load()['m:'+id];return Array.isArray(L)?L:[];};
+const cmp=menor=>(a,b)=>(menor?a.s-b.s:b.s-a.s)||a.t-b.t;
+const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(5,8,40,.78);display:grid;place-items:center;padding:16px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#amdrk .bx{width:min(100%,420px);background:#0b0f4f;color:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 14px 50px rgba(0,0,0,.55);display:grid;gap:10px;text-align:center;border:2px solid rgba(255,255,255,.14);animation:amdrkin .35s ease-out}
+#amdrk .tt{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#ffc933}
+#amdrk .jg{font-size:15px;font-weight:700;color:#b9bde8;margin-top:-6px}
+#amdrk .ms{font-size:21px;font-weight:900;color:#3ddc84;line-height:1.2}
+#amdrk .ms.n{color:#fff;font-size:17px}
+#amdrk input{font:700 17px/1.2 inherit;font-family:inherit;padding:.65em .85em;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:#151b74;color:#fff;width:100%;box-sizing:border-box;margin:0}
+#amdrk input:focus{outline:none;border-color:#ffc933}#amdrk input::placeholder{color:#b9bde8;font-weight:600}
+#amdrk .rw{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#amdrk button{font-family:inherit;cursor:pointer;border-radius:12px;font-weight:900}
+#amdrk .ok{border:0;background:#ffc933;color:#0b0f4f;font-size:19px;padding:.6em 1.3em;box-shadow:0 5px 0 #c79400}
+#amdrk .ok:active{transform:translateY(3px);box-shadow:0 2px 0 #c79400}
+#amdrk .gh{background:transparent;border:2px solid rgba(255,255,255,.18);color:#b9bde8;font-size:16px;font-weight:700;padding:.55em 1.1em}
+#amdrk .rr{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;background:#151b74;border-radius:12px;padding:7px 11px;text-align:left}
+#amdrk .rr.hl{outline:3px solid #3ddc84}
+#amdrk .md{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#0b0f4f}
+#amdrk .p1 .md{background:#ffc933}#amdrk .p2 .md{background:#d5d8e8}#amdrk .p3 .md{background:#e09a5b}
+#amdrk .nm{font-weight:800;font-size:15.5px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#amdrk .nm small{display:block;font-weight:600;font-size:12px;color:#b9bde8;overflow:hidden;text-overflow:ellipsis}
+#amdrk .sc{font-weight:900;font-size:16px;color:#ffc933;white-space:nowrap;font-variant-numeric:tabular-nums}
+#amdrk .vz .nm{color:#b9bde8;font-weight:700}#amdrk .vz .md{opacity:.45}
+#amdrk .zr{background:none;border:0;color:#b9bde8;font-size:12px;font-weight:700;text-decoration:underline;opacity:.7;padding:2px}
+@keyframes amdrkin{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}`;
+function panel(id,hl){const L=list(id);let o='';for(let i=0;i<3;i++){const e=L[i];
+  o+=e?`<div class="rr p${i+1}${i===hl?' hl':''}"><div class="md">${i+1}º</div><div class="nm">${esc(e.n)}${(e.c||e.l)?`<small>${esc([e.c,e.l].filter(Boolean).join(' · '))}</small>`:''}</div><div class="sc">${esc(e.x)}</div></div>`
+   :`<div class="rr p${i+1} vz"><div class="md">${i+1}º</div><div class="nm">${L.length===i?'Seja você!':'Vaga livre'}</div><div class="sc"></div></div>`;}return o;}
+function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isFinite(v))return;
+  const old=document.getElementById('amdrk');if(old)old.remove();
+  if(!document.getElementById('amdrk-css')){const s=document.createElement('style');s.id='amdrk-css';s.textContent=css;(document.head||document.documentElement).append(s);}
+  const L=list(o.id),pos=(menor||v>0)?L.filter(e=>menor?e.s<=v:e.s>=v).length:9;
+  const w=document.createElement('div');w.id='amdrk';
+  ['keydown','keyup','keypress'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+  const head=`<div class="tt">🏆 Ranking · Top 3</div>${o.jogo?`<div class="jg">${esc(o.jogo)}</div>`:''}`;
+  const close=()=>{w.remove();};
+  const show=(hl,msg)=>{const b=w.querySelector('.bx');b.innerHTML=head+(hl>=0?`<div class="ms">${hl+1}º lugar no ranking!</div>`:msg?`<div class="ms n">${esc(msg)}</div>`:'')+panel(o.id,hl)+
+      '<div class="rw"><button class="ok" type="button">Continuar</button></div>'+(list(o.id).length?'<button class="zr" type="button">Zerar ranking deste jogo</button>':'');
+    const ok=b.querySelector('.ok');ok.onclick=close;setTimeout(()=>{try{ok.focus({preventScroll:true});}catch(e){}},60);
+    const z=b.querySelector('.zr');if(z){let armed=0;z.onclick=()=>{if(!armed){armed=1;z.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;z.textContent='Zerar ranking deste jogo';},3000);return;}
+      const r=load();delete r['m:'+o.id];save(r);show(-1);};}};
+  w.innerHTML='<div class="bx"></div>';
+  (document.body||document.documentElement).append(w);
+  if(pos>2){const L3=list(o.id);show(-1,L3.length>=3?`Faltou pouco! O 3º lugar fez ${L3[2].x}.`:'Jogue de novo e entre no ranking!');return;}
+  const b=w.querySelector('.bx');b.innerHTML=head+`<div class="ms">Você entrou no ranking: ${pos+1}º lugar!</div>`+
+    '<form style="display:grid;gap:9px;margin:0"><input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome">'+
+    '<input name="c" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="Cargo, ex.: vendedor (opcional)" aria-label="Cargo">'+
+    '<input name="l" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="Empresa ou loja (opcional)" aria-label="Empresa ou loja">'+
+    '<div class="rw"><button class="ok" type="submit">Entrar no ranking</button><button class="gh" type="button">Pular</button></div></form>';
+  const f=b.querySelector('form'),cl=s=>s.replace(/\s+/g,' ').trim();
+  f.n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f.c.focus();}};f.c.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f.l.focus();}};
+  f.onsubmit=e=>{e.preventDefault();const n=cl(f.n.value);if(!n){f.n.focus();f.n.placeholder='Digite seu nome';return;}
+    const en={n,c:cl(f.c.value),l:cl(f.l.value),s:v,x:String(o.texto!=null?o.texto:v),t:Date.now()};
+    const r=load(),k='m:'+o.id;r[k]=(Array.isArray(r[k])?r[k]:[]).concat([en]).sort(cmp(menor)).slice(0,3);save(r);show(r[k].indexOf(en));};
+  f.querySelector('.gh').onclick=()=>show(-1);
+  setTimeout(()=>{try{if(document.body.contains(f))f.n.focus({preventScroll:true});}catch(e){}},400);
+}catch(e){}}
+window.AMDRank={fim,list};
+
+/* ---------- vigia automático: acha a tela de resultado dos jogos das marcas (também dentro dos quadros) ---------- */
+const TELAS=[{r:'result',f:'final',s:'sum'},{r:'tres',f:'tfinal',s:'tsum'},{r:'win',f:'winval',t:1},{r:'miss',f:'missval',t:1}];
+const PORTAL=()=>!!window.AMD; /* no portal os jogos rápidos já têm o ranking próprio: vigia só os quadros */
+const slug=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const limpa=t=>String(t||'').replace(/\s+/g,' ').replace(/NOVO$/,'').replace(/^Jogo\s*\d+\s*[·:.-]\s*/i,'').trim();
+const vis=el=>{if(!el||el.hidden)return false;try{const v=el.ownerDocument.defaultView;let e=el;while(e&&e.nodeType===1){if(e.hidden||v.getComputedStyle(e).display==='none')return false;e=e.parentElement;}return true;}catch(_){return false;}};
+function marca(doc){/* nome da marca = título do quadro aberto no portal (ou o título da página) */
+  try{let w=doc.defaultView,last=w;while(w&&w!==window&&w.parent!==w){last=w;w=w.parent;}
+    if(last===window)return doc.title||'';const fe=last.frameElement;return(fe&&fe.title)||last.document.title||'';}catch(_){return doc.title||'';}}
+function nomeJogo(doc){if(doc.__amdrkJogo)return doc.__amdrkJogo;
+  const ms=doc.querySelectorAll('.mode,[data-g]');
+  if(ms.length){/* sem clique (link direto): tenta casar a última tela de jogo com o data-g do botão */
+    const b=[...ms].find(x=>x.dataset&&x.dataset.g&&x.dataset.g===doc.__amdrkTela);if(b)return limpa((b.querySelector('b')||b).textContent);}
+  return limpa(doc.title);}
+function valor(doc,T){const fe=doc.getElementById(T.f);if(!fe)return null;const tx=limpa(fe.textContent);
+  const m=tx.replace(/\./g,'').match(/-?\d+(?:,\d+)?/);if(!m)return null;let n=parseFloat(m[0].replace(',','.'));
+  if(T.t)return{v:Math.abs(n-5),x:tx+' s',menor:true};
+  if(/^\d+(,\d+)?\s*s$/.test(tx))return{v:n,x:tx,menor:true};
+  const se=T.s&&doc.getElementById(T.s),sm=se&&se.textContent.match(/em (\d+) segundos?/);
+  if(sm&&n>0)return{v:n*10000-(+sm[1]),x:tx+' · '+sm[1]+' s',menor:false};
+  return{v:n,x:tx,menor:false};}
+function vigia(doc){if(!doc||doc.__amdrk)return;doc.__amdrk=1;const st={};
+  doc.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('.mode,[data-g],[id^="go"]');if(b&&(b.classList.contains('mode')||(b.dataset&&b.dataset.g)||!/^(go|goArc)$/.test(b.id))){const l=limpa((b.querySelector('b')||b).textContent);if(l&&l.length<60)doc.__amdrkJogo=l;}}catch(_){}},true);
+  const olha=()=>{TELAS.forEach(T=>{const el=doc.getElementById(T.r);const v=vis(el);
+      if(v&&!st[T.r]){st[T.r]=1;setTimeout(()=>{if(!vis(el))return;const r=valor(doc,T);if(!r)return;const mc=marca(doc),jg=nomeJogo(doc);
+          fim({id:slug(mc+' '+jg),jogo:(mc&&jg&&mc!==jg?mc+' · ':'')+jg,valor:r.v,texto:r.x,menor:r.menor});},1300);}
+      if(!v)st[T.r]=0;});
+    /* lembra a última tela de jogo visível (para o link direto sem clique) */
+    try{const tl=[...doc.querySelectorAll('main[id],section[id],.screen[id]')].find(e=>vis(e)&&!TELAS.some(T=>T.r===e.id)&&!/^(start|menu|ready)$/.test(e.id));if(tl)doc.__amdrkTela=tl.id;}catch(_){}};
+  try{new doc.defaultView.MutationObserver(olha).observe(doc.documentElement,{attributes:true,attributeFilter:['hidden','class','style'],subtree:true});}catch(_){}
+  olha();}
+function varre(doc,nivel){try{if(nivel>0||!PORTAL())vigia(doc);doc.querySelectorAll('iframe').forEach(f=>{try{const d=f.contentDocument;if(d&&d.documentElement&&d.readyState!=='loading')varre(d,nivel+1);}catch(_){}});}catch(_){}}
+setInterval(()=>varre(document,0),700);
+})();
+function amdRank(o){setTimeout(()=>{try{let w=window;for(let i=0;i<8;i++){let R=null;try{R=w.AMDRank;}catch(e){}if(R)return R.fim(o);if(w===w.parent)break;w=w.parent;}}catch(e){}},o&&o.atraso!=null?o.atraso:900);}
+
+/*amd-rank-fim*/</script>
 </body></html>
