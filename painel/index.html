@@ -30,16 +30,38 @@ td a{color:var(--ok);font-weight:800;text-decoration:none}
 .md{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:900;font-size:12px;color:var(--bg);background:#d5d8e8;margin-right:6px}
 .p1 .md{background:var(--signal)}.p3 .md{background:#e09a5b}
 .msg{color:var(--muted)}.err{color:#ff9a9d;font-weight:700}
+select,input[type=date]{font:700 15px Inter,system-ui,sans-serif;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fil label{display:grid;gap:4px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:.45em .9em;font-size:14px;background:transparent;border:2px solid var(--line);color:var(--muted)}.chips button.on{background:var(--signal);border-color:var(--signal);color:var(--bg)}
 input[type=search]{font:600 15px Inter,system-ui,sans-serif;padding:.65em .9em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:220px;flex:1}
+@media (max-width:640px){
+  body{padding:12px}h1{font-size:22px}.num{font-size:28px}.box{padding:13px}
+  .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stats .box{padding:10px}.stats .sub{font-size:11.5px;line-height:1.25}
+  .fil{grid-template-columns:1fr}select{width:100%}.chips button{flex:1 1 auto}
+  .row>button[id^=csv]{width:100%}
+  table{min-width:0}thead{display:none}tbody,tr,td{display:block}
+  #tC tr{background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+  #tC td{border:0;padding:2px 0;font-size:14px}#tC td::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  #tC td.zz{grid-column:1/-1}#tC td.zz a{display:inline-block;background:var(--ok);color:#05300f;padding:.45em .9em;border-radius:10px;margin-top:4px}
+  #tR tr{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 0;border-bottom:1px solid var(--line)}#tR td{border:0;padding:1px 0}
+  #tR td:nth-child(2){grid-column:1;color:var(--muted);font-size:13px}#tR td:nth-child(3){grid-row:1;grid-column:2;text-align:right}
+  #tR td:nth-child(4){grid-column:1;color:var(--muted);font-size:12px}#tR td:nth-child(5){grid-row:2/4;grid-column:2;text-align:right}
+  #tR td:nth-child(5) button{padding:.4em .7em;font-size:13px}
+}
 </style></head><body><main>
 <header><h1>Painel <span>AM Digital</span></h1><p class="sub">Ranking de todos os jogos e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
-<section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p></section>
+<section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p><p class="sub" id="inapp" hidden>Abriu pelo Instagram ou outro app? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
 <div id="app" hidden style="gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
+  <section class="box"><h2>Filtros</h2>
+    <div class="fil"><label>Marca<select id="fM"></select></label><label>Jogo / desafio<select id="fJ"></select></label></div>
+    <div class="chips" id="fP"><button data-p="tudo" class="on">Tudo</button><button data-p="hoje">Hoje</button><button data-p="7">Últimos 7 dias</button><button data-p="30">Últimos 30 dias</button><button data-p="mes">Este mês</button><button data-p="per">Escolher datas</button></div>
+    <div class="row" id="fD" hidden><label class="sub">De <input type="date" id="fDe"></label><label class="sub">Até <input type="date" id="fAte"></label></div>
+    <p class="sub" id="fRes"></p></section>
   <div class="stats">
-    <div class="box"><div class="num" id="nC">0</div><div class="sub">contatos com WhatsApp</div></div>
-    <div class="box"><div class="num" id="nR">0</div><div class="sub">resultados no ranking</div></div>
-    <div class="box"><div class="num" id="nJ">0</div><div class="sub">jogos com ranking</div></div>
+    <div class="box"><div class="num" id="nC">0</div><div class="sub">contatos com WhatsApp (no filtro)</div></div>
+    <div class="box"><div class="num" id="nR">0</div><div class="sub">resultados no ranking (no filtro)</div></div>
+    <div class="box"><div class="num" id="nJ">0</div><div class="sub">jogos com resultado (no filtro)</div></div>
   </div>
   <section class="box"><div class="row" style="justify-content:space-between"><h2>Contatos (WhatsApp autorizado)</h2>
     <button id="csvC">⬇ Baixar planilha de contatos</button></div>
@@ -48,7 +70,7 @@ input[type=search]{font:600 15px Inter,system-ui,sans-serif;padding:.65em .9em;b
     <p class="msg" id="mC"></p></section>
   <section class="box"><div class="row" style="justify-content:space-between"><h2>Ranking por jogo</h2>
     <button id="csvR">⬇ Baixar planilha do ranking</button></div>
-    <p class="sub">Mostra os 10 melhores de cada jogo. "Apagar" tira um resultado (ex.: pontuação suspeita). "Zerar jogo" começa uma campanha nova.</p>
+    <p class="sub">Mostra os 10 melhores de cada jogo no período escolhido (bom para campanhas: "Top 3 da semana"). "Apagar" tira um resultado (ex.: pontuação suspeita). "Zerar jogo" começa uma campanha nova.</p>
     <div id="tR"></div></section>
 </div>
 </main>
@@ -62,13 +84,41 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 const zap=w=>{w=String(w||'');const l=w.replace(/^55/,'');return l.length>=10?`(${l.slice(0,2)}) ${l.slice(2,-4)}-${l.slice(-4)}`:w;};
-/* nome do jogo a partir da chave (m_desafios-atlas-pinta-a-parede -> Desafios Atlas Pinta A Parede) */
-const NOMES={turbo:'Toque Turbo'};
-const nomeJogo=k=>{const e=Object.values(R[k]||{}).find(v=>v&&v.j);return e?e.j:NOMES[k]||nome0(k);};
-const nome0=k=>k.replace(/^m_/,'').split('-').map(p=>p?p[0].toUpperCase()+p.slice(1):p).join(' ');
+/* nomes legíveis: "Desafios Gaudi · Veio Contínuo" vira marca "Desafios Gaudi" + desafio "Veio Contínuo"; jogos rápidos ficam em "Jogos rápidos" */
+const MARCAS={'desafios-gaudi':'Desafios Gaudi','desafios-atlas':'Desafios Atlas','desafios-3m':'Desafios 3M','desafios-romazi':'Desafios Romazi','desafios-casterine':'Desafios Casterine',
+  'desafios-wd-40':'Desafios WD-40','conexao-roco':'Conexão Roco','resolve-para-voce':'Resolve para Você','novo-horizonte':'Novo Horizonte','jogos-revestir-home-center':'Revestir Home Center',
+  'acerte-o-tempo':'Acerte o Tempo','caca-palavras':'Caça-Palavras','sudoku-rapido':'Sudoku Rápido'};
+const RAP={turbo:'Toque Turbo',reflexo:'Reflexo Relâmpago',numeros:'Caça aos Números',cor:'Cor ou Palavra',conta:'Conta Rápida',sequencia:'Sequência de Luzes',alvo:'Alvo Certo',pares:'Pares de Memória',maior:'Qual é Maior?',tempo:'Acerte o Tempo'};
+const titulo=t=>t.split('-').filter(Boolean).map(p=>p[0].toUpperCase()+p.slice(1)).join(' ');
+function partes(nome,k){nome=String(nome||'').trim();
+  if(!nome&&k){const sk=k.replace(/^m_/,'');if(!/^m_/.test(k))return{marca:'Jogos rápidos',desafio:RAP[k]||titulo(k)};
+    const pre=Object.keys(MARCAS).sort((a,b)=>b.length-a.length).find(p=>sk===p||sk.startsWith(p+'-'));
+    if(pre){const r=sk.slice(pre.length+1);return{marca:MARCAS[pre],desafio:r?titulo(r):MARCAS[pre]};}return{marca:'Outros',desafio:titulo(sk)};}
+  const i=nome.indexOf(' · ');return i>0?{marca:nome.slice(0,i),desafio:nome.slice(i+3)}:{marca:'Jogos rápidos',desafio:nome};}
+const infoK=k=>{const e=Object.values(R[k]||{}).find(v=>v&&v.j);return partes(e&&e.j,k);};
+const nomeJogo=k=>{const p=infoK(k);return p.marca==='Jogos rápidos'?p.desafio:p.marca+' · '+p.desafio;};
+/* filtro de período */
+let P='tudo';
+function faixa(){const d=new Date(),ini=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),dia=864e5;
+  if(P==='hoje')return[ini,Infinity];if(P==='7')return[ini-6*dia,Infinity];if(P==='30')return[ini-29*dia,Infinity];
+  if(P==='mes')return[new Date(d.getFullYear(),d.getMonth(),1).getTime(),Infinity];
+  if(P==='per'){const de=$('fDe').value,ate=$('fAte').value;return[de?new Date(de+'T00:00').getTime():0,ate?new Date(ate+'T00:00').getTime()+dia:Infinity];}return[0,Infinity];}
+const noPeriodo=t=>{const [a,b]=faixa();return (t||0)>=a&&(t||0)<b;};
+const okMarca=p=>!$('fM').value||p.marca===$('fM').value;
+const nrm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const okJogo=p=>!$('fJ').value||nrm(p.marca+' · '+p.desafio)===nrm($('fJ').value);
+const okInfo=p=>okMarca(p)&&okJogo(p);
+function rotulo(){const m=$('fM').value,j=$('fJ').value,b=$('fP').querySelector('.on');return [j?j.replace(' · ',' - '):m||'todos os jogos',b?b.textContent.toLowerCase():''].join(', ');}
+function montaFiltros(){const todos=[];Object.keys(R).forEach(k=>todos.push(infoK(k)));C.forEach(c=>todos.push(partes(c.jogo)));
+  const mS=$('fM').value,jS=$('fJ').value;const ms=[...new Set(todos.map(p=>p.marca))].sort((a,b)=>a==='Jogos rápidos'?1:b==='Jogos rápidos'?-1:a.localeCompare(b));
+  $('fM').innerHTML='<option value="">Todas as marcas</option>'+ms.map(m=>`<option${m===mS?' selected':''}>${esc(m)}</option>`).join('');
+  const mapa={};todos.filter(okMarca).forEach(p=>{const n=p.marca+' · '+p.desafio,k=nrm(n);if(!mapa[k]||n!==nrm(n))mapa[k]=n;});const js=Object.values(mapa).sort();
+  $('fJ').innerHTML='<option value="">Todos os jogos</option>'+js.map(j=>`<option value="${esc(j)}"${nrm(j)===nrm(jS)?' selected':''}>${esc($('fM').value?j.split(' · ').slice(1).join(' · '):j)}</option>`).join('');}
+function tudo(){montaFiltros();desenhaC();desenhaR();$('fRes').textContent='Mostrando: '+rotulo()+'. As planilhas baixam só o que está no filtro.';}
 let C=[],R={},db;
 try{firebase.initializeApp(cfg);db=firebase.database();}catch(e){$('lerr').textContent='Não consegui carregar o Firebase. Confira a internet e atualize a página.';}
 const auth=firebase.auth();
+if(/Instagram|FBAN|FBAV|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent))$('inapp').hidden=false;
 $('login').onclick=()=>{$('lerr').textContent='';auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
   if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
   $('lerr').textContent=e.code==='auth/unauthorized-domain'?'Falta autorizar o site no Firebase (Authentication > Configurações > Domínios autorizados > athilamendes.github.io).':
@@ -77,18 +127,23 @@ $('sair').onclick=()=>auth.signOut();
 $('atual').onclick=()=>carrega();
 auth.onAuthStateChanged(u=>{$('entrar').hidden=!!u;$('app').hidden=!u;if(u){$('quem').textContent='Conectado como '+(u.displayName||u.email);carrega();}});
 function carrega(){$('mC').textContent='Carregando…';
-  db.ref('contatos').once('value').then(s=>{C=Object.entries(s.val()||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(b.t||0)-(a.t||0));desenhaC();})
+  db.ref('contatos').once('value').then(s=>{C=Object.entries(s.val()||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(b.t||0)-(a.t||0));tudo();})
     .catch(e=>{$('mC').innerHTML='<span class="err">Sem permissão para ver os contatos. Confira se entrou com a conta certa e se colou as regras novas no Firebase.</span>';});
-  db.ref('ranking').once('value').then(s=>{R=s.val()||{};desenhaR();}).catch(e=>{$('tR').innerHTML='<p class="err">Não consegui ler o ranking.</p>';});}
-function desenhaC(){const q=$('busca').value.trim().toLowerCase();const L=C.filter(c=>!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q));
-  $('nC').textContent=C.length;$('mC').textContent=C.length?(q?L.length+' de '+C.length+' contatos':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
-  $('tC').innerHTML=L.map(c=>`<tr><td>${dt(c.t)}</td><td>${esc(c.n)}</td><td>${esc(c.c)}</td><td>${esc(c.l)}</td><td><a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener">${esc(zap(c.w))}</a></td><td>${esc(c.jogo)}</td><td>${esc(c.x)}</td></tr>`).join('');}
+  db.ref('ranking').once('value').then(s=>{R=s.val()||{};tudo();}).catch(e=>{$('tR').innerHTML='<p class="err">Não consegui ler o ranking.</p>';});}
+function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}
+function desenhaC(){const L=filtraC();
+  $('nC').textContent=L.length;$('mC').textContent=C.length?(L.length<C.length?L.length+' de '+C.length+' contatos no filtro':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
+  $('tC').innerHTML=L.map(c=>`<tr><td data-l="Data">${dt(c.t)}</td><td data-l="Nome"><b>${esc(c.n)}</b></td><td data-l="Cargo">${esc(c.c)||'–'}</td><td data-l="Empresa">${esc(c.l)||'–'}</td><td data-l="WhatsApp" class="zz"><a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener">💬 ${esc(zap(c.w))}</a></td><td data-l="Jogo">${esc(c.jogo)}</td><td data-l="Resultado">${esc(c.x)}</td></tr>`).join('');}
 $('busca').oninput=desenhaC;
+$('fM').onchange=()=>{$('fJ').value='';tudo();};$('fJ').onchange=tudo;
+$('fP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P=b.dataset.p;$('fP').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('fD').hidden=P!=='per';tudo();});
+$('fDe').onchange=tudo;$('fAte').onchange=tudo;
 const menor=L=>L.some(e=>e.m===true); /* tempos: menor é melhor */
-function lista(k){const L=Object.entries(R[k]||{}).map(([id,v])=>Object.assign({id},v)).filter(e=>typeof e.s==='number');const low=menor(L);return L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);}
-function desenhaR(){const ks=Object.keys(R).sort((a,b)=>nomeJogo(a).localeCompare(nomeJogo(b)));let n=0;
+function lista(k){const L=Object.entries(R[k]||{}).map(([id,v])=>Object.assign({id},v)).filter(e=>typeof e.s==='number'&&noPeriodo(e.t));const low=menor(L);return L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);}
+const chavesR=()=>Object.keys(R).filter(k=>okInfo(infoK(k))&&lista(k).length).sort((a,b)=>nomeJogo(a).localeCompare(nomeJogo(b)));
+function desenhaR(){const ks=chavesR();let n=0;
   $('tR').innerHTML=ks.length?ks.map(k=>{const L=lista(k);n+=L.length;return `<div class="jogo"><div class="row" style="justify-content:space-between"><h3>${esc(nomeJogo(k))} · ${L.length} ${L.length===1?'resultado':'resultados'}</h3><button class="bad" data-z="${esc(k)}">Zerar jogo</button></div>
-    <div class="wrap"><table><tbody>${L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-a="${esc(k)}/${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`;}).join(''):'<p class="msg">Ninguém entrou no ranking online ainda.</p>';
+    <div class="wrap"><table><tbody>${L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-a="${esc(k)}/${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`;}).join(''):(Object.keys(R).length?'<p class="msg">Nenhum resultado neste filtro.</p>':'<p class="msg">Ninguém entrou no ranking online ainda.</p>');
   $('nR').textContent=n;$('nJ').textContent=ks.length;}
 $('tR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a){if(b.dataset.ok){db.ref('ranking/'+b.dataset.a).remove().then(carrega).catch(()=>alert('Sem permissão para apagar. Confira as regras novas.'));}else{b.dataset.ok=1;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Apagar';}},3000);}}
@@ -97,7 +152,8 @@ $('tR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 function csv(nome,linhas){const cel=v=>{v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   const txt='﻿'+linhas.map(l=>l.map(cel).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
   a.download=nome+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);}
-$('csvC').onclick=()=>csv('contatos-am-digital',[['Data','Nome','Cargo','Empresa ou loja','WhatsApp','Link WhatsApp','Jogo','Resultado','Autorização']].concat(C.map(c=>[dt(c.t),c.n,c.c,c.l,zap(c.w),'https://wa.me/'+c.w,c.jogo,c.x,c.autorizou])));
-$('csvR').onclick=()=>{const rows=[['Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];Object.keys(R).forEach(k=>lista(k).forEach((e,i)=>rows.push([nomeJogo(k),i+1,e.n,e.c,e.l,e.x||e.s,dt(e.t)])));csv('ranking-am-digital',rows);};
+const arq=b=>b+'-'+rotulo().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+$('csvC').onclick=()=>csv(arq('contatos'),[['Data','Nome','Cargo','Empresa ou loja','WhatsApp','Link WhatsApp','Marca','Jogo','Resultado','Autorização']].concat(filtraC().map(c=>{const p=partes(c.jogo);return [dt(c.t),c.n,c.c,c.l,zap(c.w),'https://wa.me/'+c.w,p.marca,p.desafio,c.x,c.autorizou];})));
+$('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];chavesR().forEach(k=>{const p=infoK(k);lista(k).forEach((e,i)=>rows.push([p.marca,p.desafio,i+1,e.n,e.c,e.l,e.x||e.s,dt(e.t)]));});csv(arq('ranking'),rows);};
 </script>
 </body></html>
