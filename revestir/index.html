@@ -756,6 +756,7 @@ show('menu');
 </script>
 
 
+
 <script id="amd-rank">/*amd-rank-inicio*/
 /* AM Digital · Ranking Top 3 de todos os jogos.
    Guarda no aparelho (funciona sem internet) e, com DB preenchido, também no Firebase (ranking de todos os celulares).
@@ -789,7 +790,7 @@ function lista(k,menor){const loc=Array.isArray(load()[k])?load()[k]:[];const on
   on.concat(loc).forEach(e=>{const id=e.t+'|'+e.n;if(!seen.has(id)){seen.add(id);all.push(e);}});return all.sort(cmp(menor)).slice(0,3);}
 function posicao(k,v,menor){if(!(menor||v>0))return 9;return lista(k,menor).filter(e=>menor?e.s<=v:e.s>=v).length;}
 function add(k,e,menor,extra){const r=load();r[k]=(Array.isArray(r[k])?r[k]:[]).concat([e]).sort(cmp(menor)).slice(0,10);ls.set(K,r);
-  const pub={n:e.n,c:e.c||'',l:e.l||'',s:e.s,x:e.x||String(e.s),t:e.t};envia('ranking/'+fkey(k),pub);
+  const pub={n:e.n,c:e.c||'',l:e.l||'',s:e.s,x:e.x||String(e.s),t:e.t,j:String((extra&&extra.jogo)||k).slice(0,80)};if(menor)pub.m=true;envia('ranking/'+fkey(k),pub);
   if(extra&&extra.w)envia('contatos',{n:e.n,c:e.c||'',l:e.l||'',w:extra.w,jogo:extra.jogo||k,x:pub.x,t:e.t,autorizou:LGPD});
   return lista(k,menor).findIndex(x=>x.t===e.t&&x.n===e.n);}
 function zerar(k){const r=load();delete r[k];ls.set(K,r);delete onCache[k];ls.set('amd-rank-on',onCache);}

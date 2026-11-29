@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel AM Digital</title>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0b0f4f;--card:#151b74;--line:rgba(255,255,255,.14);--ink:#fff;--muted:#b9bde8;--signal:#ffc933;--ok:#3ddc84;--bad:#ff5a5f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;min-height:100vh}
+#app{display:grid}main{max-width:1100px;margin:0 auto;display:grid;gap:18px}
+h1{font-size:26px;margin:4px 0 0;font-weight:900}h1 span{color:var(--signal)}
+h2{font-size:19px;margin:0;font-weight:900}
+.sub{color:var(--muted);margin:0}
+.box{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.btn{font:800 15px Inter,system-ui,sans-serif;border:0;border-radius:12px;padding:.7em 1.1em;cursor:pointer;background:var(--signal);color:var(--bg);text-decoration:none;display:inline-block}
+button.gh{background:transparent;border:2px solid var(--line);color:var(--muted)}
+button.bad{background:transparent;border:2px solid rgba(255,90,95,.5);color:#ff9a9d}
+button:disabled{opacity:.5;cursor:default}
+.num{font-size:34px;font-weight:900;color:var(--signal);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stats .box{gap:4px}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td a{color:var(--ok);font-weight:800;text-decoration:none}
+.jogo{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.jogo h3{margin:0;font-size:16px}
+.md{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:900;font-size:12px;color:var(--bg);background:#d5d8e8;margin-right:6px}
+.p1 .md{background:var(--signal)}.p3 .md{background:#e09a5b}
+.msg{color:var(--muted)}.err{color:#ff9a9d;font-weight:700}
+input[type=search]{font:600 15px Inter,system-ui,sans-serif;padding:.65em .9em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:220px;flex:1}
+</style></head><body><main>
+<header><h1>Painel <span>AM Digital</span></h1><p class="sub">Ranking de todos os jogos e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
+<section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p></section>
+<div id="app" hidden style="gap:18px">
+  <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
+  <div class="stats">
+    <div class="box"><div class="num" id="nC">0</div><div class="sub">contatos com WhatsApp</div></div>
+    <div class="box"><div class="num" id="nR">0</div><div class="sub">resultados no ranking</div></div>
+    <div class="box"><div class="num" id="nJ">0</div><div class="sub">jogos com ranking</div></div>
+  </div>
+  <section class="box"><div class="row" style="justify-content:space-between"><h2>Contatos (WhatsApp autorizado)</h2>
+    <button id="csvC">⬇ Baixar planilha de contatos</button></div>
+    <div class="row"><input type="search" id="busca" placeholder="Procurar por nome, empresa, cargo ou jogo"></div>
+    <div class="wrap"><table><thead><tr><th>Data</th><th>Nome</th><th>Cargo</th><th>Empresa</th><th>WhatsApp</th><th>Jogo</th><th>Resultado</th></tr></thead><tbody id="tC"></tbody></table></div>
+    <p class="msg" id="mC"></p></section>
+  <section class="box"><div class="row" style="justify-content:space-between"><h2>Ranking por jogo</h2>
+    <button id="csvR">⬇ Baixar planilha do ranking</button></div>
+    <p class="sub">Mostra os 10 melhores de cada jogo. "Apagar" tira um resultado (ex.: pontuação suspeita). "Zerar jogo" começa uma campanha nova.</p>
+    <div id="tR"></div></section>
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const cfg={apiKey:"AIzaSyD49KlB2KADnbM-1ZGErwHPo90vhnMT6fc",authDomain:"amdigital-ranking.firebaseapp.com",databaseURL:"https://amdigital-ranking-default-rtdb.firebaseio.com",
+  projectId:"amdigital-ranking",storageBucket:"amdigital-ranking.firebasestorage.app",messagingSenderId:"310400905922",appId:"1:310400905922:web:481adc832514ce78c8815b"};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const zap=w=>{w=String(w||'');const l=w.replace(/^55/,'');return l.length>=10?`(${l.slice(0,2)}) ${l.slice(2,-4)}-${l.slice(-4)}`:w;};
+/* nome do jogo a partir da chave (m_desafios-atlas-pinta-a-parede -> Desafios Atlas Pinta A Parede) */
+const NOMES={turbo:'Toque Turbo'};
+const nomeJogo=k=>{const e=Object.values(R[k]||{}).find(v=>v&&v.j);return e?e.j:NOMES[k]||nome0(k);};
+const nome0=k=>k.replace(/^m_/,'').split('-').map(p=>p?p[0].toUpperCase()+p.slice(1):p).join(' ');
+let C=[],R={},db;
+try{firebase.initializeApp(cfg);db=firebase.database();}catch(e){$('lerr').textContent='Não consegui carregar o Firebase. Confira a internet e atualize a página.';}
+const auth=firebase.auth();
+$('login').onclick=()=>{$('lerr').textContent='';auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
+  if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+  $('lerr').textContent=e.code==='auth/unauthorized-domain'?'Falta autorizar o site no Firebase (Authentication > Configurações > Domínios autorizados > athilamendes.github.io).':
+    e.code==='auth/operation-not-allowed'?'Falta ativar o login Google no Firebase (Authentication > Método de login > Google).':'Não deu para entrar: '+(e.message||e.code);});};
+$('sair').onclick=()=>auth.signOut();
+$('atual').onclick=()=>carrega();
+auth.onAuthStateChanged(u=>{$('entrar').hidden=!!u;$('app').hidden=!u;if(u){$('quem').textContent='Conectado como '+(u.displayName||u.email);carrega();}});
+function carrega(){$('mC').textContent='Carregando…';
+  db.ref('contatos').once('value').then(s=>{C=Object.entries(s.val()||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(b.t||0)-(a.t||0));desenhaC();})
+    .catch(e=>{$('mC').innerHTML='<span class="err">Sem permissão para ver os contatos. Confira se entrou com a conta certa e se colou as regras novas no Firebase.</span>';});
+  db.ref('ranking').once('value').then(s=>{R=s.val()||{};desenhaR();}).catch(e=>{$('tR').innerHTML='<p class="err">Não consegui ler o ranking.</p>';});}
+function desenhaC(){const q=$('busca').value.trim().toLowerCase();const L=C.filter(c=>!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q));
+  $('nC').textContent=C.length;$('mC').textContent=C.length?(q?L.length+' de '+C.length+' contatos':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
+  $('tC').innerHTML=L.map(c=>`<tr><td>${dt(c.t)}</td><td>${esc(c.n)}</td><td>${esc(c.c)}</td><td>${esc(c.l)}</td><td><a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener">${esc(zap(c.w))}</a></td><td>${esc(c.jogo)}</td><td>${esc(c.x)}</td></tr>`).join('');}
+$('busca').oninput=desenhaC;
+const menor=L=>L.some(e=>e.m===true); /* tempos: menor é melhor */
+function lista(k){const L=Object.entries(R[k]||{}).map(([id,v])=>Object.assign({id},v)).filter(e=>typeof e.s==='number');const low=menor(L);return L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);}
+function desenhaR(){const ks=Object.keys(R).sort((a,b)=>nomeJogo(a).localeCompare(nomeJogo(b)));let n=0;
+  $('tR').innerHTML=ks.length?ks.map(k=>{const L=lista(k);n+=L.length;return `<div class="jogo"><div class="row" style="justify-content:space-between"><h3>${esc(nomeJogo(k))} · ${L.length} ${L.length===1?'resultado':'resultados'}</h3><button class="bad" data-z="${esc(k)}">Zerar jogo</button></div>
+    <div class="wrap"><table><tbody>${L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-a="${esc(k)}/${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`;}).join(''):'<p class="msg">Ninguém entrou no ranking online ainda.</p>';
+  $('nR').textContent=n;$('nJ').textContent=ks.length;}
+$('tR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){if(b.dataset.ok){db.ref('ranking/'+b.dataset.a).remove().then(carrega).catch(()=>alert('Sem permissão para apagar. Confira as regras novas.'));}else{b.dataset.ok=1;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Apagar';}},3000);}}
+  if(b.dataset.z){if(b.dataset.ok){db.ref('ranking/'+b.dataset.z).remove().then(carrega).catch(()=>alert('Sem permissão para zerar. Confira as regras novas.'));}else{b.dataset.ok=1;b.textContent='Toque de novo para zerar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Zerar jogo';}},3000);}}});
+/* planilha CSV com ; e acentos certos para abrir no Excel e no Google Planilhas */
+function csv(nome,linhas){const cel=v=>{v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const txt='﻿'+linhas.map(l=>l.map(cel).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+  a.download=nome+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);}
+$('csvC').onclick=()=>csv('contatos-am-digital',[['Data','Nome','Cargo','Empresa ou loja','WhatsApp','Link WhatsApp','Jogo','Resultado','Autorização']].concat(C.map(c=>[dt(c.t),c.n,c.c,c.l,zap(c.w),'https://wa.me/'+c.w,c.jogo,c.x,c.autorizou])));
+$('csvR').onclick=()=>{const rows=[['Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];Object.keys(R).forEach(k=>lista(k).forEach((e,i)=>rows.push([nomeJogo(k),i+1,e.n,e.c,e.l,e.x||e.s,dt(e.t)])));csv('ranking-am-digital',rows);};
+</script>
+</body></html>
