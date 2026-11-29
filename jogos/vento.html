@@ -47,6 +47,7 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-family:var(--font);font-weight:800;font-size:15px;padding:10px 14px;border-radius:4px;border:2px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;text-align:left;min-height:46px}
 .chip small{display:block;font-weight:600;font-size:12px;color:var(--muted);margin-top:3px;max-width:30ch}
+.chip:disabled{opacity:.4;cursor:not-allowed}
 .chip[aria-pressed="true"]{border-color:var(--or);background:#3a2112}
 .sw{width:42px;height:42px;border-radius:4px;border:3px solid var(--line);cursor:pointer;padding:0}
 .sw[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px var(--or)}
@@ -118,8 +119,8 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
   <span class="eyebrow">Kitesurf e Wing</span>
   <h1>Velejando a <em>Vida</em></h1>
   <canvas id="hero" width="1040" height="650" aria-hidden="true"></canvas>
-  <p class="lead">O vento muda o tempo todo. <b>Vento forte: diminua a vela. Vento fraco: aumente a vela.</b> Desvie de barcos, banhistas, peixes e tartarugas, salte as marolas e resgate pranchas perdidas.</p>
-  <p class="lead" style="background:var(--panel);border-left:4px solid var(--or);padding:10px 12px;text-align:left"><b>Objetivo: fazer o máximo de pontos.</b> Quanto mais tempo você velejar sem cair, mais pontos. Kite bem trabalhado vale mais que o triplo, e saltos e pranchas resgatadas dão bônus. Com o tempo o vento muda mais rápido. São 3 vidas.</p>
+  <p class="lead">Desvie de barcos, banhistas, peixes e tartarugas, salte as marolas e resgate pranchas perdidas.</p>
+  <p class="lead" style="background:var(--panel);border-left:4px solid var(--or);padding:10px 12px;text-align:left"><b>Objetivo: fazer o máximo de pontos.</b> Quanto mais tempo você velejar sem cair, mais pontos. Saltos e pranchas resgatadas dão bônus. Com o tempo aparecem mais obstáculos. São 3 vidas.</p>
   <div class="pills"><span class="pill">Sem limite de tempo</span><span class="pill">3 praias do Ceará</span><span class="pill">Kite ou Wing</span></div>
   <button class="btn" id="goSkin">Montar meu velejador</button>
   <div class="best" id="bestTxt"></div>
@@ -159,7 +160,7 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
     </div>
     <div class="wind">
       <div class="wv"><span id="wArrow">←</span> <span id="wKn">18</span> <small>nós</small></div>
-      <div class="gauge" id="gauge"><div class="zone" id="zone"></div><div class="nd" id="needle"></div></div>
+      <div class="gauge" id="gauge" style="visibility:hidden"><div class="zone" id="zone"></div><div class="nd" id="needle"></div></div>
       <div class="sail"><small id="sailKind">KITE</small><span id="sailSz">12 m²</span></div>
       <div class="stat"><span class="tag" id="tag">Vela certa</span><div class="ctl" title="Controle"><i id="ctl"></i></div><span class="dd" id="dist"></span></div>
     </div>
@@ -169,7 +170,7 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
   <div id="toast"></div>
   <div id="swipe" hidden></div>
   <button id="pause" aria-label="Pausar">❚❚ Pausa</button>
-  <div class="gest" id="gest">Arraste: desvia · <b>2 toques</b>: salta · fraco: <b>↕</b> · forte: <b>dedo parado</b></div>
+  <div class="gest" id="gest">Arraste o dedo: desvia · <b>2 toques</b>: salta</div>
   <div class="ctrls" hidden>
     <button class="cb" id="bMinus"><big>−</big>Vela menor<small id="lMinus">9 m²</small></button>
     <button class="cb" id="bJump">SALTAR<small>toque</small></button>
@@ -217,7 +218,7 @@ const COL={wet:['#1b1b1f','#1f2b4d','#3b3f46','#4a1f5c','#0e4d3b','#7a2cf0'],
   board:['#fb6a03','#ffffff','#22c3e6','#fa1652','#ffd23f','#1b1b1f'],
   sail:[['#22c3e6','#ffd23f'],['#fb6a03','#7a2cf0'],['#fa1652','#ffffff'],['#1fc46b','#1b1b1f'],['#ffffff','#fb6a03'],['#7a2cf0','#22c3e6']]};
 const DEF={sex:'m',hairS:'curto',alt:'media',porte:'medio',skin:1,hair:0,suit:'longa',wet:0,lyc:0,lycOn:true,glass:'sol',har:'cintura',harC:1,board:'bi',boardC:0,gear:'kite',sail:0};
-let SK=Object.assign({},DEF,ls.get('kite-skin',{}));
+let SK=Object.assign({},DEF,ls.get('kite-skin',{}));if(SK.gear==='wing')SK.board='foil'; // wing só existe com prancha de foil
 const BOARDS={bi:{n:'Bidirecional',d:'Salta mais alto e vira rápido, sem trocar o pé.'},foil:{n:'Foil',d:'Voa sobre a água: anda com pouco vento e é o mais rápido. Salta menos.'},surf:{n:'Surf',d:'Desvia fácil e surfa as marolas (bônus). Um pouco mais lento.'}};
 const GEARS={kite:{n:'Kite',d:'O tradicional: puxa forte e dá saltos altos.'},wing:{n:'Wing',d:'Asa inflável na mão: mais controle e mais fácil de trabalhar. Salta menos.'}};
 const TABS=[
@@ -238,6 +239,8 @@ function swSail(){const g=document.createElement('div');g.className='grp';g.inne
     b.onclick=()=>{SK.sail=i;saveSkin();renderOpts();};c.append(b);});g.append(c);return g;}
 function chips(label,key,arr){const g=document.createElement('div');g.className='grp';g.innerHTML=`<b>${label}</b>`;const c=document.createElement('div');c.className='chips';
   arr.forEach(([v,n,d])=>{const b=document.createElement('button');b.className='chip';b.innerHTML=n+(d?`<small>${d}</small>`:'');b.setAttribute('aria-pressed',SK[key]===v);
+    const off=(key==='gear'&&v==='wing'&&SK.board!=='foil')||(key==='board'&&v!=='foil'&&SK.gear==='wing');
+    if(off){b.disabled=true;b.innerHTML=n+`<small>${key==='gear'?'Só com prancha foil: escolha o foil na aba Prancha':'Não combina com wing: o wing usa só foil'}</small>`;}
     b.onclick=()=>{SK[key]=v;if(key==='sex'&&v==='f'&&SK.hairS==='curto')SK.hairS='longo';saveSkin();renderOpts();};c.append(b);});g.append(c);return g;}
 function saveSkin(){ls.set('kite-skin',SK);}
 function renderTabs(){const t=$('tabs');t.innerHTML='';TABS.forEach(([n],i)=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.textContent=n;b.setAttribute('aria-selected',i===tabI);
@@ -436,6 +439,7 @@ function drawHero(){bestTxt();const cv=$('hero'),c=cv.getContext('2d'),w=cv.widt
 }
 
 /* ---------------- jogo ---------------- */
+const VENTO=false; // vento forte/fraco desligado por pedido do Áthila (29/11); true religa alertas, gestos e penalidades
 const KITE=[7,9,12,15],WING=[3,4,5,6];
 const RANGE=[[23,34],[17,24],[12,18],[6,13]]; // vento ideal (nós) da vela menor para a maior
 const LW=66; // largura do campo (m)
@@ -494,14 +498,14 @@ function jump(){if(!G||G.over||G.paused||!G.started||G.crash>0||G.air||G.turn>0)
   if(st.k==='fraco'&&!st.worked)T*=.45;if(st.k==='forte')T*=1.15;if(G.swap)T*=.6;
   let big=false;for(const o of G.obs)if(o.t==='marola'&&overlap(o,1.6)){big=true;break;}
   if(big)T*=1.35;G.air=true;G.airT=0;G.airDur=T;G.big=big;SND.jump();buzz(20);}
-function status(){const [r0,r1]=range();const w=G.wind;let s;if(w<r0)s={k:'fraco',off:(r0-w)/4,worked:G.pump>=.5};else if(w>r1)s={k:'forte',off:(w-r1)/4,worked:G.hold};else s={k:'ok',off:0,worked:false};s.ok=s.k==='ok'||s.worked;return s;}
+function status(){if(!VENTO)return {k:'ok',off:0,worked:false,ok:true};const [r0,r1]=range();const w=G.wind;let s;if(w<r0)s={k:'fraco',off:(r0-w)/4,worked:G.pump>=.5};else if(w>r1)s={k:'forte',off:(w-r1)/4,worked:G.hold};else s={k:'ok',off:0,worked:false};s.ok=s.k==='ok'||s.worked;return s;}
 function overlap(o,r){const dx=Math.abs(o.x-G.x),dd=Math.abs(o.d-G.dist);return dx<o.w/2+r&&dd<o.h/2+r*.8;}
 function toast(html,col,t){const e=$('toast');e.innerHTML=html;e.style.color=col||'#fff';e.style.opacity=1;G.toastT=t||1.4;}
 function countdown(){const cvr=$('cover');cvr.hidden=false;
   const S=sails();const tipo=SK.gear==='wing'?'wing':'kite';
   cvr.innerHTML=`<h2>${G.B.n}</h2><p>${G.B.lateral?'Vento lateral: você vai <b>entrar e sair do mar</b>'+(G.B.stem?', dentro do L.':'.'):'Vento maral: velejo <b>paralelo à areia</b>.'}</p>
-   <p><b>Objetivo:</b> velejar o máximo de tempo sem cair e fazer muitos pontos.</p><p><b>Arraste o dedo</b> para os lados: desvia. <b>Toque 2 vezes</b> na tela: salta (passa marolas, boias e troncos; nunca sobre banhistas).</p><p><b>Vento fraco</b>: deslize o dedo <b>para cima e para baixo sem parar ↕</b>. Assim você trabalha o kite e ele gera força.</p><p><b>Vento forte</b>: <b>segure o dedo parado</b> na tela. Assim você solta a barra e não é arrastado.</p><p><b>Prancha perdida</b> (círculo amarelo): passe por cima para pegar. Ela vai nas suas costas e uma seta amarela mostra a areia. ${G.B.lateral?'Aqui você entrega na areia quando voltar para a beira, depois da virada.':'Aqui é só encostar na areia, à esquerda.'} Vale +300.</p>
-   <p>Você entra com uma vela só, sem trocar. Prancha <b>${BOARDS[SK.board].n}</b>, ${tipo} de ${S[G.sail]} m².</p>
+   <p><b>Objetivo:</b> velejar o máximo de tempo sem cair e fazer muitos pontos.</p><p><b>Arraste o dedo</b> para os lados: desvia. <b>Toque 2 vezes</b> na tela: salta (passa marolas, boias e troncos; nunca sobre banhistas).</p>${VENTO?`<p><b>Vento fraco</b>: deslize o dedo <b>para cima e para baixo sem parar ↕</b>. Assim você trabalha o kite e ele gera força.</p><p><b>Vento forte</b>: <b>segure o dedo parado</b> na tela. Assim você solta a barra e não é arrastado.</p>`:''}<p><b>Prancha perdida</b> (círculo amarelo): passe por cima para pegar. Ela vai nas suas costas e uma seta amarela mostra a areia. ${G.B.lateral?'Aqui você entrega na areia quando voltar para a beira, depois da virada.':'Aqui é só encostar na areia, à esquerda.'} Vale +300.</p>
+   <p>Prancha <b>${BOARDS[SK.board].n}</b>, ${tipo} de ${S[G.sail]} m².</p>
    <button class="btn" id="goPlay">Valendo!</button>`;
   $('goPlay').onclick=()=>{let n=3;cvr.innerHTML=`<div class="cnt">${n}</div>`;SND.alert();const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);cvr.hidden=true;G.started=true;SND.go();toast('Valendo!','#fb6a03',1);}else{cvr.innerHTML=`<div class="cnt">${n}</div>`;snd(700,.1,'square',.04);}},700);};
   lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -510,6 +514,7 @@ function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(G&&!G.pa
 function step(dt){const B=G.B;G.tick+=dt;
   G.t+=dt;G.el+=dt;const hard=Math.max(.45,1-G.el/240);
   // vento: muda de faixa a cada poucos segundos (às vezes uma rajada)
+  if(!VENTO)G.wNext=99;
   G.wNext-=dt;if(G.wNext<=0){G.wNext=rnd(B.chg[0],B.chg[1])*hard;const [r0,r1]=range();const cur=G.wind<r0?0:G.wind>r1?2:1;
     const wt=beach==='cumbuco'?[.25,.3,.45]:beach==='icapui'?[.45,.3,.25]:[.37,.26,.37];let cat;do{let r=Math.random();cat=r<wt[0]?0:r<wt[0]+wt[1]?1:2;}while(cat===cur&&Math.random()<.8);
     G.wt=cat===0?rnd(r0-8,r0-2):cat===2?rnd(r1+2,r1+9):rnd(r0+1.5,r1-1.5);}
@@ -517,7 +522,7 @@ function step(dt){const B=G.B;G.tick+=dt;
   // troca de vela
   G.pump=Math.max(0,G.pump-.42*dt);G.hold=(drag!=null&&performance.now()-G.lastMove>200)||!!keys.Shift;
   const st=status();
-  if(st.k!==G.lastStat&&G.crash<=0&&G.turn<=0){if(st.k==='forte'){SND.alert();buzz([30,40,30]);}
+  if(VENTO&&st.k!==G.lastStat&&G.crash<=0&&G.turn<=0){if(st.k==='forte'){SND.alert();buzz([30,40,30]);}
     else if(st.k==='fraco'){SND.alert();buzz([30,40,30]);}
     else{toast('Vento bom!','#1fc46b',.9);SND.pt();}G.lastStat=st.k;}
   G.allT+=dt;if(st.ok)G.okT+=dt;
@@ -585,7 +590,7 @@ function end(){if(G.over)return;G.over=true;G.started=false;cancelAnimationFrame
   $('eScore').textContent=sc;$('eBest').textContent=Math.max(sc,prev);
   const pct=G.allT?Math.round(G.okT/G.allT*100):0;
   const tm=Math.floor(G.el/60)+':'+String(Math.floor(G.el%60)).padStart(2,'0');
-  $('eStats').innerHTML=`<div><small>Tempo velejando</small><b>${tm}</b></div><div><small>Pranchas resgatadas</small><b>${G.saved}</b></div><div><small>Distância</small><b>${Math.round(G.total).toLocaleString('pt-BR')} m</b></div><div><small>Kite bem trabalhado</small><b>${pct}% do tempo</b></div>
+  $('eStats').innerHTML=`<div><small>Tempo velejando</small><b>${tm}</b></div><div><small>Pranchas resgatadas</small><b>${G.saved}</b></div><div><small>Distância</small><b>${Math.round(G.total).toLocaleString('pt-BR')} m</b></div>${VENTO?`<div><small>Kite bem trabalhado</small><b>${pct}% do tempo</b></div>`:`<div><small>Saltos</small><b>${G.jumps}</b></div>`}
     <div><small>Saltos</small><b>${G.jumps}</b></div><div><small>${G.B.lateral?'Viradas':'Quedas'}</small><b>${G.B.lateral?G.legs:G.falls}</b></div>`;
   const f=G.fallWhy;let tip;
   if(f.forte>=f.fraco&&f.forte>0)tip='<b>Dica:</b> quando o vento aperta (ponteiro passa da faixa verde para a direita), diminua a vela logo. Vela grande demais arrasta você.';
@@ -767,7 +772,7 @@ function hud(){const st=status();const S=sails();
   $('wKn').textContent=Math.round(G.wind);$('wArrow').textContent=windDir()>0?'→':'←';
   const lo=4,hi=36,pct=v=>clamp((v-lo)/(hi-lo)*100,0,100);const [r0,r1]=range(G.swap?G.swap.to:G.sail);
   $('zone').style.left=pct(r0)+'%';$('zone').style.width=(pct(r1)-pct(r0))+'%';$('needle').style.left=pct(G.wind)+'%';
-  const tag=$('tag');if(st.k==='ok'){tag.textContent='✓ Vento bom';tag.style.background='#1a9e57';}else if(st.worked){tag.textContent=st.k==='forte'?'✓ Barra solta':(SK.gear==='wing'?'✓ Trabalhando a wing':'✓ Trabalhando o kite');tag.style.background='#1a9e57';}else if(st.k==='forte'){tag.textContent='Forte: segure parado!';tag.style.background='#d6283c';}else{tag.textContent='Fraco: sobe e desce ↕';tag.style.background='#1f74c9';}
+  const tag=$('tag');if(!VENTO){tag.hidden=true;}else if(st.k==='ok'){tag.textContent='✓ Vento bom';tag.style.background='#1a9e57';}else if(st.worked){tag.textContent=st.k==='forte'?'✓ Barra solta':(SK.gear==='wing'?'✓ Trabalhando a wing':'✓ Trabalhando o kite');tag.style.background='#1a9e57';}else if(st.k==='forte'){tag.textContent='Forte: segure parado!';tag.style.background='#d6283c';}else{tag.textContent='Fraco: sobe e desce ↕';tag.style.background='#1f74c9';}
   const ci=$('ctl');ci.style.width=clamp(G.ctl,0,100)+'%';ci.style.background=G.ctl>60?'#1fc46b':G.ctl>30?'#ffd23f':'#ff3b4e';
   
   const B=G.B;if(B.lateral){const left=Math.max(0,Math.round(B.leg-G.dist));$('dist').textContent=(G.dir>0?(B.stem?'Quebra-mar':'Virada'):'Areia')+' '+left+' m';}else $('dist').textContent=Math.round(G.total)+' m velejados';
