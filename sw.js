@@ -1,5 +1,5 @@
 // Guarda os jogos no aparelho: depois da primeira abertura, funciona sem internet.
-const CACHE='amd-09213b4923';
+const CACHE='amd-4dd2a3b70d';
 const FILES=["./", "index.html", "jogos/3m.html", "jogos/acerte.html", "jogos/atlas.html", "jogos/ca.html", "jogos/caca.html", "jogos/mp.html", "jogos/nh.html", "jogos/roco.html", "jogos/rz.html", "jogos/sudoku.html", "jogos/wd.html", "novos-jogos.js", "acerte-o-tempo.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "evento/", "evento/index.html", "evento/conexao-roco.html", "evento/desafios-3m.html", "evento/resolve-para-voce.html", "evento/desafios-atlas.html", "evento/desafios-casterine.html", "evento/desafios-romazi.html", "evento/novo-horizonte.html"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
