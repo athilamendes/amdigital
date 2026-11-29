@@ -1,4 +1,4 @@
-/* Áthila Mendes Digital · mais 10 jogos (carregado depois do portal, usa o mesmo motor, sons e layout).
+/* EITAH Live Games · mais 10 jogos (carregado depois do portal, usa o mesmo motor, sons e layout).
    Jogos: Duelo de Reflexo, Cabo de Guerra, Duelo de Contas (2 jogadores), Troco Certo, Torre Perfeita,
    Mira no Centro, Siga a Seta, Ache o Diferente, Quantos Eram?, Desvia! (nave)
    + 7 (28/11): Pista das Cores, Salto Certo, Teto e Chão, Trilha Neon, Defenda o Centro, Tacada Certa, Abre e Fecha */
@@ -243,7 +243,7 @@ def({id:'torre',name:'Torre Perfeita',desc:'O bloco desliza: solte no tempo cert
 
 /* ---------- 6. Mira no Centro ---------- */
 def({id:'mira',name:'Mira no Centro',desc:'O marcador corre de um lado para o outro. Pare bem no meio. 5 tentativas.',tags:['20 s','Precisão'],
-  how:'O marcador branco corre pela barra. Toque (ou aperte a <b>barra de espaço</b>) para parar <b>no centro amarelo</b>. Bem no meio vale <b>100</b>. São <b>5 tentativas</b>, e cada uma fica mais rápida.',
+  how:'O marcador branco corre pela barra. Toque (ou aperte a <b>barra de espaço</b>) para parar <b>no centro laranja</b>. Bem no meio vale <b>100</b>. São <b>5 tentativas</b>, e cada uma fica mais rápida.',
   kb:'A barra de espaço para o marcador.',
   better:'high',fmt:pts,label:'pontos em 5 tentativas',
   play(A,api){
@@ -342,7 +342,7 @@ const SPR={
   drone:['R.......R','RR.OOO.RR','.ROOWOOR.','..OOOOO..','.R.....R.'],
   caixa:['OOOOOOOO','OKBBBBKO','OBKBBKBO','OBBKKBBO','OBBKKBBO','OBKBBKBO','OKBBBBKO','OOOOOOOO'],
   pedra:['...GGGG...','.GGGLGGGG.','GGLLGGGGGG','GGGGGGGLGG','GGGGGLGGGG','.GGGGGGGG.','..GGGGGG..']};
-const PAL={W:'#ffffff',Y:'#ffc933',N:'#0b0f4f',O:'#ff8a1f',R:'#ff5a5f',B:'#b8600f',K:'#ffd27a',G:'#8a8fb8',L:'#c4c7e6'};
+const PAL={W:'#ffffff',Y:'#ffc933',N:'#181311',O:'#ff8a1f',R:'#ff5a5f',B:'#b8600f',K:'#ffd27a',G:'#8a8fb8',L:'#c4c7e6'};
 function sprite(c,s,x,y,col){for(let j=0;j<s.length;j++)for(let i=0;i<s[j].length;i++){const k=s[j][i];if(k==='.'||k===' ')continue;c.fillStyle=col||PAL[k];c.fillRect(x+i,y+j,1,1);}}
 def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie das pedras e das paredes e acerte os alvos para fazer pontos.',tags:['até 1 min','Agilidade','Tiro'],
   how:'<b>Arraste o dedo na faixa de baixo</b> para mover a nave. Enquanto o dedo estiver lá, ela <b>atira sozinha</b>. Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. Pedras e paredes não quebram: desvie. São <b>3 vidas</b> e até 1 minuto.',
@@ -395,7 +395,7 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie das pedr
       /* desenho em baixa resolução, ampliado sem suavizar (visual 8-bit) */
       o.fillStyle='#0a0d45';o.fillRect(0,0,LW,LH);
       stars.forEach(s=>{o.fillStyle=s.s===2?'#4a52c0':'#262c86';o.fillRect(Math.round(s.x),Math.round(s.y),1,s.s);});
-      rows.forEach((r,i)=>{const y=Math.round(r.y);o.fillStyle='#1d2499';o.fillRect(0,y,r.l,RH);o.fillRect(r.r,y,LW-r.r,RH);
+      rows.forEach((r,i)=>{const y=Math.round(r.y);o.fillStyle='#30241f';o.fillRect(0,y,r.l,RH);o.fillRect(r.r,y,LW-r.r,RH);
         o.fillStyle='#ffc933';o.fillRect(r.l-1,y,1,RH);o.fillRect(r.r,y,1,RH);
         o.fillStyle='#283094';for(let x=(i%2)*4;x<LW;x+=8){if(x+3<r.l||x>r.r+1)o.fillRect(x,y+1,3,2);}});
       obs.forEach(b=>sprite(o,SPR[b.type],Math.round(b.x),Math.round(b.y)));
@@ -498,10 +498,10 @@ def({id:'pista',name:'Pista das Cores',desc:'Sua bolinha muda de cor a cada faix
       c.fillStyle='rgba(255,255,255,.045)';c.fillRect(lane*25*U,0,25*U,H);
       c.fillStyle='rgba(255,255,255,.07)';for(let k=1;k<4;k++)c.fillRect(k*25*U-.5,0,1,H);
       for(const r of rows){c.globalAlpha=r.done?.28:1;for(let k=0;k<4;k++){c.fillStyle=COR[r.c[k]];rr(c,(k*25+1.6)*U,r.y*U,21.8*U,RH*U,2*U);c.fill();
-          c.fillStyle='rgba(11,15,79,.55)';glyph(c,r.c[k],(k*25+12.5)*U,(r.y+RH/2)*U,2.4*U);}}
+          c.fillStyle='rgba(24,19,17,.55)';glyph(c,r.c[k],(k*25+12.5)*U,(r.y+RH/2)*U,2.4*U);}}
       c.globalAlpha=1;
       if(!over||lives>0){c.shadowColor=COR[col];c.shadowBlur=18;c.fillStyle=COR[col];c.beginPath();c.arc(bx*U,by*U,6*U,0,6.283);c.fill();c.shadowBlur=0;
-        c.fillStyle='rgba(11,15,79,.7)';glyph(c,col,bx*U,by*U,2.6*U);}
+        c.fillStyle='rgba(24,19,17,.7)';glyph(c,col,bx*U,by*U,2.6*U);}
       drawParts(c,P,U,dt);c.restore();}
     cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();go(Math.floor((e.clientX-r.left)/r.width*4));});
     hold(cv,{down:m=>{if(m==='l')go(lane-1);else if(m==='r')go(lane+1);}});
@@ -543,18 +543,18 @@ function corrida(A,api,flip){
       obs=obs.filter(o=>o.x+o.w>-4);inv=Math.max(0,inv-dt);
       trail.push({y:p.y,r:p.rot});if(trail.length>7)trail.shift();}
     /* cenário */
-    c.clearRect(0,0,W,H);const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0e1468');gr.addColorStop(1,'#151b74');c.fillStyle=gr;c.fillRect(0,0,W,H);
+    c.clearRect(0,0,W,H);const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0e1468');gr.addColorStop(1,'#241c19');c.fillStyle=gr;c.fillRect(0,0,W,H);
     c.fillStyle='rgba(77,163,255,.10)';let cx=-((dist*.25)%city.reduce((a,b)=>a+b.w+3,0))*U;
     for(let rep=0;rep<3;rep++)for(const b of city){const y=(flip?FL:FL)-b.h;c.fillRect(cx,y*U,b.w*U,b.h*U);cx+=(b.w+3)*U;if(cx>W)break;}
-    const band=(y0,y1,edge)=>{c.fillStyle='#1d2499';c.fillRect(0,y0*U,W,(y1-y0)*U);c.fillStyle='#ffc933';c.fillRect(0,(edge)*U-1,W,2);
+    const band=(y0,y1,edge)=>{c.fillStyle='#30241f';c.fillRect(0,y0*U,W,(y1-y0)*U);c.fillStyle='#ffc933';c.fillRect(0,(edge)*U-1,W,2);
       c.fillStyle='rgba(255,255,255,.08)';const off=(dist%12)*U;for(let x=-off;x<W;x+=12*U)c.fillRect(x,y0*U+(edge===y0?3:1)*U,6*U,1.2*U);};
     band(FL,100,FL);if(flip)band(0,CE,CE);
     for(const o of obs){c.globalAlpha=o.hit?.35:1;const top=o.side==='f'?FL-o.h:CE;
-      if(o.type==='box'){c.fillStyle='#ff8a1f';rr(c,o.x*U,top*U,o.w*U,o.h*U,1.4*U);c.fill();c.strokeStyle='rgba(11,15,79,.45)';c.lineWidth=1.2;c.strokeRect((o.x+2)*U,(top+2)*U,(o.w-4)*U,(o.h-4)*U);}
+      if(o.type==='box'){c.fillStyle='#ff8a1f';rr(c,o.x*U,top*U,o.w*U,o.h*U,1.4*U);c.fill();c.strokeStyle='rgba(24,19,17,.45)';c.lineWidth=1.2;c.strokeRect((o.x+2)*U,(top+2)*U,(o.w-4)*U,(o.h-4)*U);}
       else{c.fillStyle='#ff5a5f';for(let i=0;i<o.n;i++){const x=o.x+i*7;c.beginPath();if(o.side==='f'){c.moveTo(x*U,FL*U);c.lineTo((x+3.5)*U,(FL-o.h)*U);c.lineTo((x+7)*U,FL*U);}else{c.moveTo(x*U,CE*U);c.lineTo((x+3.5)*U,(CE+o.h)*U);c.lineTo((x+7)*U,CE*U);}c.closePath();c.fill();}}}
     c.globalAlpha=1;
     const sq=(y,r,a)=>{c.save();c.globalAlpha=a;c.translate((X+S/2)*U,(y+S/2)*U);c.rotate(r*Math.PI/180);c.fillStyle='#ffc933';rr(c,-S/2*U,-S/2*U,S*U,S*U,1.6*U);c.fill();
-      c.fillStyle='rgba(11,15,79,.55)';c.fillRect(-S/4*U,-S/4*U,S/2*U,S/2*U);c.restore();};
+      c.fillStyle='rgba(24,19,17,.55)';c.fillRect(-S/4*U,-S/4*U,S/2*U,S/2*U);c.restore();};
     trail.forEach((t,i)=>{c.save();c.translate(-(trail.length-i)*2.2*U,0);sq(t.y,t.r,.06*i);c.restore();});
     if(!(over&&lives<=0)&&!(inv>0&&Math.floor(now/90)%2))sq(p.y,p.rot,1);
     drawParts(c,P,U,dt);}
@@ -607,7 +607,7 @@ def({id:'trilha',name:'Trilha Neon',desc:'Guie a linha de luz pela grade, pegue 
       if(food){c.fillStyle='#ffc933';c.shadowColor='#ffc933';c.shadowBlur=10+pulse*8;c.beginPath();c.arc(ox+(food.x+.5)*cs,oy+(food.y+.5)*cs,cs*(.24+pulse*.05),0,6.283);c.fill();c.shadowBlur=0;}
       if(gold){const gx=ox+(gold.x+.5)*cs,gy=oy+(gold.y+.5)*cs;c.fillStyle='#ffc933';c.beginPath();c.arc(gx,gy,cs*.42,0,6.283);c.fill();
         c.strokeStyle='#fff';c.lineWidth=2.4;c.beginPath();c.arc(gx,gy,cs*.6,-Math.PI/2,-Math.PI/2+6.283*gold.t/5);c.stroke();
-        c.fillStyle='#0b0f4f';c.font='900 '+(cs*.5)+'px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('3',gx,gy+cs*.03);}
+        c.fillStyle='#181311';c.font='900 '+(cs*.5)+'px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('3',gx,gy+cs*.03);}
       const pts=sn.map((s,i)=>{const p=prev[i]||s;return{x:ox+(p.x+(s.x-p.x)*k+.5)*cs,y:oy+(p.y+(s.y-p.y)*k+.5)*cs};});
       c.lineCap='round';c.lineJoin='round';c.shadowColor='#4da3ff';c.shadowBlur=14;c.strokeStyle='#4da3ff';c.lineWidth=cs*.62;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.shadowBlur=0;
       c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=cs*.16;c.stroke();
@@ -660,7 +660,7 @@ def({id:'escudo',name:'Defenda o Centro',desc:'Gire o escudo e bloqueie as bolin
         c.fillStyle=o.gold?'#ffc933':'#ff5a5f';c.beginPath();c.arc(x,y,(o.gold?3.2:2.6)*U,0,6.283);c.fill();
         if(o.gold){c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.arc(x,y,4.6*U,0,6.283);c.stroke();}}
       /* núcleo com o símbolo Áthila Mendes */
-      c.shadowColor=flash>0?'#ff5a5f':'#4da3ff';c.shadowBlur=24;c.fillStyle=flash>0?'#ff5a5f':'#1d2499';c.beginPath();c.arc(cx,cy,CR*U,0,6.283);c.fill();c.shadowBlur=0;
+      c.shadowColor=flash>0?'#ff5a5f':'#4da3ff';c.shadowBlur=24;c.fillStyle=flash>0?'#ff5a5f':'#30241f';c.beginPath();c.arc(cx,cy,CR*U,0,6.283);c.fill();c.shadowBlur=0;
       c.strokeStyle='#4da3ff';c.lineWidth=2;c.stroke();
       const img=symImg();if(img&&img.complete&&img.naturalWidth){const s=CR*1.25*U,iw=s*img.naturalWidth/img.naturalHeight;c.drawImage(img,cx-iw/2,cy-s/2,iw,s);}
       c.shadowColor='#ffc933';c.shadowBlur=16;c.strokeStyle='#ffc933';c.lineWidth=3.4*U;c.lineCap='round';c.beginPath();c.arc(cx,cy,R*U,ang-half,ang+half);c.stroke();c.shadowBlur=0;
@@ -719,7 +719,7 @@ def({id:'tacada',name:'Tacada Certa',desc:'Puxe, mire e solte: coloque a bolinha
       c.fillStyle='#0f6b45';rr(c,0,0,FW*U,FH*U,3*U);c.fill();c.save();rr(c,0,0,FW*U,FH*U,3*U);c.clip();
       c.fillStyle='rgba(255,255,255,.04)';for(let y=0;y<FH;y+=20)c.fillRect(0,y*U,FW*U,10*U);c.restore();
       c.strokeStyle='#ffc933';c.lineWidth=1.6*U;rr(c,0,0,FW*U,FH*U,3*U);c.stroke();
-      for(const r of L.w){c.fillStyle='#0b0f4f';rr(c,r[0]*U,r[1]*U,r[2]*U,r[3]*U,1.2*U);c.fill();c.strokeStyle='rgba(255,201,51,.8)';c.lineWidth=.6*U;c.stroke();}
+      for(const r of L.w){c.fillStyle='#181311';rr(c,r[0]*U,r[1]*U,r[2]*U,r[3]*U,1.2*U);c.fill();c.strokeStyle='rgba(255,201,51,.8)';c.lineWidth=.6*U;c.stroke();}
       const [hx,hy]=L.o;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.arc(hx*U,(hy+.6)*U,(HR+.8)*U,0,6.283);c.fill();
       c.fillStyle='#061a12';c.beginPath();c.arc(hx*U,hy*U,HR*U,0,6.283);c.fill();
       c.strokeStyle='#fff';c.lineWidth=.6*U;c.beginPath();c.moveTo(hx*U,hy*U);c.lineTo(hx*U,(hy-14)*U);c.stroke();
@@ -730,7 +730,7 @@ def({id:'tacada',name:'Tacada Certa',desc:'Puxe, mire e solte: coloque a bolinha
       if(!(sunk&&holes&&Math.hypot(ball.x-hx,ball.y-hy)<HR)){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc((ball.x+.5)*U,(ball.y+.8)*U,BR*U,0,6.283);c.fill();
         c.fillStyle='#fff';c.beginPath();c.arc(ball.x*U,ball.y*U,BR*U,0,6.283);c.fill();}
       drawParts(c,P,U,dt);c.restore();
-      if(pow>0&&!sunk){c.fillStyle='rgba(11,15,79,.75)';c.fillRect(ox+4*U,oy+FH*U-7*U,30*U,3*U);c.fillStyle=pow>.8?'#ff5a5f':'#ffc933';c.fillRect(ox+4*U,oy+FH*U-7*U,30*U*pow,3*U);}}
+      if(pow>0&&!sunk){c.fillStyle='rgba(24,19,17,.75)';c.fillRect(ox+4*U,oy+FH*U-7*U,30*U,3*U);c.fillStyle=pow>.8?'#ff5a5f':'#ffc933';c.fillRect(ox+4*U,oy+FH*U-7*U,30*U*pow,3*U);}}
     const toF=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-geo.ox)/geo.U,y:(e.clientY-r.top-geo.oy)/geo.U};};
     cv.addEventListener('pointerdown',e=>{e.preventDefault();if(over||sunk||!still())return;drag=toF(e);pow=0;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
     cv.addEventListener('pointermove',e=>{if(!drag)return;const p=toF(e),dx=drag.x-p.x,dy=drag.y-p.y,d=Math.hypot(dx,dy);if(d>2){aim=Math.atan2(dy,dx);pow=Math.min(1,(d-2)/38);}else pow=0;});

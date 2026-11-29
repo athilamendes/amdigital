@@ -51,6 +51,10 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
   #tR td:nth-child(5) button{padding:.4em .7em;font-size:13px}
 }
 .hub{color:#b9aca5;text-decoration:none;font-weight:700;font-size:14px}.hub b{color:#FB6A03}
+.rkt{table-layout:fixed;min-width:640px}.rkt .c1{width:27%}.rkt .c2{width:29%}.rkt .c3{width:14%}.rkt .c4{width:17%}.rkt .c5{width:13%}
+.rkt td{vertical-align:middle;overflow-wrap:anywhere}.rkt td:nth-child(3){text-align:right;white-space:nowrap}.rkt td:nth-child(4){padding-left:22px;white-space:nowrap}.rkt td:last-child{text-align:right;padding-right:0}
+.jogo .row button.bad{margin-left:auto}
+@media (max-width:640px){.rkt{table-layout:auto;min-width:0}.rkt colgroup{display:none}.rkt td:nth-child(3),.rkt td:last-child{text-align:left}.rkt td:nth-child(4){padding-left:0}}
 </style></head><body><main>
 <a class="hub" href="../painel-geral/">‹ Painel geral · <img src="../marca/eitah-live-games.svg" alt="EITAH Live Games" style="height:24px;width:auto;vertical-align:middle;margin-left:4px"></a>
 <header><h1>Painel dos <span>Jogos</span></h1><p class="sub">Ranking de todos os jogos e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
@@ -147,7 +151,7 @@ function lista(k){const L=Object.entries(R[k]||{}).map(([id,v])=>Object.assign({
 const chavesR=()=>Object.keys(R).filter(k=>okInfo(infoK(k))&&lista(k).length).sort((a,b)=>nomeJogo(a).localeCompare(nomeJogo(b)));
 function desenhaR(){const ks=chavesR();let n=0;
   $('tR').innerHTML=ks.length?ks.map(k=>{const L=lista(k);n+=L.length;return `<div class="jogo"><div class="row" style="justify-content:space-between"><h3>${esc(nomeJogo(k))} · ${L.length} ${L.length===1?'resultado':'resultados'}</h3><button class="bad" data-z="${esc(k)}">Zerar jogo</button></div>
-    <div class="wrap"><table><tbody>${L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-a="${esc(k)}/${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`;}).join(''):(Object.keys(R).length?'<p class="msg">Nenhum resultado neste filtro.</p>':'<p class="msg">Ninguém entrou no ranking online ainda.</p>');
+    <div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-a="${esc(k)}/${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`;}).join(''):(Object.keys(R).length?'<p class="msg">Nenhum resultado neste filtro.</p>':'<p class="msg">Ninguém entrou no ranking online ainda.</p>');
   $('nR').textContent=n;$('nJ').textContent=ks.length;}
 $('tR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a){if(b.dataset.ok){db.ref('ranking/'+b.dataset.a).remove().then(carrega).catch(()=>alert('Sem permissão para apagar. Confira as regras novas.'));}else{b.dataset.ok=1;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Apagar';}},3000);}}

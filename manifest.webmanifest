@@ -1,14 +1,14 @@
 {
- "name": "Áthila Mendes Digital",
- "short_name": "AM Digital",
+ "name": "EITAH Live Games",
+ "short_name": "EITAH Games",
  "description": "Jogos rápidos para interagir com seus clientes no dia a dia.",
  "lang": "pt-BR",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#0b0f4f",
- "theme_color": "#0b0f4f",
+ "background_color": "#181311",
+ "theme_color": "#181311",
  "icons": [
   {
    "src": "icons/icon-192.png",
