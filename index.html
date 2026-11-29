@@ -654,7 +654,7 @@ let cur=null,run=0,timers=[],wake=null;
 function clearTimers(){timers.forEach(t=>{clearTimeout(t);clearInterval(t);});timers=[];}
 function keepAwake(on){try{if(on&&navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});}
   if(!on&&wake){wake.release().catch(()=>{});wake=null;}}catch(e){}}
-function openGame(id){markPos(id);cur=GAMES[id];setHash(id);$('menu').hidden=true;$('stage').hidden=false;document.body.style.overflow='hidden';keepAwake(true);intro();}
+function openGame(id){markPos(id);conta(id);cur=GAMES[id];setHash(id);$('menu').hidden=true;$('stage').hidden=false;document.body.style.overflow='hidden';keepAwake(true);intro();}
 function closeGame(){setHash(null);spaceFn=null;run++;clearTimers();cur=null;$('stage').hidden=true;$('menu').hidden=false;document.body.style.overflow='';keepAwake(false);renderMenu();restorePos();}
 function arena(){const a=$('arena');a.innerHTML='';return a;}
 function recLine(){const r=loadRec().g[cur.id];return r!=null?`<div class="small">Recorde de hoje: <span>${cur.fmt(r)}</span></div>`:'';}
@@ -711,7 +711,7 @@ document.addEventListener('keyup',e=>{if((e.code==='Space'||e.key===' ')&&!$('st
 /* ---------- jogos das marcas (arquivos originais, intactos, dentro de um quadro) ---------- */
 function decode(id){const b=atob($(id).textContent.trim());const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u);}
 const cache={};
-function openBrand(id){markPos(id);setHash(id);const v=$('brandv');const f=document.createElement('iframe');f.setAttribute('allow','fullscreen; screen-wake-lock; web-share; clipboard-write');f.title=[...BRAND,...EXT].find(b=>b.id===id).name;if(window.__modo){f.name='modo='+window.__modo;window.__modo=null;}
+function openBrand(id){markPos(id);conta(id);setHash(id);const v=$('brandv');const f=document.createElement('iframe');f.setAttribute('allow','fullscreen; screen-wake-lock; web-share; clipboard-write');f.title=[...BRAND,...EXT].find(b=>b.id===id).name;if(window.__modo){f.name='modo='+window.__modo;window.__modo=null;}
   if(window.AMD_SRC&&AMD_SRC[id])f.src=AMD_SRC[id];else f.srcdoc=cache[id]||(cache[id]=decode('b-'+id));f.addEventListener('load',()=>{try{f.focus();f.contentWindow.focus();}catch(e){}});v.append(f);$('menu').hidden=true;v.hidden=false;document.body.style.overflow='hidden';keepAwake(true);}
 $('bback').addEventListener('click',()=>{setHash(null);const v=$('brandv');v.querySelectorAll('iframe').forEach(f=>f.remove());v.hidden=true;$('menu').hidden=false;document.body.style.overflow='';keepAwake(false);restorePos();});
 
@@ -733,6 +733,10 @@ const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 function gameName(id){const e=[...BRAND,...EXT].find(b=>b.id===id);return e?e.name:(GAMES[id]?GAMES[id].name:null);}
 /* voltar: volta para o cardápio no mesmo ponto da rolagem, com o jogo escolhido destacado; o voltar do celular também funciona */
 let menuY=0,lastId=null,pushed=false,backing=false;try{history.scrollRestoration='manual';}catch(e){}
+/* contador de acessos: só soma +1 por jogo aberto (GoatCounter, sem cookies e sem dado pessoal). Sem internet, falha em silêncio. */
+const GC='https://amdigital.goatcounter.com/count';
+function conta(id){try{if(!window.AMD_SRC||!navigator.onLine)return;const n=id?gameName(id):'Cardápio';if(!n)return;
+  const i=new Image();i.referrerPolicy='no-referrer';i.src=GC+'?p='+encodeURIComponent(id?'/jogo/'+slug(n):'/')+'&t='+encodeURIComponent(n)+'&rnd='+Math.random().toString(36).slice(2);}catch(e){}}
 function markPos(id){lastId=id;if(!$('menu').hidden)menuY=scrollY;try{sessionStorage.setItem('amd-last',id);}catch(e){}}
 /* volta mostrando o cartão do último jogo aberto, no centro da tela e destacado (repete depois que fontes e imagens assentam) */
 function focusCard(id,flash){const go=()=>{const c=id&&document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(!c||$('menu').hidden)return null;c.scrollIntoView({block:'center'});return c;};
@@ -773,7 +777,7 @@ $('reord').addEventListener('click',()=>setReorder(true));$('reordok').addEventL
 $('reorddef').addEventListener('click',()=>{saveOrd({});renderMenu();toast('Ordem original');});
 $('share').addEventListener('click',e=>{e.stopPropagation();shareGame(false);});$('bshare').addEventListener('click',e=>{e.stopPropagation();shareGame(false);});
 addEventListener('hashchange',openFromHash);
-document.addEventListener('DOMContentLoaded',()=>{openFromHash();try{if(sessionStorage.getItem('amd-reloaded')){sessionStorage.removeItem('amd-reloaded');const id=sessionStorage.getItem('amd-last');if(id&&$('stage').hidden&&$('brandv').hidden){lastId=id;focusCard(id);}}}catch(e){}});
+document.addEventListener('DOMContentLoaded',()=>{if(!/jogo=/.test(location.hash))conta(null);openFromHash();try{if(sessionStorage.getItem('amd-reloaded')){sessionStorage.removeItem('amd-reloaded');const id=sessionStorage.getItem('amd-last');if(id&&$('stage').hidden&&$('brandv').hidden){lastId=id;focusCard(id);}}}catch(e){}});
 Object.assign(window.AMD,{slug,BRAND,EXT,gameName,shareText});setTimeout(()=>{if(!cardFor)prepCard('portal');},1500);
 renderMenu();
 })();
