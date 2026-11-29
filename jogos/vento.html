@@ -145,6 +145,7 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
 <!-- 3. praias -->
 <section id="sBeach" class="scr" hidden><div class="wrap">
   <div><span class="eyebrow">Passo 2 de 2</span><h2>Onde vamos velejar?</h2></div>
+  <div class="grp"><b>Cor da água</b><div class="chips" id="aguas"></div></div>
   <div class="beaches" id="beaches"></div>
   <div class="row"><button class="btn ghost" id="beachBack">‹ Montagem</button></div>
 </div></section>
@@ -217,7 +218,7 @@ const COL={wet:['#1b1b1f','#1f2b4d','#3b3f46','#4a1f5c','#0e4d3b','#7a2cf0'],
   har:['#1b1b1f','#fb6a03','#7a2cf0','#fa1652','#22c3e6'],
   board:['#fb6a03','#ffffff','#22c3e6','#fa1652','#ffd23f','#1b1b1f'],
   sail:[['#22c3e6','#ffd23f'],['#fb6a03','#7a2cf0'],['#fa1652','#ffffff'],['#1fc46b','#1b1b1f'],['#ffffff','#fb6a03'],['#7a2cf0','#22c3e6']]};
-const DEF={sex:'m',hairS:'curto',alt:'media',porte:'medio',skin:1,hair:0,suit:'longa',wet:0,lyc:0,lycOn:true,glass:'sol',har:'cintura',harC:1,board:'bi',boardC:0,gear:'kite',sail:0};
+const DEF={sex:'m',hairS:'curto',alt:'media',porte:'medio',skin:1,hair:0,suit:'longa',wet:0,lyc:0,lycOn:true,glass:'sol',har:'cintura',harC:1,board:'bi',boardC:0,gear:'kite',sail:0,agua:'praia'};
 let SK=Object.assign({},DEF,ls.get('kite-skin',{}));if(SK.gear==='wing')SK.board='foil'; // wing só existe com prancha de foil
 const BOARDS={bi:{n:'Bidirecional',d:'Salta mais alto e vira rápido, sem trocar o pé.'},foil:{n:'Foil',d:'Voa sobre a água: anda com pouco vento e é o mais rápido. Salta menos.'},surf:{n:'Surf',d:'Desvia fácil e surfa as marolas (bônus). Um pouco mais lento.'}};
 const GEARS={kite:{n:'Kite',d:'O tradicional: puxa forte e dá saltos altos.'},wing:{n:'Wing',d:'Asa inflável na mão: mais controle e mais fácil de trabalhar. Salta menos.'}};
@@ -398,7 +399,7 @@ const BEACH={
  icapui:{n:'Icapuí',d:'Mar raso e calmo, com currais de pesca, barcos e banhistas. Velejo sempre paralelo à faixa de areia.',w:'Vento maral',leg:0,lateral:false,wind:[7,26],chg:[6,9],water:'#2ebfbf',water2:'#27aeb0',
    mix:{curral:2.6,jangada:2,boia:1.4,tronco:1,banhista:1.2,marola:.7,peixe:1,tartaruga:1.3}}};
 function drawMap(cv,id){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);const b=BEACH[id];
-  c.fillStyle=b.water;c.fillRect(0,0,w,h);
+  c.fillStyle=waterCol(b);c.fillRect(0,0,w,h);if(SK.agua==='cristal'){for(let i=0;i<26;i++){c.fillStyle=['#f26a8d','#ff9a3c','#8a5cf6','#2e8b57'][i%4];c.globalAlpha=.55;c.beginPath();c.arc(hash(i*3.1)*w,hash(i*7.7)*h,4+hash(i)*6,0,7);c.fill();}c.globalAlpha=1;}
   c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;for(let i=0;i<8;i++){c.beginPath();for(let x=0;x<=w;x+=10)c.lineTo(x,h*.08+i*h*.09+Math.sin(x/14+i)*2);c.stroke();}
   c.fillStyle='#f1d9a6';c.fillRect(0,h*.8,w,h*.2);c.fillStyle='#d9bd85';c.fillRect(0,h*.8,w,h*.035);c.fillStyle='#fff';c.fillRect(0,h*.795,w,3);
   const arrow=(x1,y1,x2,y2,col,lw)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-12*Math.cos(a-.5),y2-12*Math.sin(a-.5));c.lineTo(x2-12*Math.cos(a+.5),y2-12*Math.sin(a+.5));c.closePath();c.fill();};
@@ -414,7 +415,12 @@ function drawMap(cv,id){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.cle
   else{arrow(w*.5,h*.03,w*.5,h*.22,'#fff',4);c.setLineDash([6,5]);c.strokeStyle='#fb6a03';c.lineWidth=3;c.beginPath();c.moveTo(w*.05,h*.68);c.lineTo(w*.95,h*.68);c.stroke();c.setLineDash([]);arrow(w*.8,h*.68,w*.95,h*.68,'#fb6a03',3);}
   c.fillStyle='#fff';c.font=`800 ${h*.055}px sans-serif`;c.textAlign='left';c.fillText('vento',b.lateral?w*.74:w*.54,b.lateral?h*.075:h*.16);
 }
-function renderBeaches(){const el=$('beaches');el.innerHTML='';Object.entries(BEACH).forEach(([id,b])=>{const bt=document.createElement('button');bt.className='beach';
+const AGUA={praia:{n:'Azul do mar',d:'A cor de cada praia'},verde:{n:'Verde-água',d:'Mar verde claro'},cristal:{n:'Transparente',d:'Raso, com corais e algas no fundo'}};
+function waterCol(b){return SK.agua==='verde'?'#1fb39b':SK.agua==='cristal'?'#5fd0c8':b.water;}
+function renderAguas(){const el=$('aguas');el.innerHTML='';Object.entries(AGUA).forEach(([k,a])=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',SK.agua===k);
+  const sw=k==='praia'?'linear-gradient(135deg,#1a8fb0,#1574a6 50%,#2ebfbf)':k==='verde'?'#1fb39b':'linear-gradient(135deg,#5fd0c8 0 45%,#e8d6a6 45% 60%,#f26a8d 60% 70%,#5fd0c8 70%)';
+  b.innerHTML=`<i style="display:block;width:100%;height:22px;border-radius:3px;margin-bottom:6px;background:${sw}"></i>${a.n}<small>${a.d}</small>`;b.onclick=()=>{SK.agua=k;saveSkin();renderBeaches();};el.append(b);});}
+function renderBeaches(){renderAguas();const el=$('beaches');el.innerHTML='';Object.entries(BEACH).forEach(([id,b])=>{const bt=document.createElement('button');bt.className='beach';
   const cv=document.createElement('canvas');cv.width=cv.height=300;drawMap(cv,id);const t=document.createElement('div');t.innerHTML=`<b>${b.n}</b><span>${b.d}</span><i>${b.w}</i>`;
   bt.append(cv,t);bt.onclick=()=>{beach=id;startGame();};el.append(bt);});}
 
@@ -639,13 +645,33 @@ $('pause').onclick=togglePause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.started&&!G.paused&&!G.over)togglePause();});
 
 /* ---------------- desenho do jogo ---------------- */
+/* fundo raso transparente: areia, corais, algas e pedras vistos através da água */
+function drawReef(dBot,dTop){const c=cx,T=G.tick,L=G.leg||0;
+  c.fillStyle='#e6d4a4';c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(170,140,90,.35)';c.lineWidth=2;
+  for(let d=Math.floor(dBot/4)*4;d<dTop;d+=4){const y=sy(d);c.beginPath();for(let x=0;x<=W;x+=16){const yy=y+Math.sin(x*.05+d)*3;x?c.lineTo(x,yy):c.moveTo(x,yy);}c.stroke();}
+  for(let d=Math.floor(dBot/7)*7;d<dTop;d+=7){for(let j=0;j<2;j++){const h=hash(d*5.3+j*11.7+L*3),h2=hash(d*1.9+j*4.1+L),x=sx(h*LW),y=sy(d+h2*7),s=ppm*(1.2+hash(d+j)*1.6);
+    const tp=Math.floor(hash(d*2.7+j*9.3)*6);
+    if(tp===0){c.fillStyle='#8c8577';c.beginPath();c.ellipse(x,y,s*1.6,s*1.1,h*3,0,7);c.fill();c.fillStyle='#a39c8c';c.beginPath();c.ellipse(x-s*.3,y-s*.3,s*.9,s*.6,h*3,0,7);c.fill();}
+    else if(tp===1||tp===2){const col=['#f26a8d','#ff9a3c','#c45cf2','#ff5d5d'][Math.floor(h2*4)];c.strokeStyle=col;c.lineCap='round';c.lineWidth=s*.35;
+      for(let b=0;b<5;b++){const a=-Math.PI/2+(b-2)*.45+Math.sin(h*9+b)*.2,l=s*(1.2+hash(b+d)*.8);const x1=x+Math.cos(a)*l,y1=y+Math.sin(a)*l;c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.stroke();
+        c.beginPath();c.moveTo(x1,y1);c.lineTo(x1+Math.cos(a-.6)*l*.5,y1+Math.sin(a-.6)*l*.5);c.moveTo(x1,y1);c.lineTo(x1+Math.cos(a+.6)*l*.5,y1+Math.sin(a+.6)*l*.5);c.stroke();}}
+    else if(tp===3){c.fillStyle='#d98b5f';c.beginPath();c.arc(x,y,s*1.3,0,7);c.fill();c.strokeStyle='#b5683f';c.lineWidth=1.5;for(let r=1;r<4;r++){c.beginPath();c.arc(x,y,s*1.3*r/4,h*6,h*6+4);c.stroke();}}
+    else if(tp===4){c.strokeStyle='#2f9e5b';c.lineCap='round';c.lineWidth=s*.28;for(let b=0;b<4;b++){const bx=x+(b-1.5)*s*.5;c.beginPath();c.moveTo(bx,y);
+      for(let k=1;k<=4;k++){c.lineTo(bx+Math.sin(T*2+k+b+h*5)*s*.35,y-k*s*.55);}c.stroke();}}
+    else{c.fillStyle='#ff8a3c';c.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5+h*6,r=k%2?s*.35:s*.95;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}c.closePath();c.fill();}}}
+  c.fillStyle='rgba(30,195,205,.36)';c.fillRect(0,0,W,H);
+  // reflexos de luz (cáusticas)
+  c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1.5;
+  for(let d=Math.floor(dBot/5)*5;d<dTop;d+=5){for(let j=0;j<4;j++){const x=sx(hash(d*3.3+j)*LW)+Math.sin(T*1.5+d+j)*6,y=sy(d+hash(d+j*5)*5);c.beginPath();c.ellipse(x,y,ppm*1.6,ppm*.7,Math.sin(d+j),0,5);c.stroke();}}
+}
 function riderK(){return ppm*.075;}
 function sy(d){return RY-(d-G.dist)*ppm;}
 function sx(x){return x*ppm;}
 function hash(n){const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);}
 function draw(){const c=cx,B=G.B;c.setTransform(DPR,0,0,DPR,0,0);
-  c.fillStyle=B.water;c.fillRect(0,0,W,H);
   const dTop=G.dist+(RY)/ppm+20,dBot=G.dist-(H-RY)/ppm-20;
+  if(SK.agua==='cristal')drawReef(dBot,dTop);else{c.fillStyle=waterCol(B);c.fillRect(0,0,W,H);}
   // textura da água (marquinhas que andam com o mar)
   c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=2;
   for(let d=Math.floor(dBot/6)*6;d<dTop;d+=6){for(let j=0;j<3;j++){const hx=hash(d*3+j+(G.leg||0))*LW;const y=sy(d+hash(d+j*7)*6);c.beginPath();c.moveTo(sx(hx),y);c.quadraticCurveTo(sx(hx)+8,y-3,sx(hx)+16,y);c.stroke();}}
