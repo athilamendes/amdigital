@@ -755,13 +755,14 @@ document.addEventListener('keydown',e=>{const k=e.key,sp=e.code==='Space'||k==='
 show('menu');
 </script>
 
+
 <script id="amd-rank">/*amd-rank-inicio*/
 /* AM Digital · Ranking Top 3 de todos os jogos.
    Guarda no aparelho (funciona sem internet) e, com DB preenchido, também no Firebase (ranking de todos os celulares).
    Campos: nome; cargo, empresa e WhatsApp opcionais (WhatsApp só com a caixinha de autorização marcada; nunca aparece no ranking).
    Uso no fim de um jogo de marca: amdRank({id:'atlas-pinta',jogo:'Pinta a Parede',valor:87,texto:'87%',menor:false}) */
 (function(){if(window.AMDRank)return;
-const DB=''; /* endereço do Realtime Database do Firebase, ex.: https://amdigital-ranking-default-rtdb.firebaseio.com */
+const DB='https://amdigital-ranking-default-rtdb.firebaseio.com'; /* endereço do Realtime Database do Firebase, ex.: https://amdigital-ranking-default-rtdb.firebaseio.com */
 const SITE='https://athilamendes.github.io/amdigital/',IG='@athilamendes';
 const LGPD='Autorizo o Áthila Mendes a falar comigo pelo WhatsApp sobre este ranking, campanhas e novidades. Posso pedir para sair quando quiser.';
 const K='amd-rank',esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -777,7 +778,10 @@ function busca(k,menor){if(!DB||navigator.onLine===false)return Promise.resolve(
     onCache[k]=L;ON[k]=1;ls.set('amd-rank-on',onCache);return true;}).catch(()=>false);}
 function envia(path,obj){const fila=ls.get('amd-rank-fila',[]);fila.push([path,obj]);ls.set('amd-rank-fila',fila.slice(-200));manda();}
 let mandando=0;function manda(){if(!DB||mandando||navigator.onLine===false)return;const fila=ls.get('amd-rank-fila',[]);if(!fila.length)return;mandando=1;
-  const [path,obj]=fila[0];fetch(`${DB}/${path}.json`,{method:'POST',body:JSON.stringify(obj)}).then(r=>{mandando=0;if(r.ok||r.status===400||r.status===401||r.status===403){const f=ls.get('amd-rank-fila',[]);f.shift();ls.set('amd-rank-fila',f);setTimeout(manda,200);}})
+  const [path,obj]=fila[0];fetch(`${DB}/${path}.json`,{method:'POST',body:JSON.stringify(obj)}).then(r=>{mandando=0;const f=ls.get('amd-rank-fila',[]);
+      if(r.ok||r.status===400){f.shift();ls.set('amd-rank-fila',f);setTimeout(manda,200);}
+      else if(r.status===401||r.status===403){/* recusado (regras ainda não coladas, ou dado inválido): tenta de novo depois, desiste após 5 vezes */
+        if(f[0]){f[0][2]=(f[0][2]||0)+1;if(f[0][2]>=5)f.shift();else f.push(f.shift());ls.set('amd-rank-fila',f);}}})
     .catch(()=>{mandando=0;});}
 addEventListener('online',manda);setTimeout(manda,3000);
 /* lista = online (todos os celulares) + este aparelho, sem repetir */
