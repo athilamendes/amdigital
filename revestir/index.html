@@ -500,8 +500,11 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 function result(big,tier,sum,rank){$('final').textContent=big;$('medal').textContent=tier[0];$('medal').className='medal '+tier[1];$('sum').textContent=sum;
   $('rank').hidden=!rank;if(rank)$('rank').innerHTML=rank;show('result');sWin();setTimeout(()=>$('again').focus({preventScroll:true}),50)}
 function stopAll(){sStop();hStop();rStop();pStop()}
+/* contador de acessos discreto (GoatCounter: só a quantidade, sem cookies nem dados pessoais; sem internet não faz nada) */
+function hit(path,title){try{if(navigator.onLine===false)return;new Image().src='https://amdigital.goatcounter.com/count?p='+encodeURIComponent(path)+'&t='+encodeURIComponent(title)+'&rnd='+Math.random()}catch(e){}}
+hit('/revestir','Revestir');
 const MODES={shop:'compras',hunt:'caca-palavras',race:'carrinho-cheio',puz:'quebra-cabeca'};
-function start(g){stopAll();game=g;({shop:startShop,hunt:startHunt,race:startRace,puz:startPuz})[g]()}
+function start(g){stopAll();game=g;hit('/revestir/'+MODES[g],'Revestir · '+MODES[g]);({shop:startShop,hunt:startHunt,race:startRace,puz:startPuz})[g]()}
 function home(){stopAll();game=null;show('menu');selMode(mSel)}
 document.querySelectorAll('.mode').forEach((b,i)=>b.onclick=()=>{mSel=i;start(b.dataset.g)});
 let mSel=0;function selMode(i){const ms=[...document.querySelectorAll('.mode')];mSel=(i+ms.length)%ms.length;ms.forEach((m,k)=>m.classList.toggle('sel',k===mSel));ms[mSel].focus({preventScroll:true})}
