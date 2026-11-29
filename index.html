@@ -392,6 +392,7 @@ const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(5,8,
 #amdrk .ms.n{color:#fff;font-size:17px}
 .amdrkf{display:grid;gap:9px;margin:0;width:min(100%,420px);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .amdrkf input:not([type=checkbox]){font:700 17px/1.2 Inter,system-ui,sans-serif;padding:.65em .85em;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:#151b74;color:#fff;width:100%;box-sizing:border-box;margin:0}
+.amdrkf input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation}
 .amdrkf input:focus{outline:none;border-color:#ffc933}.amdrkf input::placeholder{color:#b9bde8;font-weight:600}
 .amdrkf label{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.35;color:#d9dbf5;font-weight:600;cursor:pointer}
 .amdrkf label input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#3ddc84}
@@ -434,7 +435,13 @@ function form(box,{onSave,onSkip}){poeCss(box.ownerDocument);const f=box.ownerDo
       if(!f.ok.checked){er.textContent='Para guardar o WhatsApp, marque a autorização. Ou apague o número.';return;}if(w.length<=11)w='55'+w;}
     onSave({n,c:cl(f.c.value),l:cl(f.l.value),t:Date.now()},w);});
   f.querySelector('.gh').addEventListener('click',()=>onSkip());
-  setTimeout(()=>{try{if(f.isConnected)f.n.focus({preventScroll:true});}catch(e){}},400);return f;}
+  /* iPhone/Android: foco automático deixa o campo "focado sem teclado" e o toque seguinte não abre o teclado. Só foca sozinho com mouse/teclado;
+     no toque, se o campo já estiver focado, solta o foco para o toque abrir o teclado. */
+  f.querySelectorAll('input').forEach(i=>i.addEventListener('touchstart',()=>{if(box.ownerDocument.activeElement===i)i.blur();},{passive:true}));
+  let fino=false;try{fino=matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches;}catch(e){}
+  if(fino)setTimeout(()=>{try{if(f.isConnected)f.n.focus({preventScroll:true});}catch(e){}},400);
+  else{try{const a=box.ownerDocument.activeElement;if(a&&a!==box.ownerDocument.body&&a.blur)a.blur();}catch(e){}}
+  return f;}
 /* ---------- imagem do resultado (1080x1920, bom para status e stories) ---------- */
 function carrega(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
 function quebra(x,t,maxW){const ws=String(t).split(' ');const L=[];let cur='';ws.forEach(w=>{const tt=cur?cur+' '+w:w;if(x.measureText(tt).width>maxW&&cur){L.push(cur);cur=w;}else cur=tt;});if(cur)L.push(cur);return L;}
