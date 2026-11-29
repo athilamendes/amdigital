@@ -347,6 +347,7 @@ body.reorder .card .num{display:none}
 
 
 
+
 <!--AMD-RANK--><script id="amd-rank">/*amd-rank-inicio*/
 /* AM Digital · Ranking Top 3 de todos os jogos.
    Guarda no aparelho (funciona sem internet) e, com DB preenchido, também no Firebase (ranking de todos os celulares).
@@ -544,7 +545,7 @@ function amdRank(o){setTimeout(()=>{try{let w=window;for(let i=0;i<8;i++){let R=
 
 /*amd-rank-fim*/</script>
 
-<script>window.AMD_SRC={"rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html"};</script>
+<script>window.AMD_SRC={"rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html", "vento": "jogos/vento.html"};</script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -838,8 +839,10 @@ window.AMD={def,QUICK,ICON,GAMES,h,rnd,shuffle,dec,SND,feedback,renderMenu};
 /* jogos em arquivo próprio (abrem em tela cheia), genéricos, sem marca: aparecem primeiro na lista */
 const EXT=[{id:'acerte',name:'Acerte o Tempo',desc:'Será que você acerta o tempo? Pare o cronômetro em 5,00 segundos cravados.',tags:['10 s','Reflexo'],ico:'tempo'},
  {id:'caca',name:'Caça-Palavras',desc:'Ache as palavras escondidas na grade antes do tempo acabar.',tags:['90 s','Atenção'],ico:'caca'},
- {id:'sudoku',name:'Sudoku Rápido',desc:'Complete a grade sem repetir nenhum símbolo na linha, na coluna ou no bloco.',tags:['90 s','Raciocínio'],ico:'sudoku'}];
+ {id:'sudoku',name:'Sudoku Rápido',desc:'Complete a grade sem repetir nenhum símbolo na linha, na coluna ou no bloco.',tags:['90 s','Raciocínio'],ico:'sudoku'},
+ {id:'vento',name:'Velejando a Vida',desc:'Kitesurf ou wing nas praias do Ceará: troque a vela quando o vento mudar, desvie e salte.',tags:['90 s','Ação'],ico:'vento',added:'2026-11-29'}];
 ICON.caca=`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="4" width="24" height="24" rx="3"/><path d="M9 10h14M9 16h14M9 22h8"/><circle cx="22" cy="22" r="4"/><path d="m25 25 3 3"/></g></svg>`;
+ICON.vento=`<svg viewBox="0 0 32 32"><g ${S}><path d="M5 13C9 5 19 3 27 8"/><path d="M5 13l9 13M27 8 14 26"/><path d="M8 28h12"/><path d="M3 20h5M2 24h4"/></g></svg>`;
 ICON.sudoku=`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="4" width="24" height="24" rx="2"/><path d="M12 4v24M20 4v24M4 12h24M4 20h24"/></g></svg>`;
 
 /* ---------- cardápio ---------- */
