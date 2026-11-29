@@ -347,6 +347,195 @@ body.reorder .card .num{display:none}
 
 
 
+<!--AMD-RANK--><script id="amd-rank">/*amd-rank-inicio*/
+/* AM Digital · Ranking Top 3 de todos os jogos.
+   Guarda no aparelho (funciona sem internet) e, com DB preenchido, também no Firebase (ranking de todos os celulares).
+   Campos: nome; cargo, empresa e WhatsApp opcionais (WhatsApp só com a caixinha de autorização marcada; nunca aparece no ranking).
+   Uso no fim de um jogo de marca: amdRank({id:'atlas-pinta',jogo:'Pinta a Parede',valor:87,texto:'87%',menor:false}) */
+(function(){if(window.AMDRank)return;
+const DB=''; /* endereço do Realtime Database do Firebase, ex.: https://amdigital-ranking-default-rtdb.firebaseio.com */
+const SITE='https://athilamendes.github.io/amdigital/',IG='@athilamendes';
+const LGPD='Autorizo o Áthila Mendes a falar comigo pelo WhatsApp sobre este ranking, campanhas e novidades. Posso pedir para sair quando quiser.';
+const K='amd-rank',esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const load=()=>{const r=ls.get(K,{});return r&&typeof r==='object'?r:{};};
+const cmp=menor=>(a,b)=>(menor?a.s-b.s:b.s-a.s)||a.t-b.t;
+const fkey=k=>String(k).replace(/[.#$\[\]\/:]/g,'_');
+/* ---------- online (Firebase REST, sem biblioteca) ---------- */
+const ON={};let onCache=ls.get('amd-rank-on',{});
+function busca(k,menor){if(!DB||navigator.onLine===false)return Promise.resolve(false);
+  const q=`${DB}/ranking/${encodeURIComponent(fkey(k))}.json?orderBy=${encodeURIComponent('"s"')}&${menor?'limitToFirst':'limitToLast'}=3`;
+  return fetch(q,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return false;const L=Object.values(d).filter(e=>e&&typeof e.s==='number'&&e.n);
+    onCache[k]=L;ON[k]=1;ls.set('amd-rank-on',onCache);return true;}).catch(()=>false);}
+function envia(path,obj){const fila=ls.get('amd-rank-fila',[]);fila.push([path,obj]);ls.set('amd-rank-fila',fila.slice(-200));manda();}
+let mandando=0;function manda(){if(!DB||mandando||navigator.onLine===false)return;const fila=ls.get('amd-rank-fila',[]);if(!fila.length)return;mandando=1;
+  const [path,obj]=fila[0];fetch(`${DB}/${path}.json`,{method:'POST',body:JSON.stringify(obj)}).then(r=>{mandando=0;if(r.ok||r.status===400||r.status===401||r.status===403){const f=ls.get('amd-rank-fila',[]);f.shift();ls.set('amd-rank-fila',f);setTimeout(manda,200);}})
+    .catch(()=>{mandando=0;});}
+addEventListener('online',manda);setTimeout(manda,3000);
+/* lista = online (todos os celulares) + este aparelho, sem repetir */
+function lista(k,menor){const loc=Array.isArray(load()[k])?load()[k]:[];const on=Array.isArray(onCache[k])?onCache[k]:[];const seen=new Set(),all=[];
+  on.concat(loc).forEach(e=>{const id=e.t+'|'+e.n;if(!seen.has(id)){seen.add(id);all.push(e);}});return all.sort(cmp(menor)).slice(0,3);}
+function posicao(k,v,menor){if(!(menor||v>0))return 9;return lista(k,menor).filter(e=>menor?e.s<=v:e.s>=v).length;}
+function add(k,e,menor,extra){const r=load();r[k]=(Array.isArray(r[k])?r[k]:[]).concat([e]).sort(cmp(menor)).slice(0,10);ls.set(K,r);
+  const pub={n:e.n,c:e.c||'',l:e.l||'',s:e.s,x:e.x||String(e.s),t:e.t};envia('ranking/'+fkey(k),pub);
+  if(extra&&extra.w)envia('contatos',{n:e.n,c:e.c||'',l:e.l||'',w:extra.w,jogo:extra.jogo||k,x:pub.x,t:e.t,autorizou:LGPD});
+  return lista(k,menor).findIndex(x=>x.t===e.t&&x.n===e.n);}
+function zerar(k){const r=load();delete r[k];ls.set(K,r);delete onCache[k];ls.set('amd-rank-on',onCache);}
+const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(5,8,40,.78);display:grid;place-items:center;padding:16px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#amdrk .bx{width:min(100%,420px);background:#0b0f4f;color:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 14px 50px rgba(0,0,0,.55);display:grid;gap:10px;text-align:center;border:2px solid rgba(255,255,255,.14);animation:amdrkin .35s ease-out}
+#amdrk .tt,.amdrkf .tt{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#ffc933}
+#amdrk .jg{font-size:15px;font-weight:700;color:#b9bde8;margin-top:-6px}
+#amdrk .ms{font-size:21px;font-weight:900;color:#3ddc84;line-height:1.2}
+#amdrk .ms.n{color:#fff;font-size:17px}
+.amdrkf{display:grid;gap:9px;margin:0;width:min(100%,420px);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.amdrkf input:not([type=checkbox]){font:700 17px/1.2 Inter,system-ui,sans-serif;padding:.65em .85em;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:#151b74;color:#fff;width:100%;box-sizing:border-box;margin:0}
+.amdrkf input:focus{outline:none;border-color:#ffc933}.amdrkf input::placeholder{color:#b9bde8;font-weight:600}
+.amdrkf label{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.35;color:#d9dbf5;font-weight:600;cursor:pointer}
+.amdrkf label input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#3ddc84}
+.amdrkf .lg[hidden]{display:none}.amdrkf .er{color:#ff8a8d;font-size:13px;font-weight:700;min-height:0}
+#amdrk .rw,.amdrkf .rw,.amdrksh{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#amdrk button,.amdrkf button,.amdrksh button{font-family:Inter,system-ui,sans-serif;cursor:pointer;border-radius:12px;font-weight:900}
+#amdrk .ok,.amdrkf .ok{border:0;background:#ffc933;color:#0b0f4f;font-size:19px;padding:.6em 1.3em;box-shadow:0 5px 0 #c79400}
+#amdrk .ok:active,.amdrkf .ok:active{transform:translateY(3px);box-shadow:0 2px 0 #c79400}
+#amdrk .gh,.amdrkf .gh,.amdrksh .gh{background:transparent;border:2px solid rgba(255,255,255,.18);color:#b9bde8;font-size:16px;font-weight:700;padding:.55em 1.1em}
+.amdrksh .sh{border:0;background:#3ddc84;color:#05300f;font-size:17px;padding:.6em 1.1em;box-shadow:0 5px 0 #1f9a55}
+.amdrksh .sh:active{transform:translateY(3px);box-shadow:0 2px 0 #1f9a55}
+#amdrk .rr{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;background:#151b74;border-radius:12px;padding:7px 11px;text-align:left}
+#amdrk .rr.hl{outline:3px solid #3ddc84}
+#amdrk .md{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#0b0f4f}
+#amdrk .p1 .md{background:#ffc933}#amdrk .p2 .md{background:#d5d8e8}#amdrk .p3 .md{background:#e09a5b}
+#amdrk .nm{font-weight:800;font-size:15.5px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#amdrk .nm small{display:block;font-weight:600;font-size:12px;color:#b9bde8;overflow:hidden;text-overflow:ellipsis}
+#amdrk .sc{font-weight:900;font-size:16px;color:#ffc933;white-space:nowrap;font-variant-numeric:tabular-nums}
+#amdrk .vz .nm{color:#b9bde8;font-weight:700}#amdrk .vz .md{opacity:.45}
+#amdrk .zr{background:none;border:0;color:#b9bde8;font-size:12px;font-weight:700;text-decoration:underline;opacity:.7;padding:2px}
+#amdrk .on{font-size:12px;color:#b9bde8;font-weight:600}
+@keyframes amdrkin{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}`;
+function poeCss(doc){doc=doc||document;if(!doc.getElementById('amdrk-css')){const s=doc.createElement('style');s.id='amdrk-css';s.textContent=css;(doc.head||doc.documentElement).append(s);}}
+function rows(L,hl){let o='';for(let i=0;i<3;i++){const e=L[i];
+  o+=e?`<div class="rr p${i+1}${i===hl?' hl':''}"><div class="md">${i+1}º</div><div class="nm">${esc(e.n)}${(e.c||e.l)?`<small>${esc([e.c,e.l].filter(Boolean).join(' · '))}</small>`:''}</div><div class="sc">${esc(e.x)}</div></div>`
+   :`<div class="rr p${i+1} vz"><div class="md">${i+1}º</div><div class="nm">${L.length===i?'Seja você!':'Vaga livre'}</div><div class="sc"></div></div>`;}return o;}
+/* ---------- formulário (usado no painel das marcas e nos jogos rápidos) ---------- */
+function form(box,{onSave,onSkip}){poeCss(box.ownerDocument);const f=box.ownerDocument.createElement('form');f.className='amdrkf';f.noValidate=true;
+  f.innerHTML='<input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome">'+
+    '<input name="c" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="Cargo, ex.: vendedor (opcional)" aria-label="Cargo">'+
+    '<input name="l" maxlength="32" autocomplete="off" enterkeyhint="next" placeholder="Empresa ou loja (opcional)" aria-label="Empresa ou loja">'+
+    '<input name="w" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" enterkeyhint="done" placeholder="WhatsApp com DDD (opcional)" aria-label="WhatsApp">'+
+    '<label class="lg" hidden><input type="checkbox" name="ok"><span>'+esc(LGPD)+'</span></label><div class="er"></div>'+
+    '<div class="rw"><button class="ok" type="submit">Entrar no ranking</button><button class="gh" type="button">Pular</button></div>';
+  box.append(f);const cl=s=>s.replace(/\s+/g,' ').trim(),dig=()=>f.w.value.replace(/\D/g,''),lg=f.querySelector('.lg'),er=f.querySelector('.er');
+  const next={n:'c',c:'l',l:'w'};['n','c','l'].forEach(k=>f[k].addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f[next[k]].focus();}}));
+  f.w.addEventListener('input',()=>{lg.hidden=!dig().length;er.textContent='';});
+  f.addEventListener('submit',e=>{e.preventDefault();const n=cl(f.n.value);if(!n){f.n.focus();f.n.placeholder='Digite seu nome';return;}
+    let w=dig();if(w){if(w.length<10||w.length>13){er.textContent='Confira o WhatsApp com DDD (ex.: 98 99999-9999).';f.w.focus();return;}
+      if(!f.ok.checked){er.textContent='Para guardar o WhatsApp, marque a autorização. Ou apague o número.';return;}if(w.length<=11)w='55'+w;}
+    onSave({n,c:cl(f.c.value),l:cl(f.l.value),t:Date.now()},w);});
+  f.querySelector('.gh').addEventListener('click',()=>onSkip());
+  setTimeout(()=>{try{if(f.isConnected)f.n.focus({preventScroll:true});}catch(e){}},400);return f;}
+/* ---------- imagem do resultado (1080x1920, bom para status e stories) ---------- */
+function carrega(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
+function quebra(x,t,maxW){const ws=String(t).split(' ');const L=[];let cur='';ws.forEach(w=>{const tt=cur?cur+' '+w:w;if(x.measureText(tt).width>maxW&&cur){L.push(cur);cur=w;}else cur=tt;});if(cur)L.push(cur);return L;}
+function cabe(x,t,peso,max,maxW){let s=max;do{x.font=`${peso} ${s}px Inter, system-ui, sans-serif`;s-=4;}while(x.measureText(t).width>maxW&&s>24);}
+async function imagem(o){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{if(document.fonts)await document.fonts.ready;}catch(e){}
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0f4f');g.addColorStop(1,'#1d2499');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;for(let i=0;i<=W;i+=90){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}for(let j=0;j<=H;j+=90){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
+  x.textAlign='center';x.textBaseline='alphabetic';let y=120;
+  const lg=await carrega(o.logo);if(lg){const mh=170,mw=640;let w=lg.naturalWidth,h=lg.naturalHeight;const k=Math.min(mw/w,mh/h);w*=k;h*=k;
+    x.fillStyle='#ffffff';const bw=w+80,bh=h+56;x.beginPath();x.roundRect?x.roundRect((W-bw)/2,y,bw,bh,36):x.rect((W-bw)/2,y,bw,bh);x.fill();x.drawImage(lg,(W-w)/2,y+28,w,h);y+=bh+110;}else{x.font='200px system-ui, sans-serif';x.fillText('🏆',W/2,y+200);y+=330;}
+  x.fillStyle='#ffc933';x.font='900 40px Inter, system-ui, sans-serif';x.fillText('MEU RESULTADO',W/2,y);y+=78;
+  x.fillStyle='#b9bde8';x.font='700 46px Inter, system-ui, sans-serif';quebra(x,o.jogo||'',W-160).slice(0,2).forEach(l=>{x.fillText(l,W/2,y);y+=58;});y+=210;
+  x.fillStyle='#ffc933';cabe(x,o.texto,'900',190,W-120);x.fillText(o.texto,W/2,y);y+=170;
+  if(o.pos>=0&&o.pos<3){const cor=['#ffc933','#d5d8e8','#e09a5b'][o.pos];x.fillStyle=cor;x.beginPath();x.roundRect?x.roundRect(170,y-70,W-340,104,52):x.rect(170,y-70,W-340,104);x.fill();
+    x.fillStyle='#0b0f4f';x.font='900 56px Inter, system-ui, sans-serif';x.fillText(`${o.pos+1}º LUGAR NO RANKING`,W/2,y+4);y+=170;}else y+=40;
+  if(o.e&&o.e.n){x.fillStyle='#ffffff';cabe(x,o.e.n,'900',84,W-140);x.fillText(o.e.n,W/2,y+40);y+=100;
+    const sub=[o.e.c,o.e.l].filter(Boolean).join(' · ');if(sub){x.fillStyle='#d9dbf5';cabe(x,sub,'700',46,W-160);x.fillText(sub,W/2,y);y+=60;}}
+  /* rodapé */
+  x.fillStyle='rgba(255,255,255,.1)';x.fillRect(90,H-470,W-180,3);
+  x.fillStyle='#ffffff';x.font='800 44px Inter, system-ui, sans-serif';x.fillText('Duvido você me superar!',W/2,H-385);
+  x.fillStyle='#b9bde8';x.font='600 36px Inter, system-ui, sans-serif';x.fillText(o.link.replace(/^https:\/\//,''),W/2,H-330);
+  const am=await carrega(o.am);let ay=H-235;if(am){const h=96,w=am.naturalWidth*h/am.naturalHeight;x.font='900 72px Inter, system-ui, sans-serif';const tw=x.measureText('Áthila Mendes').width;const tot=w+20+tw;
+    x.drawImage(am,(W-tot)/2,ay-74,w,h);x.textAlign='left';x.fillStyle='#ffffff';x.fillText('Áthila Mendes',(W-tot)/2+w+20,ay);x.textAlign='center';}
+  else{x.fillStyle='#ffffff';x.font='900 72px Inter, system-ui, sans-serif';x.fillText('Áthila Mendes',W/2,ay);}
+  x.fillStyle='#ffc933';x.font='900 64px Inter, system-ui, sans-serif';x.fillText(IG,W/2,H-110);
+  return new Promise(r=>c.toBlob(r,'image/png'));}
+const slug=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function linkDe(){try{return /\/revestir\//.test(location.pathname)?SITE+'revestir/':SITE;}catch(e){return SITE;}}
+function amLogo(){const i=document.querySelector('.amd img,img[alt*="Áthila"],img[alt*="Athila"]');return i?i.src:null;}
+async function compartilhar(o,modo){o=Object.assign({link:linkDe(),am:amLogo()},o);const blob=await imagem(o);if(!blob)return;
+  const nome='resultado-'+slug(o.jogo||'jogo')+'.png',file=new File([blob],nome,{type:'image/png'});
+  const txt=(o.pos>=0&&o.pos<3?`🏆 Fiquei em ${o.pos+1}º lugar no ranking`:`🎮 Fiz ${o.texto}`)+` no ${o.jogo}! Duvido você me superar 😎\n👉 ${o.link}\n${IG}`;
+  if(modo!=='baixar'){try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return 'ok';}}catch(e){if(e&&e.name==='AbortError')return 'cancelou';}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);return 'baixou';}
+function botoes(box,o){poeCss(box.ownerDocument);const d=box.ownerDocument.createElement('div');d.className='amdrksh';
+  d.innerHTML='<button class="sh" type="button">📸 Postar meu resultado</button><button class="gh" type="button">⬇ Baixar imagem</button>';
+  const [b1,b2]=d.querySelectorAll('button');const vai=(b,m)=>{const t=b.textContent;b.textContent='Preparando…';compartilhar(o(),m).finally(()=>{b.textContent=t;});};
+  b1.addEventListener('click',()=>vai(b1));b2.addEventListener('click',()=>vai(b2,'baixar'));box.append(d);return d;}
+/* ---------- painel por cima (jogos das marcas) ---------- */
+function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isFinite(v))return;const k='m:'+o.id;
+  const old=document.getElementById('amdrk');if(old&&Date.now()-(+old.dataset.t||0)<8000)return; /* o jogo e o vigia avisaram juntos: fica o primeiro */
+  if(old)old.remove();poeCss(document);
+  const w=document.createElement('div');w.id='amdrk';w.dataset.t=Date.now();
+  ['keydown','keyup','keypress'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+  const head=`<div class="tt">🏆 Ranking · Top 3</div>${o.jogo?`<div class="jg">${esc(o.jogo)}</div>`:''}`;let eu=null,meuPos=-1;
+  const show=(hl,msg)=>{const b=w.querySelector('.bx');const L=lista(k,menor);b.innerHTML=head+(hl>=0?`<div class="ms">${hl+1}º lugar no ranking!</div>`:msg?`<div class="ms n">${esc(msg)}</div>`:'')+`<div class="rk">${rows(L,hl)}</div>`+
+      (DB?'<div class="on">Ranking de todos os jogadores</div>':'');
+    botoes(b,()=>({jogo:o.jogo,texto:String(o.texto!=null?o.texto:v),pos:meuPos,e:eu,logo:o.logo}));
+    b.insertAdjacentHTML('beforeend','<div class="rw"><button class="ok" type="button">Continuar</button></div>'+(!DB&&L.length?'<button class="zr" type="button">Zerar ranking deste jogo</button>':''));
+    const ok=b.querySelector('.ok');ok.onclick=()=>w.remove();
+    const z=b.querySelector('.zr');if(z){let armed=0;z.onclick=()=>{if(!armed){armed=1;z.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;z.textContent='Zerar ranking deste jogo';},3000);return;}zerar(k);show(-1);};}
+    if(hl<0&&!msg)busca(k,menor).then(ch=>{if(ch&&w.isConnected){const r=b.querySelector('.rk');if(r)r.innerHTML=rows(lista(k,menor),-1);}});};
+  w.innerHTML='<div class="bx"></div>';(document.body||document.documentElement).append(w);const b=w.querySelector('.bx');
+  b.innerHTML=head+'<div class="ms n">…</div>';
+  const segue=()=>{if(!w.isConnected)return;const pos=posicao(k,v,menor);
+    if(pos>2){const L3=lista(k,menor);show(-1,L3.length>=3?`Faltou pouco! O 3º lugar fez ${L3[2].x}.`:'Jogue de novo e entre no ranking!');return;}
+    b.innerHTML=head+`<div class="ms">Você entrou no ranking: ${pos+1}º lugar!</div>`;
+    form(b,{onSave:(e,wpp)=>{e.s=v;e.x=String(o.texto!=null?o.texto:v);eu=e;meuPos=add(k,e,menor,{w:wpp,jogo:o.jogo});show(meuPos);},onSkip:()=>show(-1)});};
+  /* com internet, confere o ranking de todos antes de dizer a posição (no máximo 2,5 s) */
+  let feito=0;const go=()=>{if(!feito){feito=1;segue();}};busca(k,menor).then(go);setTimeout(go,2500);
+}catch(e){}}
+window.AMDRank={fim,lista,posicao,add,busca,zerar,rows,form,botoes,compartilhar,online:!!DB};
+
+/* ---------- vigia automático: acha a tela de resultado dos jogos das marcas (também dentro dos quadros) ---------- */
+const TELAS=[{r:'result',f:'final',s:'sum'},{r:'tres',f:'tfinal',s:'tsum'},{r:'win',f:'winval',t:1},{r:'miss',f:'missval',t:1}];
+const PORTAL=()=>!!window.AMD; /* no portal os jogos rápidos já têm o ranking próprio: vigia só os quadros */
+const limpa=t=>String(t||'').replace(/\s+/g,' ').replace(/NOVO$/,'').replace(/^Jogo\s*\d+\s*[·:.-]\s*/i,'').trim();
+const vis=el=>{if(!el||el.hidden)return false;try{const v=el.ownerDocument.defaultView;let e=el;while(e&&e.nodeType===1){if(e.hidden||v.getComputedStyle(e).display==='none')return false;e=e.parentElement;}return true;}catch(_){return false;}};
+function marca(doc){/* nome da marca = título do quadro aberto no portal (ou o título da página) */
+  try{let w=doc.defaultView,last=w;while(w&&w!==window&&w.parent!==w){last=w;w=w.parent;}
+    if(last===window)return doc.title||'';const fe=last.frameElement;return(fe&&fe.title)||last.document.title||'';}catch(_){return doc.title||'';}}
+function nomeJogo(doc){if(doc.__amdrkJogo)return doc.__amdrkJogo;
+  const ms=doc.querySelectorAll('.mode,[data-g]');
+  if(ms.length){/* sem clique (link direto): tenta casar a última tela de jogo com o data-g do botão */
+    const b=[...ms].find(x=>x.dataset&&x.dataset.g&&x.dataset.g===doc.__amdrkTela);if(b)return limpa((b.querySelector('b')||b).textContent);}
+  return limpa(doc.title);}
+function valor(doc,T){const fe=doc.getElementById(T.f);if(!fe)return null;const tx=limpa(fe.textContent);
+  const m=tx.replace(/\./g,'').match(/-?\d+(?:,\d+)?/);if(!m)return null;let n=parseFloat(m[0].replace(',','.'));
+  if(T.t)return{v:Math.abs(n-5),x:tx+' s',menor:true};
+  if(/^\d+(,\d+)?\s*s$/.test(tx))return{v:n,x:tx,menor:true};
+  const se=T.s&&doc.getElementById(T.s),sm=se&&se.textContent.match(/em (\d+) segundos?/);
+  if(sm&&n>0)return{v:n*10000-(+sm[1]),x:tx+' · '+sm[1]+' s',menor:false};
+  return{v:n,x:tx,menor:false};}
+function logoDe(doc){/* logo do fabricante: primeira imagem do cabeçalho que não seja a do Áthila (sobe pelos quadros até a marca) */
+  try{let d=doc;for(let i=0;i<4&&d;i++){const im=[...d.querySelectorAll('header img,.top img,[class*=logo] img,img[class*=logo],img[alt]')].find(m=>m.naturalWidth>20&&!/th?ila|amd|am digital/i.test((m.alt||'')+' '+(m.className||'')+' '+((m.parentElement||{}).className||''))&&m.closest('header,.top,[class*=logo]'));
+      if(im)return im.src;const w=d.defaultView;if(!w||w.parent===w||w.parent===window)break;d=w.parent.document;}}catch(_){}return null;}
+function vigia(doc){if(!doc||doc.__amdrk)return;doc.__amdrk=1;const st={};
+  doc.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('.mode,[data-g],[id^="go"]');if(b&&(b.classList.contains('mode')||(b.dataset&&b.dataset.g)||!/^(go|goArc)$/.test(b.id))){const l=limpa((b.querySelector('b')||b).textContent);if(l&&l.length<60)doc.__amdrkJogo=l;}}catch(_){}},true);
+  const olha=()=>{TELAS.forEach(T=>{const el=doc.getElementById(T.r);const v=vis(el);
+      if(v&&!st[T.r]){st[T.r]=1;setTimeout(()=>{if(!vis(el))return;const r=valor(doc,T);if(!r)return;const mc=marca(doc),jg=nomeJogo(doc);
+          fim({id:slug(mc+' '+jg),jogo:(mc&&jg&&mc!==jg?mc+' · ':'')+jg,valor:r.v,texto:r.x,menor:r.menor,logo:logoDe(doc)});},1300);}
+      if(!v)st[T.r]=0;});
+    /* lembra a última tela de jogo visível (para o link direto sem clique) */
+    try{const tl=[...doc.querySelectorAll('main[id],section[id],.screen[id]')].find(e=>vis(e)&&!TELAS.some(T=>T.r===e.id)&&!/^(start|menu|ready)$/.test(e.id));if(tl)doc.__amdrkTela=tl.id;}catch(_){}};
+  try{new doc.defaultView.MutationObserver(olha).observe(doc.documentElement,{attributes:true,attributeFilter:['hidden','class','style'],subtree:true});}catch(_){}
+  olha();}
+function varre(doc,nivel){try{if(nivel>0||!PORTAL())vigia(doc);doc.querySelectorAll('iframe').forEach(f=>{try{const d=f.contentDocument;if(d&&d.documentElement&&d.readyState!=='loading')varre(d,nivel+1);}catch(_){}});}catch(_){}}
+setInterval(()=>varre(document,0),700);
+})();
+function amdRank(o){setTimeout(()=>{try{let w=window;for(let i=0;i<8;i++){let R=null;try{R=w.AMDRank;}catch(e){}if(R)return R.fim(o);if(w===w.parent)break;w=w.parent;}}catch(e){}},o&&o.atraso!=null?o.atraso:900);}
+
+/*amd-rank-fim*/</script>
 
 <script>window.AMD_SRC={"rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html"};</script>
 <script>
@@ -364,18 +553,17 @@ function saveRec(r){try{localStorage.setItem('amd-rec',JSON.stringify(r));}catch
 
 /* ---------- ranking Top 3 de cada jogo (guardado neste aparelho; só nome e loja, os dois opcionais) ---------- */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function loadRank(){try{const r=JSON.parse(localStorage.getItem('amd-rank')||'{}');return r&&typeof r==='object'?r:{};}catch(e){return{};}}
-function saveRank(r){try{localStorage.setItem('amd-rank',JSON.stringify(r));}catch(e){}}
-function rankOf(id){const L=loadRank()[id];return Array.isArray(L)?L:[];}
-const rankCmp=low=>(a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t;
-function rankPos(g,score){if(g.norec||!(g.better==='low'||score>0))return 9;const low=g.better==='low';return rankOf(g.id).filter(e=>low?e.s<=score:e.s>=score).length;}
-function rankAdd(g,e){const r=loadRank();const L=(Array.isArray(r[g.id])?r[g.id]:[]).concat([e]).sort(rankCmp(g.better==='low')).slice(0,3);r[g.id]=L;saveRank(r);return L.indexOf(e);}
-function rankHtml(g,hl,zerar){const L=rankOf(g.id);let o='<div class="rank"><div class="rt">🏆 Ranking · Top 3</div>';
-  for(let i=0;i<3;i++){const e=L[i];o+=e?`<div class="rr p${i+1}${i===hl?' hl':''}"><div class="md">${i+1}º</div><div class="nm">${esc(e.n)}${(e.c||e.l)?`<small>${esc([e.c,e.l].filter(Boolean).join(' · '))}</small>`:''}</div><div class="sc">${g.fmt(e.s)}</div></div>`
+/* armazenamento, ranking online, formulário e imagem para compartilhar ficam no AMDRank (bloco amd-rank, ranking/rank.js) */
+const R=()=>window.AMDRank,low=g=>g.better==='low';
+function rankOf(id){const g=GAMES[id];return R()&&g?R().lista(id,low(g)):[];}
+function rankPos(g,score){if(g.norec||!R())return 9;return R().posicao(g.id,score,low(g));}
+function rankAdd(g,e,w){return R().add(g.id,e,low(g),{w,jogo:g.name});}
+function rankHtml(g,hl,zerar){const L=rankOf(g.id);let o='<div class="rank"><div class="rt">🏆 Ranking · Top 3</div>';zerar=zerar&&!(R()&&R().online);
+  for(let i=0;i<3;i++){const e=L[i];o+=e?`<div class="rr p${i+1}${i===hl?' hl':''}"><div class="md">${i+1}º</div><div class="nm">${esc(e.n)}${(e.c||e.l)?`<small>${esc([e.c,e.l].filter(Boolean).join(' · '))}</small>`:''}</div><div class="sc">${esc(e.x||g.fmt(e.s))}</div></div>`
     :`<div class="rr p${i+1} vz"><div class="md">${i+1}º</div><div class="nm">${i===0||L.length===i?'Seja você!':'Vaga livre'}</div><div class="sc"></div></div>`;}
   return o+(zerar&&L.length?'<button class="zr" type="button">Zerar ranking deste jogo</button>':'')+'</div>';}
 function rankZerar(box,g,again){const b=box.querySelector('.zr');if(!b)return;let armed=0;b.addEventListener('click',()=>{if(!armed){armed=1;b.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;b.textContent='Zerar ranking deste jogo';},3000);return;}
-  const r=loadRank();delete r[g.id];saveRank(r);again();});}
+  R()&&R().zerar(g.id);again();});}
 
 /* ---------- ícones dos jogos rápidos ---------- */
 const S='stroke="#ffc933" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
@@ -694,7 +882,7 @@ function recLine(){const r=loadRec().g[cur.id];return r!=null?`<div class="small
 let spaceFn=null;
 function intro(){run++;clearTimers();spaceFn=null;const A=arena();
   A.innerHTML=`<h2>${cur.name}</h2><p class="lead">${cur.how}</p>`;
-  const b=h('button','btn','Começar');b.addEventListener('click',countdown);A.append(b);A.insertAdjacentHTML('beforeend',(cur.norec?'':rankHtml(cur,-1,true))+recLine()+'<div class="small kbhint">No teclado: '+(cur.kb||(cur.id==='reflexo'?'a barra de espaço vale como toque.':'setas para escolher e barra de espaço para tocar.'))+'</div>');if(!cur.norec)rankZerar(A,cur,intro);b.focus();spaceFn=countdown;}
+  const b=h('button','btn','Começar');b.addEventListener('click',countdown);A.append(b);A.insertAdjacentHTML('beforeend',(cur.norec?'':rankHtml(cur,-1,true))+recLine()+'<div class="small kbhint">No teclado: '+(cur.kb||(cur.id==='reflexo'?'a barra de espaço vale como toque.':'setas para escolher e barra de espaço para tocar.'))+'</div>');if(!cur.norec){rankZerar(A,cur,intro);const g=cur,my=run;R()&&R().busca(g.id,low(g)).then(ch=>{if(ch&&my===run&&cur===g){const rk=A.querySelector('.rank');if(rk){rk.outerHTML=rankHtml(g,-1,true);rankZerar(A,g,intro);}}});}b.focus();spaceFn=countdown;}
 function countdown(){run++;clearTimers();spaceFn=null;const my=run,A=arena();const c=h('div','count','3');A.append(h('div','small',cur.name),c);let n=3;
   const iv=setInterval(()=>{if(my!==run)return clearInterval(iv);n--;if(n>0)c.textContent=n;else{clearInterval(iv);play();}},700);timers.push(iv);}
 function play(){run++;clearTimers();spaceFn=null;kbi=-1;const my=run,A=arena();let hudEl=null,barEl=null;
@@ -723,22 +911,17 @@ function result(score,detail){SND.end();
   A.innerHTML=`<div class="small">${cur.name} · ${cur.label}</div><div class="score">${(f=>{const i=f.indexOf(' ');return i<0?f:f.slice(0,i)+'<small>'+f.slice(i+1)+'</small>';})(cur.fmt(score))}</div>`+
     (isRec&&prev!=null?'<p class="newrec">Novo recorde do dia!</p>':'')+
     (detail?`<p class="lead">${detail}</p>`:'')+(isRec&&prev!=null?'':recLine());
-  const pos=rankPos(cur,score),g=cur,my=run;
-  const buttons=hl=>{if(my!==run||cur!==g)return;const f=A.querySelector('.rkform');if(f)f.remove();if(!g.norec)A.insertAdjacentHTML('beforeend',rankHtml(g,hl,false));
+  const g=cur,my=run;let eu=null;
+  const buttons=hl=>{if(my!==run||cur!==g)return;const f=A.querySelector('.amdrkf');if(f)f.remove();const m=A.querySelector('.rkmsg');if(m)m.remove();if(!g.norec)A.insertAdjacentHTML('beforeend',rankHtml(g,hl,false));
+    if(R())R().botoes(A,()=>({jogo:g.name,texto:g.fmt(score),pos:hl,e:eu}));
     const r=h('div','row'),a=h('button','btn',g.again||'Próximo jogador'),o=h('button','btn ghost','Escolher outro jogo');
     a.addEventListener('click',countdown);o.addEventListener('click',closeGame);r.append(a,o);A.append(r);a.focus();spaceFn=null;setTimeout(()=>{if(!$('stage').hidden&&A.contains(a))spaceFn=countdown;},700);};
-  if(pos>2){buttons(-1);return;}
-  spaceFn=null;const f=h('form','rkform');f.innerHTML=`<p class="newrec">Você entrou no ranking: ${pos+1}º lugar!</p>`+
-    '<input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome">'+
-    '<input name="c" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="Cargo, ex.: vendedor (opcional)" aria-label="Cargo">'+
-    '<input name="l" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="Empresa ou loja (opcional)" aria-label="Empresa ou loja">'+
-    '<div class="row"><button class="btn" type="submit">Entrar no ranking</button><button class="btn ghost" type="button">Pular</button></div>';
-  A.append(f);const clean=v=>v.replace(/\s+/g,' ').trim();
-  f.n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f.c.focus();}});f.c.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f.l.focus();}});
-  f.addEventListener('submit',e=>{e.preventDefault();const n=clean(f.n.value);if(!n){f.n.focus();f.n.placeholder='Digite seu nome';return;}
-    buttons(rankAdd(g,{n,c:clean(f.c.value),l:clean(f.l.value),s:score,t:Date.now()}));});
-  f.querySelector('.ghost').addEventListener('click',()=>buttons(-1));
-  setTimeout(()=>{try{if(A.contains(f))f.n.focus({preventScroll:true});}catch(e){}},350);
+  spaceFn=null;
+  const segue=()=>{if(my!==run||cur!==g)return;const pos=rankPos(g,score);if(pos>2){buttons(-1);return;}
+    A.append(h('p','newrec rkmsg',`Você entrou no ranking: ${pos+1}º lugar!`));
+    R().form(A,{onSave:(e,w)=>{e.s=score;e.x=g.fmt(score);eu=e;buttons(rankAdd(g,e,w));},onSkip:()=>buttons(-1)});};
+  if(g.norec||!R()){buttons(-1);return;}
+  let feito=0;const go=()=>{if(!feito){feito=1;segue();}};R().busca(g.id,low(g)).then(go);setTimeout(go,2500);
 }
 $('back').addEventListener('click',closeGame);
 $('restart').addEventListener('click',()=>{if(cur)countdown();});
@@ -830,111 +1013,7 @@ renderMenu();
 })();
 </script>
 <script src="novos-jogos.js"></script>
-<script id="amd-rank">/*amd-rank-inicio*/
-/* AM Digital · Ranking Top 3 dos jogos das marcas (guardado neste aparelho; nome, cargo e empresa, cargo e empresa opcionais).
-   Uso no fim de cada jogo: amdRank({id:'atlas-pinta',jogo:'Pinta a Parede',valor:87,texto:'87%',menor:false})
-   valor = número para comparar (maior é melhor, ou menor:true quando menos é melhor, ex. tempo). texto = como aparece no ranking. */
-(function(){if(window.AMDRank)return;
-const K='amd-rank',esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const load=()=>{try{const r=JSON.parse(localStorage.getItem(K)||'{}');return r&&typeof r==='object'?r:{};}catch(e){return{};}};
-const save=r=>{try{localStorage.setItem(K,JSON.stringify(r));}catch(e){}};
-const list=id=>{const L=load()['m:'+id];return Array.isArray(L)?L:[];};
-const cmp=menor=>(a,b)=>(menor?a.s-b.s:b.s-a.s)||a.t-b.t;
-const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(5,8,40,.78);display:grid;place-items:center;padding:16px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-#amdrk .bx{width:min(100%,420px);background:#0b0f4f;color:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 14px 50px rgba(0,0,0,.55);display:grid;gap:10px;text-align:center;border:2px solid rgba(255,255,255,.14);animation:amdrkin .35s ease-out}
-#amdrk .tt{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#ffc933}
-#amdrk .jg{font-size:15px;font-weight:700;color:#b9bde8;margin-top:-6px}
-#amdrk .ms{font-size:21px;font-weight:900;color:#3ddc84;line-height:1.2}
-#amdrk .ms.n{color:#fff;font-size:17px}
-#amdrk input{font:700 17px/1.2 inherit;font-family:inherit;padding:.65em .85em;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:#151b74;color:#fff;width:100%;box-sizing:border-box;margin:0}
-#amdrk input:focus{outline:none;border-color:#ffc933}#amdrk input::placeholder{color:#b9bde8;font-weight:600}
-#amdrk .rw{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#amdrk button{font-family:inherit;cursor:pointer;border-radius:12px;font-weight:900}
-#amdrk .ok{border:0;background:#ffc933;color:#0b0f4f;font-size:19px;padding:.6em 1.3em;box-shadow:0 5px 0 #c79400}
-#amdrk .ok:active{transform:translateY(3px);box-shadow:0 2px 0 #c79400}
-#amdrk .gh{background:transparent;border:2px solid rgba(255,255,255,.18);color:#b9bde8;font-size:16px;font-weight:700;padding:.55em 1.1em}
-#amdrk .rr{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;background:#151b74;border-radius:12px;padding:7px 11px;text-align:left}
-#amdrk .rr.hl{outline:3px solid #3ddc84}
-#amdrk .md{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#0b0f4f}
-#amdrk .p1 .md{background:#ffc933}#amdrk .p2 .md{background:#d5d8e8}#amdrk .p3 .md{background:#e09a5b}
-#amdrk .nm{font-weight:800;font-size:15.5px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-#amdrk .nm small{display:block;font-weight:600;font-size:12px;color:#b9bde8;overflow:hidden;text-overflow:ellipsis}
-#amdrk .sc{font-weight:900;font-size:16px;color:#ffc933;white-space:nowrap;font-variant-numeric:tabular-nums}
-#amdrk .vz .nm{color:#b9bde8;font-weight:700}#amdrk .vz .md{opacity:.45}
-#amdrk .zr{background:none;border:0;color:#b9bde8;font-size:12px;font-weight:700;text-decoration:underline;opacity:.7;padding:2px}
-@keyframes amdrkin{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}`;
-function panel(id,hl){const L=list(id);let o='';for(let i=0;i<3;i++){const e=L[i];
-  o+=e?`<div class="rr p${i+1}${i===hl?' hl':''}"><div class="md">${i+1}º</div><div class="nm">${esc(e.n)}${(e.c||e.l)?`<small>${esc([e.c,e.l].filter(Boolean).join(' · '))}</small>`:''}</div><div class="sc">${esc(e.x)}</div></div>`
-   :`<div class="rr p${i+1} vz"><div class="md">${i+1}º</div><div class="nm">${L.length===i?'Seja você!':'Vaga livre'}</div><div class="sc"></div></div>`;}return o;}
-function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isFinite(v))return;
-  const old=document.getElementById('amdrk');if(old)old.remove();
-  if(!document.getElementById('amdrk-css')){const s=document.createElement('style');s.id='amdrk-css';s.textContent=css;(document.head||document.documentElement).append(s);}
-  const L=list(o.id),pos=(menor||v>0)?L.filter(e=>menor?e.s<=v:e.s>=v).length:9;
-  const w=document.createElement('div');w.id='amdrk';
-  ['keydown','keyup','keypress'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
-  ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
-  const head=`<div class="tt">🏆 Ranking · Top 3</div>${o.jogo?`<div class="jg">${esc(o.jogo)}</div>`:''}`;
-  const close=()=>{w.remove();};
-  const show=(hl,msg)=>{const b=w.querySelector('.bx');b.innerHTML=head+(hl>=0?`<div class="ms">${hl+1}º lugar no ranking!</div>`:msg?`<div class="ms n">${esc(msg)}</div>`:'')+panel(o.id,hl)+
-      '<div class="rw"><button class="ok" type="button">Continuar</button></div>'+(list(o.id).length?'<button class="zr" type="button">Zerar ranking deste jogo</button>':'');
-    const ok=b.querySelector('.ok');ok.onclick=close;setTimeout(()=>{try{ok.focus({preventScroll:true});}catch(e){}},60);
-    const z=b.querySelector('.zr');if(z){let armed=0;z.onclick=()=>{if(!armed){armed=1;z.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;z.textContent='Zerar ranking deste jogo';},3000);return;}
-      const r=load();delete r['m:'+o.id];save(r);show(-1);};}};
-  w.innerHTML='<div class="bx"></div>';
-  (document.body||document.documentElement).append(w);
-  if(pos>2){const L3=list(o.id);show(-1,L3.length>=3?`Faltou pouco! O 3º lugar fez ${L3[2].x}.`:'Jogue de novo e entre no ranking!');return;}
-  const b=w.querySelector('.bx');b.innerHTML=head+`<div class="ms">Você entrou no ranking: ${pos+1}º lugar!</div>`+
-    '<form style="display:grid;gap:9px;margin:0"><input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome">'+
-    '<input name="c" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="Cargo, ex.: vendedor (opcional)" aria-label="Cargo">'+
-    '<input name="l" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="Empresa ou loja (opcional)" aria-label="Empresa ou loja">'+
-    '<div class="rw"><button class="ok" type="submit">Entrar no ranking</button><button class="gh" type="button">Pular</button></div></form>';
-  const f=b.querySelector('form'),cl=s=>s.replace(/\s+/g,' ').trim();
-  f.n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f.c.focus();}};f.c.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();f.l.focus();}};
-  f.onsubmit=e=>{e.preventDefault();const n=cl(f.n.value);if(!n){f.n.focus();f.n.placeholder='Digite seu nome';return;}
-    const en={n,c:cl(f.c.value),l:cl(f.l.value),s:v,x:String(o.texto!=null?o.texto:v),t:Date.now()};
-    const r=load(),k='m:'+o.id;r[k]=(Array.isArray(r[k])?r[k]:[]).concat([en]).sort(cmp(menor)).slice(0,3);save(r);show(r[k].indexOf(en));};
-  f.querySelector('.gh').onclick=()=>show(-1);
-  setTimeout(()=>{try{if(document.body.contains(f))f.n.focus({preventScroll:true});}catch(e){}},400);
-}catch(e){}}
-window.AMDRank={fim,list};
 
-/* ---------- vigia automático: acha a tela de resultado dos jogos das marcas (também dentro dos quadros) ---------- */
-const TELAS=[{r:'result',f:'final',s:'sum'},{r:'tres',f:'tfinal',s:'tsum'},{r:'win',f:'winval',t:1},{r:'miss',f:'missval',t:1}];
-const PORTAL=()=>!!window.AMD; /* no portal os jogos rápidos já têm o ranking próprio: vigia só os quadros */
-const slug=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const limpa=t=>String(t||'').replace(/\s+/g,' ').replace(/NOVO$/,'').replace(/^Jogo\s*\d+\s*[·:.-]\s*/i,'').trim();
-const vis=el=>{if(!el||el.hidden)return false;try{const v=el.ownerDocument.defaultView;let e=el;while(e&&e.nodeType===1){if(e.hidden||v.getComputedStyle(e).display==='none')return false;e=e.parentElement;}return true;}catch(_){return false;}};
-function marca(doc){/* nome da marca = título do quadro aberto no portal (ou o título da página) */
-  try{let w=doc.defaultView,last=w;while(w&&w!==window&&w.parent!==w){last=w;w=w.parent;}
-    if(last===window)return doc.title||'';const fe=last.frameElement;return(fe&&fe.title)||last.document.title||'';}catch(_){return doc.title||'';}}
-function nomeJogo(doc){if(doc.__amdrkJogo)return doc.__amdrkJogo;
-  const ms=doc.querySelectorAll('.mode,[data-g]');
-  if(ms.length){/* sem clique (link direto): tenta casar a última tela de jogo com o data-g do botão */
-    const b=[...ms].find(x=>x.dataset&&x.dataset.g&&x.dataset.g===doc.__amdrkTela);if(b)return limpa((b.querySelector('b')||b).textContent);}
-  return limpa(doc.title);}
-function valor(doc,T){const fe=doc.getElementById(T.f);if(!fe)return null;const tx=limpa(fe.textContent);
-  const m=tx.replace(/\./g,'').match(/-?\d+(?:,\d+)?/);if(!m)return null;let n=parseFloat(m[0].replace(',','.'));
-  if(T.t)return{v:Math.abs(n-5),x:tx+' s',menor:true};
-  if(/^\d+(,\d+)?\s*s$/.test(tx))return{v:n,x:tx,menor:true};
-  const se=T.s&&doc.getElementById(T.s),sm=se&&se.textContent.match(/em (\d+) segundos?/);
-  if(sm&&n>0)return{v:n*10000-(+sm[1]),x:tx+' · '+sm[1]+' s',menor:false};
-  return{v:n,x:tx,menor:false};}
-function vigia(doc){if(!doc||doc.__amdrk)return;doc.__amdrk=1;const st={};
-  doc.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('.mode,[data-g],[id^="go"]');if(b&&(b.classList.contains('mode')||(b.dataset&&b.dataset.g)||!/^(go|goArc)$/.test(b.id))){const l=limpa((b.querySelector('b')||b).textContent);if(l&&l.length<60)doc.__amdrkJogo=l;}}catch(_){}},true);
-  const olha=()=>{TELAS.forEach(T=>{const el=doc.getElementById(T.r);const v=vis(el);
-      if(v&&!st[T.r]){st[T.r]=1;setTimeout(()=>{if(!vis(el))return;const r=valor(doc,T);if(!r)return;const mc=marca(doc),jg=nomeJogo(doc);
-          fim({id:slug(mc+' '+jg),jogo:(mc&&jg&&mc!==jg?mc+' · ':'')+jg,valor:r.v,texto:r.x,menor:r.menor});},1300);}
-      if(!v)st[T.r]=0;});
-    /* lembra a última tela de jogo visível (para o link direto sem clique) */
-    try{const tl=[...doc.querySelectorAll('main[id],section[id],.screen[id]')].find(e=>vis(e)&&!TELAS.some(T=>T.r===e.id)&&!/^(start|menu|ready)$/.test(e.id));if(tl)doc.__amdrkTela=tl.id;}catch(_){}};
-  try{new doc.defaultView.MutationObserver(olha).observe(doc.documentElement,{attributes:true,attributeFilter:['hidden','class','style'],subtree:true});}catch(_){}
-  olha();}
-function varre(doc,nivel){try{if(nivel>0||!PORTAL())vigia(doc);doc.querySelectorAll('iframe').forEach(f=>{try{const d=f.contentDocument;if(d&&d.documentElement&&d.readyState!=='loading')varre(d,nivel+1);}catch(_){}});}catch(_){}}
-setInterval(()=>varre(document,0),700);
-})();
-function amdRank(o){setTimeout(()=>{try{let w=window;for(let i=0;i<8;i++){let R=null;try{R=w.AMDRank;}catch(e){}if(R)return R.fim(o);if(w===w.parent)break;w=w.parent;}}catch(e){}},o&&o.atraso!=null?o.atraso:900);}
-
-/*amd-rank-fim*/</script>
 
 <div id="upd" hidden style="position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#ffc933;color:#0b0f4f;font:800 16px/1.2 Inter,system-ui,sans-serif;padding:14px 22px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap">Nova versão: toque para atualizar</div>
 <script>
