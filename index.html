@@ -248,6 +248,10 @@ body.reorder .card .num{display:none}
 /* jogo de marca em tela cheia */
 .brandv{position:fixed;inset:0;z-index:30;background:#fff}
 .brandv iframe{border:0;width:100%;height:100%;display:block}
+/* barra própria para Voltar/Compartilhar: o jogo da marca começa abaixo dela e nada fica por cima ao rolar */
+.brandv{background:#181311}
+.brandv iframe{position:absolute;left:0;right:0;bottom:0;top:calc(50px + env(safe-area-inset-top,0px));height:calc(100% - 50px - env(safe-area-inset-top,0px))}
+.brandv .back{top:calc(8px + env(safe-area-inset-top,0px))}
 .brandv .back{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));background:rgba(24,19,17,.88);color:#fff;border-color:transparent;z-index:31;font-size:14px}
 @media (hover:none) and (pointer:coarse){.kbhint{display:none}}
 /* telas grandes (notebook grande, TV): tudo cresce junto com a altura da tela */
