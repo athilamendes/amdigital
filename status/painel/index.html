@@ -57,8 +57,10 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
   #tRk thead{display:none}#tRk tr{display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}#tRk td{border:0;padding:0}
   #tRk td:nth-child(n+4){grid-column:2/-1;color:var(--muted);font-size:13px}
   #tEq thead{display:none}#tEq tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}#tEq td{border:0;padding:0}#tEq td:nth-child(n+3){grid-column:1/-1;color:var(--muted);font-size:13px}}
+.hub{color:#b9bde8;text-decoration:none;font-weight:700;font-size:14px}.hub b{color:#FB6A03}
 </style></head><body><main>
 <div class="demo" id="demo" hidden>MODO DEMONSTRAÇÃO: você está vendo como dono (Áthila) e como cliente ao mesmo tempo. Nada vai para a internet. <a href="../?c=demo" style="color:#0b0f4f">Abrir o jogo da equipe de exemplo ›</a></div>
+<a class="hub" id="hub" href="../../painel-geral/" hidden>‹ Painel geral · <b>EITAH Live Games</b></a>
 <header class="top"><img src="../logo.png" alt=""><div><h1>Painel · <span>Status do WhatsApp Premiado</span></h1><p class="sub" id="quem">Sua audiência vale pontos</p></div></header>
 
 <section class="box" id="entrar" hidden><h2>Entrar</h2><p class="sub">Use a conta Google que o Áthila Mendes cadastrou para a sua empresa.</p>
@@ -162,6 +164,7 @@ $('sair').onclick=sair;$('sair2').onclick=sair;$('atual').onclick=()=>abre(true)
 async function abre(manter){
   // é o dono? (só o dono consegue ler a lista de acessos)
   if(!DEMO){try{await ST.S.get(R()+'/acesso');MASTER=true;}catch(e){MASTER=false;}}
+  $('hub').hidden=!MASTER;
   CLIS={};
   if(MASTER){CLIS=await ST.S.get(R()+'/clientes')||{};}
   else{let meus={};try{meus=await ST.S.get(R()+'/meus/'+ST.ek(EMAIL))||{};}catch(e){}

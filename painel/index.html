@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Painel AM Digital</title>
+<title>Painel dos Jogos · EITAH Live Games</title>
 <link rel="icon" href="../icons/icon-192.png">
 <style>
 :root{--bg:#0b0f4f;--card:#151b74;--line:rgba(255,255,255,.14);--ink:#fff;--muted:#b9bde8;--signal:#ffc933;--ok:#3ddc84;--bad:#ff5a5f}
@@ -48,8 +48,10 @@ input[type=search]{font:600 15px Inter,system-ui,sans-serif;padding:.65em .9em;b
   #tR td:nth-child(4){grid-column:1;color:var(--muted);font-size:12px}#tR td:nth-child(5){grid-row:2/4;grid-column:2;text-align:right}
   #tR td:nth-child(5) button{padding:.4em .7em;font-size:13px}
 }
+.hub{color:#b9bde8;text-decoration:none;font-weight:700;font-size:14px}.hub b{color:#FB6A03}
 </style></head><body><main>
-<header><h1>Painel <span>AM Digital</span></h1><p class="sub">Ranking de todos os jogos e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
+<a class="hub" href="../painel-geral/">‹ Painel geral · <b>EITAH Live Games</b></a>
+<header><h1>Painel dos <span>Jogos</span></h1><p class="sub">Ranking de todos os jogos e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
 <section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p><p class="sub" id="inapp" hidden>Abriu pelo Instagram ou outro app? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
 <div id="app" hidden style="gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>

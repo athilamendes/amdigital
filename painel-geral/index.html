@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#181311">
+<title>EITAH Live Games · Painel geral</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FB6A03'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-weight='900' font-size='38' text-anchor='middle' fill='%23fff'%3EE%3C/text%3E%3Ccircle cx='50' cy='14' r='6' fill='%23FA1652'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FB6A03'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-weight='900' font-size='38' text-anchor='middle' fill='%23fff'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Marca provisória EITAH Live Games (cores do brandbook da EITAH Live) */
+:root{--bg:#181311;--card:#241c19;--card2:#2e2420;--line:rgba(255,255,255,.12);--ink:#fffdfb;--muted:#b9aca5;--lar:#FB6A03;--rosa:#FA1652;--verm:#F80504;--ok:#2fd36d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto;display:grid;gap:18px}
+.marca{display:flex;align-items:center;gap:12px;padding-top:6px}
+.marca .eitah{font-weight:900;font-size:40px;letter-spacing:-.02em;line-height:1;color:var(--lar)}
+.marca .eitah b{color:var(--rosa);font-weight:900}
+.marca .tarja{background:var(--verm);color:#fff;font-weight:800;font-size:13px;letter-spacing:.22em;padding:.45em .7em .4em .9em;border-radius:6px;line-height:1;white-space:nowrap}
+.sub{color:var(--muted);margin:0}
+h2{font-size:18px;margin:0;font-weight:900}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+button,.btn{font:800 16px Montserrat,system-ui,sans-serif;border:0;border-radius:14px;padding:.85em 1.2em;cursor:pointer;background:var(--lar);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+button.gh{background:transparent;border:2px solid var(--line);color:var(--muted);font-size:14px;padding:.55em 1em}
+.err{color:#ff8a8a;font-weight:700;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.cards{display:grid;gap:14px}
+a.card{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;
+  transition:transform .12s,border-color .12s}
+a.card:active{transform:scale(.985)}a.card:hover{border-color:var(--lar)}
+.ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px}
+.ico.j{background:linear-gradient(135deg,var(--lar),var(--rosa))}.ico.w{background:linear-gradient(135deg,#25b860,#128c4e)}.ico.p{background:var(--card2);border:1px solid var(--line)}
+.card h3{margin:0;font-size:18px;font-weight:900;line-height:1.2}
+.card p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.card .seta{font-size:26px;color:var(--lar);font-weight:900}
+.nums{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.nums span{background:var(--card2);border-radius:999px;padding:.25em .7em;font-size:12.5px;font-weight:700;color:var(--ink)}
+.nums span b{color:var(--lar)}
+.mini{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 0}
+.dica{font-size:13px;color:var(--muted);background:var(--card2);border-radius:12px;padding:10px 12px;margin:0}
+@media (max-width:420px){.marca .eitah{font-size:34px}.marca .tarja{font-size:11.5px}a.card{grid-template-columns:48px 1fr auto;padding:15px;gap:12px}.ico{width:48px;height:48px;font-size:24px;border-radius:14px}.card h3{font-size:16.5px}}
+</style></head><body><main>
+<header>
+  <div class="marca" aria-label="EITAH Live Games"><span class="eitah">E<b>I</b>TAH</span><span class="tarja">LIVE GAMES</span></div>
+  <p class="sub" style="margin-top:8px">Painel geral: jogos, ranking, contatos e campanhas num lugar só.</p>
+</header>
+
+<section class="box" id="carregando"><p class="sub">Carregando…</p></section>
+
+<section class="box" id="entrar" hidden><h2>Entrar</h2><p class="sub">Entre uma vez com a sua conta Google. Os outros painéis já abrem com você conectado.</p>
+  <div><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p>
+  <p class="dica" id="inapp" hidden>Abriu pelo Instagram ou WhatsApp? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
+
+<div id="app" hidden style="display:grid;gap:18px">
+  <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button></div>
+  <nav class="cards">
+    <a class="card" href="../painel/"><span class="ico j">🎮</span><div><h3>Jogos: ranking e contatos</h3><p>Top de cada jogo, contatos do WhatsApp, filtros por marca e período, planilhas.</p>
+      <div class="nums" id="nJ"></div></div><span class="seta">›</span></a>
+    <a class="card" href="../status/painel/"><span class="ico w">💬</span><div><h3>Status do WhatsApp Premiado</h3><p>Seus clientes de campanha: criar, liberar acesso, conferir prints e apuração.</p>
+      <div class="nums" id="nS"></div></div><span class="seta">›</span></a>
+    <a class="card" href="../"><span class="ico p">🕹️</span><div><h3>Portal de jogos</h3><p>Abre os jogos como o cliente vê.</p></div><span class="seta">›</span></a>
+  </nav>
+  <p class="dica">Dica: salve <b>esta página</b> nos favoritos. É o único link que você precisa guardar.</p>
+</div>
+<p class="mini">EITAH Live Games · empresa do grupo Áthila Mendes</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cfg={apiKey:"AIzaSyD49KlB2KADnbM-1ZGErwHPo90vhnMT6fc",authDomain:"amdigital-ranking.firebaseapp.com",databaseURL:"https://amdigital-ranking-default-rtdb.firebaseio.com",
+  projectId:"amdigital-ranking",storageBucket:"amdigital-ranking.firebasestorage.app",messagingSenderId:"310400905922",appId:"1:310400905922:web:481adc832514ce78c8815b"};
+const mostra=id=>{for(const s of ['carregando','entrar','app'])$(s).hidden=s!==id;};
+const pill=(n,t)=>'<span><b>'+n+'</b> '+t+'</span>';
+let auth,db;
+try{firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.database();}
+catch(e){$('carregando').innerHTML='<p class="err">Não consegui carregar. Confira a internet e atualize a página.</p>';}
+if(/Instagram|FBAN|FBAV|WhatsApp|Line\//i.test(navigator.userAgent))$('inapp').hidden=false;
+function msgErro(e){if(e.code==='auth/unauthorized-domain')return 'Falta autorizar o site no Firebase (Authentication > Configurações > Domínios autorizados > athilamendes.github.io).';
+  if(e.code==='auth/operation-not-allowed')return 'Falta ativar o login Google no Firebase (Authentication > Método de login > Google).';
+  if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return '';return 'Não deu para entrar: '+(e.message||e.code);}
+if(auth){
+  auth.getRedirectResult().catch(e=>{$('lerr').textContent=msgErro(e);});
+  $('login').onclick=()=>{$('lerr').textContent='';const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+    auth.signInWithPopup(pr).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(pr);$('lerr').textContent=msgErro(e);});};
+  $('sair').onclick=()=>auth.signOut();
+  auth.onAuthStateChanged(u=>{if(!u||u.isAnonymous){mostra('entrar');return;}
+    $('quem').textContent='Conectado como '+(u.displayName||u.email);mostra('app');numeros();});
+}
+// Resumo rápido em cada cartão (se não der para ler, o cartão continua funcionando)
+function numeros(){
+  $('nJ').innerHTML='';$('nS').innerHTML='';
+  db.ref('ranking').once('value').then(s=>{const r=s.val()||{};let n=0;for(const k in r)n+=Object.keys(r[k]||{}).length;
+    $('nJ').insertAdjacentHTML('afterbegin',pill(Object.keys(r).length,'jogos com ranking')+pill(n,'resultados'));}).catch(()=>{});
+  db.ref('contatos').once('value').then(s=>{$('nJ').insertAdjacentHTML('beforeend',pill(Object.keys(s.val()||{}).length,'contatos'));}).catch(()=>{});
+  db.ref('campanhas/clientes').once('value').then(s=>{const c=s.val()||{};const ids=Object.keys(c);const at=ids.filter(i=>c[i]&&c[i].ativo!==false).length;
+    $('nS').innerHTML=pill(ids.length,ids.length===1?'cliente':'clientes')+pill(at,at===1?'ativo':'ativos');}).catch(()=>{});
+}
+</script>
+</body></html>
