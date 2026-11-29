@@ -730,15 +730,18 @@ Promise.all([document.fonts?document.fonts.ready:0,mi.complete?0:new Promise(r=>
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function gameName(id){const e=[...BRAND,...EXT].find(b=>b.id===id);return e?e.name:(GAMES[id]?GAMES[id].name:null);}
 /* voltar: volta para o cardápio no mesmo ponto da rolagem, com o jogo escolhido destacado; o voltar do celular também funciona */
-let menuY=0,lastId=null,pushed=false;try{history.scrollRestoration='manual';}catch(e){}
-function markPos(id){if(!$('menu').hidden){menuY=scrollY;lastId=id;}}
-function restorePos(){scrollTo(0,menuY);requestAnimationFrame(()=>setTimeout(()=>{scrollTo(0,menuY);const c=lastId&&document.querySelector(`.card[data-id="${CSS.escape(lastId)}"]`);
-  if(c){const r=c.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)c.scrollIntoView({block:'center'});c.classList.remove('lastplay');void c.offsetWidth;c.classList.add('lastplay');try{c.focus({preventScroll:true});}catch(e){}}},30));}
+let menuY=0,lastId=null,pushed=false,backing=false;try{history.scrollRestoration='manual';}catch(e){}
+function markPos(id){lastId=id;if(!$('menu').hidden)menuY=scrollY;try{sessionStorage.setItem('amd-last',id);}catch(e){}}
+/* volta mostrando o cartão do último jogo aberto, no centro da tela e destacado (repete depois que fontes e imagens assentam) */
+function focusCard(id,flash){const go=()=>{const c=id&&document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(!c||$('menu').hidden)return null;c.scrollIntoView({block:'center'});return c;};
+  const c=go();if(c&&flash!==false){c.classList.remove('lastplay');void c.offsetWidth;c.classList.add('lastplay');try{c.focus({preventScroll:true});}catch(e){}}
+  requestAnimationFrame(go);setTimeout(go,250);setTimeout(go,700);}
+function restorePos(){focusCard(lastId);}
 function setHash(id){if(id&&gameName(id))prepCard(slug(gameName(id)));else prepCard('portal');
   try{const u=location.pathname+location.search+(id&&gameName(id)?'#jogo='+slug(gameName(id)):'');
     if(id){if(pushed)history.replaceState({amd:1},'',u);else{history.pushState({amd:1},'',u);pushed=true;}}
-    else if(pushed){pushed=false;history.back();}else history.replaceState(null,'',u);}catch(e){}}
-addEventListener('popstate',()=>{if(!pushed)return;pushed=false;
+    else if(pushed){pushed=false;backing=true;history.back();}else history.replaceState(null,'',u);}catch(e){}}
+addEventListener('popstate',()=>{if(backing){backing=false;if(/jogo=/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}return;}if(!pushed)return;pushed=false;
   if(!$('stage').hidden)closeGame();else if(!$('brandv').hidden)$('bback').click();
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}});
 function findBySlug(s){for(const b of [...BRAND,...EXT])if(slug(b.name)===s||b.id===s)return['ext',b.id];for(const id in GAMES)if(slug(GAMES[id].name)===s||id===s)return['quick',id];return null;}
@@ -768,7 +771,7 @@ $('reord').addEventListener('click',()=>setReorder(true));$('reordok').addEventL
 $('reorddef').addEventListener('click',()=>{saveOrd({});renderMenu();toast('Ordem original');});
 $('share').addEventListener('click',e=>{e.stopPropagation();shareGame(false);});$('bshare').addEventListener('click',e=>{e.stopPropagation();shareGame(false);});
 addEventListener('hashchange',openFromHash);
-document.addEventListener('DOMContentLoaded',openFromHash);
+document.addEventListener('DOMContentLoaded',()=>{openFromHash();try{if(sessionStorage.getItem('amd-reloaded')){sessionStorage.removeItem('amd-reloaded');const id=sessionStorage.getItem('amd-last');if(id&&$('stage').hidden&&$('brandv').hidden){lastId=id;focusCard(id);}}}catch(e){}});
 Object.assign(window.AMD,{slug,BRAND,EXT,gameName,shareText});setTimeout(()=>{if(!cardFor)prepCard('portal');},1500);
 renderMenu();
 })();
@@ -782,7 +785,7 @@ renderMenu();
 (function(){if(!('serviceWorker' in navigator))return;
 let had=!!navigator.serviceWorker.controller;let reg=null,done=false;
 const inGame=()=>{const m=document.getElementById('menu');return !m||m.hidden;};
-function apply(){if(done)return;done=true;location.reload();}
+function apply(){if(done)return;done=true;try{sessionStorage.setItem('amd-reloaded','1');}catch(e){}location.reload();}
 function fresh(){const u=document.getElementById('upd');if(!inGame())return apply();u.hidden=false;u.onclick=apply;
   const iv=setInterval(()=>{if(!inGame()){clearInterval(iv);apply();}},1000);}
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)fresh();had=true;});
