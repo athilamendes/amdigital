@@ -2,18 +2,20 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Painel dos Jogos · EITAH Live Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="../icons/icon-192.png">
 <style>
-:root{--bg:#0b0f4f;--card:#151b74;--line:rgba(255,255,255,.14);--ink:#fff;--muted:#b9bde8;--signal:#ffc933;--ok:#3ddc84;--bad:#ff5a5f}
+/* cores da EITAH Live (brandbook) */
+:root{--bg:#181311;--card:#241c19;--line:rgba(255,255,255,.13);--ink:#fffdfb;--muted:#b9aca5;--signal:#FB6A03;--ok:#3ddc84;--bad:#ff5a5f}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.4 Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;min-height:100vh}
 #app{display:grid}main{max-width:1100px;margin:0 auto;display:grid;gap:18px}
 h1{font-size:26px;margin:4px 0 0;font-weight:900}h1 span{color:var(--signal)}
 h2{font-size:19px;margin:0;font-weight:900}
 .sub{color:var(--muted);margin:0}
 .box{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button,.btn{font:800 15px Inter,system-ui,sans-serif;border:0;border-radius:12px;padding:.7em 1.1em;cursor:pointer;background:var(--signal);color:var(--bg);text-decoration:none;display:inline-block}
+button,.btn{font:800 15px Montserrat,system-ui,sans-serif;border:0;border-radius:12px;padding:.7em 1.1em;cursor:pointer;background:var(--signal);color:var(--bg);text-decoration:none;display:inline-block}
 button.gh{background:transparent;border:2px solid var(--line);color:var(--muted)}
 button.bad{background:transparent;border:2px solid rgba(255,90,95,.5);color:#ff9a9d}
 button:disabled{opacity:.5;cursor:default}
@@ -30,10 +32,10 @@ td a{color:var(--ok);font-weight:800;text-decoration:none}
 .md{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:900;font-size:12px;color:var(--bg);background:#d5d8e8;margin-right:6px}
 .p1 .md{background:var(--signal)}.p3 .md{background:#e09a5b}
 .msg{color:var(--muted)}.err{color:#ff9a9d;font-weight:700}
-select,input[type=date]{font:700 15px Inter,system-ui,sans-serif;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+select,input[type=date]{font:700 15px Montserrat,system-ui,sans-serif;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
 .fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fil label{display:grid;gap:4px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:.45em .9em;font-size:14px;background:transparent;border:2px solid var(--line);color:var(--muted)}.chips button.on{background:var(--signal);border-color:var(--signal);color:var(--bg)}
-input[type=search]{font:600 15px Inter,system-ui,sans-serif;padding:.65em .9em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:220px;flex:1}
+input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .9em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:220px;flex:1}
 @media (max-width:640px){
   body{padding:12px}h1{font-size:22px}.num{font-size:28px}.box{padding:13px}
   .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stats .box{padding:10px}.stats .sub{font-size:11.5px;line-height:1.25}
@@ -48,7 +50,7 @@ input[type=search]{font:600 15px Inter,system-ui,sans-serif;padding:.65em .9em;b
   #tR td:nth-child(4){grid-column:1;color:var(--muted);font-size:12px}#tR td:nth-child(5){grid-row:2/4;grid-column:2;text-align:right}
   #tR td:nth-child(5) button{padding:.4em .7em;font-size:13px}
 }
-.hub{color:#b9bde8;text-decoration:none;font-weight:700;font-size:14px}.hub b{color:#FB6A03}
+.hub{color:#b9aca5;text-decoration:none;font-weight:700;font-size:14px}.hub b{color:#FB6A03}
 </style></head><body><main>
 <a class="hub" href="../painel-geral/">‹ Painel geral · <b>EITAH Live Games</b></a>
 <header><h1>Painel dos <span>Jogos</span></h1><p class="sub">Ranking de todos os jogos e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
