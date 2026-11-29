@@ -83,7 +83,9 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
 .ctl i{display:block;height:100%;background:var(--ok);width:100%}
 #dist{align-self:center;background:rgba(18,14,12,.7);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
 #alert{position:absolute;left:8px;right:8px;top:calc(124px + env(safe-area-inset-top));pointer-events:none;text-align:center;font-weight:900;font-size:clamp(20px,6vw,28px);line-height:1.05;color:#fff;padding:10px 8px;border:4px solid #fff;animation:blink .45s infinite alternate;box-shadow:0 6px 24px rgba(0,0,0,.45)}#alert small{display:block;font-size:.62em;font-weight:800;margin-top:3px}#alert.forte{background:#d6283c}#alert.fraco{background:#1f74c9}@keyframes blink{from{opacity:1;transform:scale(1)}to{opacity:.72;transform:scale(.97)}}
-#carry{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));pointer-events:none;background:#ffd23f;color:#181311;font-weight:900;font-size:14px;padding:6px 12px;border-radius:4px;white-space:nowrap}
+#carry{position:absolute;left:8px;right:8px;text-align:center;bottom:calc(84px + env(safe-area-inset-bottom));white-space:normal!important;pointer-events:none;background:#ffd23f;color:#181311;font-weight:900;font-size:14px;padding:6px 12px;border-radius:4px;white-space:nowrap}
+.gest{position:absolute;left:0;right:0;bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(18,14,12,.55);color:#e9dfd9;font-size:12px;font-weight:700;text-align:center;pointer-events:none}.gest b{color:#fff}
+#swipe{position:absolute;pointer-events:none;font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;transform:translate(-50%,-50%);transition:opacity .4s}
 #toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font-weight:900;font-size:clamp(1.4rem,6.5vw,2.4rem);line-height:1.05;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.6);width:92%;transition:opacity .25s}
 #toast small{display:block;font-size:.55em;font-weight:800;margin-top:6px}
 .ctrls{position:absolute;left:0;right:0;bottom:0;padding:0 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px}
@@ -95,8 +97,8 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
 .cb.hint{animation:pulse .6s infinite alternate}
 @keyframes pulse{to{box-shadow:0 0 0 5px #fff,0 5px 0 rgba(0,0,0,.45)}}
 .cb:disabled{opacity:.45}
-#pause{position:absolute;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));pointer-events:auto;font-family:var(--font);border:0;border-radius:4px;background:rgba(18,14,12,.7);color:#fff;font-weight:800;padding:8px 12px;font-size:13px}
-.cover{position:absolute;inset:0;background:rgba(18,14,12,.84);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#pause{position:absolute;right:8px;bottom:calc(36px + env(safe-area-inset-bottom));pointer-events:auto;font-family:var(--font);border:0;border-radius:4px;background:rgba(18,14,12,.7);color:#fff;font-weight:800;padding:8px 12px;font-size:13px}
+.cover{position:absolute;inset:0;overflow-y:auto;background:rgba(18,14,12,.84);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
 .cover p{color:var(--muted);max-width:36ch;margin:0;line-height:1.45}
 .cover p b{color:#fff}
 .cnt{font-size:clamp(5rem,26vw,9rem);font-weight:900;color:var(--or);line-height:1}
@@ -165,8 +167,10 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
   <div id="alert" hidden></div>
   <div id="carry" hidden>🏄 Prancha resgatada: leve até a areia</div>
   <div id="toast"></div>
+  <div id="swipe" hidden></div>
   <button id="pause" aria-label="Pausar">❚❚ Pausa</button>
-  <div class="ctrls">
+  <div class="gest" id="gest">Arraste: desviar · <b>2 toques</b>: saltar · <b>deslize ↑</b> vela maior · <b>↓</b> menor</div>
+  <div class="ctrls" hidden>
     <button class="cb" id="bMinus"><big>−</big>Vela menor<small id="lMinus">9 m²</small></button>
     <button class="cb" id="bJump">SALTAR<small>toque</small></button>
     <button class="cb" id="bPlus"><big>+</big>Vela maior<small id="lPlus">15 m²</small></button>
@@ -437,7 +441,7 @@ const RANGE=[[23,34],[17,24],[12,18],[6,13]]; // vento ideal (nós) da vela meno
 const LW=66; // largura do campo (m)
 let beach='L',G=null,raf=0,lastT=0;
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,ppm=1,RY=0;
-function fit(){const r=$('sPlay').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ppm=W/LW;RY=H-Math.max(118,H*.19);}
+function fit(){const r=$('sPlay').getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ppm=W/LW;RY=H-Math.max(96,H*.15);}
 function sails(){return SK.gear==='wing'?WING:KITE;}
 function range(i){const sh=SK.board==='foil'?-3:0;return [RANGE[i][0]+sh,RANGE[i][1]+sh];}
 function bestIdx(w){let b=0,bd=1e9;for(let i=0;i<4;i++){const[r0,r1]=range(i);const d=w<r0?r0-w:w>r1?w-r1:-(Math.min(w-r0,r1-w));if(d<bd){bd=d;b=i;}}return b;}
@@ -496,7 +500,7 @@ function toast(html,col,t){const e=$('toast');e.innerHTML=html;e.style.color=col
 function countdown(){const cvr=$('cover');cvr.hidden=false;
   const S=sails();const tipo=SK.gear==='wing'?'wing':'kite';
   cvr.innerHTML=`<h2>${G.B.n}</h2><p>${G.B.lateral?'Vento lateral: você vai <b>entrar e sair do mar</b>'+(G.B.stem?', dentro do L.':'.'):'Vento maral: velejo <b>paralelo à areia</b>.'}</p>
-   <p><b>Objetivo:</b> velejar o máximo de tempo sem cair e fazer muitos pontos.</p><p><b>Arraste o dedo</b> na água para desviar. <b>Saltar</b> passa por cima de marolas, boias e troncos. Nunca salte sobre banhistas. Pegue a <b>prancha perdida</b> e leve até a areia (+300).</p>
+   <p><b>Objetivo:</b> velejar o máximo de tempo sem cair e fazer muitos pontos.</p><p><b>Arraste o dedo</b> para os lados: desvia. <b>Toque 2 vezes</b> na tela: salta (passa marolas, boias e troncos; nunca sobre banhistas).</p><p><b>Deslize rápido para cima ↑</b>: vela maior (vento fraco). <b>Para baixo ↓</b>: vela menor (vento forte).</p><p><b>Prancha perdida</b> (círculo amarelo): passe por cima para pegar. Ela vai nas suas costas e uma seta amarela mostra a areia. ${G.B.lateral?'Aqui você entrega na areia quando voltar para a beira, depois da virada.':'Aqui é só encostar na areia, à esquerda.'} Vale +300.</p>
    <p>Fique de olho no vento: <b>forte → vela menor</b> · <b>fraco → vela maior</b>. Prancha <b>${BOARDS[SK.board].n}</b>, ${tipo} de ${S[G.sail]} m².</p>
    <button class="btn" id="goPlay">Valendo!</button>`;
   $('goPlay').onclick=()=>{let n=3;cvr.innerHTML=`<div class="cnt">${n}</div>`;SND.alert();const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);cvr.hidden=true;G.started=true;SND.go();toast('Valendo!','#fb6a03',1);}else{cvr.innerHTML=`<div class="cnt">${n}</div>`;snd(700,.1,'square',.04);}},700);};
@@ -599,9 +603,21 @@ function end(){if(G.over)return;G.over=true;G.started=false;cancelAnimationFrame
 /* ---------------- controles ---------------- */
 function px2x(clientX){const r=cv.getBoundingClientRect();return (clientX-r.left)/ppm;}
 let drag=null;
-cv.addEventListener('pointerdown',e=>{drag=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}if(G)G.tx=px2x(e.clientX);e.preventDefault();});
-cv.addEventListener('pointermove',e=>{if(drag===e.pointerId&&G)G.tx=px2x(e.clientX);});
-cv.addEventListener('pointerup',e=>{if(drag===e.pointerId)drag=null;});cv.addEventListener('pointercancel',()=>drag=null);
+/* gestos: arrastar = desviar; 2 toques = saltar; deslizar rápido para cima = vela maior, para baixo = vela menor */
+let g0=null,lastTap=null;
+function flash(txt,x,y){const e=$('swipe');e.textContent=txt;e.style.left=x+'px';e.style.top=y+'px';e.hidden=false;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,400);},350);}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,now=performance.now();
+  if(lastTap&&now-lastTap.t<330&&Math.hypot(x-lastTap.x,y-lastTap.y)<80){if(G)G.tx=lastTap.tx0;lastTap=null;jump();g0=null;return;}
+  if(drag!=null&&drag!==e.pointerId){jump();return;} // segundo dedo na tela também salta
+  drag=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  g0={x,y,t:now,tx:G?G.tx:0,id:e.pointerId,max:0};if(G)G.tx=px2x(e.clientX);});
+cv.addEventListener('pointermove',e=>{if(drag!==e.pointerId||!G||!g0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  g0.max=Math.max(g0.max,Math.hypot(x-g0.x,y-g0.y));const dy=y-g0.y,dx=x-g0.x;
+  if(Math.abs(dy)>Math.abs(dx)*1.4&&Math.abs(dy)>18)G.tx=g0.tx;else G.tx=px2x(e.clientX);});
+function gEnd(e){if(drag!==e.pointerId)return;drag=null;if(!g0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,dt=performance.now()-g0.t,dx=x-g0.x,dy=y-g0.y;
+  if(dt<450&&Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)*1.4){if(G)G.tx=g0.tx;if(dy<0){setSail(1);flash('↑',x,y);}else{setSail(-1);flash('↓',x,y);}lastTap=null;}
+  else if(dt<260&&g0.max<14)lastTap={t:performance.now(),x,y,tx0:g0.tx};else lastTap=null;g0=null;}
+cv.addEventListener('pointerup',gEnd);cv.addEventListener('pointercancel',e=>{drag=null;g0=null;});
 function hold(id,fn){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');fn();});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>b.classList.remove('on')));
   b.addEventListener('click',e=>{if(e.detail===0)fn();});}
 hold('bJump',jump);hold('bMinus',()=>setSail(-1));hold('bPlus',()=>setSail(1));
@@ -635,7 +651,7 @@ function draw(){const c=cx,B=G.B;c.setTransform(DPR,0,0,DPR,0,0);
     else{ if(G.dir>0)drawBuoyLine(B.leg); else drawBuoyLine(0); }
   }else drawSideBeach(dBot,dTop);
   // obstáculos (de cima para baixo)
-  const vis=G.obs.filter(o=>o.d<dTop&&o.d>dBot).sort((a,b)=>b.d-a.d);
+  const vis=G.obs.filter(o=>o.d<dTop&&o.d>dBot&&!(o.pick&&o.hit)).sort((a,b)=>b.d-a.d);
   for(const o of vis)drawObs(o);
   // rastro
   c.fillStyle='rgba(255,255,255,.55)';for(let i=1;i<10;i++){const y=RY+i*7;c.globalAlpha=(1-i/10)*.7;c.beginPath();c.ellipse(sx(G.x)-G.vx*i*.25,y,(SK.board==='foil'&&G.v>12?2:6)*(1-i/12),2,0,0,7);c.fill();}c.globalAlpha=1;
@@ -727,7 +743,11 @@ function drawPlayer(){const c=cx;const x=sx(G.x),zp=G.z*ppm*1.1;const y=RY;
   }else{const ww=k*(52+sz*13)*(G.swap?.6:1);const wx=x+wd*k*14,wy=yy-k*100;
     const hd=drawWing(c,wx,wy,ww,pal);
     drawPerson(c,x,yy,k,SK,{view:'back',lean:lean*.6,crouch,tuck,rot,foilUp,wind:wd,hands:hd.map(p=>[(p[0]-x)/k,(p[1]-yy)/k])});}
-  if(G.carry){c.save();c.translate(x-wd*k*26,yy-k*40);c.rotate(-1.3*wd);c.scale(k*.55,k*.55);drawBoard(c,'surf','#ffd23f',false);c.restore();}
+  if(G.carry){const B=G.B;const pulse=Math.sin(G.tick*8)*4;c.fillStyle='#ffd23f';c.strokeStyle='#181311';c.lineWidth=3;c.beginPath();
+    if(!B.lateral){const ax=x-k*70-pulse,ay=yy-k*55;c.moveTo(ax-22,ay);c.lineTo(ax,ay-14);c.lineTo(ax,ay-6);c.lineTo(ax+20,ay-6);c.lineTo(ax+20,ay+6);c.lineTo(ax,ay+6);c.lineTo(ax,ay+14);c.closePath();}
+    else if(G.dir<0){const ax=x,ay=yy-k*150-pulse;c.moveTo(ax,ay-22);c.lineTo(ax+14,ay);c.lineTo(ax+6,ay);c.lineTo(ax+6,ay+20);c.lineTo(ax-6,ay+20);c.lineTo(ax-6,ay);c.lineTo(ax-14,ay);c.closePath();}
+    if(!B.lateral||G.dir<0){c.stroke();c.fill();c.fillStyle='#fff';c.font='900 12px sans-serif';c.textAlign='center';c.fillText('AREIA',!B.lateral?x-k*70:x,!B.lateral?yy-k*55-20:yy-k*150-28);}
+    c.save();c.translate(x-wd*k*26,yy-k*40);c.rotate(-1.3*wd);c.scale(k*.55,k*.55);drawBoard(c,'surf','#ffd23f',false);c.restore();}
   c.globalAlpha=1;
   if(G.swap){c.fillStyle='#fff';c.font='800 13px sans-serif';c.textAlign='center';c.fillText('trocando vela…',x,y+20);}
 }
@@ -737,15 +757,15 @@ function drawWindStreaks(){const c=cx;const n=Math.round(10+G.wind*.6);const sp=
     const yy=(y+ (G.dist*ppm)%H)%H;c.beginPath();c.moveTo(x,yy);c.lineTo(x-wd*L,yy);c.stroke();}}
 function hud(){const st=status();const S=sails();
   $('hTime').textContent=Math.floor(G.t/60)+':'+String(Math.floor(G.t%60)).padStart(2,'0');
-  const al=$('alert');if(G.started&&st.k!=='ok'&&G.crash<=0&&G.turn<=0){al.hidden=false;al.className=st.k;al.innerHTML=st.k==='forte'?'⚠ VENTO FORTE!<small>Toque em − VELA MENOR</small>':'⚠ VENTO FRACO!<small>Toque em + VELA MAIOR</small>';}else al.hidden=true;
-  $('carry').hidden=!G.carry;
+  const al=$('alert');if(G.started&&st.k!=='ok'&&G.crash<=0&&G.turn<=0){al.hidden=false;al.className=st.k;al.innerHTML=st.k==='forte'?'⚠ VENTO FORTE!<small>Deslize o dedo para BAIXO ↓ (vela menor)</small>':'⚠ VENTO FRACO!<small>Deslize o dedo para CIMA ↑ (vela maior)</small>';}else al.hidden=true;
+  const cr=$('carry');cr.hidden=!G.carry;if(G.carry){const B=G.B;cr.textContent=!B.lateral?'🏄 Prancha com você: encoste na areia ← (à esquerda)':G.dir<0?'🏄 Leve a prancha até a areia ↑ faltam '+Math.max(0,Math.round(B.leg-G.dist))+' m':'🏄 Prancha com você: vire no '+(B.stem?'quebra-mar':'fundo')+' e entregue na areia';}
   $('hScore').textContent=Math.round(G.score);
   $('wKn').textContent=Math.round(G.wind);$('wArrow').textContent=windDir()>0?'→':'←';
   const lo=4,hi=36,pct=v=>clamp((v-lo)/(hi-lo)*100,0,100);const [r0,r1]=range(G.swap?G.swap.to:G.sail);
   $('zone').style.left=pct(r0)+'%';$('zone').style.width=(pct(r1)-pct(r0))+'%';$('needle').style.left=pct(G.wind)+'%';
   const tag=$('tag');if(st.k==='ok'){tag.textContent='✓ Vela certa';tag.style.background='#1a9e57';}else if(st.k==='forte'){tag.textContent='Vento forte: vela menor!';tag.style.background='#d6283c';}else{tag.textContent='Vento fraco: vela maior!';tag.style.background='#1f74c9';}
   const ci=$('ctl');ci.style.width=clamp(G.ctl,0,100)+'%';ci.style.background=G.ctl>60?'#1fc46b':G.ctl>30?'#ffd23f':'#ff3b4e';
-  $('bMinus').classList.toggle('hint',st.k==='forte'&&G.started);$('bPlus').classList.toggle('hint',st.k==='fraco'&&G.started);
+  
   const B=G.B;if(B.lateral){const left=Math.max(0,Math.round(B.leg-G.dist));$('dist').textContent=(G.dir>0?(B.stem?'Quebra-mar':'Virada'):'Areia')+' '+left+' m';}else $('dist').textContent=Math.round(G.total)+' m velejados';
   if(G.toastT>0){G.toastT-=1/60;if(G.toastT<=0)$('toast').style.opacity=0;}
   $('lives').textContent='❤'.repeat(Math.max(0,G.lives))+'♡'.repeat(3-Math.max(0,G.lives));
