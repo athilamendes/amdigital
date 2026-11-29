@@ -3,12 +3,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#181311">
 <title>EITAH Live Games · Painel geral</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FB6A03'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-weight='900' font-size='38' text-anchor='middle' fill='%23fff'%3EE%3C/text%3E%3Ccircle cx='50' cy='14' r='6' fill='%23FA1652'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FB6A03'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-weight='900' font-size='38' text-anchor='middle' fill='%23fff'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="../marca/eitah-live-games-icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../marca/eitah-live-games-icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* Marca provisória EITAH Live Games (cores do brandbook da EITAH Live) */
+/* Marca EITAH Live Games (brandbook v2: logo joystick, tarja roxa #7A2CF0) */
 :root{--bg:#181311;--card:#241c19;--card2:#2e2420;--line:rgba(255,255,255,.12);--ink:#fffdfb;--muted:#b9aca5;--lar:#FB6A03;--rosa:#FA1652;--verm:#F80504;--ok:#2fd36d}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{background:var(--bg)}
@@ -18,6 +18,7 @@ main{max-width:760px;margin:0 auto;display:grid;gap:18px}
 .marca{display:flex;align-items:center;gap:12px;padding-top:6px}
 .marca .eitah{font-weight:900;font-size:40px;letter-spacing:-.02em;line-height:1;color:var(--lar)}
 .marca .eitah b{color:var(--rosa);font-weight:900}
+.marca .logo{height:72px;width:auto;display:block}
 .marca .tarja{background:var(--verm);color:#fff;font-weight:800;font-size:13px;letter-spacing:.22em;padding:.45em .7em .4em .9em;border-radius:6px;line-height:1;white-space:nowrap}
 .sub{color:var(--muted);margin:0}
 h2{font-size:18px;margin:0;font-weight:900}
@@ -40,10 +41,11 @@ a.card:active{transform:scale(.985)}a.card:hover{border-color:var(--lar)}
 .nums span b{color:var(--lar)}
 .mini{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 0}
 .dica{font-size:13px;color:var(--muted);background:var(--card2);border-radius:12px;padding:10px 12px;margin:0}
-@media (max-width:420px){.marca .eitah{font-size:34px}.marca .tarja{font-size:11.5px}a.card{grid-template-columns:48px 1fr auto;padding:15px;gap:12px}.ico{width:48px;height:48px;font-size:24px;border-radius:14px}.card h3{font-size:16.5px}}
+@media (max-width:420px){.marca .logo{height:60px}.marca .eitah{font-size:34px}.marca .logo{height:72px;width:auto;display:block}
+.marca .tarja{font-size:11.5px}a.card{grid-template-columns:48px 1fr auto;padding:15px;gap:12px}.ico{width:48px;height:48px;font-size:24px;border-radius:14px}.card h3{font-size:16.5px}}
 </style></head><body><main>
 <header>
-  <div class="marca" aria-label="EITAH Live Games"><span class="eitah">E<b>I</b>TAH</span><span class="tarja">LIVE GAMES</span></div>
+  <div class="marca"><img class="logo" src="../marca/eitah-live-games.svg" alt="EITAH Live Games" width="362" height="144"></div>
   <p class="sub" style="margin-top:8px">Painel geral: jogos, ranking, contatos e campanhas num lugar só.</p>
 </header>
 
