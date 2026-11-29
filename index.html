@@ -185,6 +185,22 @@ body.reorder .card .num{display:none}
 .bar i{display:block;height:100%;background:var(--signal);transform-origin:left;width:100%}
 .score small{font-size:.32em;letter-spacing:0;margin-left:.12em}
 .score{white-space:nowrap;font-weight:900;font-size:clamp(4.5rem,18vw,10rem);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--signal)}
+.rank{width:min(100%,420px);display:grid;gap:6px;margin:0 auto}
+.rank .rt{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--signal)}
+.rank .rr{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:7px 12px;text-align:left}
+.rank .rr.hl{outline:3px solid var(--ok);animation:fbpop2 .6s ease-out}
+.rank .md{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--paper-ink)}
+.rank .p1 .md{background:#ffc933}.rank .p2 .md{background:#d5d8e8}.rank .p3 .md{background:#e09a5b}
+.rank .nm{font-weight:800;font-size:16px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rank .nm small{display:block;font-weight:600;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.rank .sc{font-weight:900;font-size:17px;color:var(--signal);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank .vz .nm{color:var(--muted);font-weight:700}.rank .vz .md{opacity:.45}
+.rank .zr{justify-self:center;background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;opacity:.7;padding:4px}
+.rkform{width:min(100%,420px);display:grid;gap:10px}
+.rkform input{font:700 18px/1.2 Inter,system-ui,sans-serif;padding:.7em .9em;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;box-sizing:border-box}
+.rkform input:focus{outline:none;border-color:var(--signal)}
+.rkform input::placeholder{color:var(--muted);font-weight:600}
+@keyframes fbpop2{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
 .newrec{font-weight:900;font-size:clamp(1.3rem,4vw,2.2rem);color:var(--ok);margin:0}
 .shake{animation:shake .3s}
 .fb{position:absolute;left:50%;top:50%;width:clamp(120px,30vmin,220px);height:clamp(120px,30vmin,220px);margin:calc(clamp(120px,30vmin,220px)/-2) 0 0 calc(clamp(120px,30vmin,220px)/-2);border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:3}
@@ -344,6 +360,21 @@ const dec=(n,d=1)=>n.toFixed(d).replace('.',',');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 function loadRec(){try{const r=JSON.parse(localStorage.getItem('amd-rec')||'{}');return r.d===today()?r:{d:today(),g:{}};}catch(e){return{d:today(),g:{}};}}
 function saveRec(r){try{localStorage.setItem('amd-rec',JSON.stringify(r));}catch(e){}}
+
+/* ---------- ranking Top 3 de cada jogo (guardado neste aparelho; só nome e loja, os dois opcionais) ---------- */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadRank(){try{const r=JSON.parse(localStorage.getItem('amd-rank')||'{}');return r&&typeof r==='object'?r:{};}catch(e){return{};}}
+function saveRank(r){try{localStorage.setItem('amd-rank',JSON.stringify(r));}catch(e){}}
+function rankOf(id){const L=loadRank()[id];return Array.isArray(L)?L:[];}
+const rankCmp=low=>(a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t;
+function rankPos(g,score){if(g.norec||!(g.better==='low'||score>0))return 9;const low=g.better==='low';return rankOf(g.id).filter(e=>low?e.s<=score:e.s>=score).length;}
+function rankAdd(g,e){const r=loadRank();const L=(Array.isArray(r[g.id])?r[g.id]:[]).concat([e]).sort(rankCmp(g.better==='low')).slice(0,3);r[g.id]=L;saveRank(r);return L.indexOf(e);}
+function rankHtml(g,hl,zerar){const L=rankOf(g.id);let o='<div class="rank"><div class="rt">🏆 Ranking · Top 3</div>';
+  for(let i=0;i<3;i++){const e=L[i];o+=e?`<div class="rr p${i+1}${i===hl?' hl':''}"><div class="md">${i+1}º</div><div class="nm">${esc(e.n)}${e.l?`<small>${esc(e.l)}</small>`:''}</div><div class="sc">${g.fmt(e.s)}</div></div>`
+    :`<div class="rr p${i+1} vz"><div class="md">${i+1}º</div><div class="nm">${i===0||L.length===i?'Seja você!':'Vaga livre'}</div><div class="sc"></div></div>`;}
+  return o+(zerar&&L.length?'<button class="zr" type="button">Zerar ranking deste jogo</button>':'')+'</div>';}
+function rankZerar(box,g,again){const b=box.querySelector('.zr');if(!b)return;let armed=0;b.addEventListener('click',()=>{if(!armed){armed=1;b.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;b.textContent='Zerar ranking deste jogo';},3000);return;}
+  const r=loadRank();delete r[g.id];saveRank(r);again();});}
 
 /* ---------- ícones dos jogos rápidos ---------- */
 const S='stroke="#ffc933" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
@@ -646,7 +677,7 @@ function renderMenu(){
   ordered(qIds,'jogos').forEach(id=>{const e=EXT.find(x=>x.id===id);
     if(e){add(gq,'jogos',qIds,id,`<div class="ico">${ICON[e.ico]}</div><h3>${e.name}</h3><p>${e.desc}</p>`+tagsHtml(e.tags),()=>openBrand(id));return;}
     const g=GAMES[id];if(!g)return;const r=rec.g[id];
-    add(gq,'jogos',qIds,id,`<div class="ico">${ICON[id]||''}</div><h3>${g.name}</h3><p>${g.desc}</p>`+tagsHtml(g.tags,r!=null?`<span class="tag rec">Recorde de hoje: ${g.fmt(r)}</span>`:''),()=>openGame(id));});
+    add(gq,'jogos',qIds,id,`<div class="ico">${ICON[id]||''}</div><h3>${g.name}</h3><p>${g.desc}</p>`+tagsHtml(g.tags,(L1=>L1?`<span class="tag rec">🏆 1º ${esc(L1.n.split(' ')[0])} · ${g.fmt(L1.s)}</span>`:r!=null?`<span class="tag rec">Recorde de hoje: ${g.fmt(r)}</span>`:'')(g.norec?null:rankOf(id)[0])),()=>openGame(id));});
 }
 
 /* ---------- motor dos jogos rápidos ---------- */
@@ -661,7 +692,7 @@ function recLine(){const r=loadRec().g[cur.id];return r!=null?`<div class="small
 let spaceFn=null;
 function intro(){run++;clearTimers();spaceFn=null;const A=arena();
   A.innerHTML=`<h2>${cur.name}</h2><p class="lead">${cur.how}</p>`;
-  const b=h('button','btn','Começar');b.addEventListener('click',countdown);A.append(b);A.insertAdjacentHTML('beforeend',recLine()+'<div class="small kbhint">No teclado: '+(cur.kb||(cur.id==='reflexo'?'a barra de espaço vale como toque.':'setas para escolher e barra de espaço para tocar.'))+'</div>');b.focus();spaceFn=countdown;}
+  const b=h('button','btn','Começar');b.addEventListener('click',countdown);A.append(b);A.insertAdjacentHTML('beforeend',(cur.norec?'':rankHtml(cur,-1,true))+recLine()+'<div class="small kbhint">No teclado: '+(cur.kb||(cur.id==='reflexo'?'a barra de espaço vale como toque.':'setas para escolher e barra de espaço para tocar.'))+'</div>');if(!cur.norec)rankZerar(A,cur,intro);b.focus();spaceFn=countdown;}
 function countdown(){run++;clearTimers();spaceFn=null;const my=run,A=arena();const c=h('div','count','3');A.append(h('div','small',cur.name),c);let n=3;
   const iv=setInterval(()=>{if(my!==run)return clearInterval(iv);n--;if(n>0)c.textContent=n;else{clearInterval(iv);play();}},700);timers.push(iv);}
 function play(){run++;clearTimers();spaceFn=null;kbi=-1;const my=run,A=arena();let hudEl=null,barEl=null;
@@ -690,8 +721,21 @@ function result(score,detail){SND.end();
   A.innerHTML=`<div class="small">${cur.name} · ${cur.label}</div><div class="score">${(f=>{const i=f.indexOf(' ');return i<0?f:f.slice(0,i)+'<small>'+f.slice(i+1)+'</small>';})(cur.fmt(score))}</div>`+
     (isRec&&prev!=null?'<p class="newrec">Novo recorde do dia!</p>':'')+
     (detail?`<p class="lead">${detail}</p>`:'')+(isRec&&prev!=null?'':recLine());
-  const r=h('div','row'),a=h('button','btn',cur.again||'Próximo jogador'),o=h('button','btn ghost','Escolher outro jogo');
-  a.addEventListener('click',countdown);o.addEventListener('click',closeGame);r.append(a,o);A.append(r);a.focus();spaceFn=null;setTimeout(()=>{if(!$('stage').hidden&&A.contains(a))spaceFn=countdown;},700);
+  const pos=rankPos(cur,score),g=cur,my=run;
+  const buttons=hl=>{if(my!==run||cur!==g)return;const f=A.querySelector('.rkform');if(f)f.remove();if(!g.norec)A.insertAdjacentHTML('beforeend',rankHtml(g,hl,false));
+    const r=h('div','row'),a=h('button','btn',g.again||'Próximo jogador'),o=h('button','btn ghost','Escolher outro jogo');
+    a.addEventListener('click',countdown);o.addEventListener('click',closeGame);r.append(a,o);A.append(r);a.focus();spaceFn=null;setTimeout(()=>{if(!$('stage').hidden&&A.contains(a))spaceFn=countdown;},700);};
+  if(pos>2){buttons(-1);return;}
+  spaceFn=null;const f=h('form','rkform');f.innerHTML=`<p class="newrec">Você entrou no ranking: ${pos+1}º lugar!</p>`+
+    '<input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome">'+
+    '<input name="l" maxlength="32" autocomplete="off" enterkeyhint="done" placeholder="Loja ou empresa (opcional)" aria-label="Loja ou empresa">'+
+    '<div class="row"><button class="btn" type="submit">Entrar no ranking</button><button class="btn ghost" type="button">Pular</button></div>';
+  A.append(f);const clean=v=>v.replace(/\s+/g,' ').trim();
+  f.n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f.l.focus();}});
+  f.addEventListener('submit',e=>{e.preventDefault();const n=clean(f.n.value);if(!n){f.n.focus();f.n.placeholder='Digite seu nome';return;}
+    buttons(rankAdd(g,{n,l:clean(f.l.value),s:score,t:Date.now()}));});
+  f.querySelector('.ghost').addEventListener('click',()=>buttons(-1));
+  setTimeout(()=>{try{if(A.contains(f))f.n.focus({preventScroll:true});}catch(e){}},350);
 }
 $('back').addEventListener('click',closeGame);
 $('restart').addEventListener('click',()=>{if(cur)countdown();});
@@ -703,10 +747,10 @@ function kbMove(key){const L=kbTargets();if(!L.length)return false;const c=kbCol
   else{if(key==='ArrowRight')kbi=Math.min(L.length-1,kbi+1);if(key==='ArrowLeft')kbi=Math.max(0,kbi-1);if(key==='ArrowDown')kbi=Math.min(L.length-1,kbi+c);if(key==='ArrowUp')kbi=Math.max(0,kbi-c);}
   L.forEach((b,i)=>b.classList.toggle('kb',i===kbi));return true;}
 function kbPress(){const L=kbTargets();const b=L[kbi];if(!b||!b.classList.contains('kb'))return false;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));return true;}
-document.addEventListener('keydown',e=>{if($('stage').hidden||!e.key.startsWith('Arrow'))return;e.preventDefault();kbMove(e.key);});
+document.addEventListener('keydown',e=>{if($('stage').hidden||!e.key.startsWith('Arrow')||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();kbMove(e.key);});
 /* barra de espaço = toque na tela */
-document.addEventListener('keydown',e=>{if(e.code!=='Space'&&e.key!==' ')return;if($('stage').hidden)return;e.preventDefault();if(e.repeat)return;if(spaceFn)spaceFn();else if(!kbPress())kbMove('');});
-document.addEventListener('keyup',e=>{if((e.code==='Space'||e.key===' ')&&!$('stage').hidden)e.preventDefault();});
+document.addEventListener('keydown',e=>{if(e.code!=='Space'&&e.key!==' ')return;if($('stage').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();if(e.repeat)return;if(spaceFn)spaceFn();else if(!kbPress())kbMove('');});
+document.addEventListener('keyup',e=>{if((e.code==='Space'||e.key===' ')&&!$('stage').hidden&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault();});
 
 /* ---------- jogos das marcas (arquivos originais, intactos, dentro de um quadro) ---------- */
 function decode(id){const b=atob($(id).textContent.trim());const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u);}
