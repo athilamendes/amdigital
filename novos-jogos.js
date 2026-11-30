@@ -778,6 +778,200 @@ def({id:'abre',name:'Abre e Fecha',desc:'Dois quadrados, um só comando: segure 
     upd();api.every(frame,16);api.clock(45,finish,false);
   }});
 
+/* ---------- Sobe e Desce (30/11): tabuleiro de 30 casas, escada só sobe com pergunta certa, cobra desce. Solo contra o tempo ou 2 jogadores ---------- */
+(function(){
+if(AMD.GAMES&&AMD.GAMES.sobe)return;
+const sdCss=`
+.sdmode{display:inline-flex;gap:6px;margin:12px auto 0;padding:5px;border-radius:999px;background:var(--card);border:2px solid var(--line)}
+.sdmode button{border:0;border-radius:999px;padding:.55em 1.1em;font-weight:900;font-size:clamp(.95rem,2.6vw,1.15rem);cursor:pointer;background:transparent;color:var(--muted)}
+.sdmode button.on{background:var(--signal);color:var(--paper-ink)}
+#arena:has(.sdmode[data-m="2"]) .rank{display:none}
+.sdhud{width:min(100%,460px)}
+.sdboard{--sdh:min(46svh,520px);position:relative;width:min(100%,calc(var(--sdh)*.8333));min-width:220px;aspect-ratio:5/6;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);
+  border-radius:16px;overflow:hidden;border:3px solid var(--line);background:var(--card);touch-action:manipulation}
+.sdcell{position:relative;background:var(--card);border:1px solid var(--line);display:flex;align-items:flex-start;justify-content:flex-start;padding:3px 5px;
+  font-weight:900;font-size:clamp(.7rem,2.6vw,.95rem);color:var(--muted);font-variant-numeric:tabular-nums}
+.sdcell.alt{background:var(--card-hi)}
+.sdcell.up{box-shadow:inset 0 0 0 3px rgba(61,220,132,.55)}
+.sdcell.dn{box-shadow:inset 0 0 0 3px rgba(255,90,95,.45)}
+.sdcell.fim{background:var(--signal);color:var(--paper-ink)}
+.sdcell.fim::after{content:"🏁";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(1.2rem,6vw,2rem)}
+.sdsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sdpawn{position:absolute;width:11%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);transition:left .2s ease,top .2s ease;
+  border:3px solid var(--paper-ink);box-shadow:0 3px 8px rgba(0,0,0,.45);display:grid;place-items:center;font-weight:900;font-size:clamp(.7rem,2.6vw,1rem);color:#181311;z-index:2}
+.sdpawn.p1{background:#ffc933}.sdpawn.p2{background:#4da3ff}
+.sdpawn.slow{transition:left .7s ease-in-out,top .7s ease-in-out}
+.sdpawn.turn{animation:sdpulse 1s ease-in-out infinite}
+@keyframes sdpulse{50%{box-shadow:0 0 0 6px rgba(255,201,51,.45),0 3px 8px rgba(0,0,0,.45)}}
+.sdpawn.p2.turn{animation-name:sdpulse2}
+@keyframes sdpulse2{50%{box-shadow:0 0 0 6px rgba(77,163,255,.5),0 3px 8px rgba(0,0,0,.45)}}
+.sdbar{display:flex;align-items:center;justify-content:center;gap:14px;width:min(100%,460px)}
+.sddie{width:clamp(54px,9svh,88px);aspect-ratio:1;border:0;border-radius:18px;background:var(--paper);box-shadow:0 5px 0 rgba(0,0,0,.28),inset 0 0 0 2px var(--line);cursor:pointer;padding:8px;flex:none}
+.sddie svg{width:100%;height:100%;display:block}
+.sddie.roll{animation:sdroll .45s ease-in-out}
+@keyframes sdroll{0%{transform:rotate(0) scale(1)}50%{transform:rotate(200deg) scale(.85)}100%{transform:rotate(360deg) scale(1)}}
+.sddie:disabled{opacity:.45;cursor:default}
+.sdmsg{min-height:2.6em;font-weight:900;font-size:clamp(1rem,3.2vw,1.35rem);line-height:1.25;text-align:left;max-width:22ch}
+.sdmsg.ok{color:var(--ok)}.sdmsg.bad{color:var(--bad)}
+.sdmsg small{display:block;font-weight:700;font-size:.78em;color:var(--muted)}
+.sdq{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(0,0,0,.55)}
+.sdq>div{width:100%;max-width:520px;background:var(--bg);border:3px solid var(--ok);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sdq .sdqt{font-weight:900;font-size:clamp(1.1rem,4vw,1.6rem);line-height:1.2;color:var(--ink)}
+.sdq .sdqe{font-weight:900;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ok)}
+.sdq .choices{grid-template-columns:1fr;width:100%;gap:8px}
+.sdq .choices button{padding:clamp(10px,2.2svh,16px) 10px;background:var(--paper);font-size:clamp(1rem,3.6vw,1.35rem)}
+.sdq .choices button.right{background:var(--ok)}.sdq .choices button.wrong{background:var(--bad);color:#fff}
+.sdq .bar{width:100%}
+.sdwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4svh,14px);width:100%}
+@media (orientation:portrait) and (max-width:700px){.sdboard{--sdh:52svh}}
+@media (orientation:landscape){.sdboard{--sdh:41svh}.sdhud{font-size:clamp(1rem,2.6svh,1.4rem)}}
+`;
+const st=document.createElement('style');st.textContent=sdCss;document.head.append(st);
+
+ICON.sobe=`<svg viewBox="0 0 32 32"><g ${S}><path d="M8 28V6M16 28V6M8 11h8M8 17h8M8 23h8"/></g><path d="M27 5c-5 3 3 7-2 11s2 7-3 11" stroke="#ff5a5f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="27" cy="5" r="2.4" fill="#ff5a5f"/></svg>`;
+
+const FIM=30,LAD={4:17,9:19,15:26,21:30},SNK={13:3,20:10,28:18,29:22};
+/* perguntas rápidas do dia a dia: a primeira resposta é a certa (embaralha na hora) */
+const QS=[
+['Quantos dias tem uma semana?','7','5','10'],
+['Quantos minutos tem uma hora?','60','100','30'],
+['Quantas horas tem um dia?','24','12','48'],
+['Quantos meses tem um ano?','12','10','14'],
+['Qual é a capital do Brasil?','Brasília','Rio de Janeiro','São Paulo'],
+['Qual é o maior país da América do Sul?','Brasil','Argentina','Peru'],
+['Qual planeta nós habitamos?','Terra','Marte','Júpiter'],
+['De que cor fica o céu num dia limpo?','Azul','Verde','Vermelho'],
+['Quanto é 7 × 8?','56','54','64'],
+['Quanto é 15 + 27?','42','32','52'],
+['Quanto é metade de 50?','25','20','30'],
+['Quanto é 100 − 37?','63','73','67'],
+['Quanto é 9 × 9?','81','72','99'],
+['Quantas rodas tem um carro comum?','4','3','6'],
+['Quantos lados tem um triângulo?','3','4','5'],
+['Quantos lados tem um quadrado?','4','3','6'],
+['Qual animal é conhecido como o rei da selva?','Leão','Elefante','Girafa'],
+['Qual é o maior oceano do mundo?','Pacífico','Atlântico','Índico'],
+['A água ferve a quantos graus (ao nível do mar)?','100 °C','50 °C','200 °C'],
+['A água congela a quantos graus?','0 °C','10 °C','−20 °C'],
+['Qual fruta é amarela e comprida?','Banana','Uva','Morango'],
+['Qual é o mês do Natal?','Dezembro','Novembro','Janeiro'],
+['Quantas cores tem o arco-íris?','7','5','9'],
+['Qual destes é um mamífero?','Baleia','Tubarão','Polvo'],
+['Quantos jogadores um time de futebol tem em campo?','11','9','12'],
+['Qual é o satélite natural da Terra?','Lua','Sol','Marte'],
+['Em que direção o Sol nasce?','Leste','Oeste','Norte'],
+['Quantos centavos tem 1 real?','100','10','1.000'],
+['Quantos metros tem 1 quilômetro?','1.000','100','10.000'],
+['Quantos gramas tem 1 quilo?','1.000','100','500'],
+['Quantos segundos tem 1 minuto?','60','100','30'],
+['Qual sinal manda o carro parar?','Vermelho','Verde','Azul'],
+['Qual é o feminino de "rei"?','Rainha','Princesa','Duquesa'],
+['Qual é o contrário de "quente"?','Frio','Morno','Alto'],
+['Quantas patas tem uma aranha?','8','6','10'],
+['Quantas patas tem um inseto?','6','8','4'],
+['Qual destes é um legume?','Cenoura','Maçã','Uva'],
+['Em que estação do ano faz mais frio?','Inverno','Verão','Primavera'],
+['Quanto é o dobro de 35?','70','65','75'],
+['Quanto é 12 × 3?','36','33','42'],
+['Quanto é 1/4 de 100?','25','40','20'],
+['Quantos dias tem fevereiro num ano comum?','28','30','31'],
+['Quantos anos tem uma década?','10','100','5'],
+['Quantos anos tem um século?','100','10','1.000'],
+['Qual instrumento mede a temperatura?','Termômetro','Balança','Régua'],
+['Qual órgão bombeia o sangue no corpo?','Coração','Pulmão','Fígado'],
+['Qual destes é um meio de transporte aquático?','Barco','Trem','Ônibus'],
+['Quanto é 250 + 250?','500','450','550'],
+['Qual cor se forma misturando azul e amarelo?','Verde','Roxo','Laranja'],
+['Qual cor se forma misturando vermelho e branco?','Rosa','Marrom','Cinza'],
+['Quantos zeros tem o número mil?','3','2','4'],
+['Qual é o plural de "pão"?','Pães','Pãos','Pões'],
+['Qual animal dá leite que tomamos no café?','Vaca','Galinha','Cavalo'],
+['Qual destes ajuda a economizar água em casa?','Fechar a torneira','Lavar a calçada','Banho longo'],
+['Se uma compra custa R$ 8 e você paga com R$ 10, qual é o troco?','R$ 2','R$ 3','R$ 18'],
+['Quantas unidades tem uma dúzia?','12','10','6'],
+['Quantas unidades tem meia dúzia?','6','5','8'],
+['O que usamos para medir o comprimento de uma parede?','Trena','Termômetro','Relógio'],
+['Qual é o maior: 0,5 ou 0,25?','0,5','0,25','São iguais'],
+['Quanto é 10% de 200?','20','10','2']
+];
+const face=n=>{const P={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]}[n];
+  return '<svg viewBox="0 0 100 100">'+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="9.5" fill="#181311"/>`).join('')+'</svg>';};
+const xy=n=>{const r=Math.floor((n-1)/5);let c=(n-1)%5;if(r%2)c=4-c;return[c*10+5,(5-r)*10+5];};
+function boardSvg(){let s='<svg class="sdsvg" viewBox="0 0 50 60" preserveAspectRatio="none">';
+  for(const a in LAD){const [x1,y1]=xy(+a),[x2,y2]=xy(LAD[a]);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*1.7,ny=dx/L*1.7;
+    s+=`<g stroke="#3ddc84" stroke-width=".85" stroke-linecap="round" opacity=".92"><line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}"/>`;
+    const k=Math.max(3,Math.round(L/3.2));for(let i=1;i<k;i++){const t=i/k,cx=x1+dx*t,cy=y1+dy*t;s+=`<line x1="${cx+nx}" y1="${cy+ny}" x2="${cx-nx}" y2="${cy-ny}"/>`;}s+='</g>';}
+  for(const a in SNK){const [x1,y1]=xy(+a),[x2,y2]=xy(SNK[a]);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;let d='';
+    for(let i=0;i<=40;i++){const t=i/40,w=Math.sin(t*Math.PI*Math.max(2,L/7))*1.9*(1-t*.35),px=x1+dx*t+nx*w,py=y1+dy*t+ny*w;d+=(i?'L':'M')+px.toFixed(2)+' '+py.toFixed(2);}
+    s+=`<path d="${d}" stroke="#7a1d20" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".55"/><path d="${d}" stroke="#ff5a5f" stroke-width="1.8" fill="none" stroke-linecap="round"/>`+
+      `<circle cx="${x1}" cy="${y1}" r="2.2" fill="#ff5a5f"/><circle cx="${x1-.75}" cy="${y1-.5}" r=".5" fill="#fff"/><circle cx="${x1+.75}" cy="${y1-.5}" r=".5" fill="#fff"/>`;}
+  return s+'</svg>';}
+
+let mode=1,playing=false;try{if(localStorage.getItem('amd-sobe-modo')==='2')mode=2;}catch(e){}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sdmode button');if(!b)return;mode=+b.dataset.m;try{localStorage.setItem('amd-sobe-modo',String(mode));}catch(_){}
+  const w=b.parentNode;w.dataset.m=mode;w.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));SND.tick();});
+const fmtT=s=>{s=Math.round(s);return s<60?s+' segundos':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' minutos';};
+
+def({id:'sobe',name:'Sobe e Desce',added:'2026-11-30',desc:'Jogue o dado e corra até a casa 30. Na escada, acerte a pergunta para subir. Na cobra, desce!',tags:['1 ou 2 jogadores','1 a 2 min','Sorte','Conhecimento'],
+  get how(){playing=false;return 'Toque no <b>dado</b> para andar. Parou no pé de uma <b style="display:inline;color:var(--ok)">escada</b>? Responda a pergunta: acertou, <b style="display:inline">sobe</b>. Parou na cabeça de uma <b style="display:inline;color:var(--bad)">cobra</b>, desce. Quem chegar na <b style="display:inline">casa 30</b> vence.'+
+    `<span style="display:block"><span class="sdmode" data-m="${mode}"><button data-m="1" class="${mode===1?'on':''}">1 jogador · contra o tempo</button><button data-m="2" class="${mode===2?'on':''}">2 jogadores</button></span></span>`;},
+  kb:'barra de espaço joga o dado. Na pergunta, teclas 1, 2 e 3 (ou setas e espaço).',
+  better:'low',exact:true,
+  get norec(){return playing&&mode===2;},
+  get again(){return mode===2?'Revanche':'Jogar de novo';},
+  get label(){return mode===2&&playing?'partida de 2 jogadores':'tempo até a casa 30';},
+  fmt:s=>typeof s==='number'?fmtT(s):s,
+  play(A,api){
+    playing=true;const two=mode===2;
+    const wrap=h('div','sdwrap'),hud=api.hudEl();hud.classList.add('sdhud');
+    const board=h('div','sdboard');
+    for(let row=5;row>=0;row--)for(let col=0;col<5;col++){const n=row*5+(row%2?4-col:col)+1;
+      const c=h('div','sdcell'+((row+col)%2?' alt':'')+(LAD[n]?' up':'')+(SNK[n]?' dn':'')+(n===FIM?' fim':''),n===FIM?'':String(n));board.append(c);}
+    board.insertAdjacentHTML('beforeend',boardSvg());
+    const pw=(two?[0,1]:[0]).map(i=>{const p=h('div','sdpawn p'+(i+1),two?String(i+1):'');board.append(p);return p;});
+    const bar=h('div','sdbar'),die=h('button','sddie',face(1)),msg=h('div','sdmsg');die.setAttribute('aria-label','Jogar o dado');bar.append(die,msg);
+    wrap.append(hud,board,bar);A.append(wrap);
+    const pos=two?[1,1]:[1],stat={lad:0,ok:0,q:0,snk:0,jog:0};let turn=0,state='roll',qs=shuffle(QS.slice()),t0=performance.now();
+    const who=i=>two?(i?P2:P1):'Você';
+    const place=(i,slow)=>{const [x,y]=xy(Math.min(FIM,pos[i]));let ox=0,oy=0;if(two&&pos[0]===pos[1]){ox=i?2.2:-2.2;oy=i?1.4:-1.4;}
+      pw[i].classList.toggle('slow',!!slow);pw[i].style.left=((x+ox)/50*100)+'%';pw[i].style.top=((y+oy)/60*100)+'%';};
+    const placeAll=()=>pw.forEach((_,i)=>place(i));
+    const say=(t,cls,sub)=>{msg.className='sdmsg'+(cls?' '+cls:'');msg.innerHTML=t+(sub?'<small>'+sub+'</small>':'');};
+    const hudUp=()=>{if(two)api.hud('<span style="color:#e6a800">J1 · casa '+pos[0]+'</span>','<span style="color:#3b8fe8">J2 · casa '+pos[1]+'</span>');
+      else api.hud('Casa <span style="color:var(--ink)">'+pos[0]+'</span>/30','<span>'+Math.floor((performance.now()-t0)/1000)+' s</span>');};
+    const ready=()=>{state='roll';die.disabled=false;pw.forEach((p,i)=>p.classList.toggle('turn',two&&i===turn));
+      say(two?'Vez do '+who(turn):'Toque no dado','',two?'Toque no dado':'');hudUp();die.focus();};
+    function roll(){if(state!=='roll')return;state='busy';die.disabled=true;stat.jog++;const v=rnd(1,6);let k=0;die.classList.remove('roll');void die.offsetWidth;die.classList.add('roll');
+      const iv=api.every(()=>{k++;die.innerHTML=face(k<6?rnd(1,6):v);SND.tone(500+k*60,0,.03,'square',.05);if(k>=6){clearInterval(iv);say(who(turn)+' tirou '+v);api.after(()=>walk(v),250);}},70);}
+    function walk(v){const i=turn;let left=v;
+      const step=()=>{if(left<=0||pos[i]>=FIM)return land(i);pos[i]++;left--;place(i);SND.tick();hudUp();api.after(step,210);};step();}
+    function land(i){if(pos[i]>=FIM){pos[i]=FIM;place(i);return win(i);}
+      if(LAD[pos[i]])return ask(i);
+      if(SNK[pos[i]]){stat.snk++;feedback('bad',true);const de=pos[i];pos[i]=SNK[de];say('Eita, cobra! Desce da '+de+' para a '+pos[i]+'.','bad');place(i,true);hudUp();return api.after(endTurn,1100);}
+      endTurn();}
+    function endTurn(){placeAll();if(two)turn=1-turn;api.after(ready,two?450:150);}
+    function ask(i){state='q';stat.q++;if(!qs.length)qs=shuffle(QS.slice());const q=qs.pop(),right=q[1],opts=shuffle(q.slice(1));
+      const ov=h('div','sdq'),box=h('div',''),qb=h('div','bar','<i></i>'),ch=h('div','choices');
+      box.append(h('div','sdqe','Escada! Acerte para subir até a casa '+LAD[pos[i]]),h('div','sdqt',q[0]),qb,ch);ov.append(box);wrap.append(ov);
+      let open=true;const T=10,ts=performance.now();
+      const B=opts.map(o=>{const b=h('button','',o);b.addEventListener('pointerdown',e=>{e.preventDefault();pick(o,b);});ch.append(b);return b;});
+      const tk=api.every(()=>{if(!open)return;const l=Math.max(0,T-(performance.now()-ts)/1000);qb.firstChild.style.transform='scaleX('+(l/T)+')';if(!two)hudUp();if(l<=0)pick(null,null);},100);
+      keys(ch,e=>{const n=+e.key;if(n>=1&&n<=3){pick(opts[n-1],B[n-1]);return true;}return false;});
+      function pick(o,b){if(!open)return;open=false;clearInterval(tk);const ok=o===right;B.forEach(x=>{if(x.textContent===right)x.classList.add('right');else if(x===b)x.classList.add('wrong');});
+        api.after(()=>{ov.remove();
+          if(ok){stat.ok++;stat.lad++;feedback('ok',true);const de=pos[i];pos[i]=LAD[de];say('Acertou! Sobe da '+de+' para a '+pos[i]+'.','ok');place(i,true);hudUp();api.after(endTurn,1100);}
+          else{feedback('bad',true);say(o==null?'Acabou o tempo. Fica na '+pos[i]+'.':'Errou! Fica na '+pos[i]+'.','bad','A resposta era: '+right);api.after(endTurn,1500);}},ok?700:1300);}}
+    function win(i){state='end';die.disabled=true;feedback('ok',true);pw.forEach(p=>p.classList.remove('turn'));say((two?who(i)+' chegou':'Chegou')+' na casa 30!','ok');
+      const sec=(performance.now()-t0)/1000;
+      const det=(two?'<b>'+who(i)+' venceu!</b> ':'')+stat.jog+(stat.jog===1?' jogada':' jogadas')+' · '+stat.ok+' de '+stat.q+(stat.q===1?' pergunta certa':' perguntas certas')+' · '+stat.snk+(stat.snk===1?' cobra':' cobras');
+      api.after(()=>api.end(two?'🏆':Math.round(sec*10)/10,det),1000);}
+    die.addEventListener('click',roll);api.space(roll);
+    if(!two)api.every(()=>{if(state==='roll'||state==='busy')hudUp();},250);
+    placeAll();ready();
+  }});
+if(!QUICK.includes('sobe'))QUICK.push('sobe');
+})();
+
 /* entram na lista depois dos jogos atuais: primeiro os de 2 jogadores */
 QUICK.push('duelo','cabo','duelocontas','troco','torre','mira','seta','diferente','quantos','nave','pista','salto','gravidade','trilha','escudo','tacada','abre');
 renderMenu();
