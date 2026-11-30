@@ -114,9 +114,16 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
       <div class="stats" id="stats"></div>
       <div class="row" style="align-items:flex-start;gap:16px"><div class="qr" id="qr"></div>
         <div style="display:grid;gap:10px;flex:1;min-width:230px"><div><p class="sub">Link da equipe</p><p class="lk" id="lk"></p></div>
-          <div class="row"><button id="bCopia">Copiar link</button></div>
-          <div style="display:grid;gap:6px"><p class="sub" style="font-size:13px">Cartaz com QR Code e link escrito. No celular ele já vai com o texto da campanha para mandar no WhatsApp; no computador o texto fica copiado. O ✓ marca o fundo que você está vendo agora.</p><div class="row"><button id="bCartazE">⬇ Cartaz fundo escuro</button><button class="gh" id="bCartazC">⬇ Cartaz fundo claro</button></div></div>
-          <div class="row"><button class="ok" id="bZap">Mandar convite no WhatsApp</button><button class="gh" id="bMsg">Copiar mensagem</button></div></div></div>
+          <div class="row"><button id="bCopia">Copiar link</button><button class="ok" id="bZap">Mandar convite no WhatsApp</button></div></div></div>
+      <div class="box" style="background:var(--card2)" id="divulga"><h3>Divulgar a campanha</h3>
+        <ol class="passo">
+          <li><span><b>Baixe o cartaz com QR Code</b> (o link também vai escrito nele). O ✓ marca o fundo que você está vendo agora.
+            <span class="row" style="margin-top:8px"><button id="bCartazE">⬇ Cartaz fundo escuro</button><button class="gh" id="bCartazC">⬇ Cartaz fundo claro</button></span></span></li>
+          <li><span><b>Copie o texto da campanha</b> e cole junto com o cartaz no WhatsApp. O link fica clicável na conversa.
+            <textarea id="txtCamp" readonly rows="7" style="margin-top:8px;font-size:14px"></textarea>
+            <span class="row" style="margin-top:8px"><button class="ok" id="bMsg" style="font-size:16px">📋 Copiar texto da campanha</button></span>
+            <span class="okt" id="msgOk" hidden style="display:block;margin-top:6px">✔ Texto copiado! Agora cole na conversa do WhatsApp, junto com o cartaz.</span></span></li>
+        </ol></div>
       <div class="box" style="background:var(--card2)"><h3>Como usar no dia a dia</h3><ol class="passo">
         <li><span><b>Antes de começar:</b> mande o convite no grupo do time ou cole o cartaz no balcão.</span></li>
         <li><span><b>Todo dia:</b> abra a aba <b>Conferir prints</b>, olhe o número no print e toque em Aprovar ou Recusar. Se o número estiver diferente, corrija.</span></li>
@@ -247,14 +254,14 @@ function trocaAba(t){if(t==='acesso'&&!MASTER)t='resumo';aba=t;$('tabs').querySe
 function resumo(){const T=ST.hoje();const L=listaDias();
   const hoje=L.filter(x=>x.dia===T).length,pend=L.filter(x=>x.d.st==null&&typeof x.d.v==='number').length,vis=L.reduce((s,x)=>s+(x.d.st!=='nao'&&typeof ST.vis(x.d)==='number'?ST.vis(x.d):0),0);
   $('stats').innerHTML=`<div><b>${Object.keys(TIME).length}</b><span>pessoas na campanha</span></div><div><b>${hoje}</b><span>postaram hoje</span></div><div><b>${pend}</b><span>prints a conferir</span></div><div><b>${ST.num(vis)}</b><span>visualizações somadas</span></div>`;
-  const url=linkTime(CID);$('lk').textContent=url;
+  const url=linkTime(CID);$('lk').textContent=url;$('txtCamp').value=msgConvite();
   const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}
 const msgConvite=()=>`📣 *${C.camp||'Status do WhatsApp Premiado'}* · ${C.nome}\n_${C.slogan||'Sua audiência vale pontos'}_\n\nDe ${ST.fmt(C.ini)} a ${ST.fmt(C.fim)}: poste o status todo dia, no dia seguinte informe quantas pessoas viram (com o print) e acumule pontos. Tem prêmio por faixa e para o Top 3!\n\nEntre aqui (sem senha): ${linkTime(CID)}`;
 $('bCopia').onclick=()=>copia(linkTime(CID),'Link copiado!');
-$('bMsg').onclick=()=>copia(msgConvite(),'Mensagem copiada!');
+$('bMsg').onclick=()=>{copia(msgConvite(),'Texto copiado!');$('msgOk').hidden=false;$('txtCamp').select();setTimeout(()=>{$('msgOk').hidden=true;},8000);};
 $('bZap').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(msgConvite()),'_blank');
 function copia(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(ok)).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(ok);}catch(e){}a.remove();});}
-async function cartaz(claro){const W=1080,H=1400,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+async function cartaz(claro){copia(msgConvite(),'Texto da campanha copiado: cole junto com o cartaz.');$('msgOk').hidden=false;const W=1080,H=1400,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const K=claro?{bg:'#f6f1ee',ink:'#1e1714',mut:'#5f534c',ok:'#139a4c',lar:'#e25c00',qr:'#181311',box:'#ffffff',boxEsc:'#2e2421',borda:'rgba(40,25,15,.18)'}
               :{bg:'#181311',ink:'#ffffff',mut:'#c2b5ad',ok:'#2fd36d',lar:'#fb6a03',qr:'#181311',box:'#ffffff',boxEsc:'#2e2421',borda:null};
   const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
@@ -283,7 +290,7 @@ async function cartaz(claro){const W=1080,H=1400,cv=document.createElement('canv
   // celular: compartilha a imagem já com o texto e o link (WhatsApp, etc.)
   try{const f=new File([blob],nome,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){await navigator.share({files:[f],text:texto});return;}}catch(e){if(e&&e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  copia(texto,'Cartaz baixado. O texto com o link foi copiado: é só colar junto.');}
+  toast('Cartaz baixado. O texto com o link já está copiado: é só colar junto.');}
 const temaClaro=()=>document.documentElement.getAttribute('data-tema')==='claro';
 function botoesCartaz(){const c=temaClaro();const bE=$('bCartazE'),bC=$('bCartazC');if(!bE)return;
   bE.className=c?'gh':'';bC.className=c?'':'gh';bE.textContent='⬇ Cartaz fundo escuro'+(c?'':' ✓');bC.textContent='⬇ Cartaz fundo claro'+(c?' ✓':'');}
