@@ -87,6 +87,11 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
 #carry{position:absolute;left:8px;right:8px;text-align:center;bottom:calc(84px + env(safe-area-inset-bottom));white-space:normal!important;pointer-events:none;background:#ffd23f;color:#181311;font-weight:900;font-size:14px;padding:6px 12px;border-radius:4px;white-space:nowrap}
 .gest{position:absolute;left:0;right:0;bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(18,14,12,.55);color:#e9dfd9;font-size:12px;font-weight:700;text-align:center;pointer-events:none}.gest b{color:#fff}
 #swipe{position:absolute;pointer-events:none;font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;transform:translate(-50%,-50%);transition:opacity .4s}
+#marN{position:absolute;left:10px;top:calc(18px + env(safe-area-inset-top));pointer-events:none;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:13px;padding:5px 9px;border-radius:4px}
+.nome{width:100%;box-sizing:border-box;font:800 17px var(--font);padding:12px;border-radius:4px;border:2px solid var(--line);background:var(--panel);color:var(--fg)}
+.onl{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700;font-size:14px}.onl input{width:20px;height:20px;accent-color:var(--or)}
+.beach .agora{display:inline-block;margin-top:6px;margin-left:6px;background:#1a9e57;color:#fff;font-style:normal;font-weight:800;font-size:12px;padding:3px 7px;border-radius:4px}
+#eMar{width:100%;max-width:420px;margin:10px auto 0;text-align:left}#eMar h3{font-size:15px;margin:6px 0}#eMar div{display:flex;justify-content:space-between;padding:7px 10px;background:var(--panel);border-radius:4px;margin-top:4px;font-weight:800}#eMar div.eu{border:2px solid var(--or)}
 #toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font-weight:900;font-size:clamp(1.4rem,6.5vw,2.4rem);line-height:1.05;text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.6);width:92%;transition:opacity .25s}
 #toast small{display:block;font-size:.55em;font-weight:800;margin-top:6px}
 .ctrls{position:absolute;left:0;right:0;bottom:0;padding:0 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px}
@@ -145,6 +150,8 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
 <!-- 3. praias -->
 <section id="sBeach" class="scr" hidden><div class="wrap">
   <div><span class="eyebrow">Passo 2 de 2</span><h2>Onde vamos velejar?</h2></div>
+  <div class="grp"><b>Nome do velejador</b><input class="nome" id="nome" maxlength="16" placeholder="Seu nome (aparece em cima do velejador)" autocomplete="nickname">
+    <label class="onl"><input type="checkbox" id="onl"> Online: ver quem está velejando na mesma praia agora</label><div id="salaInfo" class="lead" style="font-size:14px;margin-top:6px"></div></div>
   <div class="grp"><b>Cor da água</b><div class="chips" id="aguas"></div></div>
   <div class="beaches" id="beaches"></div>
   <div class="row"><button class="btn ghost" id="beachBack">‹ Montagem</button></div>
@@ -170,6 +177,7 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
   <div id="carry" hidden>🏄 Prancha resgatada: leve até a areia</div>
   <div id="toast"></div>
   <div id="swipe" hidden></div>
+  <div id="marN" hidden></div>
   <button id="pause" aria-label="Pausar">❚❚ Pausa</button>
   <div class="gest" id="gest">Arraste o dedo: desvia · <b>2 toques</b>: salta</div>
   <div class="ctrls" hidden>
@@ -187,6 +195,7 @@ h2{font-weight:900;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;letter-spaci
   <div class="score" id="eScore">0</div>
   <div class="best">pontos · recorde neste aparelho: <b id="eBest">0</b></div>
   <div class="stats" id="eStats"></div>
+  <div id="eMar"></div>
   <div class="tip" id="eTip"></div>
   <div class="row center">
     <button class="btn" id="again">Velejar de novo</button>
@@ -420,13 +429,13 @@ function waterCol(b){return SK.agua==='verde'?'#1fb39b':SK.agua==='cristal'?'#5f
 function renderAguas(){const el=$('aguas');el.innerHTML='';Object.entries(AGUA).forEach(([k,a])=>{const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed',SK.agua===k);
   const sw=k==='praia'?'linear-gradient(135deg,#1a8fb0,#1574a6 50%,#2ebfbf)':k==='verde'?'#1fb39b':'linear-gradient(135deg,#5fd0c8 0 45%,#e8d6a6 45% 60%,#f26a8d 60% 70%,#5fd0c8 70%)';
   b.innerHTML=`<i style="display:block;width:100%;height:22px;border-radius:3px;margin-bottom:6px;background:${sw}"></i>${a.n}<small>${a.d}</small>`;b.onclick=()=>{SK.agua=k;saveSkin();renderBeaches();};el.append(b);});}
-function renderBeaches(){renderAguas();const el=$('beaches');el.innerHTML='';Object.entries(BEACH).forEach(([id,b])=>{const bt=document.createElement('button');bt.className='beach';
-  const cv=document.createElement('canvas');cv.width=cv.height=300;drawMap(cv,id);const t=document.createElement('div');t.innerHTML=`<b>${b.n}</b><span>${b.d}</span><i>${b.w}</i>`;
+function renderBeaches(){renderAguas();renderOnline();setTimeout(marCounts,50);const el=$('beaches');el.innerHTML='';Object.entries(BEACH).forEach(([id,b])=>{const bt=document.createElement('button');bt.className='beach';
+  const cv=document.createElement('canvas');cv.width=cv.height=300;drawMap(cv,id);bt.dataset.id=id;const t=document.createElement('div');t.innerHTML=`<b>${b.n}</b><span>${b.d}</span><i>${b.w}</i><em class="agora" hidden></em>`;
   bt.append(cv,t);bt.onclick=()=>{beach=id;startGame();};el.append(bt);});}
 
 /* ---------------- telas ---------------- */
 const SCR=['sStart','sSkin','sBeach','sPlay','sEnd'];
-function show(id){SCR.forEach(s=>$(s).hidden=s!==id);if(id==='sSkin'){renderTabs();renderOpts();}if(id==='sBeach')renderBeaches();if(id==='sStart')drawHero();}
+function show(id){SCR.forEach(s=>$(s).hidden=s!==id);if(id!=='sPlay'&&id!=='sEnd')marClose();if(id==='sSkin'){renderTabs();renderOpts();}if(id==='sBeach')renderBeaches();if(id==='sStart')drawHero();}
 $('goSkin').onclick=()=>show('sSkin');$('skinBack').onclick=()=>show('sStart');$('goBeach').onclick=()=>show('sBeach');$('beachBack').onclick=()=>show('sSkin');
 $('again').onclick=()=>startGame();$('toBeach').onclick=()=>show('sBeach');$('toSkin').onclick=()=>show('sSkin');
 addEventListener('resize',()=>{if(!$('sSkin').hidden)drawPreview();if(!$('sPlay').hidden)fit();});
@@ -443,6 +452,50 @@ function drawHero(){bestTxt();const cv=$('hero'),c=cv.getContext('2d'),w=cv.widt
   const k2=h*.0036,x2=w*.78,y2=h*.84;const hd=drawWing(c,x2+w*.02,y2-k2*104,w*.15,COL.sail[s2.sail]);
   drawPerson(c,x2,y2,k2,s2,{view:'front',crouch:.25,lean:.1,hands:hd.map(p=>[(p[0]-x2)/k2,(p[1]-y2)/k2]),foilUp:true,wind:-1});
 }
+
+/* ---------------- online: quem está no mesmo mar (Firebase, REST + EventSource, sem login) ---------------- */
+const MAR={db:ls.get('mar-db',null)||'https://amdigital-ranking-default-rtdb.firebaseio.com',pid:ls.get('mar-pid',null),sala:null,es:null,peers:{},busy:false,lastSend:0,poll:0,endIv:0};
+if(!MAR.pid||!/^[a-z0-9]{6,12}$/.test(MAR.pid)){MAR.pid=(Math.random().toString(36)+Math.random().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,10);ls.set('mar-pid',MAR.pid);}
+function salaCode(){try{if(window.AMDSala&&AMDSala.codigo){const c=AMDSala.codigo();if(c)return c;}}catch(e){}let h='';try{h=location.hash;}catch(e){}try{if(window.parent!==window)h+='&'+parent.location.hash;}catch(e){}const m=/[#&]sala=([A-Za-z0-9]{4,8})/.exec(h);return m?m[1]:null;}
+function marOn(){return SK.online!==false&&!!(SK.nome||'').trim();}
+function marUrl(p){return MAR.db+'/mar/'+p+'.json';}
+function marFresh(p,ms){return p&&typeof p.t==='number'&&Math.abs(Date.now()-p.t)<(ms||8000);}
+function marJoin(){marClose();if(!marOn())return;const code=salaCode();MAR.sala=code?'sala-'+code:'praia-'+beach;MAR.peers={};
+  try{const es=new EventSource(marUrl(MAR.sala));MAR.es=es;
+    const setPeer=(id,d)=>{if(id===MAR.pid)return;const old=MAR.peers[id];if(d==null){delete MAR.peers[id];return;}
+      const now=performance.now();if(old&&typeof old.d==='number'&&typeof d.d==='number'&&old._at){const dt=(now-old._at)/1000;d._vd=dt>.05&&dt<2&&d.dir===old.dir?(d.d-old.d)/dt:0;}else d._vd=0;d._at=now;MAR.peers[id]=d;};
+    const apply=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(!m||typeof m.path!=='string')return;const parts=m.path.split('/').filter(Boolean);
+      if(!parts.length){if(ev.type==='put'){MAR.peers={};}const D=m.data||{};for(const id in D){const p=D[id];if(p&&typeof p.t==='number'&&Date.now()-p.t>30*60000){fetch(marUrl(MAR.sala+'/'+id),{method:'DELETE'}).catch(()=>{});continue;}setPeer(id,p);}return;}
+      const id=parts[0];if(parts.length===1){setPeer(id,ev.type==='patch'?Object.assign({},MAR.peers[id]||{},m.data):m.data);}
+      else{const cur=Object.assign({},MAR.peers[id]||{});if(m.data==null)delete cur[parts[1]];else cur[parts[1]]=m.data;setPeer(id,cur);}};
+    es.addEventListener('put',apply);es.addEventListener('patch',apply);
+  }catch(e){}}
+function marClose(){if(MAR.es){try{MAR.es.close();}catch(e){}MAR.es=null;}clearInterval(MAR.endIv);}
+function marMe(st){const B=G.B;const lat=B.lateral;return {n:(SK.nome||'').trim().slice(0,16),b:beach,st,g:SK.gear,x:+(lat&&G.dir<0?LW-G.x:G.x).toFixed(2),d:+(lat&&G.dir<0?B.leg-G.dist:G.dist).toFixed(1),dir:G.dir,s:Math.round(G.score),c:SK.sail|0,t:Date.now()};}
+function marSend(st,keep){if(!MAR.sala||!G)return;if(MAR.busy&&!keep)return;MAR.busy=true;
+  fetch(marUrl(MAR.sala+'/'+MAR.pid),{method:'PUT',body:JSON.stringify(marMe(st)),keepalive:!!keep}).catch(()=>{}).finally(()=>{MAR.busy=false;});}
+function marTick(){if(!MAR.sala||!G||!G.started||G.over)return;const now=performance.now();if(now-MAR.lastSend>400){MAR.lastSend=now;marSend('mar');}}
+function marPeers(){const L=[];for(const id in MAR.peers){const p=MAR.peers[id];if(p.b===beach&&p.st==='mar'&&marFresh(p))L.push([id,p]);}return L;}
+/* posição do outro velejador no meu referencial (a tela gira 180° a cada virada nas praias de vento lateral) */
+function marPos(p){const B=G.B;const age=Math.min(.8,(performance.now()-(p._at||0))/1000);let d=p.d+(p._vd||0)*age;let x=p.x;if(B.lateral&&G.dir<0){d=B.leg-d;x=LW-x;}return {x,d};}
+function drawPeers(dBot,dTop){if(!MAR.sala)return 0;const c=cx;const L=marPeers();
+  for(const [id,p] of L){const q=marPos(p);const ph=hash(id.length+id.charCodeAt(0)*7+id.charCodeAt(1))*6;
+    if(q.d<dTop&&q.d>dBot){drawObs({t:'kiter',x:q.x,d:q.d,w:2.6,h:3,vx:windDir(),ph,kc:COL.sail[(p.c|0)%COL.sail.length],nome:p.n});}
+    else{const up=q.d>=dTop,xx=clamp(sx(q.x),50,W-50),yy=up?150:H-74;const txt=(up?'▲ ':'▼ ')+p.n+' '+Math.round(Math.abs(q.d-G.dist))+' m';c.font='800 12px sans-serif';const tw=c.measureText(txt).width+14;
+      c.fillStyle='rgba(0,0,0,.55)';c.fillRect(xx-tw/2,yy-11,tw,22);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,xx,yy);c.textBaseline='alphabetic';}}
+  return L.length;}
+function marEndList(){const el=$('eMar');if(!MAR.sala){el.innerHTML='';return;}const me=marMe('fim');const L=[[MAR.pid,me]];
+  for(const id in MAR.peers){const p=MAR.peers[id];if(p.b===beach&&p.n&&marFresh(p,10*60000))L.push([id,p]);}
+  if(L.length<2){el.innerHTML='<h3>Ninguém mais velejou nesta praia agora. Chame alguém!</h3>';return;}
+  L.sort((a,b)=>(b[1].s||0)-(a[1].s||0));el.innerHTML='<h3>Quem velejou junto agora</h3>'+L.map(([id,p],i)=>`<div class="${id===MAR.pid?'eu':''}"><span>${i+1}. ${String(p.n).replace(/[<>&]/g,'')}${p.st==='mar'?' (no mar)':''}</span><span>${(p.s||0).toLocaleString('pt-BR')}</span></div>`).join('');}
+function marCounts(){clearTimeout(MAR.poll);if($('sBeach').hidden||!marOn())return;const code=salaCode();
+  const show=(id,n)=>{const e=document.querySelector(`.beach[data-id="${id}"] .agora`);if(e){e.hidden=!n;e.textContent='🟢 '+n+' velejando agora';}};
+  const ids=Object.keys(BEACH);ids.forEach(id=>fetch(marUrl(code?'sala-'+code:'praia-'+id),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{let n=0;if(d)for(const k in d){const p=d[k];if(k!==MAR.pid&&p&&p.b===id&&p.st==='mar'&&marFresh(p,15000))n++;}show(id,n);}).catch(()=>{}));
+  MAR.poll=setTimeout(marCounts,6000);}
+function renderOnline(){const n=$('nome'),o=$('onl');n.value=SK.nome||'';o.checked=SK.online!==false;
+  n.oninput=()=>{SK.nome=n.value.replace(/[<>&]/g,'').slice(0,16);saveSkin();marCounts();};o.onchange=()=>{SK.online=o.checked;saveSkin();marCounts();};
+  const code=salaCode();$('salaInfo').innerHTML=code?`Você entrou pela sala <b>${code}</b>: vai ver no mar quem abriu o mesmo convite.`:'Com o nome preenchido, quem estiver na mesma praia aparece no seu mar, com o nome em cima.';}
+addEventListener('pagehide',()=>{if(G&&G.started&&!G.over)marSend('fim',true);});
 
 /* ---------------- jogo ---------------- */
 const VENTO=false; // vento forte/fraco desligado por pedido do Áthila (29/11); true religa alertas, gestos e penalidades
@@ -461,7 +514,7 @@ function startGame(){
   G={B,t:0,el:0,carry:false,saved:0,score:0,lives:3,dist:0,total:0,dir:1,leg:0,x:LW/2,tx:LW/2,vx:0,v:0,z:0,vz:0,air:false,airT:0,sail:2,swap:null,ctl:100,pump:0,hold:false,lastMove:0,
     wind:w0,wt:w0,wNext:rnd(B.chg[0],B.chg[1])+2,obs:[],genTo:0,inv:0,crash:0,turn:0,jumps:0,legs:0,falls:0,okT:0,allT:0,lastStat:'ok',toastT:0,parts:[],over:false,paused:false,started:false,fallWhy:{forte:0,fraco:0,bate:0},tick:0};
   newLeg(true);
-  updLabels();countdown();
+  updLabels();marJoin();countdown();
 }
 function newLeg(first){const B=G.B;G.obs=[];G.dist=0;G.genTo=0;if(!first)G.dir*=-1;
   if(B.lateral){gen(40,B.leg-30);}else{gen(40,400);}
@@ -516,7 +569,7 @@ function countdown(){const cvr=$('cover');cvr.hidden=false;
   $('goPlay').onclick=()=>{let n=3;cvr.innerHTML=`<div class="cnt">${n}</div>`;SND.alert();const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);cvr.hidden=true;G.started=true;SND.go();toast('Valendo!','#fb6a03',1);}else{cvr.innerHTML=`<div class="cnt">${n}</div>`;snd(700,.1,'square',.04);}},700);};
   lastT=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
-function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(G&&!G.paused&&G.started&&!G.over)step(dt);if(G)draw();if(G&&!G.over)raf=requestAnimationFrame(loop);}
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;if(G&&!G.paused&&G.started&&!G.over){step(dt);marTick();}if(G)draw();if(G&&!G.over)raf=requestAnimationFrame(loop);}
 function step(dt){const B=G.B;G.tick+=dt;
   G.t+=dt;G.el+=dt;const hard=Math.max(.45,1-G.el/240);
   // vento: muda de faixa a cada poucos segundos (às vezes uma rajada)
@@ -589,14 +642,14 @@ function fall(k){if(G.carry){G.carry=false;setTimeout(()=>toast('A prancha resga
   const [a,b]=WHY[k]||['Caiu!',''];toast(a+`<small>${b}</small>`,'#ff5a5a',1.6);SND.crash();buzz([60,40,90]);
   $('lives').textContent='❤'.repeat(Math.max(0,G.lives))+'♡'.repeat(3-Math.max(0,G.lives));
   if(G.lives<=0){setTimeout(end,1300);G.started=false;}}
-function end(){if(G.over)return;G.over=true;G.started=false;cancelAnimationFrame(raf);
+function end(){if(G.over)return;if(MAR.sala){MAR.busy=false;marSend('fim',true);}G.over=true;G.started=false;cancelAnimationFrame(raf);setTimeout(()=>{marEndList();clearInterval(MAR.endIv);MAR.endIv=setInterval(()=>{if($('sEnd').hidden){clearInterval(MAR.endIv);return;}marEndList();},1500);},300);
   const sc=Math.round(G.score);const best=ls.get('kite-best',{});const prev=best[beach]||0;if(sc>prev){best[beach]=sc;ls.set('kite-best',best);}
   $('eBeach').textContent=G.B.n+' · '+(SK.gear==='wing'?'Wing':'Kite')+' · '+BOARDS[SK.board].n;
   $('eTitle').textContent='Fim da sessão: 3 quedas';
   $('eScore').textContent=sc;$('eBest').textContent=Math.max(sc,prev);
   const pct=G.allT?Math.round(G.okT/G.allT*100):0;
   const tm=Math.floor(G.el/60)+':'+String(Math.floor(G.el%60)).padStart(2,'0');
-  $('eStats').innerHTML=`<div><small>Tempo velejando</small><b>${tm}</b></div><div><small>Pranchas resgatadas</small><b>${G.saved}</b></div><div><small>Distância</small><b>${Math.round(G.total).toLocaleString('pt-BR')} m</b></div>${VENTO?`<div><small>Kite bem trabalhado</small><b>${pct}% do tempo</b></div>`:`<div><small>Saltos</small><b>${G.jumps}</b></div>`}
+  $('eStats').innerHTML=`<div><small>Tempo velejando</small><b>${tm}</b></div><div><small>Pranchas resgatadas</small><b>${G.saved}</b></div><div><small>Distância</small><b>${Math.round(G.total).toLocaleString('pt-BR')} m</b></div>${VENTO?`<div><small>Kite bem trabalhado</small><b>${pct}% do tempo</b></div>`:''}
     <div><small>Saltos</small><b>${G.jumps}</b></div><div><small>${G.B.lateral?'Viradas':'Quedas'}</small><b>${G.B.lateral?G.legs:G.falls}</b></div>`;
   const f=G.fallWhy;let tip;
   if(f.forte>=f.fraco&&f.forte>0)tip='<b>Dica:</b> quando o vento aperta (ponteiro passa da faixa verde para a direita), diminua a vela logo. Vela grande demais arrasta você.';
@@ -686,6 +739,7 @@ function draw(){const c=cx,B=G.B;c.setTransform(DPR,0,0,DPR,0,0);
   // obstáculos (de cima para baixo)
   const vis=G.obs.filter(o=>o.d<dTop&&o.d>dBot&&!(o.pick&&o.hit)).sort((a,b)=>b.d-a.d);
   for(const o of vis)drawObs(o);
+  {const n=drawPeers(dBot,dTop);const e=$('marN');e.hidden=!MAR.sala;if(MAR.sala)e.textContent=n?'🟢 '+(n+1)+' no mar':'🟢 online · só você agora';}
   // rastro
   c.fillStyle='rgba(255,255,255,.55)';for(let i=1;i<10;i++){const y=RY+i*7;c.globalAlpha=(1-i/10)*.7;c.beginPath();c.ellipse(sx(G.x)-G.vx*i*.25,y,(SK.board==='foil'&&G.v>12?2:6)*(1-i/12),2,0,0,7);c.fill();}c.globalAlpha=1;
   drawPlayer();
@@ -749,7 +803,7 @@ function drawObs(o){const c=cx,x=sx(o.x),y=sy(o.d),w=o.w*ppm,h=o.h*ppm;
     line(c,[x-w*.35,y+b+2,x-w*.8,y+b-4+Math.sin(G.tick*6+o.ph)*3],3,'#e2a77f');line(c,[x+w*.35,y+b+2,x+w*.8,y+b-4-Math.sin(G.tick*6+o.ph)*3],3,'#e2a77f');break;}
   case 'kiter':{const s=Object.assign({},DEF,{gear:'kite',lyc:(o.ph*10|0)%COL.lyc.length,board:'bi',boardC:2,sex:o.ph>3?'f':'m',hairS:o.ph>3?'rabo':'curto'});const k=riderK();
     const sd=o.vx>0?1:-1,yb=y+h/2,kx=x+sd*ppm*10,ky=yb-ppm*26;const tips=drawKite(c,kx,ky,ppm*(4+(o.ph>3?12:9)*.75),o.kc,sd*.3);
-    const r=drawPerson(c,x,yb,k,s,{view:'back',lean:-sd*.3,crouch:.3,kite:[(kx-x)/k,(ky-yb)/k],barDx:sd*10,wind:sd});drawLines(c,r.bar,tips,'rgba(255,255,255,.8)');break;}
+    const r=drawPerson(c,x,yb,k,s,{view:'back',lean:-sd*.3,crouch:.3,kite:[(kx-x)/k,(ky-yb)/k],barDx:sd*10,wind:sd});drawLines(c,r.bar,tips,'rgba(255,255,255,.8)');if(o.nome){const ny=yb-k*140;c.font='800 12px sans-serif';const tw=c.measureText(o.nome).width+12;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(x-tw/2,ny-10,tw,20);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(o.nome,x,ny);c.textBaseline='alphabetic';}break;}
   case 'curral':{// curral de pesca: cerca de estacas em forma de coração com a "espia" (cerca reta) indo para a areia
     c.strokeStyle='#4a3424';c.lineWidth=2;c.fillStyle='rgba(20,40,40,.18)';c.beginPath();c.moveTo(x,y+h*.45);c.bezierCurveTo(x-w*.75,y,x-w*.4,y-h*.6,x,y-h*.2);c.bezierCurveTo(x+w*.4,y-h*.6,x+w*.75,y,x,y+h*.45);c.fill();
     c.setLineDash([2,4]);c.stroke();c.setLineDash([]);
@@ -782,7 +836,7 @@ function drawPlayer(){const c=cx;const x=sx(G.x),zp=G.z*ppm*1.1;const y=RY;
     else if(G.dir<0){const ax=x,ay=yy-k*150-pulse;c.moveTo(ax,ay-22);c.lineTo(ax+14,ay);c.lineTo(ax+6,ay);c.lineTo(ax+6,ay+20);c.lineTo(ax-6,ay+20);c.lineTo(ax-6,ay);c.lineTo(ax-14,ay);c.closePath();}
     if(!B.lateral||G.dir<0){c.stroke();c.fill();c.fillStyle='#fff';c.font='900 12px sans-serif';c.textAlign='center';c.fillText('AREIA',!B.lateral?x-k*70:x,!B.lateral?yy-k*55-20:yy-k*150-28);}
     c.save();c.translate(x-wd*k*26,yy-k*40);c.rotate(-1.3*wd);c.scale(k*.55,k*.55);drawBoard(c,'surf','#ffd23f',false);c.restore();}
-  {const hy=yy-k*125-(SK.gear==='wing'?k*40:0);c.globalAlpha=1;c.fillStyle='#fb6a03';c.beginPath();c.moveTo(x-7,hy-9);c.lineTo(x+7,hy-9);c.lineTo(x,hy);c.closePath();c.fill();if(G.t<6){c.font='900 11px sans-serif';c.textAlign='center';c.fillText('VOCÊ',x,hy-13);}}
+  {const hy=yy-k*125-(SK.gear==='wing'?k*40:0);c.globalAlpha=1;c.fillStyle='#fb6a03';c.beginPath();c.moveTo(x-7,hy-9);c.lineTo(x+7,hy-9);c.lineTo(x,hy);c.closePath();c.fill();{const nm=(SK.nome||'').trim();if(nm&&MAR.sala){c.font='900 12px sans-serif';const tw=c.measureText(nm).width+12;c.fillStyle='#fb6a03';c.fillRect(x-tw/2,hy-33,tw,20);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,x,hy-23);c.textBaseline='alphabetic';}else if(G.t<6){c.font='900 11px sans-serif';c.textAlign='center';c.fillText(nm||'VOCÊ',x,hy-13);}}}
   c.globalAlpha=1;
   if(G.swap){c.fillStyle='#fff';c.font='800 13px sans-serif';c.textAlign='center';c.fillText('trocando vela…',x,y+20);}
 }
