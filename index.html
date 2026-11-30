@@ -1452,10 +1452,10 @@ function baseDir(){return location.origin+location.pathname.replace(/[^/]*$/,'')
 function shareUrl(s){return SITE?(s==='portal'?baseDir():baseDir()+'m/'+s+'.html'):location.origin+location.pathname+(s==='portal'?'':'#jogo='+s);}
 function prepCard(s){if(!SITE||cardFor===s)return;cardFor=s;cardFile=null;fetch('cards/'+s+'.jpg').then(r=>r.ok?r.blob():null).then(b=>{if(b&&cardFor===s)cardFile=new File([b],s+'.jpg',{type:'image/jpeg'});}).catch(()=>{});}
 function curId(){if(cur)return cur.id;const f=$('brandv').querySelector('iframe');const e=f&&[...BRAND,...EXT].find(b=>b.name===f.title);return e?e.id:null;}
-function shareText(id){if(!id){const n=[...BRAND,...EXT].length+QUICK.length;return 'EITAH Live Games: '+n+' jogos rápidos para você interagir com seus clientes no dia a dia. Jogue grátis no celular, sem cadastro:\n👉 '+shareUrl('portal')+'\n\n@athilamendes';}
+function shareText(id){if(!id){const n=[...BRAND,...EXT].length+QUICK.length;return 'EITAH Live Games: '+n+' jogos rápidos para você interagir com seus clientes no dia a dia. Jogue grátis no celular, sem cadastro:\n👉 '+shareUrl('portal')+'\n\n@eitahlive';}
   const b=BRAND.find(x=>x.id===id),e=EXT.find(x=>x.id===id),g=GAMES[id],name=gameName(id);
   let body=b?(b.games?b.games.map((x,i)=>(i+1)+'. '+x).join('\n'):b.desc):e?e.desc:(g.desc||'');
-  return '🎮 '+name+'\n'+body+'\n\nJogue grátis no celular, sem cadastro:\n👉 '+shareUrl(slug(name))+'\n\n@athilamendes';}
+  return '🎮 '+name+'\n'+body+'\n\nJogue grátis no celular, sem cadastro:\n👉 '+shareUrl(slug(name))+'\n\n@eitahlive';}
 async function copyText(s,msg){try{await navigator.clipboard.writeText(s);toast(msg);return;}catch(e){}
   const i=document.createElement('textarea');i.value=s;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}i.remove();toast(ok?msg:'Não deu para copiar');}
 async function shareGame(portal){const id=portal?null:curId();const text=shareText(id);
