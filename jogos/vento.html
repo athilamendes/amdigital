@@ -406,7 +406,11 @@ const BEACH={
  cumbuco:{n:'Cumbuco',d:'Mar aberto e vento forte. Cuidado com os banhistas na beira e com os outros velejadores no caminho.',w:'Vento lateral',leg:700,lateral:true,wind:[12,33],chg:[4,7],water:'#1574a6',water2:'#106592',
    mix:{marola:3.2,kiter:3,boia:1,tronco:1.2,peixe:1.2,tartaruga:.8}},
  icapui:{n:'Icapuí',d:'Mar raso e calmo, com currais de pesca, barcos e banhistas. Velejo sempre paralelo à faixa de areia.',w:'Vento maral',leg:0,lateral:false,wind:[7,26],chg:[6,9],water:'#2ebfbf',water2:'#27aeb0',
-   mix:{curral:2.6,jangada:2,boia:1.4,tronco:1,banhista:1.2,marola:.7,peixe:1,tartaruga:1.3}}};
+   mix:{curral:2.6,jangada:2,boia:1.4,tronco:1,banhista:1.2,marola:.7,peixe:1,tartaruga:1.3}},
+ jegue:{n:'Lagoa do Jegue',d:'Lagoa oval à beira-mar, sem ligação com o mar. Atravesse de uma borda à outra saltando os jumentinhos que pastam no fundo e desviando dos coqueiros e dos outros velejadores.',w:'Vento lateral',leg:420,lateral:true,lagoa:true,wind:[10,28],chg:[5,8],water:'#0e566a',water2:'#0b4757',
+   mix:{jegue:3.4,kiter:2.2,coqueiro:1.5,tronco:.5}}};
+/* lagoa oval: meia-largura da água (m) a uma distância d da borda de partida */
+function lagHW(d,B){B=B||G.B;const a=B.leg/2+60,u=(d-B.leg/2)/a;return (LW/2-4)*Math.sqrt(Math.max(.05,1-u*u));}
 function drawMap(cv,id){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);const b=BEACH[id];
   c.fillStyle=waterCol(b);c.fillRect(0,0,w,h);if(SK.agua==='cristal'){for(let i=0;i<26;i++){c.fillStyle=['#f26a8d','#ff9a3c','#8a5cf6','#2e8b57'][i%4];c.globalAlpha=.55;c.beginPath();c.arc(hash(i*3.1)*w,hash(i*7.7)*h,4+hash(i)*6,0,7);c.fill();}c.globalAlpha=1;}
   c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;for(let i=0;i<8;i++){c.beginPath();for(let x=0;x<=w;x+=10)c.lineTo(x,h*.08+i*h*.09+Math.sin(x/14+i)*2);c.stroke();}
@@ -418,6 +422,12 @@ function drawMap(cv,id){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.cle
   if(id==='icapui'){c.strokeStyle='#4a3424';c.lineWidth=2;[[.25,.35],[.6,.52],[.82,.28]].forEach(p=>{const x=w*p[0],y=h*p[1];c.beginPath();c.arc(x,y,h*.06,0,7);c.stroke();c.beginPath();c.moveTo(x,y+h*.06);c.lineTo(x,y+h*.2);c.stroke();});}
   if(id==='cumbuco'){c.fillStyle='#c9a86a';c.beginPath();c.moveTo(0,h);c.quadraticCurveTo(w*.2,h*.86,w*.4,h);c.fill();c.beginPath();c.moveTo(w*.5,h);c.quadraticCurveTo(w*.75,h*.84,w,h);c.fill();
     c.fillStyle='#fa1652';[[.55,.3],[.3,.5]].forEach(p=>{c.beginPath();c.arc(w*p[0],h*p[1],w*.05,Math.PI,0);c.fill();});}
+  if(id==='jegue'){c.fillStyle='#78b04f';c.fillRect(0,0,w,h);c.fillStyle='#1574a6';c.fillRect(0,0,w*.1,h);c.fillStyle='#e6cf98';c.fillRect(w*.1,0,w*.04,h);
+    c.fillStyle='#e6cf98';c.beginPath();c.ellipse(w*.55,h*.5,w*.4,h*.47,0,0,7);c.fill();c.fillStyle=waterCol(b);c.beginPath();c.ellipse(w*.55,h*.5,w*.35,h*.42,0,0,7);c.fill();
+    c.fillStyle='rgba(60,120,60,.4)';for(let i=0;i<9;i++){c.beginPath();c.ellipse(w*(.35+hash(i*2.2)*.4),h*(.2+hash(i*5.1)*.6),w*.03,h*.015,0,0,7);c.fill();}
+    c.fillStyle='#8d7b6c';[[.45,.4],[.62,.62],[.55,.3],[.9,.75]].forEach(p=>{c.beginPath();c.ellipse(w*p[0],h*p[1],w*.03,h*.016,0,0,7);c.fill();});
+    c.fillStyle='#2f8f3a';[[.2,.15],[.92,.3],[.88,.9],[.22,.82],[.95,.55]].forEach(p=>{c.beginPath();c.arc(w*p[0],h*p[1],w*.035,0,7);c.fill();});
+    c.fillStyle='#fff';c.font=`800 ${h*.045}px sans-serif`;c.save();c.translate(w*.06,h*.5);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('mar',0,0);c.restore();}
   // vento e trajeto
   if(b.lateral){arrow(w*.72,h*.06,w*.45,h*.06,'#fff',4);const x0=id==='L'?w*.2:w*.25,x1=id==='L'?w*.6:w*.75;
     c.setLineDash([6,5]);c.strokeStyle='#fb6a03';c.lineWidth=3;c.beginPath();c.moveTo(x0,h*.77);c.lineTo(x0+w*.1,h*.24);c.lineTo(x0+w*.2,h*.77);c.lineTo(x0+w*.3,h*.24);c.lineTo(x1,h*.77);c.stroke();c.setLineDash([]);}
@@ -457,10 +467,11 @@ function drawHero(){bestTxt();const cv=$('hero'),c=cv.getContext('2d'),w=cv.widt
 const MAR={db:ls.get('mar-db',null)||'https://amdigital-ranking-default-rtdb.firebaseio.com',pid:ls.get('mar-pid',null),sala:null,es:null,peers:{},busy:false,lastSend:0,poll:0,endIv:0};
 if(!MAR.pid||!/^[a-z0-9]{6,12}$/.test(MAR.pid)){MAR.pid=(Math.random().toString(36)+Math.random().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,10);ls.set('mar-pid',MAR.pid);}
 function salaCode(){try{if(window.AMDSala&&AMDSala.codigo){const c=AMDSala.codigo();if(c)return c;}}catch(e){}let h='';try{h=location.hash;}catch(e){}try{if(window.parent!==window)h+='&'+parent.location.hash;}catch(e){}const m=/[#&]sala=([A-Za-z0-9]{4,8})/.exec(h);return m?m[1]:null;}
+function salaPraia(id){return id==='jegue'?'sala-lagoajeg':'praia-'+id;} // a regra do Firebase só aceita praia-L/cumbuco/icapui ou sala-<código>
 function marOn(){return SK.online!==false&&!!(SK.nome||'').trim();}
 function marUrl(p){return MAR.db+'/mar/'+p+'.json';}
 function marFresh(p,ms){return p&&typeof p.t==='number'&&Math.abs(Date.now()-p.t)<(ms||8000);}
-function marJoin(){marClose();if(!marOn())return;const code=salaCode();MAR.sala=code?'sala-'+code:'praia-'+beach;MAR.peers={};
+function marJoin(){marClose();if(!marOn())return;const code=salaCode();MAR.sala=code?'sala-'+code:salaPraia(beach);MAR.peers={};
   try{const es=new EventSource(marUrl(MAR.sala));MAR.es=es;
     const setPeer=(id,d)=>{if(id===MAR.pid)return;const old=MAR.peers[id];if(d==null){delete MAR.peers[id];return;}
       const now=performance.now();if(old&&typeof old.d==='number'&&typeof d.d==='number'&&old._at){const dt=(now-old._at)/1000;d._vd=dt>.05&&dt<2&&d.dir===old.dir?(d.d-old.d)/dt:0;}else d._vd=0;d._at=now;MAR.peers[id]=d;};
@@ -490,7 +501,7 @@ function marEndList(){const el=$('eMar');if(!MAR.sala){el.innerHTML='';return;}c
   L.sort((a,b)=>(b[1].s||0)-(a[1].s||0));el.innerHTML='<h3>Quem velejou junto agora</h3>'+L.map(([id,p],i)=>`<div class="${id===MAR.pid?'eu':''}"><span>${i+1}. ${String(p.n).replace(/[<>&]/g,'')}${p.st==='mar'?' (no mar)':''}</span><span>${(p.s||0).toLocaleString('pt-BR')}</span></div>`).join('');}
 function marCounts(){clearTimeout(MAR.poll);if($('sBeach').hidden||!marOn())return;const code=salaCode();
   const show=(id,n)=>{const e=document.querySelector(`.beach[data-id="${id}"] .agora`);if(e){e.hidden=!n;e.textContent='🟢 '+n+' velejando agora';}};
-  const ids=Object.keys(BEACH);ids.forEach(id=>fetch(marUrl(code?'sala-'+code:'praia-'+id),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{let n=0;if(d)for(const k in d){const p=d[k];if(k!==MAR.pid&&p&&p.b===id&&p.st==='mar'&&marFresh(p,15000))n++;}show(id,n);}).catch(()=>{}));
+  const ids=Object.keys(BEACH);ids.forEach(id=>fetch(marUrl(code?'sala-'+code:salaPraia(id)),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{let n=0;if(d)for(const k in d){const p=d[k];if(k!==MAR.pid&&p&&p.b===id&&p.st==='mar'&&marFresh(p,15000))n++;}show(id,n);}).catch(()=>{}));
   MAR.poll=setTimeout(marCounts,6000);}
 function renderOnline(){const n=$('nome'),o=$('onl');n.value=SK.nome||'';o.checked=SK.online!==false;
   n.oninput=()=>{SK.nome=n.value.replace(/[<>&]/g,'').slice(0,16);saveSkin();marCounts();};o.onchange=()=>{SK.online=o.checked;saveSkin();marCounts();};
@@ -519,17 +530,18 @@ function startGame(){
 function newLeg(first){const B=G.B;G.obs=[];G.dist=0;G.genTo=0;if(!first)G.dir*=-1;
   if(B.lateral){gen(40,B.leg-30);}else{gen(40,400);}
 }
-function weights(B,zone){const m=Object.assign({},B.mix);if(zone==='shore'&&B.lateral){m.banhista=(m.banhista||0)+4;delete m.barco;delete m.kiter;}return m;}
+function weights(B,zone){const m=Object.assign({},B.mix);if(zone==='shore'&&B.lateral&&!B.lagoa){m.banhista=(m.banhista||0)+4;delete m.barco;delete m.kiter;}return m;}
 function wpick(m){let s=0;for(const k in m)s+=m[k];let r=Math.random()*s;for(const k in m){r-=m[k];if(r<=0)return k;}return Object.keys(m)[0];}
 function bounds(){const B=G.B;if(B.stem){return G.dir>0?[2,LW-8]:[8,LW-2];}if(!B.lateral)return [9,LW-2];return [2,LW-2];}
-const SIZE={peixe:[2.4,2.4],tartaruga:[2.8,3.2],prancha:[3.6,2],barco:[4.4,10],jangada:[3.6,7],boia:[2.2,2.2],marola:[16,2.4],tronco:[6.5,1.6],kiter:[2.6,3],banhista:[1.8,1.8],curral:[11,11]};
-const JUMP={boia:1,marola:1,tronco:1};
+const SIZE={jegue:[4.4,2.6],coqueiro:[3,3],peixe:[2.4,2.4],tartaruga:[2.8,3.2],prancha:[3.6,2],barco:[4.4,10],jangada:[3.6,7],boia:[2.2,2.2],marola:[16,2.4],tronco:[6.5,1.6],kiter:[2.6,3],banhista:[1.8,1.8],curral:[11,11]};
+const JUMP={boia:1,marola:1,tronco:1,jegue:1};
 function gen(a,b){const B=G.B;let d=Math.max(a,G.genTo);const [x0,x1]=bounds();
   while(d<b){
     let zone='mid';if(B.lateral){const fromShore=G.dir>0?d:B.leg-d;if(fromShore<150)zone='shore';}
     const m=weights(B,zone);const n=Math.random()<.28?2:1;let used=[];
     for(let k=0;k<n;k++){const t=wpick(m);const [w,h]=SIZE[t];let x,tries=0;
       do{x=rnd(x0+w/2,x1-w/2);tries++;}while(tries<12&&used.some(u=>Math.abs(u-x)<(w/2+14)));
+      if(B.lagoa){const hw=lagHW(d,B);const sd=Math.random()<.5?-1:1;if(t==='coqueiro')x=LW/2+sd*(hw-1.2);else if(t==='jegue'&&Math.random()<.3)x=LW/2+sd*(hw-1.4);else x=LW/2+rnd(-hw+4,hw-4);}
       if(!B.lateral&&t==='banhista')x=rnd(9,17);
       if(!B.lateral&&t==='curral')x=rnd(24,LW-8);
       used.push(x);const o={t,x,d:d+rnd(-3,3),w,h,vx:0,ph:Math.random()*6,hit:false,jumped:false};
@@ -539,12 +551,12 @@ function gen(a,b){const B=G.B;let d=Math.max(a,G.genTo);const [x0,x1]=bounds();
       if(t==='tartaruga'){o.vx=pick([-1,1])*rnd(.8,1.6);}
       if(t==='peixe'){o.vx=pick([-1,1])*rnd(1.5,3);}
       G.obs.push(o);}
-    const dens=beach==='cumbuco'?[15,24]:beach==='icapui'?[16,26]:[16,25];
+    const dens=beach==='cumbuco'?[15,24]:beach==='icapui'?[16,26]:beach==='jegue'?[13,21]:[16,25];
     d+=rnd(dens[0],dens[1])*(1-Math.min(.4,G.el/300));
   }
   // prancha perdida para resgatar
   const lostP=B.lateral?(G.dir>0?.8:.45):.5*(b-a)/300;
-  if(!G.carry&&Math.random()<lostP){const dd=B.lateral?rnd(260,B.leg-200):rnd(a+40,b-40);const [x0b,x1b]=bounds();G.obs.push({t:'prancha',x:rnd(Math.max(x0b,B.lateral?x0b:14)+3,x1b-3),d:dd,w:3.6,h:2,vx:0,ph:Math.random()*6,hit:false,pick:1});}
+  if(!G.carry&&Math.random()<lostP){const dd=B.lagoa?rnd(150,B.leg-120):B.lateral?rnd(260,B.leg-200):rnd(a+40,b-40);const [x0b,x1b]=bounds();G.obs.push({t:'prancha',x:B.lagoa?LW/2+rnd(-12,12):rnd(Math.max(x0b,B.lateral?x0b:14)+3,x1b-3),d:dd,w:3.6,h:2,vx:0,ph:Math.random()*6,hit:false,pick:1});}
   G.genTo=b;
 }
 function updLabels(){const S=sails(),i=G.sail;$('sailKind').textContent=(SK.gear==='wing'?'WING':'KITE')+' · '+BOARDS[SK.board].n.toUpperCase();$('sailSz').textContent=S[i]+' m²';
@@ -562,7 +574,7 @@ function overlap(o,r){const dx=Math.abs(o.x-G.x),dd=Math.abs(o.d-G.dist);return 
 function toast(html,col,t){const e=$('toast');e.innerHTML=html;e.style.color=col||'#fff';e.style.opacity=1;G.toastT=t||1.4;}
 function countdown(){const cvr=$('cover');cvr.hidden=false;
   const S=sails();const tipo=SK.gear==='wing'?'wing':'kite';
-  cvr.innerHTML=`<h2>${G.B.n}</h2><p>${G.B.lateral?'Vento lateral: você vai <b>entrar e sair do mar</b>'+(G.B.stem?', dentro do L.':'.'):'Vento maral: velejo <b>paralelo à areia</b>.'}</p>
+  cvr.innerHTML=`<h2>${G.B.n}</h2><p>${G.B.lagoa?'Vento lateral: atravesse a lagoa <b>de uma borda à outra</b>. <b>Salte os jumentinhos</b> (2 toques) e desvie dos coqueiros da margem e dos outros velejadores.':G.B.lateral?'Vento lateral: você vai <b>entrar e sair do mar</b>'+(G.B.stem?', dentro do L.':'.'):'Vento maral: velejo <b>paralelo à areia</b>.'}</p>
    <p><b>Objetivo:</b> velejar o máximo de tempo sem cair e fazer muitos pontos.</p><p><b>Arraste o dedo</b> para os lados: desvia. <b>Toque 2 vezes</b> na tela: salta (passa marolas, boias e troncos; nunca sobre banhistas).</p>${VENTO?`<p><b>Vento fraco</b>: deslize o dedo <b>para cima e para baixo sem parar ↕</b>. Assim você trabalha o kite e ele gera força.</p><p><b>Vento forte</b>: <b>segure o dedo parado</b> na tela. Assim você solta a barra e não é arrastado.</p>`:''}<p><b>Prancha perdida</b> (círculo amarelo): passe por cima para pegar. Ela vai nas suas costas e uma seta amarela mostra a areia. ${G.B.lateral?'Aqui você entrega na areia quando voltar para a beira, depois da virada.':'Aqui é só encostar na areia, à esquerda.'} Vale +300.</p>
    <p>Prancha <b>${BOARDS[SK.board].n}</b>, ${tipo} de ${S[G.sail]} m².</p>
    <button class="btn" id="goPlay">Valendo!</button>`;
@@ -604,6 +616,7 @@ function step(dt){const B=G.B;G.tick+=dt;
   if(G.air)want*=.6;G.vx+=clamp(want-G.vx,-60*dt,60*dt);G.x+=G.vx*dt;
   // limites: quebra-mar (bate), areia (encalha) ou borda
   if(B.stem&&((G.dir<0&&G.x<6.2)||(G.dir>0&&G.x>LW-6.2))){G.x=clamp(G.x,6.3,LW-6.3);if(G.inv<=0)return fall('pedra');}
+  if(B.lagoa){const hw=lagHW(G.dist);if(Math.abs(G.x-LW/2)>hw-1){G.x=LW/2+Math.sign(G.x-LW/2)*(hw-1);G.v*=.9;G.vx*=-.3;if(G.inv<=0&&!G.air&&Math.random()<dt*4)toast('Margem!<small>Volte para o meio da lagoa</small>','#ffd23f',.8);}}
   if(!B.lateral&&G.x<7.5){G.x=7.5;G.v*=.9;if(G.inv<=0&&!G.air&&Math.random()<dt*4)toast('Raso demais!<small>Volte para a água</small>','#ffd23f',.8);}
   G.x=clamp(G.x,bx0-2,bx1+2);
   if(G.carry&&!B.lateral&&G.x<9.5)deliver();
@@ -613,7 +626,7 @@ function step(dt){const B=G.B;G.tick+=dt;
   // pontos: metros, e em dobro com a vela certa
   G.score+=dt*(st.ok?10:3)*clamp(G.v/18,0,1.1);
   // obstáculos
-  for(const o of G.obs){if(o.hit)continue;if(o.vx){o.x+=o.vx*dt;if(o.x<bx0+2||o.x>bx1-2)o.vx*=-1;}
+  for(const o of G.obs){if(o.hit)continue;if(o.vx){o.x+=o.vx*dt;if(o.x<bx0+2||o.x>bx1-2||(B.lagoa&&Math.abs(o.x-LW/2)>lagHW(o.d)-3&&Math.sign(o.x-LW/2)===Math.sign(o.vx)))o.vx*=-1;}
     if(o.d<G.dist-12||o.d>G.dist+4)continue;
     if(!overlap(o,o.t==='marola'?.6:1.1))continue;
     if(o.pick){o.hit=true;if(!G.carry){G.carry=true;G.score+=50;toast('Prancha resgatada! +50<small>Leve até a areia para ganhar +300</small>','#ffd23f',1.8);SND.pt();buzz(30);}continue;}
@@ -629,10 +642,11 @@ function deliver(){if(!G||!G.carry)return;G.carry=false;G.saved++;G.score+=300;t
 function fishUp(o){return Math.sin(G.tick*2.2+o.ph)>-.2;}
 function windDir(){/* +1 = vento empurra para a direita da tela */ if(!G.B.lateral)return -1; return G.dir>0?-1:1;}
 function advance(dt){const B=G.B;const dd=G.v*dt;G.dist+=dd;G.total+=dd;
-  if(B.lateral){if(G.dist>=B.leg-14&&G.turn<=0&&G.crash<=0){G.turn=1.1;G.turned=false;G.legs++;G.score+=100;if(G.dir<0&&G.carry)setTimeout(deliver,700);toast((G.dir>0?'Virada no '+(B.stem?'quebra-mar':'fundo'):'Virada na beira')+'! +100','#fff',1.1);SND.pt();}}
+  if(B.lateral){if(G.dist>=B.leg-14&&G.turn<=0&&G.crash<=0){G.turn=1.1;G.turned=false;G.legs++;G.score+=100;if((G.dir<0||B.lagoa)&&G.carry)setTimeout(deliver,700);if(B.lagoa){G.score+=50;toast('Atravessou a lagoa! +150','#fff',1.1);}else toast((G.dir>0?'Virada no '+(B.stem?'quebra-mar':'fundo'):'Virada na beira')+'! +100','#fff',1.1);SND.pt();}}
   else{if(G.dist+260>G.genTo)gen(G.genTo,G.genTo+300);G.obs=G.obs.filter(o=>o.d>G.dist-30);}
 }
 const WHY={forte:['Arrastado pelo vento!','Vento forte demais para essa vela. Diminua a vela ( − ).'],fraco:['Afundou sem vento!','Vento fraco demais para essa vela. Aumente a vela ( + ).'],
+  jegue:['Trombou no jumentinho!','Toque 2 vezes para saltar os jegues que pastam na lagoa.'],coqueiro:['Bateu no coqueiro!','Os coqueiros da margem não dá para saltar: desvie.'],margem:['Encalhou na margem!','Fique no meio da lagoa.'],
   pedra:['Bateu no quebra-mar!','Fique longe das pedras do L.'],barco:['Bateu no barco!','Desvie dos barcos arrastando o dedo.'],jangada:['Bateu na jangada!','Desvie das jangadas.'],
   curral:['Enroscou no curral!','Os currais de pesca não dá para saltar: contorne.'],kiter:['Trombou com outro velejador!','Fique de olho em quem cruza seu caminho.'],
   banhista:['Cuidado com o banhista!','Desvie sempre das pessoas na água.'],banhistaAr:['Nunca salte sobre banhistas!','É perigoso: desvie das pessoas.'],
@@ -718,6 +732,40 @@ function drawReef(dBot,dTop){const c=cx,T=G.tick,L=G.leg||0;
   c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=1.5;
   for(let d=Math.floor(dBot/5)*5;d<dTop;d+=5){for(let j=0;j<4;j++){const x=sx(hash(d*3.3+j)*LW)+Math.sin(T*1.5+d+j)*6,y=sy(d+hash(d+j*5)*5);c.beginPath();c.ellipse(x,y,ppm*1.6,ppm*.7,Math.sin(d+j),0,5);c.stroke();}}
 }
+function drawLagoon(dB,dT){const c=cx,B=G.B;const step=2;const d0=Math.max(dB,-2),d1=Math.min(dT,B.leg+2);if(d1<=d0)return;
+  // margens: areia + grama, seguindo o oval
+  for(const side of [-1,1]){c.fillStyle='#e6cf98';c.beginPath();c.moveTo(side<0?0:W,sy(d0));for(let d=d0;d<=d1;d+=step){c.lineTo(sx(LW/2+side*lagHW(d)),sy(d));}c.lineTo(sx(LW/2+side*lagHW(d1)),sy(d1));c.lineTo(side<0?0:W,sy(d1));c.closePath();c.fill();
+    c.fillStyle='#78b04f';c.beginPath();c.moveTo(side<0?0:W,sy(d0));for(let d=d0;d<=d1;d+=step){c.lineTo(sx(LW/2+side*(lagHW(d)+3.5)),sy(d));}c.lineTo(side<0?0:W,sy(d1));c.closePath();c.fill();
+    c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.beginPath();for(let d=d0;d<=d1;d+=step){const x=sx(LW/2+side*lagHW(d))+Math.sin(d+G.tick*2)*1.5;d===d0?c.moveTo(x,sy(d)):c.lineTo(x,sy(d));}c.stroke();}
+  // grama no fundo da lagoa
+  c.fillStyle='rgba(60,120,60,.35)';for(let d=Math.floor(d0/9)*9;d<d1;d+=9){const hw=lagHW(d);for(let j=0;j<2;j++){const x=LW/2+(hash(d*1.3+j*5)-.5)*2*(hw-3);c.beginPath();c.ellipse(sx(x),sy(d+hash(d+j)*9),ppm*(2+hash(d*j+1)*2.5),ppm*1.3,0,0,7);c.fill();}}
+  // coqueiros e jumentos na margem (enfeite)
+  for(let d=Math.floor(d0/14)*14;d<d1;d+=14){for(const side of [-1,1]){const h=hash(d*2.1+side*3);const x=sx(LW/2+side*(lagHW(d)+4+h*8)),y=sy(d+h*10);
+    if(h<.55)drawPalm(c,x,y,ppm*(1+h*.5));else if(h<.75)drawDonkey(c,x,y,ppm*.8,side,false);}}}
+function drawPalm(c,x,y,s){c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x+s*3,y+s*.6,s*3.2,s*1.1,0,0,7);c.fill();
+  c.strokeStyle='#7a5a33';c.lineWidth=s*1.1;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+s*1.5,y-s*3,x+s*.8,y-s*6);c.stroke();
+  c.strokeStyle='#2f8f3a';c.lineWidth=s*.9;for(let a=0;a<6;a++){const an=a*1.05;c.beginPath();c.moveTo(x+s*.8,y-s*6);c.quadraticCurveTo(x+s*.8+Math.cos(an)*s*2.5,y-s*6.8+Math.sin(an)*s,x+s*.8+Math.cos(an)*s*3.6,y-s*5.2+Math.sin(an)*s*1.6);c.stroke();}
+  c.fillStyle='#6b4a2b';c.beginPath();c.arc(x+s*.8,y-s*6,s*.6,0,7);c.fill();}
+function drawDonkey(c,x,y,s,dir,water){/* jumentinho de lado, cabeça baixa pastando a grama do fundo */const bob=Math.sin(G.tick*2.5+x*.1)*s*.12;c.save();c.translate(x,y);c.scale(dir<0?-1:1,1);
+  const body='#a08f7e',dark='#4e4036',light='#f1eadf';c.lineCap='round';
+  c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(0,s*1.9,s*2.4,s*.45,0,0,7);c.fill();
+  c.strokeStyle=body;c.lineWidth=s*.42;for(const lx of [-1.3,-.8,.8,1.3]){c.beginPath();c.moveTo(lx*s,s*.3);c.lineTo(lx*s,s*1.8);c.stroke();}
+  c.strokeStyle=dark;c.lineWidth=s*.22;c.beginPath();c.moveTo(-s*1.8,-s*.2);c.quadraticCurveTo(-s*2.4,s*.3,-s*2.2,s*1.1);c.stroke();
+  c.fillStyle=body;c.beginPath();c.ellipse(0,0,s*1.9,s*.95,0,0,7);c.fill();
+  c.fillStyle='rgba(241,234,223,.55)';c.beginPath();c.ellipse(0,s*.6,s*1.1,s*.25,0,0,7);c.fill();
+  /* pescoço descendo até a grama */
+  c.fillStyle=body;c.beginPath();c.moveTo(s*1.1,-s*.7);c.quadraticCurveTo(s*2.1,-s*.5,s*2.3,s*.6+bob);c.lineTo(s*1.6,s*.85+bob);c.quadraticCurveTo(s*1.4,s*.1,s*.9,s*.3);c.closePath();c.fill();
+  c.strokeStyle=dark;c.lineWidth=s*.3;c.beginPath();c.moveTo(s*1,-s*.85);c.quadraticCurveTo(s*1.9,-s*.7,s*2.1,s*.1+bob);c.stroke();
+  /* cabeça grande, focinho claro */
+  c.fillStyle=body;c.beginPath();c.ellipse(s*2.25,s*.85+bob,s*.75,s*.5,1.2,0,7);c.fill();
+  c.fillStyle=light;c.beginPath();c.ellipse(s*2.5,s*1.25+bob,s*.42,s*.32,1.2,0,7);c.fill();
+  c.fillStyle='#222';c.beginPath();c.arc(s*2.5,s*.65+bob,s*.11,0,7);c.fill();
+  /* orelhas compridas de jegue */
+  for(const e of [[-.2,.05],[.15,.5]]){c.save();c.translate(s*(2.05+e[0]*.6),s*.4+bob);c.rotate(e[1]);c.fillStyle=body;c.beginPath();c.ellipse(0,-s*.75,s*.22,s*.85,0,0,7);c.fill();c.fillStyle=dark;c.beginPath();c.ellipse(0,-s*.75,s*.1,s*.6,0,0,7);c.fill();c.fillStyle=dark;c.beginPath();c.ellipse(0,-s*1.5,s*.14,s*.18,0,0,7);c.fill();c.restore();}
+  c.fillStyle=dark;c.fillRect(-s*1.5,-s*.88,s*2.7,s*.16);
+  if(water){/* pernas dentro d'água */c.fillStyle='rgba(14,86,106,.8)';c.fillRect(-s*2.8,s*1.15,s*5.8,s*1.2);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;c.beginPath();c.moveTo(-s*2.6,s*1.15);c.lineTo(s*3,s*1.15);c.stroke();
+    c.beginPath();c.ellipse(s*2.5,s*1.35,s*.8,s*.18,0,0,7);c.stroke();}
+  c.restore();}
 function riderK(){return ppm*.075;}
 function sy(d){return RY-(d-G.dist)*ppm;}
 function sx(x){return x*ppm;}
@@ -732,8 +780,9 @@ function draw(){const c=cx,B=G.B;c.setTransform(DPR,0,0,DPR,0,0);
   // areia / pedras nas pontas
   if(B.lateral){
     const shoreAhead=G.dir<0; // voltando: areia à frente
-    drawShore(0,shoreAhead?B.leg:0,shoreAhead?1:-1);
-    if(B.stem){drawRocksV(G.dir>0?LW-6.2:0,dBot,dTop);if(G.dir>0)drawRocksH(B.leg);else drawRocksH(0,true);}
+    if(B.lagoa){drawShore(0,B.leg,1);drawShore(0,0,-1);drawLagoon(dBot,dTop);}
+    else drawShore(0,shoreAhead?B.leg:0,shoreAhead?1:-1);
+    if(B.lagoa){}else if(B.stem){drawRocksV(G.dir>0?LW-6.2:0,dBot,dTop);if(G.dir>0)drawRocksH(B.leg);else drawRocksH(0,true);}
     else{ if(G.dir>0)drawBuoyLine(B.leg); else drawBuoyLine(0); }
   }else drawSideBeach(dBot,dTop);
   // obstáculos (de cima para baixo)
@@ -776,12 +825,14 @@ function drawSideBeach(dB,dT){const c=cx;const xs=sx(7.5);c.fillStyle='#f1d9a6';
     else if(h<.75){c.fillStyle='#e2a77f';c.beginPath();c.arc(x,y,ppm*.6,0,7);c.fill();c.fillStyle='#22c3e6';c.fillRect(x-ppm*.6,y+ppm*.5,ppm*1.2,ppm*1.2);}}}
 function drawObs(o){const c=cx,x=sx(o.x),y=sy(o.d),w=o.w*ppm,h=o.h*ppm;
   // sombra/ondinha em volta
-  if(o.t!=='marola'){c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(x,y+h*.1,w*.7,h*.6,0,0,7);c.fill();}
+  if(o.t!=='marola'&&o.t!=='coqueiro'){c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(x,y+h*.1,w*.7,h*.6,0,0,7);c.fill();}
   switch(o.t){
   case 'barco':{c.fillStyle='#fff';c.beginPath();c.moveTo(x,y-h/2);c.quadraticCurveTo(x+w/2,y-h*.2,x+w/2,y+h/2);c.lineTo(x-w/2,y+h/2);c.quadraticCurveTo(x-w/2,y-h*.2,x,y-h/2);c.fill();
     c.strokeStyle='#1f3b57';c.lineWidth=2;c.stroke();c.fillStyle='#1f6fb5';c.fillRect(x-w*.32,y-h*.05,w*.64,h*.3);c.fillStyle='#d9e8f2';c.fillRect(x-w*.25,y+h*.3,w*.5,h*.12);break;}
   case 'jangada':{c.fillStyle='#b5834f';c.fillRect(x-w/2,y-h/2,w,h);c.strokeStyle='#6b4a2b';c.lineWidth=1.5;for(let i=1;i<4;i++){c.beginPath();c.moveTo(x-w/2+i*w/4,y-h/2);c.lineTo(x-w/2+i*w/4,y+h/2);c.stroke();}
     c.fillStyle='#f4efe2';c.beginPath();c.moveTo(x,y-h*.45);c.lineTo(x+w*1.3,y+h*.15);c.lineTo(x,y+h*.3);c.closePath();c.fill();c.strokeStyle='#888';c.stroke();line(c,[x,y-h*.5,x,y+h*.35],2,'#5a3a1a');break;}
+  case 'jegue':{const inW=G.B.lagoa?Math.abs(o.x-LW/2)<lagHW(o.d)-1.6:true;drawDonkey(c,x,y-ppm*.8,ppm*1.25,o.vx<0?-1:(o.ph>3?-1:1),inW);break;}
+  case 'coqueiro':{drawPalm(c,x,y+h*.3,ppm*1.25);break;}
   case 'boia':{c.fillStyle='#fb6a03';c.beginPath();c.arc(x,y,w/2,0,7);c.fill();c.fillStyle='#fff';c.fillRect(x-w/2,y-w*.1,w,w*.2);c.strokeStyle='#7a3300';c.lineWidth=1.5;c.beginPath();c.arc(x,y,w/2,0,7);c.stroke();break;}
   case 'peixe':{const up=Math.sin(G.tick*2.2+o.ph);const s=ppm*1.3;if(up>-.2){const hgt=Math.max(0,up)*ppm*2.2;const fx=x,fy=y-hgt;
       c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(x,y+ppm*.4,ppm*1.4,ppm*.5,0,0,7);c.fill();
@@ -834,7 +885,7 @@ function drawPlayer(){const c=cx;const x=sx(G.x),zp=G.z*ppm*1.1;const y=RY;
   if(G.carry){const B=G.B;const pulse=Math.sin(G.tick*8)*4;c.fillStyle='#ffd23f';c.strokeStyle='#181311';c.lineWidth=3;c.beginPath();
     if(!B.lateral){const ax=x-k*70-pulse,ay=yy-k*55;c.moveTo(ax-22,ay);c.lineTo(ax,ay-14);c.lineTo(ax,ay-6);c.lineTo(ax+20,ay-6);c.lineTo(ax+20,ay+6);c.lineTo(ax,ay+6);c.lineTo(ax,ay+14);c.closePath();}
     else if(G.dir<0){const ax=x,ay=yy-k*150-pulse;c.moveTo(ax,ay-22);c.lineTo(ax+14,ay);c.lineTo(ax+6,ay);c.lineTo(ax+6,ay+20);c.lineTo(ax-6,ay+20);c.lineTo(ax-6,ay);c.lineTo(ax-14,ay);c.closePath();}
-    if(!B.lateral||G.dir<0){c.stroke();c.fill();c.fillStyle='#fff';c.font='900 12px sans-serif';c.textAlign='center';c.fillText('AREIA',!B.lateral?x-k*70:x,!B.lateral?yy-k*55-20:yy-k*150-28);}
+    if(!B.lateral||G.dir<0||B.lagoa){c.stroke();c.fill();c.fillStyle='#fff';c.font='900 12px sans-serif';c.textAlign='center';c.fillText('AREIA',!B.lateral?x-k*70:x,!B.lateral?yy-k*55-20:yy-k*150-28);}
     c.save();c.translate(x-wd*k*26,yy-k*40);c.rotate(-1.3*wd);c.scale(k*.55,k*.55);drawBoard(c,'surf','#ffd23f',false);c.restore();}
   {const hy=yy-k*125-(SK.gear==='wing'?k*40:0);c.globalAlpha=1;c.fillStyle='#fb6a03';c.beginPath();c.moveTo(x-7,hy-9);c.lineTo(x+7,hy-9);c.lineTo(x,hy);c.closePath();c.fill();{const nm=(SK.nome||'').trim();if(nm&&MAR.sala){c.font='900 12px sans-serif';const tw=c.measureText(nm).width+12;c.fillStyle='#fb6a03';c.fillRect(x-tw/2,hy-33,tw,20);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,x,hy-23);c.textBaseline='alphabetic';}else if(G.t<6){c.font='900 11px sans-serif';c.textAlign='center';c.fillText(nm||'VOCÊ',x,hy-13);}}}
   c.globalAlpha=1;
@@ -847,7 +898,7 @@ function drawWindStreaks(){const c=cx;const n=Math.round(10+G.wind*.6);const sp=
 function hud(){const st=status();const S=sails();
   $('hTime').textContent=Math.floor(G.t/60)+':'+String(Math.floor(G.t%60)).padStart(2,'0');
   const al=$('alert');if(G.started&&!st.ok&&G.crash<=0&&G.turn<=0){al.hidden=false;al.className=st.k;al.innerHTML=st.k==='forte'?'⚠ VENTO FORTE!<small>Segure o dedo PARADO na tela (solte a barra)</small>':'⚠ VENTO FRACO!<small>Deslize o dedo para CIMA e para BAIXO sem parar ↕</small>';}else al.hidden=true;
-  const cr=$('carry');cr.hidden=!G.carry;if(G.carry){const B=G.B;cr.textContent=!B.lateral?'🏄 Prancha com você: encoste na areia ← (à esquerda)':G.dir<0?'🏄 Leve a prancha até a areia ↑ faltam '+Math.max(0,Math.round(B.leg-G.dist))+' m':'🏄 Prancha com você: vire no '+(B.stem?'quebra-mar':'fundo')+' e entregue na areia';}
+  const cr=$('carry');cr.hidden=!G.carry;if(G.carry){const B=G.B;cr.textContent=B.lagoa?'🏄 Prancha com você: entregue na próxima borda ↑ faltam '+Math.max(0,Math.round(B.leg-G.dist))+' m':!B.lateral?'🏄 Prancha com você: encoste na areia ← (à esquerda)':G.dir<0?'🏄 Leve a prancha até a areia ↑ faltam '+Math.max(0,Math.round(B.leg-G.dist))+' m':'🏄 Prancha com você: vire no '+(B.stem?'quebra-mar':'fundo')+' e entregue na areia';}
   $('hScore').textContent=Math.round(G.score);
   $('wKn').textContent=Math.round(G.wind);$('wArrow').textContent=windDir()>0?'→':'←';
   const lo=4,hi=36,pct=v=>clamp((v-lo)/(hi-lo)*100,0,100);const [r0,r1]=range(G.swap?G.swap.to:G.sail);
@@ -855,7 +906,7 @@ function hud(){const st=status();const S=sails();
   const tag=$('tag');if(!VENTO){tag.hidden=true;}else if(st.k==='ok'){tag.textContent='✓ Vento bom';tag.style.background='#1a9e57';}else if(st.worked){tag.textContent=st.k==='forte'?'✓ Barra solta':(SK.gear==='wing'?'✓ Trabalhando a wing':'✓ Trabalhando o kite');tag.style.background='#1a9e57';}else if(st.k==='forte'){tag.textContent='Forte: segure parado!';tag.style.background='#d6283c';}else{tag.textContent='Fraco: sobe e desce ↕';tag.style.background='#1f74c9';}
   const ci=$('ctl');ci.style.width=clamp(G.ctl,0,100)+'%';ci.style.background=G.ctl>60?'#1fc46b':G.ctl>30?'#ffd23f':'#ff3b4e';
   
-  const B=G.B;if(B.lateral){const left=Math.max(0,Math.round(B.leg-G.dist));$('dist').textContent=(G.dir>0?(B.stem?'Quebra-mar':'Virada'):'Areia')+' '+left+' m';}else $('dist').textContent=Math.round(G.total)+' m velejados';
+  const B=G.B;if(B.lateral){const left=Math.max(0,Math.round(B.leg-G.dist));$('dist').textContent=B.lagoa?'Outra borda '+left+' m':(G.dir>0?(B.stem?'Quebra-mar':'Virada'):'Areia')+' '+left+' m';}else $('dist').textContent=Math.round(G.total)+' m velejados';
   if(G.toastT>0){G.toastT-=1/60;if(G.toastT<=0)$('toast').style.opacity=0;}
   $('lives').textContent='❤'.repeat(Math.max(0,G.lives))+'♡'.repeat(3-Math.max(0,G.lives));
 }
