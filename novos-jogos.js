@@ -345,15 +345,16 @@ const SPR={
 const PAL={W:'#ffffff',Y:'#ffc933',N:'#181311',O:'#ff8a1f',R:'#ff5a5f',B:'#b8600f',K:'#ffd27a',G:'#8a8fb8',L:'#c4c7e6'};
 function sprite(c,s,x,y,col){for(let j=0;j<s.length;j++)for(let i=0;i<s[j].length;i++){const k=s[j][i];if(k==='.'||k===' ')continue;c.fillStyle=col||PAL[k];c.fillRect(x+i,y+j,1,1);}}
 def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie das pedras e das paredes e acerte os alvos para fazer pontos.',tags:['até 1 min','Agilidade','Tiro'],
-  how:'<b>Arraste o dedo na faixa de baixo</b> para mover a nave. Enquanto o dedo estiver lá, ela <b>atira sozinha</b>. Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. Pedras e paredes não quebram: desvie. São <b>3 vidas</b> e até 1 minuto.',
-  kb:'Setas ← e → movem a nave. Segure a barra de espaço para atirar.',
+  how:'<b>Arraste o dedo para os lados</b> para mover a nave. <b>Deslize para cima</b> para acelerar e <b>para baixo</b> para frear. Enquanto o dedo estiver na tela, ela <b>atira sozinha</b>. Mais rápido, aparecem mais alvos (e mais perigo). Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. Pedras e paredes não quebram: desvie. São <b>3 vidas</b> e até 1 minuto.',
+  kb:'Setas ← e → movem a nave. Seta ↑ acelera e ↓ freia. Segure a barra de espaço para atirar.',
   better:'high',fmt:pts,label:'pontos em até 1 minuto',
   play(A,api){
-    const cv=h('canvas','cv nave'),joy=h('div','joy','<i></i><span>◀ Arraste aqui ▶<small>segurando, a nave atira</small></span>'),knob=joy.firstChild,fx=joy.lastChild;A.append(api.hudEl(),api.barEl(),cv,joy);
+    const cv=h('canvas','cv nave'),joy=h('div','joy','<i></i><span>◀ Arraste aqui ▶<small>▲ acelera · ▼ freia · segurando, atira</small></span>'),knob=joy.firstChild,fx=joy.lastChild;A.append(api.hudEl(),api.barEl(),cv,joy);
     const G=canvasOf(cv),LW=72,off=document.createElement('canvas'),o=off.getContext('2d');let LH=128;
-    const ship={x:36,tx:36,inv:0},RH=6;let rows=[],obs=[],shots=[],parts=[],stars=[],score=0,lives=3,over=false,down=false,spaceHeld=false,held={l:0,r:0},cool=0,cx=36,hw=24,last=performance.now(),spawnIn=30,hits=0;
+    const ship={x:36,tx:36,inv:0},RH=6;let rows=[],obs=[],shots=[],parts=[],stars=[],score=0,lives=3,over=false,down=false,spaceHeld=false,held={l:0,r:0,u:0,d:0},cool=0,cx=36,hw=24,vel=1,velShown=1,dragY=0,dragV=1,last=performance.now(),spawnIn=30,hits=0;
     const t0=last;const eng=RETRO.engine();
-    const hudU=()=>api.hud('Pontos <span style="color:var(--ink)">'+score+'</span> <span style="color:var(--bad)">'+'♥'.repeat(lives)+'</span><span style="opacity:.3">'+'♥'.repeat(3-lives)+'</span>','');
+    const VMIN=.5,VMAX=2,setVel=v=>{vel=Math.max(VMIN,Math.min(VMAX,v));};
+    const hudU=()=>api.hud('Pontos <span style="color:var(--ink)">'+score+'</span> <span style="color:var(--bad)">'+'♥'.repeat(lives)+'</span><span style="opacity:.3">'+'♥'.repeat(3-lives)+'</span> <span style="opacity:.55;font-size:.85em">⚡</span><span style="color:'+(velShown>1.05?'var(--signal)':velShown<.95?'#4da3ff':'var(--ink)')+'">'+velShown.toFixed(1).replace('.',',')+'x</span>','');
     function newRow(y){cx+=rnd(-3,3);const mn=Math.max(16,24-(performance.now()-t0)/1000*.13);hw=Math.max(mn,Math.min(27,hw+rnd(-2,2)));cx=Math.max(hw+3,Math.min(LW-hw-3,cx));rows.push({y,l:Math.round(cx-hw),r:Math.round(cx+hw)});}
     function lay(){off.width=LW;off.height=LH;rows=[];for(let y=LH;y>-RH;y-=RH)newRow(y);stars=[...Array(20)].map(()=>({x:rnd(0,LW),y:rnd(0,LH),s:Math.random()<.3?2:1}));}
     function rowAt(y){return rows.find(r=>y>=r.y&&y<r.y+RH);}
@@ -366,7 +367,7 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie das pedr
     function fire(){if(over||cool>0)return;cool=.22;shots.push({x:Math.round(ship.x),y:LH-20});RETRO.shot();}
     function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;G.fit();const {c,W,H}=G;if(!W)return;
       const nh=Math.round(H/W*LW);if(nh!==LH||!rows.length){LH=nh;lay();}
-      const el=(now-t0)/1000,sp=over?0:Math.min(62,22+el*.8);if(eng)eng.set(sp);
+      const el=(now-t0)/1000,sp=over?0:Math.min(62,22+el*.8)*vel;if(eng)eng.set(sp);
       if(!over){
         /* rolagem */
         rows.forEach(r=>r.y+=sp*dt);rows=rows.filter(r=>r.y<LH+RH);while(rows[rows.length-1].y>-RH)newRow(rows[rows.length-1].y-RH);
@@ -374,6 +375,9 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie das pedr
         spawnIn-=sp*dt;if(spawnIn<=0){spawnIn=Math.max(12,26-el*.22);const r=rows[rows.length-1],k=Math.random(),type=k<.38?'pedra':k<.75?'caixa':'drone',s=SPR[type];
           const w=s[0].length,x=rnd(r.l+2,Math.max(r.l+2,r.r-w-2));obs.push({type,x,y:-8,w,h:s.length,vx:type==='drone'?(Math.random()<.5?-1:1)*(10+el*.22):0});}
         obs.forEach(b=>{b.y+=sp*dt;if(b.vx){b.x+=b.vx*dt;const r=rowAt(b.y)||{l:0,r:LW};if(b.x<r.l+1){b.x=r.l+1;b.vx*=-1;}if(b.x+b.w>r.r-1){b.x=r.r-1-b.w;b.vx*=-1;}}});
+        /* velocidade: setas ↑ ↓ */
+        if(held.u||held.d)setVel(vel+(held.u-held.d)*1.2*dt);
+        const vr=Math.round(vel*10)/10;if(vr!==velShown){velShown=vr;hudU();}
         /* nave */
         if(held.l||held.r)ship.tx=ship.x+(held.r-held.l)*24;ship.tx=Math.max(4,Math.min(LW-4,ship.tx));
         const d=ship.tx-ship.x,mx=72*dt;ship.x+=Math.max(-mx,Math.min(mx,d));
@@ -400,16 +404,20 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie das pedr
         o.fillStyle='#283094';for(let x=(i%2)*4;x<LW;x+=8){if(x+3<r.l||x>r.r+1)o.fillRect(x,y+1,3,2);}});
       obs.forEach(b=>sprite(o,SPR[b.type],Math.round(b.x),Math.round(b.y)));
       o.fillStyle='#fff';shots.forEach(s=>o.fillRect(s.x,Math.round(s.y),1,3));o.fillStyle='#ffc933';shots.forEach(s=>o.fillRect(s.x,Math.round(s.y)+3,1,1));
-      if(!(over&&lives<=0)&&!(ship.inv>0&&Math.floor(now/90)%2)){const x=Math.round(ship.x)-4,y=LH-14;sprite(o,SPR.nave,x,y);if(!over&&Math.floor(now/70)%2)sprite(o,SPR.fogo,x,y+8);}
+      if(!(over&&lives<=0)&&!(ship.inv>0&&Math.floor(now/90)%2)){const x=Math.round(ship.x)-4,y=LH-14;sprite(o,SPR.nave,x,y);if(!over&&Math.floor(now/70)%2){sprite(o,SPR.fogo,x,y+8);if(vel>1.3){o.fillStyle='#ff8a1f';o.fillRect(x+4,y+10,1,1+Math.round((vel-1.3)*4));}}}
+      if(!over){const gh=Math.round(LH*.32),gy=Math.round(LH*.5-gh/2),f=Math.round((vel-VMIN)/(VMAX-VMIN)*gh);o.fillStyle='rgba(255,255,255,.18)';o.fillRect(LW-3,gy,2,gh);
+        o.fillStyle=vel>1.05?'#ffc933':vel<.95?'#4da3ff':'#ffffff';o.fillRect(LW-3,gy+gh-f,2,f);o.fillStyle='#fff';o.fillRect(LW-4,gy+gh-Math.round((1-VMIN)/(VMAX-VMIN)*gh),4,1);}
       parts.forEach(p=>{if(p.txt){o.fillStyle=p.c;o.font='bold 5px monospace';o.textAlign='center';o.fillText(p.txt,Math.round(p.x),Math.round(p.y));}else{o.fillStyle=p.c;o.fillRect(Math.round(p.x),Math.round(p.y),1,1);}});
       c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);c.drawImage(off,0,0,LW,LH,0,0,W,H);knob.style.left=(ship.x/LW*100)+'%';joy.classList.toggle('on',down);}
     /* controle: faixa de arrasto embaixo do jogo (o dedo não cobre a nave); tocar no próprio jogo também vale */
     const toX=(el,e)=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*LW;};
-    [cv,joy].forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();down=true;ship.tx=toX(el,e);try{el.setPointerCapture(e.pointerId);}catch(_){}});
-      el.addEventListener('pointermove',e=>{if(down)ship.tx=toX(el,e);});
+    [cv,joy].forEach(el=>{el.addEventListener('pointerdown',e=>{e.preventDefault();down=true;ship.tx=toX(el,e);dragY=e.clientY;dragV=vel;try{el.setPointerCapture(e.pointerId);}catch(_){}});
+      el.addEventListener('pointermove',e=>{if(!down)return;ship.tx=toX(el,e);
+        /* deslizar para cima acelera, para baixo freia: 1/4 da altura da tela vai de 1x a 2x */
+        setVel(dragV+(dragY-e.clientY)/Math.max(160,innerHeight*.25));});
       ['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,()=>{down=false;}));});
-    const kd=e=>{if(!cv.isConnected){cleanup();return;}if(e.key==='ArrowLeft')held.l=1;else if(e.key==='ArrowRight')held.r=1;else if(e.code==='Space'||e.key===' ')spaceHeld=true;};
-    const ku=e=>{if(e.key==='ArrowLeft'){held.l=0;ship.tx=ship.x;}else if(e.key==='ArrowRight'){held.r=0;ship.tx=ship.x;}else if(e.code==='Space'||e.key===' ')spaceHeld=false;};
+    const kd=e=>{if(!cv.isConnected){cleanup();return;}if(e.key==='ArrowLeft')held.l=1;else if(e.key==='ArrowRight')held.r=1;else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){held.u=1;e.preventDefault();}else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){held.d=1;e.preventDefault();}else if(e.code==='Space'||e.key===' ')spaceHeld=true;};
+    const ku=e=>{if(e.key==='ArrowLeft'){held.l=0;ship.tx=ship.x;}else if(e.key==='ArrowRight'){held.r=0;ship.tx=ship.x;}else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')held.u=0;else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')held.d=0;else if(e.code==='Space'||e.key===' ')spaceHeld=false;};
     function cleanup(){document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);clearInterval(watch);if(eng&&!over)eng.stop();}
     document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
     /* se sair do jogo no meio (Início/Recomeçar), o motor para */
