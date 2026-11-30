@@ -719,7 +719,7 @@ const css=`#amdsala{position:fixed;inset:0;z-index:2147483100;background:rgba(10
 #amdsala .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#c2b5ad;font-size:26px;cursor:pointer;line-height:1;padding:4px 8px}
 #amdsala .bx{position:relative}
 .amdsala-bt{background:#fb6a03!important;color:#181311!important;border-color:transparent!important;font-weight:900!important}
-#brandv .amdsala-bt{position:fixed;left:calc(150px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));z-index:31}
+#brandv .amdsala-bt{position:fixed!important;left:calc(150px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));z-index:31;white-space:nowrap}
 #amdsala-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top,0px));z-index:2147483050;background:rgba(24,19,17,.9);color:#fffdfb;border:2px solid #fb6a03;border-radius:999px;padding:5px 12px;font:800 12.5px/1.2 Montserrat,Inter,system-ui,sans-serif;cursor:pointer;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 12px rgba(0,0,0,.35)}
 #amdsala-pill[hidden]{display:none}
 html[data-tema=claro] #amdsala .bx{background:#fff;color:#1e1714;border-color:rgba(40,25,15,.14)}
@@ -779,8 +779,9 @@ async function criar({g,nome,ate,jj}){let code,ok=false;
     try{await api(code,'PUT',room);ok=true;}catch(s){if(s!==401&&s!==403)throw s;if(i===3)throw s;}}
   S.room=null;S.feito=false;S.jogando=false;ouve(code);await api(code).then(d=>{S.room=d;}).catch(()=>{});presenca(nome).catch(()=>{});return code;}
 function textoConvite(code){const r=S.room||{};const eu=(jogadores().find(j=>j.id===ME)||{}).n||ls.get('amd-sala-nome','');
-  const quando=r.ate?`Vale até ${horaTxt(r.ate)} de ${diaTxt(r.ate)}: jogue quando puder.`:'Vamos jogar juntos agora: quando você entrar, começa a contagem.';
-  return `⚔️ ${eu} te desafiou no ${r.j}${r.jj?' ('+r.jj+')':''}!\n${quando}\nToque no link, coloque seu nome e bora ver quem ganha:\n👉 ${linkSala(code)}\n\nEITAH Live Games · @eitahlive`;}
+  const hh=ms=>{const d=new Date(ms);return d.getHours()+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):'');};
+  const quando=r.ate?`⏰ Vale até as ${hh(r.ate)}${diaTxt(r.ate)==='amanhã'?' de amanhã':''}`:'🔥 Ao vivo, agora';
+  return `⚔️ *${eu} te desafiou!*\n\n🎮 ${r.j}${r.jj?' · '+r.jj:''}\n${quando}\n\nToque no link e bora ver quem ganha 👇\n${linkSala(code)}\n\n_EITAH Live Games_`;}
 function mandaWhats(code){const t=textoConvite(code);const u='https://wa.me/?text='+encodeURIComponent(t);
   const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);}
 async function copia(code){const t=textoConvite(code);try{await navigator.clipboard.writeText(t);toast('Convite copiado');return;}catch(e){}
@@ -875,13 +876,15 @@ async function entra(code,direto){S.room=null;S.feito=false;S.jogando=false;S.li
     S.room.p=S.room.p||{};S.room.p[ME]={n:nm,t:agora()};telaSala();};}
 function sair(apaga){fecha();tiraSemente();S.code=null;S.room=null;S.jogando=false;S.feito=false;ss.del('amd-sala');esconde();}
 /* ---------- botão ⚔️ Desafiar no portal ---------- */
-function botao(){const st=$('stage'),bv=$('brandv');
+function botao(){poeCss();const st=$('stage'),bv=$('brandv');
   const mk=()=>{const b=document.createElement('button');b.type='button';b.className='back amdsala-bt';b.innerHTML='⚔️ Desafiar';b.setAttribute('aria-label','Desafiar alguém pelo WhatsApp');
     b.addEventListener('click',e=>{e.stopPropagation();abre();});return b;};
   if(st){const c=st.querySelector('.ctl');if(c&&!c.querySelector('.amdsala-bt')){const r=$('restart');c.insertBefore(mk(),r||null);}}
   if(bv&&!bv.querySelector('.amdsala-bt'))bv.append(mk());
-  const vis=()=>{const g=jogoAberto();document.querySelectorAll('.amdsala-bt').forEach(b=>{b.hidden=!g||!!g.norec;});};vis();
-  addEventListener('hashchange',()=>setTimeout(vis,50));setInterval(vis,1500);}
+  /* na barra das marcas: logo depois do Compartilhar, sem cobrir o Voltar */
+  const poe=()=>{try{const b=bv&&bv.querySelector('.amdsala-bt');if(!b||bv.hidden)return;const sh=$('bshare')||$('bback');const r=sh.getBoundingClientRect();if(r.width){b.style.left=Math.round(r.right+8)+'px';b.style.top=Math.round(r.top)+'px';}}catch(e){}};
+  const vis=()=>{const g=jogoAberto();document.querySelectorAll('.amdsala-bt').forEach(b=>{b.hidden=!g||!!g.norec;});poe();};vis();
+  addEventListener('hashchange',()=>setTimeout(vis,50));addEventListener('resize',poe);setInterval(vis,500);}
 function abre(){const g=jogoAberto();if(!g)return;if(S.code&&S.room&&S.room.g===g.slug){S.ultimo=null;telaSala();return;}if(S.code)sair();telaCriar();}
 /* fechou o jogo: sai da sala */
 setInterval(()=>{if(S.code&&!noJogo()&&!aberta()){const g=S.room&&S.room.g;setTimeout(()=>{if(S.code&&!noJogo()&&S.room&&S.room.g===g)sair();},800);}pilula();},1000);
