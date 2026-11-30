@@ -595,46 +595,101 @@ addEventListener('message',e=>{if(e.data==='amd-emb-close'){const x=$x('xc');x.h
 if(/modo=cacador-de-produtos\b/.test((window.name||'')+' '+location.hash))open();})();
 </script>
 <style id="amd-tela">/*amd-tela-inicio*/
-/* EITAH Live Games · tela cheia no celular (30/11/2026), jogos de marca e jogos de tela própria.
-   Durante a partida (html.amd-jogo = os botões Recomeçar/Início estão na tela): logo do topo pequena na mesma linha
-   dos botões, logo e @ do rodapé escondidos (voltam no cardápio), e o quadro do jogo cresce para ocupar o espaço livre. */
+/* EITAH Live Games · tela cheia no celular (v2, 30/11/2026), jogos de marca e jogos de tela própria.
+   Durante a partida (html.amd-jogo = os botões Recomeçar/Início estão na tela) tudo cabe numa linha só no alto:
+   logo da marca pequena à esquerda, placar fino no meio e botões quadrados ↺ ⌂ à direita.
+   Logo EITAH e @ do rodapé saem na partida (voltam no menu e no resultado) e o quadro do jogo cresce até o fim da tela.
+   O bloco também entra sozinho nos jogos abertos por dentro (iframes dos menus de marca). */
 #ctl button,.ctl button,.ctl a{border-radius:10px!important}
+/* rodapé EITAH discreto em todas as telas do celular */
+@media (max-width:700px){
+  html .amzone .amlogo.amlogo,html img.amlogo.amlogo{height:clamp(30px,4.6svh,44px)!important;max-width:46vw!important}
+  html .amzone{padding:2px 0 0!important}
+  html .sig .insta,html footer.sig{font-size:12px!important}
+}
+/* dentro do portal a barra de botões fica fora do jogo: não precisa reservar 60 px no alto */
+html.amd-dentro:not(.amd-jogo) body>header.top,html.amd-dentro:not(.amd-jogo) .frame>header,html.amd-dentro:not(.amd-jogo) body>header{padding-top:12px!important}
 @media (max-width:700px) and (orientation:portrait){
-  html.amd-jogo .amzone,html.amd-jogo footer.sig,html.amd-jogo body>.sig,html.amd-jogo .frame>.sig{display:none!important}
-  html.amd-jogo header{flex:none!important;min-height:0!important;height:auto!important;margin:0!important;
-    padding:calc(6px + env(safe-area-inset-top,0px)) 0 2px max(10px,env(safe-area-inset-left,0px))!important;
-    display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important}
-  html.amd-jogo header>*{margin:0!important;padding:2px 6px!important;min-height:0!important;height:auto!important;width:auto!important;transform:none!important}
-  html.amd-jogo header>img,html.amd-jogo header>*>img{height:28px!important;max-height:28px!important;width:auto!important;max-width:42vw!important;object-fit:contain}
-  html.amd-jogo header :is(h1,h2,p,.tag,.eyebrow,small){display:none!important}
+  html.amd-jogo .amzone,html.amd-jogo footer.sig,html.amd-jogo body>.sig,html.amd-jogo .frame>.sig,html.amd-jogo #eitah-tema-btn{display:none!important}
+  html.amd-jogo body,html.amd-jogo .frame{padding-top:0!important}
+  /* tela de resultado: a logo EITAH volta, pequena, no fim da tela */
+  html.amd-jogo.amd-fim .amzone{display:flex!important}html.amd-jogo.amd-fim :is(footer.sig,body>.sig,.frame>.sig){display:block!important}
+  /* título da tela inicial sem quebrar a palavra da marca */
+  html:not(.amd-jogo) .app>h1{font-size:min(clamp(3rem,9svh,6rem),12.5vw)!important}
   html.amd-jogo body{min-height:100vh;min-height:100dvh}
-  html.amd-jogo .amd-jogo-c{flex:1 1 auto!important;justify-content:center!important;padding-block:4px!important}
+  /* logo da marca: pequena, fixa no canto esquerdo da linha do placar */
+  html.amd-jogo body>header,html.amd-jogo .frame>header{position:fixed!important;z-index:19;top:calc(6px + env(safe-area-inset-top,0px))!important;left:max(8px,env(safe-area-inset-left,0px))!important;
+    margin:0!important;padding:0!important;min-height:0!important;height:38px!important;width:auto!important;display:flex!important;align-items:center!important;gap:6px!important;pointer-events:none;background:none!important;box-shadow:none!important;transform:none!important}
+  html.amd-jogo header>*{margin:0!important;padding:3px 7px!important;min-height:0!important;height:auto!important;width:auto!important;transform:none!important;border-radius:9px!important;box-shadow:none!important}
+  html.amd-jogo header img{height:26px!important;max-height:26px!important;width:auto!important;max-width:26vw!important;object-fit:contain;display:block}
+  html.amd-jogo header :is(h1,h2,p,.tag,.eyebrow,small){display:none!important}
+  /* botões Recomeçar e Início: quadrados, só o ícone, no canto direito da mesma linha */
+  html.amd-jogo .ctl{position:fixed!important;top:calc(6px + env(safe-area-inset-top,0px))!important;right:max(8px,env(safe-area-inset-right,0px))!important;gap:6px!important;z-index:20}
+  html.amd-jogo .ctl :is(button,a){width:38px!important;height:38px!important;min-width:0!important;padding:0!important;display:grid!important;place-items:center!important;font-size:19px!important;line-height:1!important}
+  html.amd-jogo .ctl .tx{display:none!important}
+  /* área do jogo começa no alto; o placar divide a linha com a logo e os botões */
+  html.amd-jogo .amd-jogo-c{flex:1 1 auto!important;justify-content:flex-start!important;padding-top:calc(6px + env(safe-area-inset-top,0px))!important;padding-bottom:6px!important;margin-top:0!important;gap:6px!important}
+  html.amd-jogo .amd-jogo-w{justify-content:flex-start!important;align-content:flex-start!important;padding-top:0!important;margin-top:0!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important}
+  html.amd-jogo .amd-jogo-w>.amd-jogo-c{flex:1 1 auto!important}
+  html.amd-jogo.amd-sem-hud .amd-jogo-c{padding-top:calc(50px + env(safe-area-inset-top,0px))!important}
+  html.amd-jogo .amd-hud{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-height:38px;margin:0!important;gap:5px!important;
+    padding-left:var(--amd-l,0px)!important;padding-right:var(--amd-r,0px)!important;align-items:stretch!important}
+  html.amd-jogo .amd-hud>:not([hidden]){padding:1px 6px!important;min-width:0;border-radius:9px!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;border-width:1.5px!important}
+  html.amd-jogo .amd-hud>:has(img,svg){flex-direction:row!important;gap:4px!important}
+  html.amd-jogo .amd-hud :is(img,svg){max-height:30px!important;width:auto!important;max-width:30px!important;object-fit:contain;margin:0!important;flex:none}
+  html.amd-jogo .amd-hud small{font-size:9px!important;letter-spacing:.06em!important;line-height:1.1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  html.amd-jogo .amd-hud strong{font-size:21px!important;line-height:1!important}
+  html.amd-jogo :is(.timebar,.bar){height:6px!important;flex:none}
+  html.amd-jogo .hint{display:none!important}
 }
 /*amd-tela-fim*/</style>
 <script id="amd-tela-js">/*amd-tela-inicio*/
 (function(){if(window.__amdTela)return;window.__amdTela=1;
-  var mq=window.matchMedia('(max-width:700px) and (orientation:portrait)'),H=document.documentElement,ult='',marcados=[];
+  var mq=window.matchMedia('(max-width:700px) and (orientation:portrait)'),H=document.documentElement,ult='',marcados=[],D=document;
+  try{if(window.top!==window&&window.top.document.getElementById('stage'))H.classList.add('amd-dentro');}catch(e){}
   function vis(e){if(!e)return false;var r=e.getBoundingClientRect();if(!r.width||!r.height)return false;var s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0';}
-  function limpa(){marcados.forEach(function(m){m.e.style.removeProperty('width');m.e.style.removeProperty('height');m.e.style.removeProperty('max-width');m.e.style.removeProperty('max-height');m.e.classList.remove('amd-jogo-c');});marcados=[];}
+  /* leva este bloco para os jogos abertos por dentro (iframe do menu da marca) */
+  function espalha(){var st=D.getElementById('amd-tela'),sc=D.getElementById('amd-tela-js');if(!st||!sc)return;
+    [].forEach.call(D.querySelectorAll('iframe'),function(f){try{var d=f.contentDocument;if(!d||!d.body||d.getElementById('amd-tela'))return;
+      var s2=d.createElement('style');s2.id='amd-tela';s2.textContent=st.textContent;(d.head||d.body).appendChild(s2);
+      var j2=d.createElement('script');j2.id='amd-tela-js';j2.textContent=sc.textContent;d.body.appendChild(j2);}catch(e){}});}
+  /* Recomeçar / Início: o texto vira <span class="tx"> para no celular ficar só o ícone */
+  function rotulos(){[].forEach.call(D.querySelectorAll('.ctl button,.ctl a'),function(b){if(b.__amdTx||b.children.length)return;var t=b.textContent.trim(),m=/^(\S+)\s+(.+)$/.exec(t);
+      if(!m||m[1].length>3)return;b.__amdTx=1;b.setAttribute('aria-label',m[2]);b.title=m[2];b.textContent='';b.appendChild(D.createTextNode(m[1]));var s=D.createElement('span');s.className='tx';s.textContent=' '+m[2];b.appendChild(s);});}
+  function fim(c){return !!(c&&[].some.call(c.querySelectorAll('.btn,#again,[id^=again]'),vis));}
+  function limpa(){marcados.forEach(function(m){['width','height','max-width','max-height'].forEach(function(p){m.e.style.removeProperty(p);});m.e.classList.remove('amd-jogo-c','amd-hud','amd-jogo-w');});marcados=[];H.classList.remove('amd-sem-hud','amd-fim');}
   /* partida = botão Recomeçar visível (o cardápio dos jogos não tem esse botão) */
-  function jogando(){var b=document.getElementById('cRestart')||document.getElementById('ctl');return mq.matches&&vis(b);}
+  function jogando(){var b=D.getElementById('cRestart')||D.getElementById('ctl');return mq.matches&&vis(b);}
   function bloco(){/* o container da partida: filho visível mais alto do body (ou do .frame), fora topo, rodapé e botões */
-    var raiz=document.querySelector('body>.frame')||document.body,m=null,mh=0;
-    [].forEach.call(raiz.children,function(k){if(/^(HEADER|FOOTER|SCRIPT|STYLE)$/.test(k.tagName)||k.matches('.amzone,.sig,.ctl,.toast,.conf,.float,[class*=amdrk],[id^=amdsala],[id^=amd]'))return;
+    var raiz=D.querySelector('body>.frame')||D.body,m=null,mh=0;
+    [].forEach.call(raiz.children,function(k){if(/^(HEADER|FOOTER|SCRIPT|STYLE|IFRAME)$/.test(k.tagName)||k.matches('.amzone,.sig,.ctl,.toast,.conf,.float,[class*=amdrk],[id^=amdsala],[id^=amd],#eitah-tema-btn'))return;
       if(!vis(k))return;var s=getComputedStyle(k);if(s.position==='fixed'||s.position==='absolute')return;var h=k.getBoundingClientRect().height;if(h>mh){mh=h;m=k;}});
+    /* embrulho com uma tela só dentro (menu + telas da marca): desce até a tela da partida */
+    for(var n=0;m&&n<3;n++){var fs=filhos(m);if(fs.length!==1||fs[0].tagName==='CANVAS'||fs[0].getBoundingClientRect().height<m.getBoundingClientRect().height*.6||!fs[0].children.length)break;if(!m.classList.contains('amd-jogo-w')){m.classList.add('amd-jogo-w');marcados.push({e:m});}m=fs[0];}
     return m;}
+  function filhos(c){return [].filter.call(c.children,function(k){var s=getComputedStyle(k);return vis(k)&&s.position!=='fixed'&&s.position!=='absolute';});}
+  function placar(c){/* placar = primeira linha curta e larga da partida (pontos, tempo...) */
+    var k=filhos(c)[0];if(!k)return null;var r=k.getBoundingClientRect(),cr=c.getBoundingClientRect();
+    if(r.height>96||r.width<cr.width*.5||k.children.length<1||k.children.length>5||k.querySelector('canvas,button,input'))return null;return k;}
+  function lados(hud){/* deixa no placar o espaço da logo (esquerda) e dos botões (direita) */
+    var hd=D.querySelector('body>header,.frame>header'),ct=D.querySelector('.ctl'),l=0,r=0;
+    if(hd&&vis(hd)){var a=hd.getBoundingClientRect();l=Math.max(0,a.right+6-hud.getBoundingClientRect().left);}
+    if(ct&&vis(ct)){var b=ct.getBoundingClientRect();r=Math.max(0,hud.getBoundingClientRect().right-(b.left-6));}
+    hud.style.setProperty('--amd-l',Math.round(l)+'px');hud.style.setProperty('--amd-r',Math.round(r)+'px');}
   function cresce(){/* aumenta o maior elemento do jogo (grade, tabuleiro, quadro) até ocupar o espaço livre, mantendo a proporção */
     var c=bloco();if(!c)return;c.classList.add('amd-jogo-c');marcados.push({e:c});
-    var kids=[].filter.call(c.children,function(k){var s=getComputedStyle(k);return vis(k)&&s.position!=='fixed'&&s.position!=='absolute';});if(!kids.length)return;
+    if(fim(c)){H.classList.add('amd-fim');return;}
+    var hud=placar(c);if(hud){hud.classList.add('amd-hud');marcados.push({e:hud});lados(hud);}else H.classList.add('amd-sem-hud');
+    var kids=filhos(c);if(!kids.length)return;
     var cr=c.getBoundingClientRect(),p=null,pa=0;kids.forEach(function(k){var r=k.getBoundingClientRect(),a=r.width*r.height;if(a>pa){pa=a;p=k;}});
-    if(!p||pa<cr.width*cr.height*.12)return;
+    if(!p||pa<cr.width*cr.height*.05)return;
     var cs=getComputedStyle(c),gap=parseFloat(cs.rowGap)||0,usado=0;kids.forEach(function(k){var r=k.getBoundingClientRect(),s=getComputedStyle(k);usado+=r.height+(parseFloat(s.marginTop)||0)+(parseFloat(s.marginBottom)||0);});
     usado+=gap*(kids.length-1)+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
     var vh=window.innerHeight,livre=(vh-Math.max(cr.top,0)-4)-usado,largMax=Math.min(cr.width,window.innerWidth-12);
     if(livre<12)return;
     /* embrulho com um filho dominante (ex.: moldura com o canvas dentro): cresce o filho */
     for(var n=0;n<3;n++){var pr0=p.getBoundingClientRect(),f=null,fa=0;[].forEach.call(p.children,function(k){if(!vis(k))return;var r=k.getBoundingClientRect(),a=r.width*r.height;if(a>fa){fa=a;f=k;}});
-      if(f&&fa>pr0.width*pr0.height*.3&&getComputedStyle(f).position!=='absolute'){var fr=f.getBoundingClientRect();largMax=Math.min(largMax,fr.width+(largMax-pr0.width));p=f;}else break;}
+      if(f&&fa>pr0.width*pr0.height*.3&&getComputedStyle(f).position!=='absolute'){var fr=f.getBoundingClientRect(),lado=[].some.call(p.children,function(o){if(o===f||!vis(o))return false;var r=o.getBoundingClientRect();return r.bottom>fr.top+4&&r.top<fr.bottom-4;});if(lado)largMax=Math.min(largMax,fr.width+(largMax-pr0.width));p=f;}else break;}
     var pr=p.getBoundingClientRect(),ps=getComputedStyle(p),ar=ps.aspectRatio,hAlvo=pr.height+livre-6;
     marcados.push({e:p});
     p.style.setProperty('max-width','none','important');p.style.setProperty('max-height','none','important');
@@ -647,15 +702,15 @@ if(/modo=cacador-de-produtos\b/.test((window.name||'')+' '+location.hash))open()
     }
     window.dispatchEvent(new Event('resize'));
   }
-  function passo(){var j=jogando();
+  function passo(){espalha();rotulos();var j=jogando();
     if(!j){if(H.classList.contains('amd-jogo')){H.classList.remove('amd-jogo');limpa();ult='';window.dispatchEvent(new Event('resize'));}return;}
-    var c=bloco(),p=c?[].filter.call(c.children,vis).map(function(k){return k.tagName+(k.id||'');}).join('|'):'';
+    var c=bloco(),p=c?filhos(c).map(function(k){return k.tagName+(k.id||'');}).join('|'):'';
     var sig=(c&&(c.id||c.className))+'#'+p+'#'+innerWidth+'x'+innerHeight;
-    if(!H.classList.contains('amd-jogo')){H.classList.add('amd-jogo');}
-    if(sig!==ult){ult=sig;limpa();requestAnimationFrame(function(){requestAnimationFrame(cresce);});}
+    if(!H.classList.contains('amd-jogo')){H.classList.add('amd-jogo');ult='';}
+    if(sig!==ult){ult=sig;limpa();requestAnimationFrame(function(){window.dispatchEvent(new Event('resize'));requestAnimationFrame(function(){requestAnimationFrame(cresce);});});}
   }
   setInterval(passo,350);addEventListener('resize',function(e){if(e.isTrusted)ult='';});
-  if(document.readyState!=='loading')passo();else document.addEventListener('DOMContentLoaded',passo);
+  if(D.readyState!=='loading')passo();else D.addEventListener('DOMContentLoaded',passo);
 })();
 /*amd-tela-fim*/</script>
 <!--amd-qz-inicio-->
