@@ -55,7 +55,20 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .rkt td{vertical-align:middle;overflow-wrap:anywhere}.rkt td:nth-child(3){text-align:right;white-space:nowrap}.rkt td:nth-child(4){padding-left:22px;white-space:nowrap}.rkt td:last-child{text-align:right;padding-right:0}
 .jogo .row button.bad{margin-left:auto}
 @media (max-width:640px){.rkt{table-layout:auto;min-width:0}.rkt colgroup{display:none}.rkt td:nth-child(3),.rkt td:last-child{text-align:left}.rkt td:nth-child(4){padding-left:0}}
-</style></head><body><main>
+</style><!--tema-inicio--><script>try{if(localStorage.getItem('eitah-tema')==='claro')document.documentElement.dataset.tema='claro';}catch(e){}</script>
+<style>
+html[data-tema=claro]{--bg:#f6f1ee;--card:#ffffff;--card2:#f2ebe6;--line:rgba(40,25,15,.15);--ink:#1e1714;--muted:#6b5e57;--ok:#13914f;--bad:#d4373c;color-scheme:light}
+html[data-tema=claro] body{background:var(--bg);color:var(--ink)}
+html[data-tema=claro] .err,html[data-tema=claro] button.bad,html[data-tema=claro] .tag.pausada{color:#c22a30}
+html[data-tema=claro] .tag.antes{color:#12699e}
+html[data-tema=claro] .box,html[data-tema=claro] .card{box-shadow:0 1px 3px rgba(40,25,15,.08)}
+#temaw{display:flex;justify-content:flex-end;max-width:1100px;margin:0 auto 6px;padding-top:env(safe-area-inset-top,0px)}
+#tema{border-radius:999px;padding:.5em .9em;font:800 13px/1 Montserrat,Inter,system-ui,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+</style><!--tema-fim-->
+</head><body>
+<!--tema-botao-inicio--><div id="temaw"><button id="tema" type="button"></button></div><script>(function(){const b=document.getElementById('tema'),r=document.documentElement;
+const pinta=()=>{b.textContent=r.dataset.tema==='claro'?'🌙 Fundo escuro':'☀️ Fundo claro';};pinta();
+b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tema;else r.dataset.tema='claro';try{localStorage.setItem('eitah-tema',r.dataset.tema==='claro'?'claro':'escuro');}catch(e){}pinta();});})();</script><!--tema-botao-fim--><main>
 <a class="hub" href="../painel-geral/">‹ Painel geral · <img src="../marca/eitah-live-games.svg" alt="EITAH Live Games" style="height:24px;width:auto;vertical-align:middle;margin-left:4px"></a>
 <header><h1>Painel dos <span>Jogos</span></h1><p class="sub">Ranking de todos os jogos e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
 <section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p><p class="sub" id="inapp" hidden>Abriu pelo Instagram ou outro app? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
