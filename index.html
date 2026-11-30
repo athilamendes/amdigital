@@ -547,7 +547,288 @@ setInterval(()=>varre(document,0),700);
 })();
 function amdRank(o){setTimeout(()=>{try{let w=window;for(let i=0;i<8;i++){let R=null;try{R=w.AMDRank;}catch(e){}if(R)return R.fim(o);if(w===w.parent)break;w=w.parent;}}catch(e){}},o&&o.atraso!=null?o.atraso:900);}
 
-/*amd-rank-fim*/</script>
+/*amd-rank-fim*/</script><script id="amd-sala">/*amd-sala-inicio*/
+/* EITAH Live Games · Desafio por convite (sala online) para TODOS os jogos do portal. window.AMDSala
+   Quem joga toca em "⚔️ Desafiar", põe o nome e manda o link pelo WhatsApp. Quem recebe abre o link, põe o nome e entra.
+   Dois modos: "Juntos agora" (contagem regressiva igual para todos) ou "Até um horário" (cada um joga quando puder, até a hora marcada).
+   Todos jogam a mesma partida (mesma semente do sorteio) e no fim aparece quem venceu. Sem login: Firebase REST, igual ao rank.js.
+   Sala no Firebase: duelo/<CODIGO> = {g,j,jj,h,sd,t,ate,ini,rev,p:{<pid>:{n,t,s,x,j,m,f}}}. Link: #jogo=<slug>&sala=<CODIGO>.
+   Ganchos no portal (template.html): play() chama AMDSala.antes(), result() chama AMDSala.resultado(); AMDRank.fim (marcas e jogos em quadro) também avisa. */
+(function(){if(window.AMDSala)return;
+let DB='https://amdigital-ranking-default-rtdb.firebaseio.com';try{const t=localStorage.getItem('amd-sala-db');if(t)DB=t;}catch(e){}
+const SITE='https://athilamendes.github.io/amdigital/';
+const ALF='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const ss={get(k){try{return JSON.parse(sessionStorage.getItem(k)||'null');}catch(e){return null;}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{sessionStorage.removeItem(k);}catch(e){}}};
+const $=id=>document.getElementById(id);
+function pid(){let p=ls.get('amd-sala-pid','');if(!/^[a-z0-9]{10}$/.test(p)){p='';for(let i=0;i<10;i++)p+='abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)];ls.set('amd-sala-pid',p);}return p;}
+const ME=pid();
+function novoCodigo(){let c='';const a=new Uint32Array(6);try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<6;i++)a[i]=Math.random()*1e9;}for(let i=0;i<6;i++)c+=ALF[a[i]%ALF.length];return c;}
+function lerSala(h){const m=/[#&?]sala=([A-Za-z0-9]{6})\b/.exec(h||'');return m?m[1].toUpperCase():null;}
+const linkCod=lerSala(location.hash);
+/* ---------- sorteio com semente (todos recebem a mesma sequência) ---------- */
+function mulberry(a){a=a>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function hs(s){let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+const semeados=new Set();
+function semeia(win,seed){try{if(!win.__amdRnd0)win.__amdRnd0=win.Math.random;win.Math.random=mulberry(seed);win.__amdSemente=seed;semeados.add(win);}catch(e){}}
+function semeiaQuadros(doc,seed,nivel){try{doc.querySelectorAll('iframe').forEach((f,i)=>{try{const w=f.contentWindow;if(!w||!f.contentDocument||f.contentDocument.readyState==='loading')return;
+      if(w.__amdSemente==null){semeia(w,seed^hs(nivel+'|'+i+'|'+(f.name||'')+'|'+(f.getAttribute('src')||'')+'|'+(f.srcdoc?f.srcdoc.length:0)));}
+      semeiaQuadros(f.contentDocument,seed,nivel+1);}catch(_){}});}catch(_){}}
+function tiraSemente(){semeados.forEach(w=>{try{if(w.__amdRnd0)w.Math.random=w.__amdRnd0;w.__amdSemente=null;}catch(e){}});semeados.clear();clearInterval(S.qiv);S.qiv=0;}
+/* ---------- Firebase REST ---------- */
+function api(path,method,body){return fetch(`${DB}/duelo/${path}.json`,{method:method||'GET',cache:'no-store',body:body==null?undefined:JSON.stringify(body)})
+  .then(r=>r.ok?r.json():Promise.reject(r.status));}
+const SV={'.sv':'timestamp'};
+/* ---------- estado ---------- */
+const S={code:null,room:null,es:null,off:0,hb:0,tk:0,jogando:false,feito:false,vi:null,qiv:0,ultimo:null};
+const agora=()=>Date.now()+S.off;
+function aplica(path,data,patch){if(path==='/'){if(patch)S.room=Object.assign(S.room||{},data);else S.room=data;return;}
+  const ks=path.split('/').filter(Boolean);if(!S.room)S.room={};let o=S.room;for(let i=0;i<ks.length-1;i++){if(!o[ks[i]]||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]];}
+  const k=ks[ks.length-1];if(patch){if(!o[k]||typeof o[k]!=='object')o[k]={};Object.assign(o[k],data);}else if(data==null)delete o[k];else o[k]=data;}
+function ouve(code){fecha();S.code=code;ss.set('amd-sala',{code});
+  try{const es=new EventSource(`${DB}/duelo/${code}.json`);S.es=es;
+    es.addEventListener('put',e=>{try{const d=JSON.parse(e.data);aplica(d.path,d.data,false);mudou();}catch(_){}});
+    es.addEventListener('patch',e=>{try{const d=JSON.parse(e.data);aplica(d.path,d.data,true);mudou();}catch(_){}});
+    es.onerror=()=>{};}catch(e){}
+  /* sem EventSource (ou caiu): lê de 4 em 4 s */
+  S.poll=setInterval(()=>{if(S.es&&S.es.readyState===1)return;api(code).then(d=>{if(d){S.room=d;mudou();}}).catch(()=>{});},4000);
+  S.hb=setInterval(()=>presenca(),15000);S.tk=setInterval(tique,250);}
+function fecha(){if(S.es){try{S.es.close();}catch(e){}}S.es=null;clearInterval(S.hb);clearInterval(S.tk);clearInterval(S.poll);S.hb=S.tk=S.poll=0;}
+function presenca(nome){const t0=Date.now();const b={t:SV};if(nome)b.n=nome;
+  return api(`${S.code}/p/${ME}`,'PATCH',b).then(r=>{const t1=Date.now();if(r&&typeof r.t==='number')S.off=Math.round(r.t-(t0+t1)/2);return r;});}
+/* ---------- portal: qual jogo está aberto ---------- */
+function A(){return window.AMD||{};}
+function jogoAberto(){const m=/[#&]jogo=([^&]+)/.exec(location.hash);if(!m)return null;const s=decodeURIComponent(m[1]),a=A();if(!a.slug)return null;
+  for(const b of [...(a.BRAND||[]),...(a.EXT||[])])if(a.slug(b.name)===s||b.id===s)return{tipo:'ext',id:b.id,slug:a.slug(b.name),nome:b.name,jogos:b.games||null,marca:(a.BRAND||[]).some(x=>x.id===b.id)};
+  for(const id in (a.GAMES||{})){const g=a.GAMES[id];if(a.slug(g.name)===s||id===s)return{tipo:'quick',id,slug:a.slug(g.name),nome:g.name,norec:!!g.norec};}return null;}
+function noJogo(){const st=$('stage'),bv=$('brandv');return (st&&!st.hidden)||(bv&&!bv.hidden);}
+function base(){try{if(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname))return location.origin+location.pathname.replace(/[^/]*$/,'');
+  if(/^https?:$/.test(location.protocol))return location.origin+location.pathname;}catch(e){}return SITE;}
+function linkSala(code,g){return base()+'#jogo='+(g||S.room.g)+'&sala='+code;}
+/* ---------- visual ---------- */
+const css=`#amdsala{position:fixed;inset:0;z-index:2147483100;background:rgba(10,7,6,.8);display:grid;place-items:center;padding:16px;overflow:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-family:Montserrat,Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#amdsala[hidden]{display:none}
+#amdsala .bx{width:min(100%,430px);background:#241c19;color:#fffdfb;border-radius:20px;padding:18px 16px 16px;box-shadow:0 14px 50px rgba(0,0,0,.55);display:grid;gap:11px;text-align:center;border:2px solid rgba(255,255,255,.12);animation:amdsin .3s ease-out}
+#amdsala .tt{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#fb6a03}
+#amdsala .jg{font-size:17px;font-weight:800;margin-top:-4px}
+#amdsala .jg small{display:block;font-size:13px;font-weight:600;color:#c2b5ad;margin-top:2px}
+#amdsala p{margin:0;font-size:15px;line-height:1.35;color:#e9e1dc}
+#amdsala .mu{font-size:13px;color:#c2b5ad;font-weight:600}
+#amdsala input,#amdsala select{font:700 17px/1.2 Montserrat,Inter,system-ui,sans-serif;padding:.65em .85em;border-radius:12px;border:2px solid rgba(255,255,255,.16);background:#181311;color:#fffdfb;width:100%;box-sizing:border-box;margin:0;-webkit-user-select:text;user-select:text}
+#amdsala input:focus,#amdsala select:focus{outline:none;border-color:#fb6a03}#amdsala input::placeholder{color:#a39790}
+#amdsala .md{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#amdsala .md button{border:2px solid rgba(255,255,255,.16);background:#181311;color:#fffdfb;border-radius:12px;padding:.6em .4em;font:800 14px/1.2 Montserrat,Inter,sans-serif;cursor:pointer}
+#amdsala .md button small{display:block;font-weight:600;font-size:11.5px;color:#c2b5ad;margin-top:3px}
+#amdsala .md button.on{border-color:#fb6a03;background:rgba(251,106,3,.16)}
+#amdsala .hr{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+#amdsala .hr input{width:auto;min-width:130px}
+#amdsala .hr button{border:2px solid rgba(255,255,255,.16);background:transparent;color:#e9e1dc;border-radius:999px;padding:.4em .8em;font:700 13px Montserrat,Inter,sans-serif;cursor:pointer}
+#amdsala .rw{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+#amdsala button{-webkit-tap-highlight-color:transparent}
+#amdsala .ok,#amdsala .wa{border:0;border-radius:14px;font:900 18px/1.1 Montserrat,Inter,sans-serif;padding:.75em 1.2em;cursor:pointer;width:100%}
+#amdsala .ok{background:#fb6a03;color:#181311;box-shadow:0 5px 0 #b84d00}
+#amdsala .wa{background:#25d366;color:#06331a;box-shadow:0 5px 0 #149447}
+#amdsala .ok:active,#amdsala .wa:active{transform:translateY(3px);box-shadow:none}
+#amdsala .ok:disabled{opacity:.45;cursor:default}
+#amdsala .gh{background:transparent;border:2px solid rgba(255,255,255,.16);color:#c2b5ad;font:700 15px Montserrat,Inter,sans-serif;padding:.55em 1em;border-radius:12px;cursor:pointer}
+#amdsala .er{color:#ff8a8d;font-size:13px;font-weight:700}
+#amdsala .cd{font-size:120px;font-weight:900;color:#fb6a03;line-height:1;font-variant-numeric:tabular-nums}
+#amdsala .vl{font-size:44px;font-weight:900;color:#3ddc84;line-height:1.05}
+#amdsala .pl{display:grid;gap:7px;text-align:left}
+#amdsala .pp{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:#181311;border-radius:12px;padding:8px 11px}
+#amdsala .pp.eu{outline:2px solid #fb6a03}
+#amdsala .pp.v1{outline:3px solid #ffc933;background:#2e2420}
+#amdsala .pp .po{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;background:#3d302a;color:#fffdfb}
+#amdsala .pp.v1 .po{background:#ffc933;color:#181311}
+#amdsala .pp .nm{font-weight:800;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#amdsala .pp .nm small{display:block;font-size:12px;font-weight:600;color:#c2b5ad;overflow:hidden;text-overflow:ellipsis}
+#amdsala .pp .sc{font-weight:900;font-size:16px;color:#fb6a03;white-space:nowrap;font-variant-numeric:tabular-nums}
+#amdsala .pp .sc.w{color:#c2b5ad;font-size:13px;font-weight:700}
+#amdsala .win{font-size:24px;font-weight:900;color:#ffc933;line-height:1.2}
+#amdsala .cod{font:900 15px/1 Montserrat,Inter,monospace;letter-spacing:.18em;color:#c2b5ad}
+#amdsala .x{position:absolute;right:10px;top:8px;background:none;border:0;color:#c2b5ad;font-size:26px;cursor:pointer;line-height:1;padding:4px 8px}
+#amdsala .bx{position:relative}
+.amdsala-bt{background:#fb6a03!important;color:#181311!important;border-color:transparent!important;font-weight:900!important}
+#brandv .amdsala-bt{position:fixed;left:calc(150px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));z-index:31}
+#amdsala-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top,0px));z-index:2147483050;background:rgba(24,19,17,.9);color:#fffdfb;border:2px solid #fb6a03;border-radius:999px;padding:5px 12px;font:800 12.5px/1.2 Montserrat,Inter,system-ui,sans-serif;cursor:pointer;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+#amdsala-pill[hidden]{display:none}
+html[data-tema=claro] #amdsala .bx{background:#fff;color:#1e1714;border-color:rgba(40,25,15,.14)}
+html[data-tema=claro] #amdsala p{color:#3b302a}
+html[data-tema=claro] #amdsala input,html[data-tema=claro] #amdsala select,html[data-tema=claro] #amdsala .md button,html[data-tema=claro] #amdsala .pp{background:#f6f1ee;color:#1e1714;border-color:rgba(40,25,15,.14)}
+html[data-tema=claro] #amdsala .pp.v1{background:#fff3d6}
+html[data-tema=claro] #amdsala .mu,html[data-tema=claro] #amdsala .jg small,html[data-tema=claro] #amdsala .pp .nm small,html[data-tema=claro] #amdsala .gh,html[data-tema=claro] #amdsala .cod,html[data-tema=claro] #amdsala .x,html[data-tema=claro] #amdsala .hr button{color:#5f534c;border-color:rgba(40,25,15,.16)}
+html[data-tema=claro] #amdsala .pp .po{background:#e5dcd6;color:#1e1714}
+html[data-tema=claro] #amdsala .win{color:#b84d00}
+@keyframes amdsin{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}`;
+function poeCss(){if($('amdsala-css'))return;const s=document.createElement('style');s.id='amdsala-css';s.textContent=css;document.head.append(s);}
+function caixa(html,fechavel){poeCss();let w=$('amdsala');if(!w){w=document.createElement('div');w.id='amdsala';
+    ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+    document.body.append(w);}
+  w.hidden=false;w.innerHTML=`<div class="bx">${fechavel!==false?'<button class="x" type="button" aria-label="Fechar">×</button>':''}${html}</div>`;
+  const x=w.querySelector('.x');if(x)x.onclick=()=>{esconde();};pilula();return w.querySelector('.bx');}
+function esconde(){const w=$('amdsala');if(w){w.hidden=true;w.innerHTML='';}S.vi=null;pilula();}
+function aberta(){const w=$('amdsala');return w&&!w.hidden;}
+function toast(m){try{const t=document.createElement('div');t.className='toast';t.textContent=m;t.style.zIndex=2147483200;document.body.append(t);setTimeout(()=>t.remove(),2400);}catch(e){}}
+/* ---------- jogadores e placar ---------- */
+function jogadores(){const p=(S.room&&S.room.p)||{};return Object.keys(p).filter(k=>p[k]&&p[k].n).map(k=>Object.assign({id:k},p[k]));}
+const online=j=>j.t&&agora()-j.t<45000;
+function ordem(L){const fe=L.filter(j=>typeof j.s==='number'),me=fe.some(j=>j.m);fe.sort((a,b)=>(me?a.s-b.s:b.s-a.s)||(a.f||0)-(b.f||0));return fe.concat(L.filter(j=>typeof j.s!=='number'));}
+function acabou(){const r=S.room;if(!r)return false;const L=jogadores();if(L.length<2)return false;const fe=L.filter(j=>typeof j.s==='number');
+  if(fe.length===L.length)return true;if(r.ate&&agora()>r.ate)return fe.length>0;return false;}
+function horaTxt(ms){try{return new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function diaTxt(ms){const d=new Date(ms),h=new Date();return d.toDateString()===h.toDateString()?'hoje':'amanhã';}
+function linhas(fim){const L=ordem(jogadores());const top=L[0];const emp=fim&&L.length>1&&typeof L[1].s==='number'&&L[1].s===top.s;
+  return '<div class="pl">'+L.map((j,i)=>{const tem=typeof j.s==='number';const v=fim&&tem&&i===0&&!emp;
+    const st=tem?`<div class="sc">${esc(j.x||j.s)}</div>`:`<div class="sc w">${S.room.ini?(online(j)?'jogando…':'ainda não jogou'):S.room.ate?'ainda não jogou':(online(j)?'na sala ✓':'saiu')}</div>`;
+    return `<div class="pp${j.id===ME?' eu':''}${v?' v1':''}"><div class="po">${tem?(i+1)+'º':'·'}</div><div class="nm">${esc(j.n)}${j.id===ME?' (você)':''}${j.j&&S.room.jj==null&&j.j!==S.room.j?`<small>${esc(j.j)}</small>`:''}</div>${st}</div>`;}).join('')+'</div>';}
+function nomeJogo(){const r=S.room||{};return `${esc(r.j||'')}${r.jj?`<small>${esc(r.jj)}</small>`:''}`;}
+/* ---------- telas ---------- */
+function telaCriar(){const g=jogoAberto();if(!g)return;const nome=ls.get('amd-sala-nome','');let modo=ls.get('amd-sala-modo','juntos');
+  const sug=()=>{const d=new Date(Date.now()+2*3600e3);d.setMinutes(0,0,0);return String(d.getHours()).padStart(2,'0')+':00';};
+  const b=caixa(`<div class="tt">⚔️ Desafiar alguém</div><div class="jg">${esc(g.nome)}</div>
+    <p>Mande o convite pelo WhatsApp. Quem receber abre o link, põe o nome e vocês jogam a mesma partida, cada um no seu celular.</p>
+    <input name="n" maxlength="20" autocomplete="off" placeholder="Seu nome (ou da sua equipe)" value="${esc(nome)}">
+    ${g.jogos&&g.jogos.length?`<select name="jj" aria-label="Qual jogo">${g.jogos.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}
+    <div class="md"><button type="button" data-m="juntos">Juntos agora<small>contagem igual para todos</small></button><button type="button" data-m="ate">Até um horário<small>cada um joga quando puder</small></button></div>
+    <div class="hr" data-h hidden><span class="mu">Valendo até</span><input type="time" name="h" value="${sug()}"><button type="button" data-q="12:00">12h</button><button type="button" data-q="14:00">14h</button><button type="button" data-q="22:00">22h</button></div>
+    <div class="er"></div><button class="wa" type="button">Criar e mandar no WhatsApp</button>`);
+  const n=b.querySelector('[name=n]'),hr=b.querySelector('[data-h]'),er=b.querySelector('.er');
+  const pm=()=>{b.querySelectorAll('.md button').forEach(x=>x.classList.toggle('on',x.dataset.m===modo));hr.hidden=modo!=='ate';};pm();
+  b.querySelectorAll('.md button').forEach(x=>x.onclick=()=>{modo=x.dataset.m;ls.set('amd-sala-modo',modo);pm();});
+  b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{b.querySelector('[name=h]').value=x.dataset.q;});
+  if(!nome)setTimeout(()=>{try{if(matchMedia('(pointer:fine)').matches)n.focus();}catch(e){}},300);
+  b.querySelector('.wa').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome.';n.focus();return;}ls.set('amd-sala-nome',nm);
+    let ate=null;if(modo==='ate'){const v=b.querySelector('[name=h]').value;const m=/^(\d{1,2}):(\d{2})$/.exec(v);if(!m){er.textContent='Escolha o horário.';return;}
+      const d=new Date();d.setHours(+m[1],+m[2],0,0);if(d.getTime()<Date.now()+5*60e3)d.setDate(d.getDate()+1);ate=d.getTime();}
+    const jj=b.querySelector('[name=jj]');const bt=e.currentTarget;bt.disabled=true;bt.textContent='Criando…';
+    try{const code=await criar({g,nome:nm,ate,jj:jj?jj.value:null});convida(code,true);}catch(x){bt.disabled=false;bt.textContent='Criar e mandar no WhatsApp';er.textContent=navigator.onLine===false?'Sem internet. O desafio online precisa de internet.':'Não deu para criar agora. Tente de novo em instantes.';}};}
+async function criar({g,nome,ate,jj}){let code,ok=false;
+  for(let i=0;i<4&&!ok;i++){code=novoCodigo();const sd=(Math.random()*4294967295)>>>0;
+    const room={g:g.slug,j:g.nome,h:ME,sd,t:SV,p:{[ME]:{n:nome,t:SV}}};if(ate)room.ate=ate;if(jj)room.jj=jj;
+    try{await api(code,'PUT',room);ok=true;}catch(s){if(s!==401&&s!==403)throw s;if(i===3)throw s;}}
+  S.room=null;S.feito=false;S.jogando=false;ouve(code);await api(code).then(d=>{S.room=d;}).catch(()=>{});presenca(nome).catch(()=>{});return code;}
+function textoConvite(code){const r=S.room||{};const eu=(jogadores().find(j=>j.id===ME)||{}).n||ls.get('amd-sala-nome','');
+  const quando=r.ate?`Vale até ${horaTxt(r.ate)} de ${diaTxt(r.ate)}: jogue quando puder.`:'Vamos jogar juntos agora: quando você entrar, começa a contagem.';
+  return `⚔️ ${eu} te desafiou no ${r.j}${r.jj?' ('+r.jj+')':''}!\n${quando}\nToque no link, coloque seu nome e bora ver quem ganha:\n👉 ${linkSala(code)}\n\nEITAH Live Games · @eitahlive`;}
+function mandaWhats(code){const t=textoConvite(code);const u='https://wa.me/?text='+encodeURIComponent(t);
+  const w=window.open(u,'_blank');if(!w){location.href=u;}}
+async function copia(code){const t=textoConvite(code);try{await navigator.clipboard.writeText(t);toast('Convite copiado');return;}catch(e){}
+  const i=document.createElement('textarea');i.value=t;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();try{document.execCommand('copy');toast('Convite copiado');}catch(e){}i.remove();}
+async function compartilha(code){const t=textoConvite(code);if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e&&e.name==='AbortError')return;}}copia(code);}
+function convida(code,abreWhats){if(abreWhats)mandaWhats(code);telaSala();}
+/* sala: espera, contagem, valendo, placar */
+function telaSala(){S.vi='sala';desenha();}
+function desenha(){if(S.vi!=='sala'||!S.room)return;const r=S.room;const L=jogadores();const fim=acabou();const eu=L.find(j=>j.id===ME);const fez=eu&&typeof eu.s==='number';
+  const sig=JSON.stringify([fim,fez,r.ini||0,r.rev||'',L.map(j=>[j.id,j.n,j.s,j.x,online(j)])]);
+  const t=r.ini&&agora()<r.ini&&!fez;if(!t&&S.ultimo===sig&&aberta())return;S.ultimo=sig;
+  const cab=`<div class="tt">⚔️ Desafio · ${r.ate?'até '+horaTxt(r.ate):'juntos agora'}</div><div class="jg">${nomeJogo()}</div>`;
+  const conv=`<div class="rw"><button class="wa" type="button" data-a="wa">Convidar mais gente no WhatsApp</button><button class="gh" type="button" data-a="cp">Copiar convite</button><button class="gh" type="button" data-a="sh">Compartilhar…</button></div>`;
+  let h;
+  if(fim){const O=ordem(L),v=O[0],emp=O[1]&&typeof O[1].s==='number'&&O[1].s===v.s;
+    h=cab+`<div class="win">${emp?'🤝 Empate!':v.id===ME?'🏆 Você venceu!':'🏆 '+esc(v.n)+' venceu!'}</div>`+linhas(true)+
+      (r.rev?`<button class="ok" type="button" data-a="rv">Entrar na revanche</button>`:`<button class="ok" type="button" data-a="nv">⚔️ Revanche</button>`)+
+      `<div class="rw"><button class="gh" type="button" data-a="fx">Fechar</button><button class="gh" type="button" data-a="sai">Sair do desafio</button></div>`;}
+  else if(fez){h=cab+`<p>Seu resultado já foi para o placar. ${r.ate?`Os outros podem jogar até ${horaTxt(r.ate)}.`:'Esperando os outros terminarem…'}</p>`+linhas(false)+
+      (r.ate?conv:'')+`<div class="rw"><button class="gh" type="button" data-a="fx">Fechar</button></div>`;}
+  else if(t){const s=Math.ceil((r.ini-agora())/1000);h=`<div class="tt">⚔️ Prepare-se</div><div class="jg">${nomeJogo()}</div><div class="cd">${s}</div><p class="mu">${L.length} jogadores na sala</p>`;
+    const w=$('amdsala'),cd=aberta()&&w.querySelector('.cd');if(cd){cd.textContent=s;w.querySelector('.mu').textContent=L.length+' jogadores na sala';}else caixa(h,false);return;}
+  else if(r.ini||(r.ate&&S.liberado)){h=cab+`<p>A partida já começou. Jogue agora: vale a sua primeira partida.</p>`+linhas(false)+`<button class="ok" type="button" data-a="jg">Jogar agora</button>`;}
+  else if(r.ate){const passou=agora()>r.ate;h=cab+(passou?'<p>O horário do desafio já passou.</p>':`<p>Vale até <b>${horaTxt(r.ate)}</b> de ${diaTxt(r.ate)}. Cada um joga uma vez, quando puder. Vale a primeira partida.</p>`)+linhas(false)+
+      (passou?'':`<button class="ok" type="button" data-a="jg">Jogar agora</button>`)+conv;}
+  else{const on=L.filter(online);h=cab+(on.length<2?'<p>Mande o convite e espere a outra pessoa entrar. Quando tiver mais alguém na sala, é só tocar em Começar.</p>':'<p>Todo mundo na sala? Toque em Começar: a contagem aparece ao mesmo tempo para todos.</p>')+linhas(false)+
+      `<button class="ok" type="button" data-a="go"${on.length<2?' disabled':''}>Começar${on.length>=2?' ('+on.length+' jogadores)':''}</button>`+conv+`<div class="cod">SALA ${esc(S.code)}</div>`;}
+  const b=caixa(h);
+  b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>acao(x.dataset.a,x));}
+function acao(a,bt){const c=S.code;
+  if(a==='wa')mandaWhats(c);else if(a==='cp')copia(c);else if(a==='sh')compartilha(c);
+  else if(a==='fx')esconde();
+  else if(a==='sai')sair(true);
+  else if(a==='go'){bt.disabled=true;api(`${c}/ini`,'PUT',agora()+5000).then(v=>{if(typeof v==='number'){S.room.ini=v;}}).catch(()=>api(`${c}/ini`).then(v=>{if(v)S.room.ini=v;}));}
+  else if(a==='jg'){S.liberado=true;comeca();}
+  else if(a==='nv')revanche(bt);
+  else if(a==='rv')entra(S.room.rev,true);}
+async function revanche(bt){const r=S.room;bt.disabled=true;bt.textContent='Criando revanche…';const g={slug:r.g,nome:r.j};const nome=(jogadores().find(j=>j.id===ME)||{}).n||ls.get('amd-sala-nome','');
+  const velho=S.code;let novo=null;
+  for(let i=0;i<4&&!novo;i++){const code=novoCodigo();const room={g:r.g,j:r.j,h:ME,sd:(Math.random()*4294967295)>>>0,t:SV,p:{[ME]:{n:nome,t:SV}}};if(r.jj)room.jj=r.jj;
+    if(r.ate){room.ate=Math.max(Date.now()+3600e3,r.ate);}try{await api(code,'PUT',room);novo=code;}catch(e){}}
+  if(!novo){bt.disabled=false;bt.textContent='⚔️ Revanche';toast('Sem conexão. Tente de novo.');return;}
+  let rev=novo;try{await api(`${velho}/rev`,'PUT',novo);}catch(e){const v=await api(`${velho}/rev`).catch(()=>null);if(v)rev=v;}
+  entra(rev,true);}
+/* ---------- começar a partida ---------- */
+function comeca(){if(S.jogando||S.feito)return;S.jogando=true;S.t0=agora();const sd=+S.room.sd||1;const g=jogoAberto();
+  ss.set('amd-sala',{code:S.code,jogando:1});
+  if(g&&g.tipo==='quick'){esconde();if(A().jogar)A().jogar();else toast('Toque em Começar');}
+  else{semeia(window,sd);semeiaQuadros(document,sd,0);clearInterval(S.qiv);S.qiv=setInterval(()=>{if(S.jogando&&!S.feito)semeiaQuadros(document,sd,0);},400);
+    const b=caixa(`<div class="vl">VALENDO!</div><p>${S.room.jj?`Escolha <b>${esc(S.room.jj)}</b> no menu e jogue.`:'Toque em Jogar / Começar e mostre do que é capaz.'}</p><p class="mu">Vale a sua primeira partida.</p>`,false);
+    setTimeout(()=>{if(S.vi==='sala'||S.vi==='valendo')esconde();},S.room.jj?2600:1600);S.vi='valendo';}
+  pilula();}
+/* chamado pelo portal no início de cada partida de jogo rápido: põe a semente */
+function antes(id){if(!S.code||!S.room||!S.jogando||S.feito)return;const g=jogoAberto();if(!g||g.id!==id)return;semeia(window,+S.room.sd||1);}
+/* resultado de qualquer jogo (jogos rápidos pelo portal; marcas e outros pelo AMDRank) */
+function resultado(o){try{if(!S.code||!S.room||!S.jogando||S.feito||!o)return;const v=+o.valor;if(!isFinite(v))return;
+  S.feito=true;S.jogando=false;tiraSemente();ss.set('amd-sala',{code:S.code});
+  const b={s:v,x:String(o.texto!=null?o.texto:v).slice(0,40),f:SV};if(o.menor)b.m=true;if(o.jogo)b.j=String(o.jogo).slice(0,80);
+  S.room.p=S.room.p||{};S.room.p[ME]=Object.assign(S.room.p[ME]||{},b,{f:agora()});
+  api(`${S.code}/p/${ME}`,'PATCH',b).catch(()=>{setTimeout(()=>api(`${S.code}/p/${ME}`,'PATCH',b).catch(()=>{}),3000);});
+  setTimeout(()=>{S.ultimo=null;telaSala();},o.atraso!=null?o.atraso:1600);pilula();}catch(e){}}
+/* ---------- relógio da sala ---------- */
+function tique(){const r=S.room;if(!r)return;
+  if(r.ini&&!S.jogando&&!S.feito&&typeof (jogadores().find(j=>j.id===ME)||{}).s!=='number'){
+    if(agora()>=r.ini&&agora()-r.ini<20000){comeca();return;}
+    if(agora()<r.ini){if(S.vi!=='sala')S.vi='sala';desenha();return;}}
+  if(S.vi==='sala'&&r.ate&&!acabou()&&agora()>r.ate&&!S.passou){S.passou=1;S.ultimo=null;desenha();}
+  if(!acabou())S.fimVisto=0;else if(!S.fimVisto&&S.feito){S.fimVisto=1;S.ultimo=null;if(S.vi!=='sala')telaSala();else desenha();}
+  pilula();}
+function mudou(){if(S.vi==='sala')desenha();pilula();}
+function pilula(){let p=$('amdsala-pill');if(!S.code||!S.room||!noJogo()||aberta()){if(p)p.hidden=true;return;}
+  if(!p){poeCss();p=document.createElement('button');p.id='amdsala-pill';p.type='button';p.onclick=()=>{S.ultimo=null;telaSala();};document.body.append(p);}
+  const L=jogadores(),out=L.filter(j=>j.id!==ME);const fim=acabou();
+  const t=fim?'🏆 Ver quem venceu':out.length?out.map(j=>`${j.n}: ${typeof j.s==='number'?j.x:'jogando…'}`).join(' · '):'esperando convidado';
+  const txt='⚔️ '+t;if(p.textContent!==txt)p.textContent=txt;p.hidden=false;}
+/* ---------- entrar pelo link ---------- */
+async function entra(code,direto){S.room=null;S.feito=false;S.jogando=false;S.liberado=false;S.passou=0;S.fimVisto=0;S.ultimo=null;
+  let r=null;try{r=await api(code);}catch(e){}
+  if(!r){caixa(`<div class="tt">⚔️ Desafio</div><p>${navigator.onLine===false?'Sem internet. O desafio precisa de internet.':'Não achei esse desafio. Peça um link novo para quem te convidou.'}</p><button class="ok" type="button">OK</button>`).querySelector('.ok').onclick=esconde;return;}
+  S.room=r;const eu=r.p&&r.p[ME];
+  if(eu&&eu.n){ouve(code);presenca().catch(()=>{});S.feito=typeof eu.s==='number';telaSala();return;}
+  const nome=ls.get('amd-sala-nome','');
+  if(direto&&nome){ouve(code);await presenca(nome).catch(()=>{});if(S.room.p)S.room.p[ME]={n:nome,t:agora()};telaSala();return;}
+  const host=(r.p&&r.p[r.h]&&r.p[r.h].n)||'Alguém';
+  const b=caixa(`<div class="tt">⚔️ Você foi desafiado!</div><div class="jg">${esc(r.j)}${r.jj?`<small>${esc(r.jj)}</small>`:''}</div>
+    <p><b>${esc(host)}</b> te chamou para uma disputa${r.ate?`, valendo até <b>${horaTxt(r.ate)}</b> de ${diaTxt(r.ate)}`:' ao vivo'}.</p>
+    <input name="n" maxlength="20" autocomplete="off" placeholder="Seu nome (ou da sua equipe)" value="${esc(nome)}"><div class="er"></div>
+    <button class="ok" type="button">Aceitar desafio</button><p class="mu">Sem cadastro: só o nome aparece no placar.</p>`);
+  const n=b.querySelector('input'),er=b.querySelector('.er');
+  b.querySelector('.ok').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome.';n.focus();return;}ls.set('amd-sala-nome',nm);
+    e.currentTarget.disabled=true;ouve(code);try{await presenca(nm);}catch(x){er.textContent='Não consegui entrar. Confira a internet e tente de novo.';e.currentTarget.disabled=false;return;}
+    S.room.p=S.room.p||{};S.room.p[ME]={n:nm,t:agora()};telaSala();};}
+function sair(apaga){fecha();tiraSemente();S.code=null;S.room=null;S.jogando=false;S.feito=false;ss.del('amd-sala');esconde();}
+/* ---------- botão ⚔️ Desafiar no portal ---------- */
+function botao(){const st=$('stage'),bv=$('brandv');
+  const mk=()=>{const b=document.createElement('button');b.type='button';b.className='back amdsala-bt';b.innerHTML='⚔️ Desafiar';b.setAttribute('aria-label','Desafiar alguém pelo WhatsApp');
+    b.addEventListener('click',e=>{e.stopPropagation();abre();});return b;};
+  if(st){const c=st.querySelector('.ctl');if(c&&!c.querySelector('.amdsala-bt')){const r=$('restart');c.insertBefore(mk(),r||null);}}
+  if(bv&&!bv.querySelector('.amdsala-bt'))bv.append(mk());
+  const vis=()=>{const g=jogoAberto();document.querySelectorAll('.amdsala-bt').forEach(b=>{b.hidden=!g||!!g.norec;});};vis();
+  addEventListener('hashchange',()=>setTimeout(vis,50));setInterval(vis,1500);}
+function abre(){const g=jogoAberto();if(!g)return;if(S.code&&S.room&&S.room.g===g.slug){S.ultimo=null;telaSala();return;}if(S.code)sair();telaCriar();}
+/* fechou o jogo: sai da sala */
+setInterval(()=>{if(S.code&&!noJogo()&&!aberta()){const g=S.room&&S.room.g;setTimeout(()=>{if(S.code&&!noJogo()&&S.room&&S.room.g===g)sair();},800);}pilula();},1000);
+/* AMDRank (jogos das marcas e jogos em quadro) também manda o resultado para a sala */
+function ligaRank(){const R=window.AMDRank;if(!R||R.__sala)return;const f=R.fim;R.fim=function(o){try{resultado(o);}catch(e){}return f.apply(this,arguments);};R.__sala=1;}
+ligaRank();
+/* link com #sala=: guarda o código antes do portal trocar o endereço */
+function veLink(h){const c=lerSala(h);if(!c)return;setTimeout(()=>entra(c),700);}
+addEventListener('hashchange',()=>{const c=lerSala(location.hash);if(c&&c!==S.code)veLink(location.hash);});
+function inicia(){ligaRank();botao();
+  if(linkCod)veLink('#sala='+linkCod);
+  else{const v=ss.get('amd-sala');if(v&&v.code)setTimeout(()=>{const g=jogoAberto();api(v.code).then(r=>{if(r&&g&&r.g===g.slug&&r.p&&r.p[ME]){S.room=r;ouve(v.code);S.feito=typeof r.p[ME].s==='number';telaSala();}else ss.del('amd-sala');}).catch(()=>{});},900);}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inicia);else setTimeout(inicia,0);
+window.AMDSala={codigo:()=>S.code||linkCod,pid:()=>ME,sala:()=>S.room,agora,antes,resultado,abre,entra,sair,DB:()=>DB};
+})();
+
+/*amd-sala-fim*/</script>
 
 <script>window.AMD_SRC={"rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html", "vento": "jogos/vento.html"};</script>
 <script>
@@ -914,11 +1195,13 @@ function play(){run++;clearTimers();spaceFn=null;kbi=-1;const my=run,A=arena();l
     space(fn){spaceFn=()=>{if(my===run)fn();};},
     end(score,detail){if(my!==run)return;run++;clearTimers();result(score,detail);}
   };
+  try{window.AMDSala&&AMDSala.antes(cur.id);}catch(e){}
   cur.play(A,api);
 }
 function result(score,detail){SND.end();
   const rec=loadRec(),prev=rec.g[cur.id];
   if(cur.better==='low'&&!cur.exact)score=Math.round(score*10)/10;
+  try{window.AMDSala&&AMDSala.resultado({id:cur.id,jogo:cur.name,valor:score,texto:cur.fmt(score),menor:low(cur)});}catch(e){}
   const isRec=!cur.norec&&(prev==null||(cur.better==='low'?score<prev:score>prev));
   if(isRec&&(cur.better==='low'||score>0)){rec.g[cur.id]=score;saveRec(rec);}
   const A=arena();
@@ -1020,7 +1303,7 @@ $('reorddef').addEventListener('click',()=>{saveOrd({});renderMenu();toast('Orde
 $('share').addEventListener('click',e=>{e.stopPropagation();shareGame(false);});$('bshare').addEventListener('click',e=>{e.stopPropagation();shareGame(false);});
 addEventListener('hashchange',openFromHash);
 document.addEventListener('DOMContentLoaded',()=>{if(!/jogo=/.test(location.hash))conta(null);openFromHash();try{if(sessionStorage.getItem('amd-reloaded')){sessionStorage.removeItem('amd-reloaded');const id=sessionStorage.getItem('amd-last');if(id&&$('stage').hidden&&$('brandv').hidden){lastId=id;focusCard(id);}}}catch(e){}});
-Object.assign(window.AMD,{slug,BRAND,EXT,gameName,shareText});setTimeout(()=>{if(!cardFor)prepCard('portal');},1500);
+Object.assign(window.AMD,{slug,BRAND,EXT,gameName,shareText,jogar:()=>{if(cur)play();}});setTimeout(()=>{if(!cardFor)prepCard('portal');},1500);
 renderMenu();
 })();
 </script>
