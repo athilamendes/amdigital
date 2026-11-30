@@ -1400,4 +1400,66 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pageshow',e=>{if(e.persisted)check();});addEventListener('focus',check);
 setInterval(check,5*60*1000);})();
 </script>
+<style id="amd-tela">/*amd-tela-inicio*/
+/* EITAH Live Games · tela cheia no celular (30/11/2026).
+   Durante a partida (classe .jogando na .stage) o jogo ocupa a tela: barra de botões compacta em uma linha,
+   logos e rodapé escondidos (aparecem de novo na tela inicial e no resultado), margens mínimas e o quadro do jogo cresce. */
+/* todas as telas: botões do topo quadrados, em uma linha, nada sobreposto */
+.stage{overflow-x:hidden}
+.stage .ctl{justify-content:flex-start;align-items:center;flex-wrap:nowrap}
+.stage .ctl #restart{margin-left:auto}
+.stage .ctl .back,.brandv .back,.amdsala-bt,.chipbtn{border-radius:10px!important}
+.stage>.zone{flex:1 0 auto!important}.stage>.sig{flex:none;padding-top:4px;line-height:1.3}
+.stage.jogando>.zone:not(.top),.stage.jogando>.sig{display:none!important}
+.stage.jogando .arena{flex:1 1 auto;min-height:0}
+/* notebook e tablet: durante a partida, logo pequena no meio da barra e o jogo com toda a altura */
+@media (min-width:701px){
+  .stage.jogando{padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 50px);overflow:hidden}
+  .stage.jogando>.zone.top{position:absolute;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:0!important;min-height:0!important;height:38px;z-index:3;pointer-events:none;flex:none!important}
+  html .stage.jogando>.zone.top img{height:34px!important;width:auto!important;max-width:none!important}
+  .stage.jogando .arena{justify-content:center;padding-block:0}
+  .stage.jogando .arena .cv{--cvh:calc(100svh - 190px)}
+  .stage.jogando .arena .cv.nave{--cvh:calc(100svh - 300px)}
+  .stage.jogando .joy{height:clamp(64px,11svh,110px)}
+  .stage.jogando .pad{height:calc(100svh - 230px);max-height:none}
+  .stage.jogando .tiles{width:min(100%,calc(100svh - 190px))!important;max-width:100%!important;max-height:none!important}
+}
+@media (max-width:700px){
+  .stage .ctl{gap:6px;padding-top:max(6px,env(safe-area-inset-top,0px));justify-content:flex-start;flex-wrap:nowrap}
+  .stage .ctl .back{font-size:14px;padding:0 .8em;height:38px;min-width:38px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:.3em;flex:none}
+  .stage .ctl .back .tx,.stage .ctl .back.share span{display:none}
+  .stage .ctl #restart{margin-left:auto}
+  .stage.jogando{padding:calc(max(6px,env(safe-area-inset-top,0px)) + 44px) max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));overflow:hidden}
+  .stage.jogando>.zone,.stage.jogando>.sig{display:none!important}
+  .stage.jogando .arena{flex:1 1 auto;min-height:0;gap:clamp(6px,1.4svh,14px);padding-block:0;justify-content:center}
+  .stage.jogando .hud,.stage.jogando .bar{width:100%;flex:none}
+  .stage.jogando .bar{height:8px}
+  /* quadro de desenho (canvas): ocupa toda a largura e a altura que sobrar */
+  .stage.jogando .arena .cv{flex:1 1 0;min-height:120px;height:auto!important;width:100%!important;max-width:none!important;max-height:none!important;border-radius:14px}
+  .stage.jogando .joy{width:100%!important;height:clamp(56px,9svh,84px)!important;flex:none}
+  .stage.jogando .joy small{display:none}
+  .stage.jogando .pad{width:100%;height:auto!important;flex:1 1 0;min-height:160px;max-height:none}
+  .stage.jogando .tiles{width:100%!important;max-width:min(100%,72svh)!important;max-height:72svh!important}
+  .stage.jogando .choices{width:100%}
+  .stage.jogando .duo,.stage.jogando .rope,.stage.jogando .track,.stage.jogando .dpad,.stage.jogando .troco{width:100%!important}
+  .stage.jogando .duopad{height:44svh}
+  .stage.jogando .field{width:min(100%,calc(46svh*1.333))!important}
+}
+/*amd-tela-fim*/</style>
+<script id="amd-tela-js">/*amd-tela-inicio*/
+(function(){if(window.__amdTela)return;window.__amdTela=1;
+  function ini(){
+    var st=document.getElementById('stage'),A=document.getElementById('arena');if(!st||!A)return;
+    /* botões do topo: no celular só o ícone (o texto fica no aria-label) */
+    function rot(){var r=document.getElementById('restart');if(r&&!r.querySelector('.tx')){r.setAttribute('aria-label','Recomeçar');r.innerHTML='↺<span class="tx"> Recomeçar</span>';}
+      st.querySelectorAll('.amdsala-bt').forEach(function(b){if(!b.querySelector('.tx')&&/Desafiar/.test(b.textContent))b.innerHTML='⚔️<span class="tx"> Desafiar</span>';});}
+    /* partida em andamento = não há botão grande (Começar / Jogar de novo) na arena */
+    function marca(){var j=!st.hidden&&A.children.length>0&&!A.querySelector('.btn,h2');st.classList.toggle('jogando',j);document.body.classList.toggle('amd-jogando',j);}
+    var mo=new MutationObserver(function(){rot();marca();});
+    mo.observe(A,{childList:true});mo.observe(st,{attributes:true,attributeFilter:['hidden']});mo.observe(st.querySelector('.ctl')||st,{childList:true});
+    rot();marca();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();
+})();
+/*amd-tela-fim*/</script>
 </body></html>

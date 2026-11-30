@@ -500,4 +500,68 @@ document.addEventListener('keydown',e=>{const k=e.key,sp=e.code==='Space'||k==='
 try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}
 </script>
 
+<style id="amd-tela">/*amd-tela-inicio*/
+/* EITAH Live Games · tela cheia no celular (30/11/2026), jogos de marca e jogos de tela própria.
+   Durante a partida (html.amd-jogo = os botões Recomeçar/Início estão na tela): logo do topo pequena na mesma linha
+   dos botões, logo e @ do rodapé escondidos (voltam no cardápio), e o quadro do jogo cresce para ocupar o espaço livre. */
+#ctl button,.ctl button,.ctl a{border-radius:10px!important}
+@media (max-width:700px) and (orientation:portrait){
+  html.amd-jogo .amzone,html.amd-jogo footer.sig,html.amd-jogo body>.sig,html.amd-jogo .frame>.sig{display:none!important}
+  html.amd-jogo header{flex:none!important;min-height:0!important;height:auto!important;margin:0!important;
+    padding:calc(6px + env(safe-area-inset-top,0px)) 0 2px max(10px,env(safe-area-inset-left,0px))!important;
+    display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important}
+  html.amd-jogo header>*{margin:0!important;padding:2px 6px!important;min-height:0!important;height:auto!important;width:auto!important;transform:none!important}
+  html.amd-jogo header>img,html.amd-jogo header>*>img{height:28px!important;max-height:28px!important;width:auto!important;max-width:42vw!important;object-fit:contain}
+  html.amd-jogo header :is(h1,h2,p,.tag,.eyebrow,small){display:none!important}
+  html.amd-jogo body{min-height:100vh;min-height:100dvh}
+  html.amd-jogo .amd-jogo-c{flex:1 1 auto!important;justify-content:center!important;padding-block:4px!important}
+}
+/*amd-tela-fim*/</style>
+<script id="amd-tela-js">/*amd-tela-inicio*/
+(function(){if(window.__amdTela)return;window.__amdTela=1;
+  var mq=window.matchMedia('(max-width:700px) and (orientation:portrait)'),H=document.documentElement,ult='',marcados=[];
+  function vis(e){if(!e)return false;var r=e.getBoundingClientRect();if(!r.width||!r.height)return false;var s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0';}
+  function limpa(){marcados.forEach(function(m){m.e.style.removeProperty('width');m.e.style.removeProperty('height');m.e.style.removeProperty('max-width');m.e.style.removeProperty('max-height');m.e.classList.remove('amd-jogo-c');});marcados=[];}
+  /* partida = botão Recomeçar visível (o cardápio dos jogos não tem esse botão) */
+  function jogando(){var b=document.getElementById('cRestart')||document.getElementById('ctl');return mq.matches&&vis(b);}
+  function bloco(){/* o container da partida: filho visível mais alto do body (ou do .frame), fora topo, rodapé e botões */
+    var raiz=document.querySelector('body>.frame')||document.body,m=null,mh=0;
+    [].forEach.call(raiz.children,function(k){if(/^(HEADER|FOOTER|SCRIPT|STYLE)$/.test(k.tagName)||k.matches('.amzone,.sig,.ctl,.toast,.conf,.float,[class*=amdrk],[id^=amdsala],[id^=amd]'))return;
+      if(!vis(k))return;var s=getComputedStyle(k);if(s.position==='fixed'||s.position==='absolute')return;var h=k.getBoundingClientRect().height;if(h>mh){mh=h;m=k;}});
+    return m;}
+  function cresce(){/* aumenta o maior elemento do jogo (grade, tabuleiro, quadro) até ocupar o espaço livre, mantendo a proporção */
+    var c=bloco();if(!c)return;c.classList.add('amd-jogo-c');marcados.push({e:c});
+    var kids=[].filter.call(c.children,function(k){var s=getComputedStyle(k);return vis(k)&&s.position!=='fixed'&&s.position!=='absolute';});if(!kids.length)return;
+    var cr=c.getBoundingClientRect(),p=null,pa=0;kids.forEach(function(k){var r=k.getBoundingClientRect(),a=r.width*r.height;if(a>pa){pa=a;p=k;}});
+    if(!p||pa<cr.width*cr.height*.12)return;
+    var cs=getComputedStyle(c),gap=parseFloat(cs.rowGap)||0,usado=0;kids.forEach(function(k){var r=k.getBoundingClientRect(),s=getComputedStyle(k);usado+=r.height+(parseFloat(s.marginTop)||0)+(parseFloat(s.marginBottom)||0);});
+    usado+=gap*(kids.length-1)+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+    var vh=window.innerHeight,livre=(vh-Math.max(cr.top,0)-4)-usado,largMax=Math.min(cr.width,window.innerWidth-12);
+    if(livre<12)return;
+    /* embrulho com um filho dominante (ex.: moldura com o canvas dentro): cresce o filho */
+    for(var n=0;n<3;n++){var pr0=p.getBoundingClientRect(),f=null,fa=0;[].forEach.call(p.children,function(k){if(!vis(k))return;var r=k.getBoundingClientRect(),a=r.width*r.height;if(a>fa){fa=a;f=k;}});
+      if(f&&fa>pr0.width*pr0.height*.3&&getComputedStyle(f).position!=='absolute'){var fr=f.getBoundingClientRect();largMax=Math.min(largMax,fr.width+(largMax-pr0.width));p=f;}else break;}
+    var pr=p.getBoundingClientRect(),ps=getComputedStyle(p),ar=ps.aspectRatio,hAlvo=pr.height+livre-6;
+    marcados.push({e:p});
+    p.style.setProperty('max-width','none','important');p.style.setProperty('max-height','none','important');
+    if(ar&&ar!=='auto'){/* quadro com proporção fixa (grade quadrada): basta a largura */
+      var q=ar.replace('auto','').split('/'),r=parseFloat(q[0])/(parseFloat(q[1])||1);if(!(r>0))r=1;
+      var w=Math.min(largMax,hAlvo*r);if(w<=pr.width*1.04)return;p.style.setProperty('width',Math.floor(w)+'px','important');
+    }else{
+      var k=Math.min(hAlvo/pr.height,largMax/pr.width,2.2);if(!(k>1.06))return;
+      p.style.setProperty('width',Math.floor(pr.width*k)+'px','important');p.style.setProperty('height',Math.floor(pr.height*k)+'px','important');
+    }
+    window.dispatchEvent(new Event('resize'));
+  }
+  function passo(){var j=jogando();
+    if(!j){if(H.classList.contains('amd-jogo')){H.classList.remove('amd-jogo');limpa();ult='';window.dispatchEvent(new Event('resize'));}return;}
+    var c=bloco(),p=c?[].filter.call(c.children,vis).map(function(k){return k.tagName+(k.id||'');}).join('|'):'';
+    var sig=(c&&(c.id||c.className))+'#'+p+'#'+innerWidth+'x'+innerHeight;
+    if(!H.classList.contains('amd-jogo')){H.classList.add('amd-jogo');}
+    if(sig!==ult){ult=sig;limpa();requestAnimationFrame(function(){requestAnimationFrame(cresce);});}
+  }
+  setInterval(passo,350);addEventListener('resize',function(e){if(e.isTrusted)ult='';});
+  if(document.readyState!=='loading')passo();else document.addEventListener('DOMContentLoaded',passo);
+})();
+/*amd-tela-fim*/</script>
 </body></html>
