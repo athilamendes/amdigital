@@ -1523,6 +1523,10 @@ renderMenu();
   .stage.jogando .arena{flex:1 1 auto;min-height:0;gap:clamp(6px,1.4svh,14px);padding-block:0;justify-content:center}
   .stage.jogando .hud,.stage.jogando .bar{width:100%;flex:none}
   .stage.jogando .bar{height:8px}
+  /* placar sempre no alto; o resto do jogo fica no meio do espaço que sobra (sem vão entre a faixa EITAH e o placar) */
+  .stage.jogando .arena:has(>.bar){justify-content:flex-start}
+  .stage.jogando .arena>.bar+*{margin-top:auto!important}
+  .stage.jogando .arena:has(>.bar)>:last-child{margin-bottom:auto!important}
   /* quadro de desenho (canvas): ocupa toda a largura e a altura que sobrar */
   .stage.jogando .arena .cv{flex:1 1 0;min-height:120px;height:auto!important;width:100%!important;max-width:none!important;max-height:none!important;border-radius:14px}
   .stage.jogando .joy{width:100%!important;height:clamp(56px,9svh,84px)!important;flex:none}
