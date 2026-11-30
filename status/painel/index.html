@@ -80,12 +80,12 @@ html[data-tema=claro] .box,html[data-tema=claro] .card{box-shadow:0 1px 3px rgba
 <!--tema-botao-inicio--><div id="temaw"><button id="tema" type="button"></button></div><script>(function(){const b=document.getElementById('tema'),r=document.documentElement;
 const pinta=()=>{b.textContent=r.dataset.tema==='claro'?'🌙 Fundo escuro':'☀️ Fundo claro';};pinta();
 b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tema;else r.dataset.tema='claro';try{localStorage.setItem('eitah-tema',r.dataset.tema==='claro'?'claro':'escuro');}catch(e){}pinta();});})();</script><!--tema-botao-fim--><main>
-<div class="demo" id="demo" hidden>MODO DEMONSTRAÇÃO: você está vendo como dono (Áthila) e como cliente ao mesmo tempo. Nada vai para a internet. <a href="../?c=demo" style="color:#181311">Abrir o jogo da equipe de exemplo ›</a></div>
+<div class="demo" id="demo" hidden>MODO DEMONSTRAÇÃO: você está vendo como dono (EITAH Live Games) e como cliente ao mesmo tempo. Nada vai para a internet. <a href="../?c=demo" style="color:#181311">Abrir o jogo da equipe de exemplo ›</a></div>
 <a class="hub" id="hub" href="../../painel-geral/" hidden>‹ Painel geral · <b>EITAH Live Games</b></a>
 <div class="marca-eitah"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games" width="362" height="144"></div>
 <header class="top"><img src="../logo.png" alt=""><div><h1>Painel · <span>Status do WhatsApp Premiado</span></h1><p class="sub" id="quem">Sua audiência vale pontos</p></div></header>
 
-<section class="box" id="entrar" hidden><h2>Entrar</h2><p class="sub">Use a conta Google que o Áthila Mendes cadastrou para a sua empresa.</p>
+<section class="box" id="entrar" hidden><h2>Entrar</h2><p class="sub">Use a conta Google que a EITAH Live Games cadastrou para a sua empresa.</p>
   <div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p>
   <p class="sub" id="inapp" hidden>Abriu pelo WhatsApp ou Instagram? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b>.</p></section>
 <section class="box" id="carregando"><p class="sub">Carregando…</p></section>
@@ -204,7 +204,7 @@ async function abre(manter){
   else{let meus={};try{meus=await ST.S.get(R()+'/meus/'+ST.ek(EMAIL))||{};}catch(e){}
     for(const id of Object.keys(meus)){const c=await ST.S.get(R()+'/clientes/'+id);if(c)CLIS[id]=c;}}
   const ids=Object.keys(CLIS);
-  if(!MASTER&&!ids.length){$('semTxt').innerHTML='A conta <b>'+ST.esc(EMAIL)+'</b> não está liberada em nenhuma campanha. Peça ao Áthila Mendes para liberar este e-mail.';mostra('semAcesso');return;}
+  if(!MASTER&&!ids.length){$('semTxt').innerHTML='A conta <b>'+ST.esc(EMAIL)+'</b> não está liberada em nenhuma campanha. Peça à EITAH Live Games para liberar este e-mail.';mostra('semAcesso');return;}
   mostra('app');$('mestre').hidden=!MASTER&&ids.length<2;$('novoBtn').hidden=!MASTER;$('tabAcesso').hidden=!MASTER;
   desenhaClis();
   if(!manter||!CLIS[CID])CID=ids.sort((a,b)=>(CLIS[b].t||0)-(CLIS[a].t||0))[0]||null;
@@ -284,7 +284,7 @@ async function cartaz(claro){copia(msgConvite(),'Texto da campanha copiado: cole
   x.fillStyle=K.mut;x.font='700 26px Inter,system-ui,sans-serif';x.fillText('ou digite o link:',W/2,1204);
   x.fillStyle=K.ink;x.font='800 30px Inter,system-ui,sans-serif';x.fillText(url.replace(/^https?:\/\//,''),W/2,1244,W-60);
   if(mc){const h=76,w=h*mc.width/mc.height;x.drawImage(mc,W/2-w/2,1278,w,h);}
-  x.fillStyle=K.mut;x.font='700 24px Inter,system-ui,sans-serif';x.fillText('@eitahlive · @athilamendes',W/2,1384);
+  x.fillStyle=K.mut;x.font='700 24px Inter,system-ui,sans-serif';x.fillText('@eitahlive',W/2,1384);
   const nome='cartaz-status-premiado-'+CID+(claro?'-claro':'-escuro')+'.png';const texto=msgConvite();
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   // celular: compartilha a imagem já com o texto e o link (WhatsApp, etc.)
@@ -385,5 +385,5 @@ $('aAtivo').onclick=async()=>{const v=C.ativo===false;try{await ST.S.update(R()+
 
 inicia();
 </script>
-<footer class="eitah-pe" style="display:grid;justify-items:center;gap:6px;padding:28px 16px 36px"><span style="color:#c2b5ad;font-size:13px;font-weight:700">@eitahlive · @athilamendes</span><span style="color:#8f817a;font-size:12px;font-weight:600">EITAH Live Games · empresa do grupo Áthila Mendes</span></footer>
+<footer class="eitah-pe" style="display:grid;justify-items:center;gap:6px;padding:28px 16px 36px"><span style="color:#c2b5ad;font-size:13px;font-weight:700">@eitahlive</span><span style="color:#8f817a;font-size:12px;font-weight:600">EITAH Live Games</span></footer>
 </body></html>

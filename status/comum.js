@@ -85,7 +85,7 @@ ST.caixaLogo=(im,box)=>{const f=()=>{const cl=ST.logoClara(im);box.style.backgro
 ST.lembrete=(c,link)=>{const T=ST.hoje();let a=c.ini>T?c.ini:T;const b=ST.addDias(c.fim,1);if(a>b)a=b;
   const ics=s=>s.replace(/[,;\\]/g,m=>'\\'+m);const d0=a.replace(/-/g,'');const until=b.replace(/-/g,'')+'T235900';
   const txt='Informe as visualizações do status de ontem (com o print) e poste o status de hoje. '+link;
-  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Athila Mendes//Status Premiado//PT','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//EITAH Live Games//Status Premiado//PT','CALSCALE:GREGORIAN','BEGIN:VEVENT',
     'UID:status-'+c.id+'-'+Date.now()+'@amdigital','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
     'DTSTART:'+d0+'T090000','DTEND:'+d0+'T091500','RRULE:FREQ=DAILY;UNTIL='+until,
     'SUMMARY:'+ics('📲 Status do WhatsApp Premiado: missão do dia'),'DESCRIPTION:'+ics(txt),'URL:'+link,

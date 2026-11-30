@@ -667,7 +667,7 @@ def({id:'escudo',name:'Defenda o Centro',desc:'Gire o escudo e bloqueie as bolin
         c.strokeStyle=o.gold?'rgba(255,201,51,.25)':'rgba(255,90,95,.25)';c.lineWidth=2.6*U;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(cx+Math.cos(o.a)*(o.r+7)*U,cy+Math.sin(o.a)*(o.r+7)*U);c.stroke();
         c.fillStyle=o.gold?'#ffc933':'#ff5a5f';c.beginPath();c.arc(x,y,(o.gold?3.2:2.6)*U,0,6.283);c.fill();
         if(o.gold){c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.arc(x,y,4.6*U,0,6.283);c.stroke();}}
-      /* núcleo com o símbolo Áthila Mendes */
+      /* núcleo com o símbolo EITAH */
       c.shadowColor=flash>0?'#ff5a5f':'#4da3ff';c.shadowBlur=24;c.fillStyle=flash>0?'#ff5a5f':'#30241f';c.beginPath();c.arc(cx,cy,CR*U,0,6.283);c.fill();c.shadowBlur=0;
       c.strokeStyle='#4da3ff';c.lineWidth=2;c.stroke();
       const img=symImg();if(img&&img.complete&&img.naturalWidth){const s=CR*1.25*U,iw=s*img.naturalWidth/img.naturalHeight;c.drawImage(img,cx-iw/2,cy-s/2,iw,s);}
