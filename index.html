@@ -660,6 +660,7 @@ html[data-tema=claro] #amdsala .pp.v1{background:#fff3d6}
 html[data-tema=claro] #amdsala .mu,html[data-tema=claro] #amdsala .jg small,html[data-tema=claro] #amdsala .pp .nm small,html[data-tema=claro] #amdsala .gh,html[data-tema=claro] #amdsala .cod,html[data-tema=claro] #amdsala .x,html[data-tema=claro] #amdsala .hr button{color:#5f534c;border-color:rgba(40,25,15,.16)}
 html[data-tema=claro] #amdsala .pp .po{background:#e5dcd6;color:#1e1714}
 html[data-tema=claro] #amdsala .win{color:#b84d00}
+html[data-tema=claro] #amdsala .er{color:#c0262d}
 @keyframes amdsin{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}`;
 function poeCss(){if($('amdsala-css'))return;const s=document.createElement('style');s.id='amdsala-css';s.textContent=css;document.head.append(s);}
 function caixa(html,fechavel){poeCss();let w=$('amdsala');if(!w){w=document.createElement('div');w.id='amdsala';
@@ -692,7 +693,7 @@ function telaCriar(){const g=jogoAberto();if(!g)return;const nome=ls.get('amd-sa
     ${g.jogos&&g.jogos.length?`<select name="jj" aria-label="Qual jogo">${g.jogos.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}
     <div class="md"><button type="button" data-m="juntos">Juntos agora<small>contagem igual para todos</small></button><button type="button" data-m="ate">Até um horário<small>cada um joga quando puder</small></button></div>
     <div class="hr" data-h hidden><span class="mu">Valendo até</span><input type="time" name="h" value="${sug()}"><button type="button" data-q="12:00">12h</button><button type="button" data-q="14:00">14h</button><button type="button" data-q="22:00">22h</button></div>
-    <div class="er"></div><button class="wa" type="button">Criar e mandar no WhatsApp</button>`);
+    <div class="er"></div><button class="wa" type="button">Criar desafio</button>`);
   const n=b.querySelector('[name=n]'),hr=b.querySelector('[data-h]'),er=b.querySelector('.er');
   const pm=()=>{b.querySelectorAll('.md button').forEach(x=>x.classList.toggle('on',x.dataset.m===modo));hr.hidden=modo!=='ate';};pm();
   b.querySelectorAll('.md button').forEach(x=>x.onclick=()=>{modo=x.dataset.m;ls.set('amd-sala-modo',modo);pm();});
@@ -702,7 +703,7 @@ function telaCriar(){const g=jogoAberto();if(!g)return;const nome=ls.get('amd-sa
     let ate=null;if(modo==='ate'){const v=b.querySelector('[name=h]').value;const m=/^(\d{1,2}):(\d{2})$/.exec(v);if(!m){er.textContent='Escolha o horário.';return;}
       const d=new Date();d.setHours(+m[1],+m[2],0,0);if(d.getTime()<Date.now()+5*60e3)d.setDate(d.getDate()+1);ate=d.getTime();}
     const jj=b.querySelector('[name=jj]');const bt=e.currentTarget;bt.disabled=true;bt.textContent='Criando…';
-    try{const code=await criar({g,nome:nm,ate,jj:jj?jj.value:null});convida(code,true);}catch(x){bt.disabled=false;bt.textContent='Criar e mandar no WhatsApp';er.textContent=navigator.onLine===false?'Sem internet. O desafio online precisa de internet.':'Não deu para criar agora. Tente de novo em instantes.';}};}
+    try{const code=await criar({g,nome:nm,ate,jj:jj?jj.value:null});S.novo=1;convida(code,false);}catch(x){bt.disabled=false;bt.textContent='Criar desafio';er.textContent=navigator.onLine===false?'Sem internet. O desafio online precisa de internet.':(x===401||x===403)?'O servidor ainda não está liberado para desafios: falta colar a regra nova no Firebase (passo de 1 minuto, uma vez só).':'Não deu para falar com o servidor ('+(typeof x==='number'?'erro '+x:'sem resposta')+'). Tente de novo em instantes.';}};}
 async function criar({g,nome,ate,jj}){let code,ok=false;
   for(let i=0;i<4&&!ok;i++){code=novoCodigo();const sd=(Math.random()*4294967295)>>>0;
     const room={g:g.slug,j:g.nome,h:ME,sd,t:SV,p:{[ME]:{n:nome,t:SV}}};if(ate)room.ate=ate;if(jj)room.jj=jj;
@@ -712,7 +713,7 @@ function textoConvite(code){const r=S.room||{};const eu=(jogadores().find(j=>j.i
   const quando=r.ate?`Vale até ${horaTxt(r.ate)} de ${diaTxt(r.ate)}: jogue quando puder.`:'Vamos jogar juntos agora: quando você entrar, começa a contagem.';
   return `⚔️ ${eu} te desafiou no ${r.j}${r.jj?' ('+r.jj+')':''}!\n${quando}\nToque no link, coloque seu nome e bora ver quem ganha:\n👉 ${linkSala(code)}\n\nEITAH Live Games · @eitahlive`;}
 function mandaWhats(code){const t=textoConvite(code);const u='https://wa.me/?text='+encodeURIComponent(t);
-  const w=window.open(u,'_blank');if(!w){location.href=u;}}
+  const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);}
 async function copia(code){const t=textoConvite(code);try{await navigator.clipboard.writeText(t);toast('Convite copiado');return;}catch(e){}
   const i=document.createElement('textarea');i.value=t;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();try{document.execCommand('copy');toast('Convite copiado');}catch(e){}i.remove();}
 async function compartilha(code){const t=textoConvite(code);if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e&&e.name==='AbortError')return;}}copia(code);}
@@ -723,7 +724,7 @@ function desenha(){if(S.vi!=='sala'||!S.room)return;const r=S.room;const L=jogad
   const sig=JSON.stringify([fim,fez,r.ini||0,r.rev||'',L.map(j=>[j.id,j.n,j.s,j.x,online(j)])]);
   const t=r.ini&&agora()<r.ini&&!fez;if(!t&&S.ultimo===sig&&aberta())return;S.ultimo=sig;
   const cab=`<div class="tt">⚔️ Desafio · ${r.ate?'até '+horaTxt(r.ate):'juntos agora'}</div><div class="jg">${nomeJogo()}</div>`;
-  const conv=`<div class="rw"><button class="wa" type="button" data-a="wa">Convidar mais gente no WhatsApp</button><button class="gh" type="button" data-a="cp">Copiar convite</button><button class="gh" type="button" data-a="sh">Compartilhar…</button></div>`;
+  const conv=`<div class="rw"><button class="wa" type="button" data-a="wa">${S.novo&&L.length<2?'📲 Mandar convite no WhatsApp':'Convidar mais gente no WhatsApp'}</button><button class="gh" type="button" data-a="cp">Copiar convite</button><button class="gh" type="button" data-a="sh">Compartilhar…</button></div>`;
   let h;
   if(fim){const O=ordem(L),v=O[0],emp=O[1]&&typeof O[1].s==='number'&&O[1].s===v.s;
     h=cab+`<div class="win">${emp?'🤝 Empate!':v.id===ME?'🏆 Você venceu!':'🏆 '+esc(v.n)+' venceu!'}</div>`+linhas(true)+
