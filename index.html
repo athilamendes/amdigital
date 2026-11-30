@@ -1511,7 +1511,15 @@ renderMenu();
   .stage .ctl .back .tx,.stage .ctl .back.share span{display:none}
   .stage .ctl #restart{margin-left:auto}
   .stage.jogando{padding:calc(max(6px,env(safe-area-inset-top,0px)) + 44px) max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));overflow:hidden}
-  .stage.jogando>.zone,.stage.jogando>.sig{display:none!important}
+  /* rodapé da marca sempre na partida: logo EITAH Live Games + @eitahlive numa linha fina embaixo */
+  .stage.jogando>.sig{display:none!important}
+  .stage.jogando>.zone:not(.top){display:flex!important;flex:none!important;align-items:center;justify-content:center;gap:8px;height:30px;min-height:0!important;padding:4px 0 0!important;margin:0!important}
+  html .stage.jogando>.zone:not(.top) img{height:26px!important;max-height:26px!important;width:auto!important;max-width:40vw!important}
+  .stage.jogando>.zone:not(.top)::after{content:'@eitahlive';font:800 13px/1 Montserrat,Inter,system-ui,sans-serif;color:var(--muted,#8a7d75)}
+  /* faixa fina com a logo EITAH Live Games (jogos sem marca), logo abaixo da barra de botões */
+  .stage.jogando>.zone.top{display:flex!important;flex:none!important;justify-content:center;align-items:center;height:34px;min-height:0!important;padding:0!important;margin:0 0 4px!important}
+  html .stage.jogando>.zone.top :is(.amd,.amd.eitah){padding:0!important;margin:0!important}
+  html .stage.jogando>.zone.top img{height:30px!important;max-height:30px!important;width:auto!important;max-width:60vw!important}
   .stage.jogando .arena{flex:1 1 auto;min-height:0;gap:clamp(6px,1.4svh,14px);padding-block:0;justify-content:center}
   .stage.jogando .hud,.stage.jogando .bar{width:100%;flex:none}
   .stage.jogando .bar{height:8px}
@@ -1520,10 +1528,10 @@ renderMenu();
   .stage.jogando .joy{width:100%!important;height:clamp(56px,9svh,84px)!important;flex:none}
   .stage.jogando .joy small{display:none}
   .stage.jogando .pad{width:100%;height:auto!important;flex:1 1 0;min-height:160px;max-height:none}
-  .stage.jogando .tiles{width:100%!important;max-width:min(100%,72svh)!important;max-height:72svh!important}
+  .stage.jogando .tiles{width:100%!important;max-width:min(100%,62svh)!important;max-height:62svh!important}
   .stage.jogando .choices{width:100%}
   .stage.jogando .duo,.stage.jogando .rope,.stage.jogando .track,.stage.jogando .dpad,.stage.jogando .troco{width:100%!important}
-  .stage.jogando .duopad{height:44svh}
+  .stage.jogando .duopad{height:40svh}
   .stage.jogando .field{width:min(100%,calc(46svh*1.333))!important}
 }
 /*amd-tela-fim*/</style>
