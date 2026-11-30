@@ -55,6 +55,23 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .rkt td{vertical-align:middle;overflow-wrap:anywhere}.rkt td:nth-child(3){text-align:right;white-space:nowrap}.rkt td:nth-child(4){padding-left:22px;white-space:nowrap}.rkt td:last-child{text-align:right;padding-right:0}
 .jogo .row button.bad{margin-left:auto}
 @media (max-width:640px){.rkt{table-layout:auto;min-width:0}.rkt colgroup{display:none}.rkt td:nth-child(3),.rkt td:last-child{text-align:left}.rkt td:nth-child(4){padding-left:0}}
+/* campanhas internas */
+.camp{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;background:rgba(255,255,255,.03)}
+.camp h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:800;padding:.25em .7em;border-radius:999px;background:rgba(61,220,132,.16);color:var(--ok);text-transform:uppercase;letter-spacing:.05em}
+.tag.pausada{background:rgba(255,90,95,.14);color:#ff9a9d}
+.cgrid{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch}
+.codbox,.lkbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;align-content:start}
+.codbox .cod{font-size:40px;font-weight:900;letter-spacing:.18em;color:var(--signal);line-height:1}
+.lab{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.lkbox code{font:600 13.5px/1.35 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}
+.btn.zap{background:#25d366;color:#05300f}
+.troca{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.troca input,#iNome{font:700 15px Montserrat,system-ui,sans-serif;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.troca input{width:110px;letter-spacing:.2em;text-align:center}#iNome{flex:1;min-width:220px}
+.camp .rk{display:grid;gap:8px}.camp .rk .jogo:first-child{border-top:0;padding-top:0}
+.ok-msg{color:var(--ok);font-weight:800;font-size:13.5px}
+@media (max-width:640px){.cgrid{grid-template-columns:1fr}.codbox .cod{font-size:36px}#iNome{min-width:0;flex:1 1 100%}#iCria{flex:1 1 100%}.camp .rk tr{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 0;border-bottom:1px solid var(--line)}.camp .rk td{border:0;padding:1px 0}.camp .rk td:nth-child(2){grid-column:1;color:var(--muted);font-size:13px}.camp .rk td:nth-child(3){grid-row:1;grid-column:2;text-align:right}.camp .rk td:nth-child(4){grid-column:1;color:var(--muted);font-size:12px}.camp .rk td:nth-child(5){grid-row:2/4;grid-column:2;text-align:right}.camp .rk td:nth-child(5) button{padding:.4em .7em;font-size:13px}.camp .row>button,.camp .row>.btn{flex:1 1 auto;text-align:center}}
 </style><!--tema-inicio--><script>try{if(localStorage.getItem('eitah-tema')==='claro')document.documentElement.dataset.tema='claro';}catch(e){}</script>
 <style>
 html[data-tema=claro]{--bg:#f6f1ee;--card:#ffffff;--card2:#f2ebe6;--line:rgba(40,25,15,.15);--ink:#1e1714;--muted:#6b5e57;--ok:#13914f;--bad:#d4373c;color-scheme:light}
@@ -74,6 +91,11 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 <section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p><p class="sub" id="inapp" hidden>Abriu pelo Instagram ou outro app? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
 <div id="app" hidden style="gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
+  <section class="box" id="int"><h2>🔒 Campanhas internas</h2>
+    <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que o jogador escolha "Com link para jogar".</p>
+    <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"><button id="iCria">+ Criar campanha interna</button></div>
+    <p class="err" id="iErr"></p>
+    <div id="iLista" style="display:grid;gap:12px"><p class="msg">Carregando…</p></div></section>
   <section class="box"><h2>Filtros</h2>
     <div class="fil"><label>Marca<select id="fM"></select></label><label>Jogo / desafio<select id="fJ"></select></label></div>
     <div class="chips" id="fP"><button data-p="tudo" class="on">Tudo</button><button data-p="hoje">Hoje</button><button data-p="7">Últimos 7 dias</button><button data-p="30">Últimos 30 dias</button><button data-p="mes">Este mês</button><button data-p="per">Escolher datas</button></div>
@@ -150,7 +172,53 @@ auth.onAuthStateChanged(u=>{$('entrar').hidden=!!u;$('app').hidden=!u;if(u){$('q
 function carrega(){$('mC').textContent='Carregando…';
   db.ref('contatos').once('value').then(s=>{C=Object.entries(s.val()||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(b.t||0)-(a.t||0));tudo();})
     .catch(e=>{$('mC').innerHTML='<span class="err">Sem permissão para ver os contatos. Confira se entrou com a conta certa e se colou as regras novas no Firebase.</span>';});
-  db.ref('ranking').once('value').then(s=>{R=s.val()||{};tudo();}).catch(e=>{$('tR').innerHTML='<p class="err">Não consegui ler o ranking.</p>';});}
+  db.ref('ranking').once('value').then(s=>{R=s.val()||{};tudo();}).catch(e=>{$('tR').innerHTML='<p class="err">Não consegui ler o ranking.</p>';});
+  carregaInt();}
+/* ---------- campanhas internas (internas/pub, internas/cod, internas/rank/<id>/<código>/<jogo>) ---------- */
+let IP={},IC={},IR={};const abertos=new Set();
+const site=()=>new URL('../',location.href).href;
+const linkInt=id=>site()+'#int='+id;
+const sorteia=velho=>{let c;do{c=String(Math.floor(Math.random()*10000)).padStart(4,'0');}while(c===velho||/^(\d)\1{3}$/.test(c)||'0123456789'.includes(c)||'9876543210'.includes(c));return c;};
+const slugI=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,34)||'campanha';
+function carregaInt(){return Promise.all([db.ref('internas/pub').once('value'),db.ref('internas/cod').once('value'),db.ref('internas/rank').once('value')])
+  .then(([p,c,r])=>{IP=p.val()||{};IC=c.val()||{};IR=r.val()||{};desenhaInt();})
+  .catch(()=>{$('iLista').innerHTML='<p class="err">Não consegui ler as campanhas internas. Falta colar as regras novas no Firebase (eu mandei o texto no chat).</p>';});}
+function rkInt(id){const T=(IR[id]||{})[IC[id]]||{};return Object.entries(T).map(([k,v])=>{const L=Object.entries(v||{}).map(([eid,e])=>Object.assign({id:eid},e)).filter(e=>typeof e.s==='number');
+  const low=L.some(e=>e.m===true);L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);const j=(L.find(e=>e.j)||{}).j||k;return{k,j,L};}).filter(g=>g.L.length).sort((a,b)=>a.j.localeCompare(b.j));}
+function zapInt(id){const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
+function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
+  $('iLista').innerHTML=ids.length?ids.map(id=>{const c=IP[id],G=rkInt(id),n=G.reduce((a,g)=>a+g.L.length,0),on=c.ativo!==false;
+    return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Pausada'}</span></h3>
+    <div class="cgrid"><div class="codbox"><div class="lab">Código de acesso</div><div class="cod">${esc(IC[id]||'----')}</div><button class="gh" data-act="troca">Trocar código</button>
+      <div class="troca" hidden><input class="nc" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Código novo"><button class="gh" data-act="sorteia" type="button">🎲</button><button data-act="salva" type="button">Salvar</button>
+      <span class="sub" style="flex-basis:100%;font-size:12.5px">Quem já entrou vai precisar digitar o código novo. O ranking continua.</span></div></div>
+    <div class="lkbox"><div class="lab">Link para o time</div><code>${esc(linkInt(id))}</code>
+      <div class="row"><button data-act="copia" type="button">Copiar link</button><a class="btn zap" href="${esc(zapInt(id))}" target="_blank" rel="noopener">💬 Mandar no WhatsApp do time</a></div><span class="ok-msg" hidden></span></div></div>
+    <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'resultado':'resultados'}</button>${n?'<button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
+      <button class="gh" data-act="pausa" type="button">${on?'Pausar':'Ativar de novo'}</button><button class="bad" data-act="apaga" type="button">Apagar campanha</button></div>
+    <div class="rk"${abertos.has(id)?'':' hidden'}>${G.length?G.map(g=>`<div class="jogo"><h3>${esc(g.j)}</h3><div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${g.L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-act="apagaR" data-k="${esc(g.k)}" data-e="${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`).join(''):'<p class="msg">Ninguém do time jogou ainda.</p>'}</div></div>`;}).join('')
+   :'<p class="msg">Nenhuma campanha interna ainda. Dê um nome e toque em Criar.</p>';}
+$('iCria').onclick=()=>{const nome=$('iNome').value.replace(/\s+/g,' ').trim();$('iErr').textContent='';if(!nome){$('iNome').focus();$('iErr').textContent='Dê um nome para a campanha.';return;}
+  let id=slugI(nome);if(id.length<2)id='campanha-'+id;while(IP[id])id=slugI(nome).slice(0,30)+'-'+Math.random().toString(36).slice(2,5);
+  const cod=sorteia(),up={};up['internas/pub/'+id]={nome,ativo:true,t:Date.now()};up['internas/cod/'+id]=cod;$('iCria').disabled=true;
+  db.ref().update(up).then(()=>{$('iNome').value='';abertos.delete(id);return carregaInt();}).catch(()=>{$('iErr').textContent='Não deu para criar. Confira se colou as regras novas no Firebase.';}).finally(()=>{$('iCria').disabled=false;});};
+$('iNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('iCria').click();}});
+$('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const box=b.closest('.camp'),id=box.dataset.id,a=b.dataset.act,msg=box.querySelector('.ok-msg');
+  const confirma=(txt,volta)=>{if(b.dataset.ok)return true;b.dataset.ok=1;const t0=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=volta||t0;}},3000);return false;};
+  const falhou=()=>{$('iErr').textContent='Não deu para salvar. Confira a internet e as regras do Firebase.';};
+  if(a==='troca'){const t=box.querySelector('.troca');t.hidden=!t.hidden;if(!t.hidden){const i=t.querySelector('.nc');i.value=sorteia(IC[id]);i.focus();}}
+  if(a==='sorteia')box.querySelector('.nc').value=sorteia(IC[id]);
+  if(a==='salva'){const nc=box.querySelector('.nc').value.replace(/\D/g,''),old=IC[id];if(!/^\d{4}$/.test(nc)){box.querySelector('.nc').focus();return;}if(nc===old){box.querySelector('.troca').hidden=true;return;}
+    /* muda o código e leva o ranking junto (o ranking fica guardado embaixo do código) */
+    const up={};up['internas/cod/'+id]=nc;if(old){up['internas/rank/'+id+'/'+nc]=(IR[id]||{})[old]||null;up['internas/rank/'+id+'/'+old]=null;}
+    b.disabled=true;db.ref().update(up).then(carregaInt).catch(falhou);}
+  if(a==='copia'){const l=linkInt(id);const ok=()=>{msg.textContent='✓ Link copiado';msg.hidden=false;setTimeout(()=>{msg.hidden=true;},2500);};
+    try{navigator.clipboard.writeText(l).then(ok,()=>{msg.textContent=l;msg.hidden=false;});}catch(_){msg.textContent=l;msg.hidden=false;}}
+  if(a==='vrk'){if(abertos.has(id))abertos.delete(id);else abertos.add(id);desenhaInt();}
+  if(a==='pausa'){b.disabled=true;db.ref('internas/pub/'+id+'/ativo').set(IP[id].ativo===false).then(carregaInt).catch(falhou);}
+  if(a==='apaga'){if(!confirma('Toque de novo para apagar tudo'))return;const up={};['pub','cod','rank'].forEach(p=>up['internas/'+p+'/'+id]=null);db.ref().update(up).then(carregaInt).catch(falhou);}
+  if(a==='apagaR'){if(!confirma('Confirmar?','Apagar'))return;db.ref('internas/rank/'+id+'/'+IC[id]+'/'+b.dataset.k+'/'+b.dataset.e).remove().then(carregaInt).catch(falhou);}
+  if(a==='csv'){const rows=[['Campanha','Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];rkInt(id).forEach(g=>g.L.forEach((e,i)=>rows.push([IP[id].nome,g.j,i+1,e.n,e.c,e.l,e.x||e.s,dt(e.t)])));csv('campanha-'+id,rows);}});
 function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}
 function desenhaC(){const L=filtraC();
   $('nC').textContent=L.length;$('mC').textContent=C.length?(L.length<C.length?L.length+' de '+C.length+' contatos no filtro':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
