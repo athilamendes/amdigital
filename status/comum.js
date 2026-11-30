@@ -65,6 +65,22 @@ ST.comprimir=(file,maxW=720,maxH=1500)=>new Promise((ok,no)=>{
   im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('Não consegui abrir essa imagem. Tente outra foto ou print.'));};
   im.src=url;});
 
+/* logo do cliente: mantém transparência (PNG) quando dá; máx. 480x240 */
+ST.comprimirLogo=file=>new Promise((ok,no)=>{const url=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,480/w,240/h);w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);
+    let out=cv.toDataURL('image/png');
+    if(out.length>200000){const w2=cv.toDataURL('image/webp',.85);if(w2.startsWith('data:image/webp')&&w2.length<out.length)out=w2;}
+    if(out.length>200000){const c2=document.createElement('canvas');c2.width=w;c2.height=h;const y=c2.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,w,h);y.drawImage(cv,0,0);out=c2.toDataURL('image/jpeg',.82);}
+    if(out.length>230000){no(new Error('A logo ficou pesada demais. Tente uma imagem menor.'));return;}ok(out);};
+  im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('Não consegui abrir essa imagem. Use PNG ou JPG.'));};im.src=url;});
+
+/* logo clara (ex.: branca com fundo transparente) precisa de caixa escura */
+ST.logoClara=im=>{try{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(im,0,0,48,48);
+  const d=x.getImageData(0,0,48,48).data;let n=0,l=0,tr=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<40){tr++;continue;}n++;l+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;}
+  return tr>100&&n>0&&l/n>.78;}catch(e){return false;}};
+ST.caixaLogo=(im,box)=>{const f=()=>{const cl=ST.logoClara(im);box.style.background=cl?'#2a211e':'#fff';box.style.border=cl?'1px solid rgba(255,255,255,.18)':'0';};if(im.complete&&im.naturalWidth)f();else im.addEventListener('load',f,{once:true});};
+
 /* ---------- lembrete na agenda (.ics), funciona em qualquer celular ---------- */
 ST.lembrete=(c,link)=>{const T=ST.hoje();let a=c.ini>T?c.ini:T;const b=ST.addDias(c.fim,1);if(a>b)a=b;
   const ics=s=>s.replace(/[,;\\]/g,m=>'\\'+m);const d0=a.replace(/-/g,'');const until=b.replace(/-/g,'')+'T235900';

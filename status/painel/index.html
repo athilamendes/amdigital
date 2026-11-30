@@ -65,6 +65,7 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
 body,button,input,select,textarea{font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
 .marca-eitah{display:flex;justify-content:center;padding:4px 0 2px}.marca-eitah img{width:min(240px,62vw);height:auto}
 h1 span{color:var(--signal)!important}
+#eitah-tema-btn{width:auto!important;display:inline-block!important}body{padding-bottom:70px}
 </style><!--tema-inicio--><script>try{if(localStorage.getItem('eitah-tema')==='claro')document.documentElement.dataset.tema='claro';}catch(e){}</script>
 <style>
 html[data-tema=claro]{--bg:#f6f1ee;--card:#ffffff;--card2:#f2ebe6;--line:rgba(40,25,15,.15);--ink:#1e1714;--muted:#6b5e57;--ok:#13914f;--bad:#d4373c;color-scheme:light}
@@ -136,6 +137,10 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
       <div class="wrap"><table id="tEq"><thead><tr><th>Nome</th><th></th><th>Setor</th><th>WhatsApp</th><th>Entrou em</th></tr></thead><tbody></tbody></table></div></div>
 
     <form id="t-config" hidden style="display:grid;gap:12px">
+      <div class="box" style="background:var(--card2)"><h3>Logo do cliente</h3><p class="sub">Aparece grande no topo do jogo da equipe e no cartaz. PNG com fundo transparente fica melhor. Sem logo, aparece o nome do cliente em letras grandes.</p>
+        <div class="row"><div id="kLogoV" style="background:#fff;border-radius:12px;padding:8px 12px;min-width:120px;min-height:64px;display:grid;place-items:center;color:#777;font-size:13px">sem logo</div>
+          <label class="btn" style="text-transform:none;letter-spacing:0;font-size:15px;color:#181311;display:inline-block">Escolher logo<input type="file" accept="image/*" id="kLogo" hidden></label>
+          <button type="button" class="bad" id="kLogoX">Tirar logo</button></div><p class="err" id="kLogoE"></p></div>
       <div class="g2"><label>Nome do cliente<input id="kNome" maxlength="40" required></label><label>Nome da campanha<input id="kCamp" maxlength="50"></label>
         <label>Slogan<input id="kSlogan" maxlength="60"></label><label>Bônus por dia completo (pontos)<input id="kBonus" type="number" min="0" max="1000"></label>
         <label>Início<input id="kIni" type="date" required></label><label>Fim<input id="kFim" type="date" required></label></div>
@@ -224,10 +229,12 @@ async function abreCli(id){CID=id;C=Object.assign({id},CLIS[id]);desenhaClis();$
   const [t,p]=await Promise.all([ST.S.get(R()+'/time/'+id),ST.S.get(R()+'/posts/'+id)]);TIME=t||{};POSTS=p||{};
   try{CONT=await ST.S.get(R()+'/contatos/'+id)||{};}catch(e){CONT={};}
   ACESSO={};if(MASTER){try{ACESSO=await ST.S.get(R()+'/acesso/'+id)||{};}catch(e){}}
-  $('cNome').innerHTML=ST.esc(C.nome)+' '+tagFase(C);
+  cabecalho();
   $('cInfo').textContent=(C.camp||'Status do WhatsApp Premiado')+' · '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim)+' · bônus de '+(C.bonus||0)+' pontos por dia completo';
   const pend=listaDias().filter(x=>x.d.st==null&&typeof x.d.v==='number').length;$('nPend').textContent=pend?'('+pend+')':'';
   trocaAba(aba);}
+function cabecalho(){$('cNome').innerHTML=(C.logo?'<span style="display:inline-grid;place-items:center;background:#fff;border-radius:10px;padding:4px 8px;vertical-align:middle;margin-right:8px"><img alt="" style="max-height:38px;max-width:120px;display:block"></span>':'')+ST.esc(C.nome)+' '+tagFase(C);
+  if(C.logo){const i=$('cNome').querySelector('img');i.src=C.logo;ST.caixaLogo(i,i.parentNode);}}
 function listaDias(){const L=[];for(const uid in POSTS)for(const dia in POSTS[uid]){const d=POSTS[uid][dia];if(d&&d.p)L.push({uid,dia,d,n:(TIME[uid]||{}).n||'(saiu da campanha)'});}
   return L.sort((a,b)=>b.dia.localeCompare(a.dia)||String(a.n).localeCompare(b.n));}
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>trocaAba(b.dataset.t));
@@ -249,16 +256,22 @@ function copia(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promi
 $('bCartaz').onclick=async()=>{const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
   const [lg,mc]=await Promise.all([img('../logo.png'),img('../marca-branca.png')]);
-  x.fillStyle='#181311';x.fillRect(0,0,W,H);
-  if(lg)x.drawImage(lg,W/2-130,50,260,260);
-  x.textAlign='center';x.fillStyle='#fff';x.font='900 64px Inter,system-ui,sans-serif';x.fillText(C.camp||'Status do WhatsApp Premiado',W/2,375,W-80);
-  x.fillStyle='#2fd36d';x.font='900 44px Inter,system-ui,sans-serif';x.fillText(C.slogan||'Sua audiência vale pontos',W/2,438,W-80);
-  x.fillStyle='#c2b5ad';x.font='700 34px Inter,system-ui,sans-serif';x.fillText('Campanha da '+C.nome+' · '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim),W/2,492,W-80);
-  const q=qrcode(0,'M');q.addData(linkTime(CID));q.make();const n=q.getModuleCount(),S=500,cs=S/n,ox=(W-S)/2,oy=565;
-  x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(ox-44,oy-44,S+88,S+88,32):x.rect(ox-44,oy-44,S+88,S+88);x.fill();
+  const cl=C.logo?await img(C.logo):null;
+  x.fillStyle='#181311';x.fillRect(0,0,W,H);x.textAlign='center';
+  x.fillStyle='#c2b5ad';x.font='800 26px Inter,system-ui,sans-serif';x.fillText('CAMPANHA DA',W/2,62);
+  if(cl){const bw=560,bh=190,k=Math.min((bw-60)/cl.width,(bh-40)/cl.height),w=cl.width*k,h=cl.height*k;
+    x.fillStyle=ST.logoClara(cl)?'#2e2421':'#fff';x.beginPath();x.roundRect?x.roundRect(W/2-bw/2,82,bw,bh,28):x.rect(W/2-bw/2,82,bw,bh);x.fill();x.drawImage(cl,W/2-w/2,82+bh/2-h/2,w,h);
+    x.fillStyle='#fff';x.font='900 46px Inter,system-ui,sans-serif';x.fillText(C.nome,W/2,330,W-80);}
+  else{x.fillStyle='#fff';let fs=96;x.font='900 '+fs+'px Inter,system-ui,sans-serif';while(x.measureText(C.nome).width>W-90&&fs>48){fs-=4;x.font='900 '+fs+'px Inter,system-ui,sans-serif';}x.fillText(C.nome,W/2,200);}
+  if(lg)x.drawImage(lg,70,370,150,150);
+  x.textAlign='left';x.fillStyle='#fff';x.font='900 50px Inter,system-ui,sans-serif';x.fillText(C.camp||'Status do WhatsApp Premiado',245,430,W-290);
+  x.fillStyle='#2fd36d';x.font='900 36px Inter,system-ui,sans-serif';x.fillText(C.slogan||'Sua audiência vale pontos',245,478,W-290);
+  x.fillStyle='#c2b5ad';x.font='700 30px Inter,system-ui,sans-serif';x.fillText('De '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim),245,520,W-290);x.textAlign='center';
+  const q=qrcode(0,'M');q.addData(linkTime(CID));q.make();const n=q.getModuleCount(),S=440,cs=S/n,ox=(W-S)/2,oy=620;
+  x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(ox-40,oy-40,S+80,S+80,32):x.rect(ox-40,oy-40,S+80,S+80);x.fill();
   x.fillStyle='#181311';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(ox+c*cs,oy+r*cs,Math.ceil(cs),Math.ceil(cs));
-  x.fillStyle='#fb6a03';x.font='900 42px Inter,system-ui,sans-serif';x.fillText('Aponte a câmera e entre na campanha',W/2,1150,W-80);
-  if(mc){const h=110,w=h*mc.width/mc.height;x.drawImage(mc,W/2-w/2,1186,w,h);}
+  x.fillStyle='#fb6a03';x.font='900 42px Inter,system-ui,sans-serif';x.fillText('Aponte a câmera e entre na campanha',W/2,1158,W-80);
+  if(mc){const h=90,w=h*mc.width/mc.height;x.drawImage(mc,W/2-w/2,1196,w,h);}
   x.fillStyle='#c2b5ad';x.font='700 26px Inter,system-ui,sans-serif';x.fillText('@eitahlive · @athilamendes',W/2,1332);
   const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='cartaz-status-premiado-'+CID+'.png';a.click();};
 
@@ -322,7 +335,12 @@ function equipe(){const L=ST.placar(C,TIME,POSTS);
   $('tEq').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>duasVezes(b,async()=>{try{await ST.S.remove(R()+'/time/'+CID+'/'+b.dataset.rm);toast('Removido do ranking');await abreCli(CID);}catch(e){toast('Não consegui: '+(e.code||e.message));}},'Confirmar'));}
 
 /* ---- configurar ---- */
-function config(){$('kNome').value=C.nome||'';$('kCamp').value=C.camp||'';$('kSlogan').value=C.slogan||'';$('kBonus').value=C.bonus||0;$('kIni').value=C.ini;$('kFim').value=C.fim;$('kOri').value=C.ori||'';
+function logoPrev(src){$('kLogoV').innerHTML=src?'<img alt="" style="max-width:220px;max-height:90px;display:block">':'sem logo';if(src){$('kLogoV').firstChild.src=src;ST.caixaLogo($('kLogoV').firstChild,$('kLogoV'));}else{$('kLogoV').style.background='#fff';}$('kLogoX').hidden=!src;}
+$('kLogo').onchange=async()=>{const f=$('kLogo').files[0];$('kLogo').value='';if(!f)return;$('kLogoE').textContent='Enviando…';
+  try{const d=await ST.comprimirLogo(f);await ST.S.update(R()+'/clientes/'+CID,{logo:d});CLIS[CID].logo=d;C.logo=d;logoPrev(d);$('kLogoE').textContent='';toast('Logo salva!');cabecalho();}
+  catch(e){$('kLogoE').textContent=e.message||('Não consegui salvar: '+e.code);}};
+$('kLogoX').onclick=function(){duasVezes(this,async()=>{try{await ST.S.update(R()+'/clientes/'+CID,{logo:null});delete CLIS[CID].logo;delete C.logo;logoPrev(null);toast('Logo retirada');cabecalho();}catch(e){$('kLogoE').textContent='Não consegui: '+(e.code||e.message);}},'Confirmar');};
+function config(){logoPrev(C.logo);$('kNome').value=C.nome||'';$('kCamp').value=C.camp||'';$('kSlogan').value=C.slogan||'';$('kBonus').value=C.bonus||0;$('kIni').value=C.ini;$('kFim').value=C.fim;$('kOri').value=C.ori||'';
   const F=(C.faixas||[]).slice();while(F.length<5)F.push({p:'',pr:''});
   $('kFx').innerHTML=F.slice(0,5).map((f,i)=>`<div class="fx"><input type="number" min="0" placeholder="${ST.NOMES_FAIXA[i]}: pontos" value="${f.p||''}" data-fp><input maxlength="60" placeholder="Prêmio da faixa ${ST.NOMES_FAIXA[i]}" value="${ST.esc(f.pr||'')}" data-fr></div>`).join('');
   const T=C.top||[];$('kT1').value=T[0]||'';$('kT2').value=T[1]||'';$('kT3').value=T[2]||'';$('kErr').textContent='';}
