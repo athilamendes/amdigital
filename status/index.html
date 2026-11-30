@@ -155,7 +155,8 @@ function telaEntrar(){
   mostra('entrar');
   const f=ST.fase(C);
   $('eInfo').textContent=f==='antes'?('A campanha começa '+ST.fmtLongo(C.ini)+' e vai até '+ST.fmt(C.fim)+'. Já pode entrar.'):
-    f==='encerrada'?'Esta campanha já terminou, mas você pode ver o resultado.':('De '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim)+'. Poste o status todo dia e ganhe pontos com as visualizações.');
+    f==='encerrada'?'Esta campanha já terminou.':('De '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim)+'. Poste o status todo dia e ganhe pontos com as visualizações.');
+  if(C.ativo===false&&f!=='encerrada'){$('eInfo').textContent='Esta campanha está pausada no momento. Volte mais tarde.';$('eBtn').disabled=true;}
   $('eLgpdTxt').textContent='Autorizo a '+C.nome+' e a EITAH Live Games a falar comigo pelo WhatsApp sobre esta campanha e novidades. Posso pedir para sair quando quiser.';
 }
 $('eZap').addEventListener('input',()=>{$('eLgpdBox').hidden=!$('eZap').value.trim();});
@@ -195,6 +196,7 @@ function desenha(){
   $('mData').textContent=ST.fmtLongo(T).replace(/^./,c=>c.toUpperCase());
   if(f==='antes'){$('mTit').textContent='A campanha ainda não começou';M.push(`<div class="mis"><h3><b>⏳</b>Começa ${ST.esc(ST.fmtLongo(C.ini))}</h3><p class="sub">Coloque o lembrete na agenda e volte no primeiro dia para postar.</p></div>`);}
   else if(f==='encerrada'){$('missoes').hidden=true;}
+  else if(C.ativo===false){$('mTit').textContent='Campanha pausada';M.push(`<div class="mis"><h3><b>⏸</b>A ${ST.esc(C.nome)} pausou a campanha</h3><p class="sub">Por enquanto não dá para postar nem informar visualizações. Seus pontos estão guardados. Assim que ela voltar, as missões aparecem aqui.</p></div>`);}
   else{
     $('mTit').textContent=f==='fechamento'?'Último dia: feche sua campanha':'Missões de hoje';
     // 1) fechar ontem

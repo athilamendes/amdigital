@@ -30,7 +30,7 @@ ST.hoje=()=>dstr(new Date(ST.agora()));
 ST.dias=(a,b)=>{const out=[];for(let d=a;d<=b;d=ST.addDias(d,1))out.push(d);return out;};
 
 /* fase da campanha: antes, ativa (postar), fechamento (dia seguinte ao fim: só informar visualizações), encerrada */
-ST.fase=(c,T)=>{T=T||ST.hoje();if(!c)return 'nada';if(T<c.ini)return 'antes';if(T<=c.fim)return 'ativa';if(T===ST.addDias(c.fim,1))return 'fechamento';return 'encerrada';};
+ST.fase=(c,T)=>{T=T||ST.hoje();if(!c)return 'nada';if(c.enc)return 'encerrada';if(T<c.ini)return 'antes';if(T<=c.fim)return 'ativa';if(T===ST.addDias(c.fim,1))return 'fechamento';return 'encerrada';};
 
 /* ---------- pontos ---------- */
 ST.vis=d=>d?(typeof d.va==='number'?d.va:d.v):undefined;

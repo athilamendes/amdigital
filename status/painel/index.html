@@ -155,14 +155,21 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
       <label>O que a equipe deve postar (aparece na missão do dia)<textarea id="kOri" maxlength="300"></textarea></label>
       <h3>Faixas de prêmio (todo mundo que chegar na pontuação ganha)</h3><div id="kFx" style="display:grid;gap:8px"></div>
       <h3>Prêmio extra do Top 3</h3><div class="g2"><label>1º lugar<input id="kT1" maxlength="60"></label><label>2º lugar<input id="kT2" maxlength="60"></label><label>3º lugar<input id="kT3" maxlength="60"></label></div>
-      <p class="err" id="kErr"></p><div class="row"><button type="submit">Salvar</button></div></form>
+      <p class="err" id="kErr"></p><div class="row"><button type="submit">Salvar alterações</button></div>
+      <div class="box" id="sitBox" hidden style="background:var(--card2)"><h3>Situação da campanha: <span id="sitTag"></span></h3>
+        <div style="display:grid;gap:10px">
+          <div><div class="row"><button type="button" class="gh" id="sPausa"></button></div><p class="sub" style="font-size:13px;margin-top:4px">Pausada: a equipe não consegue entrar, postar nem informar visualizações. Pontos e prints ficam guardados. Dá para retomar quando quiser.</p></div>
+          <div><div class="row"><button type="button" class="gh" id="sEnc"></button></div><p class="sub" style="font-size:13px;margin-top:4px" id="sEncTxt"></p></div>
+          <div style="border-top:1px solid var(--line);padding-top:10px"><p class="sub" style="font-size:13px">Excluir apaga a campanha, a equipe, os pontos e os prints para sempre. Não dá para desfazer. Para confirmar, escreva <b>EXCLUIR</b>:</p>
+            <div class="row" style="margin-top:6px"><input id="sExTxt" placeholder="EXCLUIR" style="max-width:180px" autocomplete="off"><button type="button" class="bad" id="sEx">Excluir campanha</button></div><p class="err" id="sErr"></p></div>
+        </div></div></form>
 
     <div id="t-acesso" hidden style="display:grid;gap:12px">
       <p class="sub">Quem do lado do cliente pode entrar neste painel (precisa ser conta Google: Gmail ou e-mail da empresa no Google).</p>
       <div id="aLista" style="display:grid;gap:8px"></div>
       <div class="row"><input id="aEmail" type="email" placeholder="novo@empresa.com.br" style="flex:1;min-width:200px"><button id="aAdd">Liberar acesso</button></div>
       <p class="err" id="aErr"></p>
-      <div class="box" style="background:var(--card2)"><h3>Campanha <span id="aSt"></span></h3><p class="sub">Pausada, a equipe não consegue mais postar nem entrar. Os dados ficam guardados.</p><div class="row"><button class="gh" id="aAtivo"></button></div></div></div>
+</div>
   </section>
 </div>
 </main>
@@ -210,7 +217,7 @@ async function abre(manter){
   if(!manter||!CLIS[CID])CID=ids.sort((a,b)=>(CLIS[b].t||0)-(CLIS[a].t||0))[0]||null;
   if(CID)await abreCli(CID);else $('campanha').hidden=true;
 }
-function tagFase(c){if(c.ativo===false)return '<span class="tag pausada">Pausada</span>';const f=ST.fase(c);
+function tagFase(c){if(c.enc)return '<span class="tag">Encerrada</span>';if(c.ativo===false)return '<span class="tag pausada">Pausada</span>';const f=ST.fase(c);
   return {antes:'<span class="tag antes">Vai começar</span>',ativa:'<span class="tag ativa">No ar</span>',fechamento:'<span class="tag ativa">Fechando</span>',encerrada:'<span class="tag">Encerrada</span>'}[f]||'';}
 function desenhaClis(){const ids=Object.keys(CLIS).sort((a,b)=>(CLIS[b].t||0)-(CLIS[a].t||0));
   $('clis').innerHTML=ids.map(id=>{const c=CLIS[id];return `<button class="cli ${id===CID?'on':''}" data-id="${ST.esc(id)}"><b>${ST.esc(c.nome)}</b><small>${ST.fmt(c.ini)} a ${ST.fmt(c.fim)}</small>${tagFase(c)}</button>`;}).join('')||'<p class="sub">Nenhum cliente ainda. Toque em Novo cliente.</p>';
@@ -362,7 +369,22 @@ $('kLogo').onchange=async()=>{const f=$('kLogo').files[0];$('kLogo').value='';if
   try{const d=await ST.comprimirLogo(f);await ST.S.update(R()+'/clientes/'+CID,{logo:d});CLIS[CID].logo=d;C.logo=d;logoPrev(d);$('kLogoE').textContent='';toast('Logo salva!');cabecalho();}
   catch(e){$('kLogoE').textContent=e.message||('Não consegui salvar: '+e.code);}};
 $('kLogoX').onclick=function(){duasVezes(this,async()=>{try{await ST.S.update(R()+'/clientes/'+CID,{logo:null});delete CLIS[CID].logo;delete C.logo;logoPrev(null);toast('Logo retirada');cabecalho();}catch(e){$('kLogoE').textContent='Não consegui: '+(e.code||e.message);}},'Confirmar');};
-function config(){logoPrev(C.logo);$('kNome').value=C.nome||'';$('kCamp').value=C.camp||'';$('kSlogan').value=C.slogan||'';$('kBonus').value=C.bonus||0;$('kIni').value=C.ini;$('kFim').value=C.fim;$('kOri').value=C.ori||'';
+function situacao(){$('sitBox').hidden=!MASTER;if(!MASTER)return;$('sitTag').innerHTML=tagFase(C);$('sErr').textContent='';$('sExTxt').value='';
+  $('sPausa').parentNode.parentNode.hidden=!!C.enc;$('sPausa').textContent=C.ativo===false?'▶ Retomar campanha':'⏸ Pausar campanha';
+  $('sEnc').textContent=C.enc?'↺ Reabrir campanha':'🏁 Encerrar agora';
+  $('sEncTxt').textContent=C.enc?('Encerrada em '+ST.fmt(C.enc)+'. O ranking final está congelado. Reabrir volta a campanha ao ar com as mesmas datas.'):'Fecha a campanha hoje, antes da data final: ninguém pontua mais e o ranking vira o resultado final. Sem encerrar, ela fecha sozinha depois da data final.';}
+async function mudaCli(up,msg){try{await ST.S.update(R()+'/clientes/'+CID,up);for(const k in up){if(up[k]===null){delete CLIS[CID][k];delete C[k];}else{CLIS[CID][k]=up[k];C[k]=up[k];}}toast(msg);desenhaClis();cabecalho();situacao();}
+  catch(e){$('sErr').textContent='Não consegui: '+(e.code||e.message);}}
+$('sPausa').onclick=()=>mudaCli({ativo:C.ativo===false},C.ativo===false?'Campanha retomada':'Campanha pausada');
+$('sEnc').onclick=function(){if(C.enc){mudaCli({enc:null,ativo:true},'Campanha reaberta');return;}duasVezes(this,()=>mudaCli({enc:ST.hoje(),ativo:false},'Campanha encerrada. Veja o resultado em Ranking e apuração.'),'Toque de novo para encerrar');};
+$('sEx').onclick=async()=>{if($('sExTxt').value.trim().toUpperCase()!=='EXCLUIR'){$('sErr').textContent='Escreva EXCLUIR na caixa para confirmar.';return;}
+  $('sEx').disabled=true;try{let ac={};try{ac=await ST.S.get(R()+'/acesso/'+CID)||{};}catch(e){}
+    for(const k of Object.keys(ac))await ST.S.remove(R()+'/meus/'+k+'/'+CID);
+    for(const n of ['prints','posts','contatos','time','acesso','clientes'])await ST.S.remove(R()+'/'+n+'/'+CID);
+    toast('Campanha excluída');delete CLIS[CID];CID=null;await abre();}
+  catch(e){$('sErr').textContent='Não consegui excluir: '+(e.code||e.message)+'. Confira se as regras novas do Firebase foram coladas.';}
+  $('sEx').disabled=false;};
+function config(){logoPrev(C.logo);situacao();$('kNome').value=C.nome||'';$('kCamp').value=C.camp||'';$('kSlogan').value=C.slogan||'';$('kBonus').value=C.bonus||0;$('kIni').value=C.ini;$('kFim').value=C.fim;$('kOri').value=C.ori||'';
   const F=(C.faixas||[]).slice();while(F.length<5)F.push({p:'',pr:''});
   $('kFx').innerHTML=F.slice(0,5).map((f,i)=>`<div class="fx"><input type="number" min="0" placeholder="${ST.NOMES_FAIXA[i]}: pontos" value="${f.p||''}" data-fp><input maxlength="60" placeholder="Prêmio da faixa ${ST.NOMES_FAIXA[i]}" value="${ST.esc(f.pr||'')}" data-fr></div>`).join('');
   const T=C.top||[];$('kT1').value=T[0]||'';$('kT2').value=T[1]||'';$('kT3').value=T[2]||'';$('kErr').textContent='';}
@@ -378,10 +400,9 @@ $('t-config').onsubmit=async e=>{e.preventDefault();$('kErr').textContent='';
 function acesso(){const ks=Object.keys(ACESSO||{});
   $('aLista').innerHTML=ks.map(k=>`<div class="row" style="justify-content:space-between;background:var(--card2);padding:8px 12px;border-radius:12px"><b>${ST.esc(k.replace(/,/g,'.'))}</b><button class="bad" data-k="${ST.esc(k)}" style="padding:.4em .7em;font-size:13px">Tirar acesso</button></div>`).join('')||'<p class="sub">Ninguém liberado ainda.</p>';
   $('aLista').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>duasVezes(b,async()=>{const k=b.dataset.k;try{await ST.S.remove(R()+'/acesso/'+CID+'/'+k);await ST.S.remove(R()+'/meus/'+k+'/'+CID);delete ACESSO[k];toast('Acesso retirado');acesso();}catch(e){toast('Não consegui: '+(e.code||e.message));}},'Confirmar'));
-  const on=C.ativo!==false;$('aSt').innerHTML=on?'<span class="tag ativa">ativa</span>':'<span class="tag pausada">pausada</span>';$('aAtivo').textContent=on?'Pausar campanha':'Reativar campanha';}
+}
 $('aAdd').onclick=async()=>{const e=$('aEmail').value.trim().toLowerCase();$('aErr').textContent='';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('aErr').textContent='Confira o e-mail.';return;}
   try{await libera(CID,e);ACESSO[ST.ek(e)]=true;$('aEmail').value='';toast('Acesso liberado para '+e);acesso();}catch(err){$('aErr').textContent='Não consegui: '+(err.code||err.message);}};
-$('aAtivo').onclick=async()=>{const v=C.ativo===false;try{await ST.S.update(R()+'/clientes/'+CID,{ativo:v});CLIS[CID].ativo=v;C.ativo=v;toast(v?'Campanha reativada':'Campanha pausada');desenhaClis();acesso();}catch(e){toast('Não consegui: '+(e.code||e.message));}};
 
 inicia();
 </script>
