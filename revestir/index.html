@@ -768,7 +768,7 @@ show('menu');
 (function(){if(window.AMDRank)return;
 const DB='https://amdigital-ranking-default-rtdb.firebaseio.com'; /* endereço do Realtime Database do Firebase, ex.: https://amdigital-ranking-default-rtdb.firebaseio.com */
 const SITE='https://athilamendes.github.io/amdigital/',IG='@eitahlive · @athilamendes';
-const LGPD='Autorizo o Áthila Mendes a falar comigo pelo WhatsApp sobre este ranking, campanhas e novidades. Posso pedir para sair quando quiser.';
+const LGPD='Autorizo a EITAH Live Games a falar comigo pelo WhatsApp sobre este ranking, campanhas e novidades. Posso pedir para sair quando quiser.';
 const K='amd-rank',esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const load=()=>{const r=ls.get(K,{});return r&&typeof r==='object'?r:{};};

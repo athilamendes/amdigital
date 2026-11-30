@@ -156,7 +156,7 @@ function telaEntrar(){
   const f=ST.fase(C);
   $('eInfo').textContent=f==='antes'?('A campanha começa '+ST.fmtLongo(C.ini)+' e vai até '+ST.fmt(C.fim)+'. Já pode entrar.'):
     f==='encerrada'?'Esta campanha já terminou, mas você pode ver o resultado.':('De '+ST.fmt(C.ini)+' a '+ST.fmt(C.fim)+'. Poste o status todo dia e ganhe pontos com as visualizações.');
-  $('eLgpdTxt').textContent='Autorizo a '+C.nome+' e o Áthila Mendes a falar comigo pelo WhatsApp sobre esta campanha e novidades. Posso pedir para sair quando quiser.';
+  $('eLgpdTxt').textContent='Autorizo a '+C.nome+' e a EITAH Live Games a falar comigo pelo WhatsApp sobre esta campanha e novidades. Posso pedir para sair quando quiser.';
 }
 $('eZap').addEventListener('input',()=>{$('eLgpdBox').hidden=!$('eZap').value.trim();});
 $('eBtn').onclick=async()=>{
