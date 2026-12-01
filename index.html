@@ -450,6 +450,7 @@ const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(12,9
 #amdint .ok:disabled{opacity:.6}
 #amdint .zr{font-family:Inter,system-ui,sans-serif;background:none;border:0;color:#c2b5ad;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
 #amdint-topo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:0 0 14px;padding:.7em 1em;border-radius:14px;border:2px solid #3ddc84;background:rgba(61,220,132,.12);font:600 15px/1.35 Inter,system-ui,sans-serif;text-align:center}
+html.amdint-on .sec:has(>.how),html.amdint-on #pshare,html.amdint-on #painelbtn,html.amdint-on #share,html.amdint-on #bshare{display:none!important}
 #amdint-topo b{font-weight:900}#amdint-topo .tl{flex-basis:100%;max-width:min(260px,70%);max-height:96px;width:auto;height:auto;object-fit:contain;margin:0 auto 2px;display:block}
 #amdint-topo{border-color:var(--signal,#3ddc84);background:color-mix(in srgb,var(--signal,#3ddc84) 12%,transparent)}
 #amdint .lg{justify-self:center}#amdint .lg img{max-width:220px;max-height:110px;width:auto;height:auto;object-fit:contain;display:block}#amdint-topo button{background:none;border:0;color:inherit;opacity:.75;font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
@@ -691,7 +692,7 @@ function iniciaInt(){const novo=lerInt(),id=novo||ss.get('amd-int');if(!id||!DB)
   else{INT.id=null;INT.cod=null;portao(id);}}
 /* campanha com jogos escolhidos: o cardápio mostra só esses jogos; jogo de fora aberto pelo link avisa */
 const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl);
-function filtra(){try{const ok=naInt()&&INT.jogos;let topo=document.getElementById('amdint-topo');
+function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.classList.toggle('amdint-on',naInt());let topo=document.getElementById('amdint-topo');
   [['g-brand','cnt-b'],['g-quick','cnt-q']].forEach(([g,c])=>{const gr=document.getElementById(g);if(!gr)return;let n=0;
     gr.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h3');const sl=h?slug(h.textContent):'';const v=!ok||INT.jogos.includes(sl);if(v)n++;
       if(cd.style.display!==(v?'':'none'))cd.style.display=v?'':'none';});
