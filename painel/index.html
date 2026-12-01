@@ -99,6 +99,16 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .escolha .row button{padding:.45em .9em;font-size:13.5px}
 .jl{font-size:14px;color:var(--muted)}.jl b{color:var(--ink)}
 body:has(#tema) #eitah-tema-btn{display:none!important}
+.escolha .js.mini{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.escolha .js.mini label{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;padding:6px 6px 9px;gap:7px;text-align:center;justify-items:stretch;align-content:start}
+.escolha .js.mini .mi{display:block;width:100%;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:#181311;position:relative}
+.escolha .js.mini .mi img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.escolha .js.mini .mi .th{position:absolute;inset:0;margin:auto}
+.escolha .js.mini label::after{top:12px;right:12px;width:24px;height:24px;background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.25)}
+.escolha .js.mini label:has(input:checked)::after{font-size:14px;line-height:20px}
+.escolha .js.mini label:has(input:checked) .mi{outline:3px solid var(--signal);outline-offset:-3px}
+@media (max-width:520px){.escolha .js.mini{grid-template-columns:1fr 1fr}.escolha .js.mini label{height:auto;padding:6px 6px 9px}}
+
 #conv{position:fixed;inset:0;z-index:50;background:rgba(10,7,6,.82);display:grid;place-items:center;padding:14px;overflow:auto}
 #conv .bx{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:10px;width:min(100%,440px);border:1px solid var(--line)}
 #conv img{width:100%;border-radius:12px;display:block;background:#181311;aspect-ratio:4/5;object-fit:contain}
@@ -235,9 +245,11 @@ function listaJogos(){if(JOGOS)return Promise.resolve(JOGOS);return new Promise(
     if(L.length||++n>40){f.remove();JOGOS=L;res(L);}else setTimeout(le,250);};f.onload=()=>setTimeout(le,300);document.body.append(f);});}
 const nomeJ=s=>{const j=(JOGOS||[]).find(x=>x.s===s);return j?j.n:s;};
 function escolhaHtml(sel){if(!JOGOS)return '<p class="msg">Carregando a lista de jogos…</p>';if(!JOGOS.length)return '<p class="err">Não consegui ler a lista de jogos do portal. Atualize a página.</p>';
-  const S=new Set(sel||[]);const th=j=>j.img?`<span class="th lg${j.dk?' dk':''}"><img alt="" loading="lazy" src="${esc(j.img)}"></span>`:`<span class="th">${j.svg||'🎮'}</span>`;
+  const S=new Set(sel||[]);const ic=j=>j.img?`<span class="th lg${j.dk?' dk':''}"><img alt="" loading="lazy" src="${esc(j.img)}"></span>`:`<span class="th">${j.svg||'🎮'}</span>`;
+  /* miniatura do ambiente do jogo (cards/mini/<jogo>.jpg); se não existir, fica o ícone */
+  const th=j=>`<span class="mi"><img alt="" loading="lazy" src="${esc(new URL('../cards/mini/'+j.s+'.jpg',location.href).href)}" onerror="this.parentNode.innerHTML=this.nextElementSibling.innerHTML">${'<template>'+ic(j)+'</template>'}</span>`;
   return '<input class="busca" type="search" placeholder="🔎 Procurar jogo" aria-label="Procurar jogo">'+[['Jogos das marcas','Marcas'],['Outros jogos','Jogos rápidos']].map(([g,t])=>{const L=JOGOS.filter(j=>j.g===g);return L.length?`<div class="sec" data-g="${g}"><div class="sh"><div class="gt">${t}<span class="sc"></span></div><button class="gh" type="button" data-sec="1">Marcar todos</button></div>
-    <div class="js">${L.map(j=>`<label data-n="${esc(slugJ(j.n))}"><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${th(j)}<span class="nm">${esc(j.n)}</span></label>`).join('')}</div></div>`:'';}).join('')+
+    <div class="js mini">${L.map(j=>`<label data-n="${esc(slugJ(j.n))}"><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${th(j)}<span class="nm">${esc(j.n)}</span></label>`).join('')}</div></div>`:'';}).join('')+
   '<div class="sh pe" style="border:0;border-top:1px solid var(--line);padding:8px 0 0"><span class="tot cnt"></span><span class="row" style="gap:8px"><button class="gh" type="button" data-todos="1">Marcar todos</button><button class="gh" type="button" data-todos="0">Desmarcar todos</button></span></div>';}
 function ligaEscolha(box){const conta=()=>{const all=box.querySelectorAll('.js input'),n=box.querySelectorAll('.js input:checked').length,c=box.querySelector('.cnt');if(c)c.textContent=n+' de '+all.length+(n===1?' jogo marcado':' jogos marcados');
     box.querySelectorAll('.sec').forEach(sc=>{const I=sc.querySelectorAll('input'),k=sc.querySelectorAll('input:checked').length;sc.querySelector('.sc').textContent=k+'/'+I.length;sc.querySelector('[data-sec]').textContent=k===I.length?'Desmarcar todos':'Marcar todos';});};conta();
