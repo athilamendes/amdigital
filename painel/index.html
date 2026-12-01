@@ -99,6 +99,11 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .escolha .row button{padding:.45em .9em;font-size:13.5px}
 .jl{font-size:14px;color:var(--muted)}.jl b{color:var(--ink)}
 body:has(#tema) #eitah-tema-btn{display:none!important}
+#conv{position:fixed;inset:0;z-index:50;background:rgba(10,7,6,.82);display:grid;place-items:center;padding:14px;overflow:auto}
+#conv .bx{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:10px;width:min(100%,440px);border:1px solid var(--line)}
+#conv img{width:100%;border-radius:12px;display:block;background:#181311;aspect-ratio:4/5;object-fit:contain}
+#conv pre{white-space:pre-wrap;font:600 13.5px/1.4 Montserrat,system-ui,sans-serif;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:150px;overflow:auto}
+#conv .row button{flex:1 1 auto}#conv .ok-msg{text-align:center}
 .vthumb{height:40px;max-width:120px;width:auto;object-fit:contain;vertical-align:middle;border-radius:6px;background:#fff;padding:3px}
 .sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);vertical-align:middle}
 .evbox{display:grid;gap:12px}.evbox .lin{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -264,6 +269,57 @@ function encolhe(file){return new Promise((res,rej)=>{const fr=new FileReader();
 $('iLista').addEventListener('change',e=>{const i=e.target.closest('[data-ev]');if(!i)return;const box=i.closest('.camp'),id=box.dataset.id,r=evRasc[id];if(!r)return;
   if(i.dataset.ev==='arq'){const f=i.files&&i.files[0];if(!f)return;encolhe(f).then(d=>{r.logo=d;box.querySelector('.evbox').innerHTML=evHtml(id);}).catch(()=>{$('iErr').textContent='Não consegui abrir essa imagem. Tente PNG ou JPG.';});}
   else{r[i.dataset.ev]=i.value;box.querySelector('.evbox').innerHTML=evHtml(id);}});
+/* convite com imagem: arte 1080x1350 com o ambiente da campanha (brasão, cores, jogos liberados) + texto */
+function txtConvite(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
+  return `*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
+const carregaImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
+const svgImg=svg=>{if(!svg)return Promise.resolve(null);if(!/xmlns=/.test(svg))svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return carregaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));};
+function rr(x,X,Y,W,H,R){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H);}
+function cabeTxt(x,t,peso,max,maxW){let s=max;do{x.font=`${peso} ${s}px Montserrat, Inter, system-ui, sans-serif`;s-=2;}while(x.measureText(t).width>maxW&&s>14);}
+async function arteConvite(id){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
+  const P=IP[id],cor=P.cor||'#fb6a03',f0=P.fundo||'#181311',fundo=lumP(f0)>.4?mixP(f0,'#000000',.82):f0;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mixP(fundo,'#ffffff',.06));g.addColorStop(1,mixP(fundo,'#000000',.35));x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;for(let i=0;i<=W;i+=90){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}for(let j=0;j<=H;j+=90){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
+  x.fillStyle=cor;x.fillRect(0,0,W,14);x.textAlign='center';let y=64;
+  const lg=await carregaImg(IL[id]);if(lg){const mw=360,mh=210;let w=lg.naturalWidth,h=lg.naturalHeight;const k=Math.min(mw/w,mh/h);w*=k;h*=k;
+    x.fillStyle='#ffffff';rr(x,(W-w)/2-30,y,w+60,h+40,30);x.fill();x.drawImage(lg,(W-w)/2,y+20,w,h);y+=h+40+56;}else y+=30;
+  x.fillStyle=cor;x.font='900 34px Montserrat, Inter, system-ui, sans-serif';x.fillText('🔒 CAMPANHA INTERNA',W/2,y);y+=74;
+  x.fillStyle='#ffffff';cabeTxt(x,P.nome,'900',72,W-120);x.fillText(P.nome,W/2,y);y+=56;
+  x.fillStyle='rgba(255,255,255,.78)';x.font='700 32px Montserrat, Inter, system-ui, sans-serif';x.fillText('Jogue e entre no ranking do time',W/2,y);y+=50;
+  /* jogos liberados */
+  const L=(jogosDe(id)||(JOGOS||[]).map(j=>j.s)).map(s=>(JOGOS||[]).find(j=>j.s===s)||{s,n:nomeJ(s)});
+  const foot=250,area=H-foot-y-20,cols=3,gap=18,tw=(W-120-gap*(cols-1))/cols,th=150;const maxRows=Math.max(1,Math.floor((area+gap)/(th+gap)));
+  let mostra=L.slice(0,cols*maxRows);const resto=L.length-mostra.length;if(resto>0)mostra=mostra.slice(0,cols*maxRows-1);
+  const n=mostra.length+(resto>0?1:0),rows=Math.ceil(n/cols);let ty=y+Math.max(0,(area-(rows*th+(rows-1)*gap))/2);
+  for(let i=0;i<n;i++){const r=Math.floor(i/cols),k=i%cols,inRow=Math.min(cols,n-r*cols),off=(W-120-(inRow*tw+(inRow-1)*gap))/2;const X=60+off+k*(tw+gap),Y=ty+r*(th+gap);
+    x.fillStyle='rgba(255,255,255,.09)';rr(x,X,Y,tw,th,22);x.fill();x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=2;x.stroke();
+    if(i>=mostra.length){x.fillStyle=cor;x.font='900 46px Montserrat, Inter, system-ui, sans-serif';x.fillText('+'+(L.length-mostra.length),X+tw/2,Y+78);x.fillStyle='#fff';x.font='700 24px Montserrat, Inter, system-ui, sans-serif';x.fillText('jogos',X+tw/2,Y+112);continue;}
+    const j=mostra[i];let im=null;if(j.img)im=await carregaImg(j.img);else im=await svgImg(j.svg);
+    if(im){const bw=j.img?150:64,bh=j.img?56:64;let w=im.naturalWidth||64,h=im.naturalHeight||64;const kk=Math.min(bw/w,bh/h);w*=kk;h*=kk;
+      if(j.img){x.fillStyle=j.dk?'#181311':'#ffffff';rr(x,X+tw/2-(bw+24)/2,Y+16,bw+24,bh+16,12);x.fill();x.drawImage(im,X+tw/2-w/2,Y+24+(bh-h)/2,w,h);}
+      else{x.fillStyle='rgba(255,255,255,.1)';rr(x,X+tw/2-44,Y+14,88,80,16);x.fill();x.drawImage(im,X+tw/2-w/2,Y+22,w,h);}}
+    x.fillStyle='#ffffff';cabeTxt(x,j.n,'800',26,tw-20);x.fillText(j.n,X+tw/2,Y+130);}
+  /* rodapé */
+  const fy=H-foot+10;x.fillStyle=cor;rr(x,60,fy,W-120,120,28);x.fill();x.fillStyle=lumP(cor)<.3?'#ffffff':'#181311';
+  cabeTxt(x,'Toque no link e digite o código do time','900',38,W-180);x.fillText('Toque no link e digite o código do time',W/2,fy+74);
+  const eb=await carregaImg(new URL('../marca/eitah-live-games-branca.svg',location.href).href);if(eb){const h=64,w=eb.naturalWidth*h/eb.naturalHeight;x.drawImage(eb,(W-w)/2,H-100,w,h);}
+  else{x.fillStyle='#fff';x.font='900 40px Montserrat, sans-serif';x.fillText('EITAH Live Games',W/2,H-56);}
+  return new Promise(r=>c.toBlob(r,'image/png'));}
+async function abreConvite(id){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';const txt=txtConvite(id);
+  d.innerHTML=`<div class="bx"><h2 style="font-size:17px">Convite da campanha</h2><img alt="Arte do convite"><pre></pre>
+    <div class="row"><button type="button" data-c="env" disabled>📲 Enviar (imagem + texto)</button></div>
+    <div class="row"><button class="gh" type="button" data-c="baixa" disabled>⬇ Baixar imagem</button><button class="gh" type="button" data-c="copia">Copiar texto</button></div>
+    <span class="ok-msg" hidden></span><button class="gh" type="button" data-c="fecha">Fechar</button></div>`;
+  d.querySelector('pre').textContent=txt;document.body.append(d);const msg=d.querySelector('.ok-msg'),ok=t=>{msg.textContent=t;msg.hidden=false;};
+  await listaJogos();const blob=await arteConvite(id);if(!d.isConnected||!blob)return;const nome='convite-'+id+'.png',file=new File([blob],nome,{type:'image/png'}),url=URL.createObjectURL(blob);
+  d.querySelector('img').src=url;d.querySelectorAll('button[disabled]').forEach(b=>b.disabled=false);
+  const copia=()=>{try{navigator.clipboard.writeText(txt).catch(()=>{});}catch(e){}};
+  const baixa=()=>{const a=document.createElement('a');a.href=url;a.download=nome;document.body.append(a);a.click();a.remove();};
+  d.addEventListener('click',async e=>{const b=e.target.closest('button[data-c]');if(e.target===d||(b&&b.dataset.c==='fecha')){d.remove();URL.revokeObjectURL(url);return;}if(!b)return;
+    if(b.dataset.c==='copia'){copia();ok('✓ Texto copiado');}
+    if(b.dataset.c==='baixa'){baixa();copia();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');}
+    if(b.dataset.c==='env'){copia();try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});ok('✓ Enviado');return;}}catch(err){if(err&&err.name==='AbortError')return;}
+      baixa();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');}});}
 function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
   const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
 function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
@@ -273,7 +329,7 @@ function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].
       <div class="troca" hidden><input class="nc" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Código novo"><button class="gh" data-act="sorteia" type="button">🎲</button><button data-act="salva" type="button">Salvar</button>
       <span class="sub" style="flex-basis:100%;font-size:12.5px">Quem já entrou vai precisar digitar o código novo. O ranking continua.</span></div></div>
     <div class="lkbox"><div class="lab">Link para o time</div><code>${esc(linkInt(id))}</code>
-      <div class="row"><button data-act="copia" type="button">Copiar link</button><a class="btn zap" href="${esc(zapInt(id))}" target="_blank" rel="noopener">💬 Mandar no WhatsApp do time</a></div><span class="ok-msg" hidden></span></div></div>
+      <div class="row"><button data-act="copia" type="button">Copiar link</button><button class="btn zap" data-act="convite" type="button">📲 Convidar o time (imagem + texto)</button></div><span class="ok-msg" hidden></span></div></div>
     <div class="escolha"><div class="jl">🎮 <b>Jogos liberados:</b> ${esc(jogosTxt(id))}</div><div class="row"><button class="gh" data-act="ej" type="button">Escolher jogos</button></div><div class="ejbox" hidden></div></div>
     <div class="escolha"><div class="jl">🎨 <b>Visual do time:</b> ${IL[id]?`<img class="vthumb" alt="" src="${esc(IL[id])}">`:'sem logo'} ${c.cor?`<span class="sw" style="background:${esc(c.cor)}" title="Cor principal"></span>`:''}${c.fundo?` <span class="sw" style="background:${esc(c.fundo)}" title="Cor do fundo"></span>`:''}${!c.cor&&!c.fundo?' · cores padrão EITAH':''}</div>
       <div class="row"><button class="gh" data-act="ev" type="button">Logo e cores do time</button></div><div class="evbox" hidden></div></div>
@@ -296,6 +352,7 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   if(a==='evpadrao'){evRasc[id].cor='';evRasc[id].fundo='';box.querySelector('.evbox').innerHTML=evHtml(id);}
   if(a==='evsalva'){const r=evRasc[id],up={};up['internas/pub/'+id+'/cor']=r.cor||null;up['internas/pub/'+id+'/fundo']=r.fundo||null;up['internas/logo/'+id]=r.logo||null;
     b.disabled=true;b.textContent='Salvando…';db.ref().update(up).then(()=>{delete evRasc[id];return carregaInt();}).catch(falhou);}
+  if(a==='convite'){abreConvite(id);}
   if(a==='ej'){const eb=box.querySelector('.ejbox');eb.hidden=!eb.hidden;if(!eb.hidden){eb.innerHTML=escolhaHtml(jogosDe(id)||(JOGOS||[]).map(j=>j.s))+'<div class="row"><button type="button" data-act="sj">Salvar jogos</button></div>';ligaEscolha(eb);}}
   if(a==='sj'){const js=marcados(box.querySelector('.ejbox'));if(!js.length){$('iErr').textContent='Marque pelo menos 1 jogo.';return;}$('iErr').textContent='';
     b.disabled=true;db.ref('internas/pub/'+id+'/jogos').set(js.length>=(JOGOS||[]).length?null:js.join(',')).then(carregaInt).catch(falhou);}
