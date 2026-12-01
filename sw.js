@@ -1,5 +1,5 @@
 // Guarda os jogos no aparelho: depois da primeira abertura, funciona sem internet.
-const CACHE='amd-clarus-0112';
+const CACHE='amd-menu-uniforme-0112';
 const FILES=["./", "index.html", "jogos/3m.html", "jogos/acerte.html", "jogos/atlas.html", "jogos/ca.html",
  "jogos/cl.html", "jogos/caca.html", "jogos/df.html", "jogos/gd.html", "jogos/mp.html", "jogos/mz.html", "jogos/nh.html", "jogos/roco.html", "jogos/rz.html", "jogos/samurai.html", "jogos/sancho.html", "jogos/sudoku.html", "jogos/tomate.html", "jogos/vento.html", "jogos/wd.html", "novos-jogos.js", "acerte-o-tempo.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "evento/", "evento/index.html", "evento/conexao-roco.html", "evento/desafios-3m.html", "evento/resolve-para-voce.html", "evento/desafios-sancho.html", "evento/desafios-marchezan.html", "evento/desafios-durafix.html", "evento/desafios-atlas.html", "evento/desafios-casterine.html",
  "evento/desafios-clarus.html", "evento/desafios-romazi.html", "evento/novo-horizonte.html"];
