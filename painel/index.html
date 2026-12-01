@@ -73,10 +73,29 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .ok-msg{color:var(--ok);font-weight:800;font-size:13.5px}
 .escolha{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--bg)}
 .escolha .gt{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.escolha .js{display:flex;flex-wrap:wrap;gap:8px}
-.escolha label{display:inline-flex;align-items:center;gap:7px;padding:.45em .8em;border-radius:999px;border:2px solid var(--line);font-size:14px;font-weight:700;cursor:pointer;user-select:none;color:var(--muted)}
-.escolha label:has(input:checked){border-color:var(--signal);color:var(--ink);background:rgba(251,106,3,.12)}
-.escolha input{accent-color:var(--signal);width:17px;height:17px;margin:0}
+.escolha .js{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.escolha .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.escolha .sh .gt{display:flex;gap:8px;align-items:baseline}.escolha .sh .gt span{font-weight:700;letter-spacing:0;text-transform:none;font-size:12.5px}
+.escolha .sh button{padding:.4em .8em;font-size:12.5px;white-space:nowrap}
+.escolha .busca{width:100%;font:600 15px Montserrat,system-ui,sans-serif;padding:.6em .85em;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box}
+.escolha .js label{position:relative;display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px;height:62px;padding:8px 30px 8px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:13.5px;font-weight:700;line-height:1.2;cursor:pointer;user-select:none;color:var(--ink);box-sizing:border-box}
+.escolha .js label input{position:absolute;opacity:0;pointer-events:none}
+.escolha .js label .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.escolha .js .th{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:rgba(251,106,3,.13);color:var(--signal);overflow:hidden}
+.escolha .js .th.lg{background:#fff;padding:4px;box-sizing:border-box}.escolha .js .th.lg.dk{background:#181311}
+.escolha .js .th img{max-width:100%;max-height:100%;object-fit:contain}.escolha .js .th svg{width:26px;height:26px}
+.escolha .js label::after{content:"";position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
+.escolha .js label:has(input:checked){border-color:var(--signal);background:rgba(251,106,3,.10)}
+.escolha .js label:has(input:checked)::after{content:"✓";border-color:var(--signal);background:var(--signal);color:#fff;font:900 11px/14px Montserrat,sans-serif;text-align:center}
+.escolha .js label:has(input:focus-visible){outline:3px solid var(--signal);outline-offset:2px}
+.escolha .tot{font-weight:800;color:var(--ink);font-size:14px}
+.escolha .sh .gt{white-space:nowrap}.escolha .pe{flex-wrap:wrap}.escolha .pe .tot{flex-basis:100%}
+@media (max-width:520px){.escolha .js{grid-template-columns:1fr 1fr}
+  .escolha .js label{grid-template-columns:1fr;grid-template-rows:44px auto;justify-items:center;align-content:center;text-align:center;height:112px;padding:10px 8px 8px;gap:7px;font-size:13px}
+  .escolha .js .th.lg{width:min(112px,100%);padding:5px 8px}.escolha .js .th.lg img{max-height:34px}
+  .escolha .pe .row{width:100%}.escolha .pe .row button{flex:1}}
+.escolha>label{display:inline-flex;align-items:center;gap:7px;padding:.45em .8em;border-radius:999px;border:2px solid var(--line);font-size:14px;font-weight:700;cursor:pointer;user-select:none;color:var(--muted)}
+
 .escolha .row button{padding:.45em .9em;font-size:13.5px}
 .jl{font-size:14px;color:var(--muted)}.jl b{color:var(--ink)}
 body:has(#tema) #eitah-tema-btn{display:none!important}
@@ -206,15 +225,24 @@ function rkInt(id){const T=(IR[id]||{})[IC[id]]||{};return Object.entries(T).map
 /* lista de jogos do portal (lida do próprio portal, então jogo novo já aparece aqui) */
 let JOGOS=null;const slugJ=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function listaJogos(){if(JOGOS)return Promise.resolve(JOGOS);return new Promise(res=>{const f=document.createElement('iframe');f.style.cssText='position:absolute;width:10px;height:10px;left:-9999px;top:0;border:0';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
-  f.src='../#jogo=lista-do-painel';let n=0;const le=()=>{let L=[];try{const d=f.contentDocument;['g-brand','g-quick'].forEach((g,i)=>{const gr=d&&d.getElementById(g);if(gr)gr.querySelectorAll('.card h3').forEach(h=>{const nm=h.textContent.trim();if(nm)L.push({s:slugJ(nm),n:nm,g:i?'Outros jogos':'Jogos das marcas'});});});}catch(e){}
+  f.src='../#jogo=lista-do-painel';let n=0;const le=()=>{let L=[];try{const d=f.contentDocument;['g-brand','g-quick'].forEach((g,i)=>{const gr=d&&d.getElementById(g);if(gr)gr.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h3'),nm=h?h.textContent.trim():'';if(!nm)return;const im=cd.querySelector('.logo img'),ic=cd.querySelector('.ico svg');
+      L.push({s:slugJ(nm),n:nm,g:i?'Outros jogos':'Jogos das marcas',img:im?im.src:'',dk:!!cd.querySelector('.logo.dark'),svg:ic?ic.outerHTML:''});});});}catch(e){}
     if(L.length||++n>40){f.remove();JOGOS=L;res(L);}else setTimeout(le,250);};f.onload=()=>setTimeout(le,300);document.body.append(f);});}
 const nomeJ=s=>{const j=(JOGOS||[]).find(x=>x.s===s);return j?j.n:s;};
 function escolhaHtml(sel){if(!JOGOS)return '<p class="msg">Carregando a lista de jogos…</p>';if(!JOGOS.length)return '<p class="err">Não consegui ler a lista de jogos do portal. Atualize a página.</p>';
-  const S=new Set(sel||[]);return ['Jogos das marcas','Outros jogos'].map(g=>{const L=JOGOS.filter(j=>j.g===g);return L.length?`<div class="gt">${g}</div><div class="js">${L.map(j=>`<label><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${esc(j.n)}</label>`).join('')}</div>`:'';}).join('')+
-  '<div class="row"><button class="gh" type="button" data-todos="1">Marcar todos</button><button class="gh" type="button" data-todos="0">Desmarcar todos</button><span class="sub cnt"></span></div>';}
-function ligaEscolha(box){const conta=()=>{const n=box.querySelectorAll('input:checked').length,c=box.querySelector('.cnt');if(c)c.textContent=n+(n===1?' jogo marcado':' jogos marcados');};conta();
-  box.addEventListener('change',conta);box.addEventListener('click',e=>{const b=e.target.closest('button[data-todos]');if(!b)return;box.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=b.dataset.todos==='1');conta();});}
-const marcados=box=>[...box.querySelectorAll('input:checked')].map(i=>i.value);
+  const S=new Set(sel||[]);const th=j=>j.img?`<span class="th lg${j.dk?' dk':''}"><img alt="" loading="lazy" src="${esc(j.img)}"></span>`:`<span class="th">${j.svg||'🎮'}</span>`;
+  return '<input class="busca" type="search" placeholder="🔎 Procurar jogo" aria-label="Procurar jogo">'+[['Jogos das marcas','Marcas'],['Outros jogos','Jogos rápidos']].map(([g,t])=>{const L=JOGOS.filter(j=>j.g===g);return L.length?`<div class="sec" data-g="${g}"><div class="sh"><div class="gt">${t}<span class="sc"></span></div><button class="gh" type="button" data-sec="1">Marcar todos</button></div>
+    <div class="js">${L.map(j=>`<label data-n="${esc(slugJ(j.n))}"><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${th(j)}<span class="nm">${esc(j.n)}</span></label>`).join('')}</div></div>`:'';}).join('')+
+  '<div class="sh pe" style="border:0;border-top:1px solid var(--line);padding:8px 0 0"><span class="tot cnt"></span><span class="row" style="gap:8px"><button class="gh" type="button" data-todos="1">Marcar todos</button><button class="gh" type="button" data-todos="0">Desmarcar todos</button></span></div>';}
+function ligaEscolha(box){const conta=()=>{const all=box.querySelectorAll('.js input'),n=box.querySelectorAll('.js input:checked').length,c=box.querySelector('.cnt');if(c)c.textContent=n+' de '+all.length+(n===1?' jogo marcado':' jogos marcados');
+    box.querySelectorAll('.sec').forEach(sc=>{const I=sc.querySelectorAll('input'),k=sc.querySelectorAll('input:checked').length;sc.querySelector('.sc').textContent=k+'/'+I.length;sc.querySelector('[data-sec]').textContent=k===I.length?'Desmarcar todos':'Marcar todos';});};conta();
+  box.addEventListener('change',conta);
+  const bu=box.querySelector('.busca');if(bu)bu.addEventListener('input',()=>{const q=slugJ(bu.value);box.querySelectorAll('.js label').forEach(l=>{l.style.display=!q||l.dataset.n.includes(q)?'':'none';});
+    box.querySelectorAll('.sec').forEach(sc=>{sc.style.display=[...sc.querySelectorAll('label')].some(l=>l.style.display!=='none')?'':'none';});});
+  box.addEventListener('click',e=>{const b=e.target.closest('button[data-todos],button[data-sec]');if(!b)return;
+    if(b.dataset.sec){const sc=b.closest('.sec'),I=[...sc.querySelectorAll('input')],v=!I.every(i=>i.checked);I.forEach(i=>i.checked=v);}
+    else box.querySelectorAll('.js input').forEach(i=>i.checked=b.dataset.todos==='1');conta();});}
+const marcados=box=>[...box.querySelectorAll('.js input:checked')].map(i=>i.value);
 function poeEscolhaNova(){$('iEsc').innerHTML='<div class="gt" style="font-size:13px;color:var(--ink)">Jogos liberados nesta campanha</div><p class="sub" style="margin:0">O time só vê e joga os jogos marcados.</p>'+escolhaHtml([]);ligaEscolha($('iEsc'));}
 const jogosDe=id=>{const j=IP[id]&&IP[id].jogos;return j?String(j).split(',').filter(Boolean):null;};
 function jogosTxt(id){const L=jogosDe(id);if(!L)return 'Todos os jogos do portal';return L.length+(L.length===1?' jogo: ':' jogos: ')+L.map(nomeJ).join(', ');}
