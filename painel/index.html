@@ -71,6 +71,22 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .troca input{width:110px;letter-spacing:.2em;text-align:center}#iNome{flex:1;min-width:220px}
 .camp .rk{display:grid;gap:8px}.camp .rk .jogo:first-child{border-top:0;padding-top:0}
 .ok-msg{color:var(--ok);font-weight:800;font-size:13.5px}
+.escolha{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--bg)}
+.escolha .gt{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.escolha .js{display:flex;flex-wrap:wrap;gap:8px}
+.escolha label{display:inline-flex;align-items:center;gap:7px;padding:.45em .8em;border-radius:999px;border:2px solid var(--line);font-size:14px;font-weight:700;cursor:pointer;user-select:none;color:var(--muted)}
+.escolha label:has(input:checked){border-color:var(--signal);color:var(--ink);background:rgba(251,106,3,.12)}
+.escolha input{accent-color:var(--signal);width:17px;height:17px;margin:0}
+.escolha .row button{padding:.45em .9em;font-size:13.5px}
+.jl{font-size:14px;color:var(--muted)}.jl b{color:var(--ink)}
+body:has(#tema) #eitah-tema-btn{display:none!important}
+.vthumb{height:40px;max-width:120px;width:auto;object-fit:contain;vertical-align:middle;border-radius:6px;background:#fff;padding:3px}
+.sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);vertical-align:middle}
+.evbox{display:grid;gap:12px}.evbox .lin{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.evbox input[type=color]{width:52px;height:40px;border:2px solid var(--line);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.evbox .pre{display:flex;gap:6px;flex-wrap:wrap}.evbox .pre button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.evbox .prev{display:grid;place-items:center;gap:8px;border-radius:12px;padding:14px;border:2px solid var(--line);min-height:90px}
+.evbox .prev img{max-width:220px;max-height:90px;object-fit:contain}.evbox .prev .bt{padding:.45em 1.1em;border-radius:10px;font-weight:900}
 @media (max-width:640px){.cgrid{grid-template-columns:1fr}.codbox .cod{font-size:36px}#iNome{min-width:0;flex:1 1 100%}#iCria{flex:1 1 100%}.camp .rk tr{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 0;border-bottom:1px solid var(--line)}.camp .rk td{border:0;padding:1px 0}.camp .rk td:nth-child(2){grid-column:1;color:var(--muted);font-size:13px}.camp .rk td:nth-child(3){grid-row:1;grid-column:2;text-align:right}.camp .rk td:nth-child(4){grid-column:1;color:var(--muted);font-size:12px}.camp .rk td:nth-child(5){grid-row:2/4;grid-column:2;text-align:right}.camp .rk td:nth-child(5) button{padding:.4em .7em;font-size:13px}.camp .row>button,.camp .row>.btn{flex:1 1 auto;text-align:center}}
 </style><!--tema-inicio--><script>try{if(localStorage.getItem('eitah-tema')==='claro')document.documentElement.dataset.tema='claro';}catch(e){}</script>
 <style>
@@ -93,7 +109,9 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
   <section class="box" id="int"><h2>🔒 Campanhas internas</h2>
     <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que o jogador escolha "Com link para jogar".</p>
-    <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"><button id="iCria">+ Criar campanha interna</button></div>
+    <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"></div>
+    <div class="escolha" id="iEsc"><div class="gt">Jogos liberados nesta campanha</div><p class="msg">Carregando a lista de jogos…</p></div>
+    <div class="row"><button id="iCria">+ Criar campanha interna</button></div>
     <p class="err" id="iErr"></p>
     <div id="iLista" style="display:grid;gap:12px"><p class="msg">Carregando…</p></div></section>
   <section class="box"><h2>Filtros</h2>
@@ -173,19 +191,53 @@ function carrega(){$('mC').textContent='Carregando…';
   db.ref('contatos').once('value').then(s=>{C=Object.entries(s.val()||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(b.t||0)-(a.t||0));tudo();})
     .catch(e=>{$('mC').innerHTML='<span class="err">Sem permissão para ver os contatos. Confira se entrou com a conta certa e se colou as regras novas no Firebase.</span>';});
   db.ref('ranking').once('value').then(s=>{R=s.val()||{};tudo();}).catch(e=>{$('tR').innerHTML='<p class="err">Não consegui ler o ranking.</p>';});
-  carregaInt();}
+  carregaInt();listaJogos().then(()=>{poeEscolhaNova();desenhaInt();});}
 /* ---------- campanhas internas (internas/pub, internas/cod, internas/rank/<id>/<código>/<jogo>) ---------- */
-let IP={},IC={},IR={};const abertos=new Set();
+let IP={},IC={},IR={},IL={};const abertos=new Set();
 const site=()=>new URL('../',location.href).href;
 const linkInt=id=>site()+'#int='+id;
 const sorteia=velho=>{let c;do{c=String(Math.floor(Math.random()*10000)).padStart(4,'0');}while(c===velho||/^(\d)\1{3}$/.test(c)||'0123456789'.includes(c)||'9876543210'.includes(c));return c;};
 const slugI=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,34)||'campanha';
-function carregaInt(){return Promise.all([db.ref('internas/pub').once('value'),db.ref('internas/cod').once('value'),db.ref('internas/rank').once('value')])
-  .then(([p,c,r])=>{IP=p.val()||{};IC=c.val()||{};IR=r.val()||{};desenhaInt();})
+function carregaInt(){return Promise.all([db.ref('internas/pub').once('value'),db.ref('internas/cod').once('value'),db.ref('internas/rank').once('value'),db.ref('internas/logo').once('value').catch(()=>null)])
+  .then(([p,c,r,l])=>{IP=p.val()||{};IC=c.val()||{};IR=r.val()||{};IL=(l&&l.val())||{};desenhaInt();})
   .catch(()=>{$('iLista').innerHTML='<p class="err">Não consegui ler as campanhas internas. Falta colar as regras novas no Firebase (eu mandei o texto no chat).</p>';});}
 function rkInt(id){const T=(IR[id]||{})[IC[id]]||{};return Object.entries(T).map(([k,v])=>{const L=Object.entries(v||{}).map(([eid,e])=>Object.assign({id:eid},e)).filter(e=>typeof e.s==='number');
   const low=L.some(e=>e.m===true);L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);const j=(L.find(e=>e.j)||{}).j||k;return{k,j,L};}).filter(g=>g.L.length).sort((a,b)=>a.j.localeCompare(b.j));}
-function zapInt(id){const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
+/* lista de jogos do portal (lida do próprio portal, então jogo novo já aparece aqui) */
+let JOGOS=null;const slugJ=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function listaJogos(){if(JOGOS)return Promise.resolve(JOGOS);return new Promise(res=>{const f=document.createElement('iframe');f.style.cssText='position:absolute;width:10px;height:10px;left:-9999px;top:0;border:0';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+  f.src='../#jogo=lista-do-painel';let n=0;const le=()=>{let L=[];try{const d=f.contentDocument;['g-brand','g-quick'].forEach((g,i)=>{const gr=d&&d.getElementById(g);if(gr)gr.querySelectorAll('.card h3').forEach(h=>{const nm=h.textContent.trim();if(nm)L.push({s:slugJ(nm),n:nm,g:i?'Outros jogos':'Jogos das marcas'});});});}catch(e){}
+    if(L.length||++n>40){f.remove();JOGOS=L;res(L);}else setTimeout(le,250);};f.onload=()=>setTimeout(le,300);document.body.append(f);});}
+const nomeJ=s=>{const j=(JOGOS||[]).find(x=>x.s===s);return j?j.n:s;};
+function escolhaHtml(sel){if(!JOGOS)return '<p class="msg">Carregando a lista de jogos…</p>';if(!JOGOS.length)return '<p class="err">Não consegui ler a lista de jogos do portal. Atualize a página.</p>';
+  const S=new Set(sel||[]);return ['Jogos das marcas','Outros jogos'].map(g=>{const L=JOGOS.filter(j=>j.g===g);return L.length?`<div class="gt">${g}</div><div class="js">${L.map(j=>`<label><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${esc(j.n)}</label>`).join('')}</div>`:'';}).join('')+
+  '<div class="row"><button class="gh" type="button" data-todos="1">Marcar todos</button><button class="gh" type="button" data-todos="0">Desmarcar todos</button><span class="sub cnt"></span></div>';}
+function ligaEscolha(box){const conta=()=>{const n=box.querySelectorAll('input:checked').length,c=box.querySelector('.cnt');if(c)c.textContent=n+(n===1?' jogo marcado':' jogos marcados');};conta();
+  box.addEventListener('change',conta);box.addEventListener('click',e=>{const b=e.target.closest('button[data-todos]');if(!b)return;box.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=b.dataset.todos==='1');conta();});}
+const marcados=box=>[...box.querySelectorAll('input:checked')].map(i=>i.value);
+function poeEscolhaNova(){$('iEsc').innerHTML='<div class="gt" style="font-size:13px;color:var(--ink)">Jogos liberados nesta campanha</div><p class="sub" style="margin:0">O time só vê e joga os jogos marcados.</p>'+escolhaHtml([]);ligaEscolha($('iEsc'));}
+const jogosDe=id=>{const j=IP[id]&&IP[id].jogos;return j?String(j).split(',').filter(Boolean):null;};
+function jogosTxt(id){const L=jogosDe(id);if(!L)return 'Todos os jogos do portal';return L.length+(L.length===1?' jogo: ':' jogos: ')+L.map(nomeJ).join(', ');}
+/* logo/brasão e cores do time */
+const PRE=['#fb6a03','#e10600','#ffcc00','#00a650','#0057b8','#00b5e2','#7a2cf0','#e6007e','#111111','#ffffff'];
+const evRasc={};
+function evHtml(id){const r=evRasc[id];return `<div class="lin"><label class="btn gh" style="cursor:pointer">📷 Enviar logo ou brasão<input type="file" accept="image/*" data-ev="arq" hidden></label>${r.logo?'<button class="gh" type="button" data-act="evsem">Tirar logo</button>':''}</div>
+  <div class="lin"><span class="lab" style="min-width:110px">Cor principal</span><input type="color" data-ev="cor" value="${r.cor||'#fb6a03'}"><div class="pre">${PRE.map(c=>`<button type="button" data-pc="cor" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
+  <div class="lin"><span class="lab" style="min-width:110px">Cor do fundo</span><input type="color" data-ev="fundo" value="${r.fundo||'#181311'}"><div class="pre">${PRE.map(c=>`<button type="button" data-pc="fundo" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
+  <div class="prev" style="background:${r.fundo?(lumP(r.fundo)>.4?mixP(r.fundo,'#000000',.82):r.fundo):'#181311'}">${r.logo?`<img alt="" src="${esc(r.logo)}">`:''}<span style="color:#fff;font-weight:800">Prévia do ambiente do time</span><span class="bt" style="background:${r.cor||'#fb6a03'};color:${lumP(r.cor||'#fb6a03')<.3?'#fff':'#181311'}">Começar</span></div>
+  <p class="sub" style="margin:0">A logo aparece no topo do link da campanha, na tela do código e no card dos jogos sem marca. As cores valem para o portal e os jogos rápidos (os jogos de marca mantêm as cores da marca). A EITAH Live Games continua no rodapé.</p>
+  <div class="row"><button type="button" data-act="evsalva">Salvar visual</button><button class="gh" type="button" data-act="evpadrao">Voltar às cores padrão</button></div>`;}
+const rgbP=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const mixP=(a,b,t)=>'#'+rgbP(a).map((v,i)=>Math.round(v+(rgbP(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const lumP=h=>{const [r,g,b]=rgbP(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;};
+function evAbre(box,id){const eb=box.querySelector('.evbox');evRasc[id]=evRasc[id]||{logo:IL[id]||'',cor:IP[id].cor||'',fundo:IP[id].fundo||''};eb.innerHTML=evHtml(id);eb.hidden=false;}
+function encolhe(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+  const tenta=(max,tipo,q)=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL(tipo,q);};
+  let d=tenta(480,'image/png');if(d.length>200000)d=tenta(480,'image/webp',.88);if(d.length>200000)d=tenta(320,'image/webp',.8);if(d.length>200000)d=tenta(240,'image/jpeg',.8);res(d);};im.src=fr.result;};fr.readAsDataURL(file);});}
+$('iLista').addEventListener('change',e=>{const i=e.target.closest('[data-ev]');if(!i)return;const box=i.closest('.camp'),id=box.dataset.id,r=evRasc[id];if(!r)return;
+  if(i.dataset.ev==='arq'){const f=i.files&&i.files[0];if(!f)return;encolhe(f).then(d=>{r.logo=d;box.querySelector('.evbox').innerHTML=evHtml(id);}).catch(()=>{$('iErr').textContent='Não consegui abrir essa imagem. Tente PNG ou JPG.';});}
+  else{r[i.dataset.ev]=i.value;box.querySelector('.evbox').innerHTML=evHtml(id);}});
+function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
+  const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
 function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
   $('iLista').innerHTML=ids.length?ids.map(id=>{const c=IP[id],G=rkInt(id),n=G.reduce((a,g)=>a+g.L.length,0),on=c.ativo!==false;
     return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Pausada'}</span></h3>
@@ -194,18 +246,31 @@ function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].
       <span class="sub" style="flex-basis:100%;font-size:12.5px">Quem já entrou vai precisar digitar o código novo. O ranking continua.</span></div></div>
     <div class="lkbox"><div class="lab">Link para o time</div><code>${esc(linkInt(id))}</code>
       <div class="row"><button data-act="copia" type="button">Copiar link</button><a class="btn zap" href="${esc(zapInt(id))}" target="_blank" rel="noopener">💬 Mandar no WhatsApp do time</a></div><span class="ok-msg" hidden></span></div></div>
+    <div class="escolha"><div class="jl">🎮 <b>Jogos liberados:</b> ${esc(jogosTxt(id))}</div><div class="row"><button class="gh" data-act="ej" type="button">Escolher jogos</button></div><div class="ejbox" hidden></div></div>
+    <div class="escolha"><div class="jl">🎨 <b>Visual do time:</b> ${IL[id]?`<img class="vthumb" alt="" src="${esc(IL[id])}">`:'sem logo'} ${c.cor?`<span class="sw" style="background:${esc(c.cor)}" title="Cor principal"></span>`:''}${c.fundo?` <span class="sw" style="background:${esc(c.fundo)}" title="Cor do fundo"></span>`:''}${!c.cor&&!c.fundo?' · cores padrão EITAH':''}</div>
+      <div class="row"><button class="gh" data-act="ev" type="button">Logo e cores do time</button></div><div class="evbox" hidden></div></div>
     <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'resultado':'resultados'}</button>${n?'<button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
       <button class="gh" data-act="pausa" type="button">${on?'Pausar':'Ativar de novo'}</button><button class="bad" data-act="apaga" type="button">Apagar campanha</button></div>
     <div class="rk"${abertos.has(id)?'':' hidden'}>${G.length?G.map(g=>`<div class="jogo"><h3>${esc(g.j)}</h3><div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${g.L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-act="apagaR" data-k="${esc(g.k)}" data-e="${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`).join(''):'<p class="msg">Ninguém do time jogou ainda.</p>'}</div></div>`;}).join('')
    :'<p class="msg">Nenhuma campanha interna ainda. Dê um nome e toque em Criar.</p>';}
 $('iCria').onclick=()=>{const nome=$('iNome').value.replace(/\s+/g,' ').trim();$('iErr').textContent='';if(!nome){$('iNome').focus();$('iErr').textContent='Dê um nome para a campanha.';return;}
   let id=slugI(nome);if(id.length<2)id='campanha-'+id;while(IP[id])id=slugI(nome).slice(0,30)+'-'+Math.random().toString(36).slice(2,5);
-  const cod=sorteia(),up={};up['internas/pub/'+id]={nome,ativo:true,t:Date.now()};up['internas/cod/'+id]=cod;$('iCria').disabled=true;
-  db.ref().update(up).then(()=>{$('iNome').value='';abertos.delete(id);return carregaInt();}).catch(()=>{$('iErr').textContent='Não deu para criar. Confira se colou as regras novas no Firebase.';}).finally(()=>{$('iCria').disabled=false;});};
+  const js=marcados($('iEsc'));if(JOGOS&&JOGOS.length&&!js.length){$('iErr').textContent='Marque pelo menos 1 jogo (ou toque em Marcar todos).';return;}
+  const pub={nome,ativo:true,t:Date.now()};if(js.length&&js.length<JOGOS.length)pub.jogos=js.join(',');
+  const cod=sorteia(),up={};up['internas/pub/'+id]=pub;up['internas/cod/'+id]=cod;$('iCria').disabled=true;
+  db.ref().update(up).then(()=>{$('iNome').value='';abertos.delete(id);poeEscolhaNova();return carregaInt();}).then(()=>{const bx=document.querySelector(`.camp[data-id="${id}"]`);if(bx){evAbre(bx,id);bx.scrollIntoView({block:'start',behavior:'smooth'});}}).catch(()=>{$('iErr').textContent='Não deu para criar. Confira se colou as regras novas no Firebase.';}).finally(()=>{$('iCria').disabled=false;});};
 $('iNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('iCria').click();}});
 $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const box=b.closest('.camp'),id=box.dataset.id,a=b.dataset.act,msg=box.querySelector('.ok-msg');
   const confirma=(txt,volta)=>{if(b.dataset.ok)return true;b.dataset.ok=1;const t0=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=volta||t0;}},3000);return false;};
   const falhou=()=>{$('iErr').textContent='Não deu para salvar. Confira a internet e as regras do Firebase.';};
+  if(a==='ev'){const eb=box.querySelector('.evbox');if(!eb.hidden){eb.hidden=true;return;}evAbre(box,id);}
+  if(a==='evsem'){evRasc[id].logo='';box.querySelector('.evbox').innerHTML=evHtml(id);}
+  if(a==='evpadrao'){evRasc[id].cor='';evRasc[id].fundo='';box.querySelector('.evbox').innerHTML=evHtml(id);}
+  if(a==='evsalva'){const r=evRasc[id],up={};up['internas/pub/'+id+'/cor']=r.cor||null;up['internas/pub/'+id+'/fundo']=r.fundo||null;up['internas/logo/'+id]=r.logo||null;
+    b.disabled=true;b.textContent='Salvando…';db.ref().update(up).then(()=>{delete evRasc[id];return carregaInt();}).catch(falhou);}
+  if(a==='ej'){const eb=box.querySelector('.ejbox');eb.hidden=!eb.hidden;if(!eb.hidden){eb.innerHTML=escolhaHtml(jogosDe(id)||(JOGOS||[]).map(j=>j.s))+'<div class="row"><button type="button" data-act="sj">Salvar jogos</button></div>';ligaEscolha(eb);}}
+  if(a==='sj'){const js=marcados(box.querySelector('.ejbox'));if(!js.length){$('iErr').textContent='Marque pelo menos 1 jogo.';return;}$('iErr').textContent='';
+    b.disabled=true;db.ref('internas/pub/'+id+'/jogos').set(js.length>=(JOGOS||[]).length?null:js.join(',')).then(carregaInt).catch(falhou);}
   if(a==='troca'){const t=box.querySelector('.troca');t.hidden=!t.hidden;if(!t.hidden){const i=t.querySelector('.nc');i.value=sorteia(IC[id]);i.focus();}}
   if(a==='sorteia')box.querySelector('.nc').value=sorteia(IC[id]);
   if(a==='salva'){const nc=box.querySelector('.nc').value.replace(/\D/g,''),old=IC[id];if(!/^\d{4}$/.test(nc)){box.querySelector('.nc').focus();return;}if(nc===old){box.querySelector('.troca').hidden=true;return;}
@@ -216,7 +281,7 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
     try{navigator.clipboard.writeText(l).then(ok,()=>{msg.textContent=l;msg.hidden=false;});}catch(_){msg.textContent=l;msg.hidden=false;}}
   if(a==='vrk'){if(abertos.has(id))abertos.delete(id);else abertos.add(id);desenhaInt();}
   if(a==='pausa'){b.disabled=true;db.ref('internas/pub/'+id+'/ativo').set(IP[id].ativo===false).then(carregaInt).catch(falhou);}
-  if(a==='apaga'){if(!confirma('Toque de novo para apagar tudo'))return;const up={};['pub','cod','rank'].forEach(p=>up['internas/'+p+'/'+id]=null);db.ref().update(up).then(carregaInt).catch(falhou);}
+  if(a==='apaga'){if(!confirma('Toque de novo para apagar tudo'))return;const up={};['pub','cod','rank','logo'].forEach(p=>up['internas/'+p+'/'+id]=null);db.ref().update(up).then(carregaInt).catch(falhou);}
   if(a==='apagaR'){if(!confirma('Confirmar?','Apagar'))return;db.ref('internas/rank/'+id+'/'+IC[id]+'/'+b.dataset.k+'/'+b.dataset.e).remove().then(carregaInt).catch(falhou);}
   if(a==='csv'){const rows=[['Campanha','Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];rkInt(id).forEach(g=>g.L.forEach((e,i)=>rows.push([IP[id].nome,g.j,i+1,e.n,e.c,e.l,e.x||e.s,dt(e.t)])));csv('campanha-'+id,rows);}});
 function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}

@@ -374,7 +374,7 @@ const fkey=k=>String(k).replace(/[.#$\[\]\/:]/g,'_');
 /* ---------- campanha interna: ranking só do time, aberto com o código de 4 números (sem login) ----------
    Link: #int=<campanha> (portal) ou #jogo=<jogo>&int=<campanha>. O código fica guardado no aparelho (amd-int-cod).
    Firebase: internas/pub/<id> {nome,ativo} (público), internas/cod/<id> (só o dono lê), internas/rank/<id>/<código>/<jogo> (só abre com o código certo). */
-const INT={id:null,cod:null,nome:''};
+const INT={id:null,cod:null,nome:'',jogos:null,cor:'',fundo:'',logo:''}; /* jogos: lista de jogos liberados (nome do jogo no link, ex. toque-turbo); null = todos */
 const naInt=()=>!!(INT.id&&INT.cod);
 const ck=k=>naInt()?'@'+INT.id+'/'+k:k;
 const rpath=k=>naInt()?`internas/rank/${INT.id}/${INT.cod}/${fkey(k)}`:'ranking/'+fkey(k);
@@ -449,6 +449,10 @@ const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(12,9
 #amdint .ok{font-family:Inter,system-ui,sans-serif;cursor:pointer;border-radius:12px;font-weight:900;border:0;background:#ffc933;color:#181311;font-size:19px;padding:.6em 1.3em;box-shadow:0 5px 0 #c79400;justify-self:center}
 #amdint .ok:disabled{opacity:.6}
 #amdint .zr{font-family:Inter,system-ui,sans-serif;background:none;border:0;color:#c2b5ad;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
+#amdint-topo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:0 0 14px;padding:.7em 1em;border-radius:14px;border:2px solid #3ddc84;background:rgba(61,220,132,.12);font:600 15px/1.35 Inter,system-ui,sans-serif;text-align:center}
+#amdint-topo b{font-weight:900}#amdint-topo .tl{flex-basis:100%;max-width:min(260px,70%);max-height:96px;width:auto;height:auto;object-fit:contain;margin:0 auto 2px;display:block}
+#amdint-topo{border-color:var(--signal,#3ddc84);background:color-mix(in srgb,var(--signal,#3ddc84) 12%,transparent)}
+#amdint .lg{justify-self:center}#amdint .lg img{max-width:220px;max-height:110px;width:auto;height:auto;object-fit:contain;display:block}#amdint-topo button{background:none;border:0;color:inherit;opacity:.75;font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
 #amdintok{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483001;background:#181311;color:#fff;border:2px solid #3ddc84;border-radius:16px;padding:.6em 1em;width:max-content;font:700 14px/1.3 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px)}
 #amdintok button{background:none;border:0;color:#c2b5ad;font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0;white-space:nowrap}
 @keyframes amdrkin{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}`;
@@ -585,7 +589,7 @@ function botoes(box,o){poeCss(box.ownerDocument);const d=box.ownerDocument.creat
   d.innerHTML='<div class="op" role="group" aria-label="O que vai no card"><button type="button" data-o="link">🔗 Com link para jogar</button><button type="button" data-o="sem">🖼️ Só o resultado</button><small></small></div>'+
     '<button class="sh" type="button">📸 Postar meu resultado</button><button class="gh" type="button">⬇ Baixar imagem</button><div class="dica" hidden></div>';
   /* a imagem já fica pronta antes do toque (no iPhone o compartilhar precisa sair logo depois do toque) */
-  let pre=null;const prepara=()=>{const dd=Object.assign({link:linkDe(),am:amLogo(),sem,camp:naInt()?(INT.nome||INT.id):''},o());pre={dd,img:imagem(dd)};return pre;};setTimeout(()=>{if(!pre&&d.isConnected)prepara();},80);
+  let pre=null;const prepara=()=>{const dd=Object.assign({link:linkDe(),am:amLogo(),sem,camp:naInt()?(INT.nome||INT.id):''},o());if(!dd.logo&&naInt()&&INT.logo)dd.logo=INT.logo;pre={dd,img:imagem(dd)};return pre;};setTimeout(()=>{if(!pre&&d.isConnected)prepara();},80);
   const dica=d.querySelector('.dica'),op=d.querySelector('.op'),ops=op.querySelectorAll('button');
   const pinta=()=>{ops.forEach(b=>{const on=(b.dataset.o==='sem')===sem;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     op.querySelector('small').textContent=sem?'O card sai sem QR Code e sem link.':'O card leva QR Code e link: quem vê já joga.';};pinta();
@@ -624,9 +628,23 @@ const lerInt=()=>{try{const m=/[#&?]int=([a-z0-9-]{2,40})/.exec(location.hash+'&
 const ss={get(k){try{return sessionStorage.getItem(k);}catch(e){return null;}},set(k,v){try{if(v==null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}}};
 const getJ=u=>fetch(`${DB}/${u}`,{cache:'no-store'}).then(r=>r.ok?r.json().then(d=>({ok:1,d})):{ok:0,st:r.status}).catch(()=>({ok:0,st:0}));
 const confere=(id,cod)=>getJ(`internas/rank/${id}/${cod}.json?shallow=true`).then(r=>r.ok?true:(r.st===401||r.st===403)?false:null);
-function entra(id,cod,nome){INT.id=id;INT.cod=cod;INT.nome=nome||'';const c=ls.get('amd-int-cod',{});c[id]=cod;ls.set('amd-int-cod',c);
+const setJogos=(id,j)=>{INT.jogos=j&&String(j).trim()?String(j).split(',').filter(Boolean):null;const m=ls.get('amd-int-jogos',{});m[id]=INT.jogos;ls.set('amd-int-jogos',m);filtra();};
+/* visual do time: logo/brasão (internas/logo/<id>) e cores (cor = destaque, fundo = cor do fundo) */
+const okCor=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
+function setVisual(id,d){d=d||{};INT.cor=okCor(d.cor);INT.fundo=okCor(d.fundo);const m=ls.get('amd-int-vis',{});m[id]={cor:INT.cor,fundo:INT.fundo};ls.set('amd-int-vis',m);visual();}
+function setLogo(id,l){INT.logo=typeof l==='string'&&/^data:image\//.test(l)?l:'';try{if(INT.logo)localStorage.setItem('amd-int-logo-'+id,INT.logo);else localStorage.removeItem('amd-int-logo-'+id);}catch(e){}visual();}
+function lerVisual(id){const v=ls.get('amd-int-vis',{})[id]||{};INT.cor=okCor(v.cor);INT.fundo=okCor(v.fundo);try{INT.logo=localStorage.getItem('amd-int-logo-'+id)||'';}catch(e){INT.logo='';}}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const hx=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mist=(a,b,t)=>hx(rgb(a).map((v,i)=>v+(rgb(b)[i]-v)*t));const lum=h=>{const [r,g,b]=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;};
+function visual(){let st=document.getElementById('amdint-vis');const on=naInt()&&(INT.cor||INT.fundo);
+  if(!on){if(st)st.remove();return;}let c='';
+  if(INT.cor)c+=`html:root{--signal:${INT.cor}!important;--hi:${INT.cor}!important;--signal-dk:${mist(INT.cor,'#000000',.32)}!important;--hi2:${mist(INT.cor,'#000000',.32)}!important;--hid:${mist(INT.cor,'#000000',.32)}!important${lum(INT.cor)<.3?';--paper-ink:#ffffff!important':''}}`;
+  if(INT.fundo){const f=lum(INT.fundo)>.4?mist(INT.fundo,'#000000',.82):INT.fundo;c+=`html:root:not([data-tema=claro]){--bg:${f}!important;--bg2:${mist(f,'#000000',.25)}!important;--bgimg:${f}!important;--card:${mist(f,'#ffffff',.08)}!important;--panel:${mist(f,'#ffffff',.08)}!important;--card-hi:${mist(f,'#ffffff',.14)}!important;--panel2:${mist(f,'#ffffff',.14)}!important}
+html:root:not([data-tema=claro]) body{background:${f}!important}html[data-tema=claro]:root{--bg:${mist(INT.fundo,'#ffffff',.9)}!important;--bgimg:${mist(INT.fundo,'#ffffff',.9)}!important}html[data-tema=claro] body{background:${mist(INT.fundo,'#ffffff',.9)}!important}`;}
+  if(!st){st=document.createElement('style');st.id='amdint-vis';(document.head||document.documentElement).append(st);}if(st.textContent!==c)st.textContent=c;}
+function entra(id,cod,nome,jogos){INT.id=id;INT.cod=cod;INT.nome=nome||'';setJogos(id,jogos);visual();const c=ls.get('amd-int-cod',{});c[id]=cod;ls.set('amd-int-cod',c);
   const n=ls.get('amd-int-nome',{});n[id]=INT.nome;ls.set('amd-int-nome',n);ss.set('amd-int',id);marcaTitulos();try{dispatchEvent(new Event('amd-int'));}catch(e){}}
-function sai(){const t=document.getElementById('amdintok');if(t)t.remove();INT.id=INT.cod=null;INT.nome='';ss.set('amd-int',null);
+function sai(){const t=document.getElementById('amdintok');if(t)t.remove();INT.id=INT.cod=null;INT.nome='';INT.jogos=null;INT.cor=INT.fundo=INT.logo='';filtra();visual();ss.set('amd-int',null);
   try{if(/[#&]int=/.test(location.hash)){const h=location.hash.replace(/[#&]int=[a-z0-9-]+/,'').replace(/^&/,'#').replace(/^#&/,'#');history.replaceState(null,'',location.pathname+location.search+(h==='#'?'':h));}}catch(e){}
   document.querySelectorAll('.amdint-tag').forEach(e=>e.remove());try{dispatchEvent(new Event('amd-int'));}catch(e){}}
 function aviso(){const v=document.getElementById('amdintok');if(v)v.remove();if(!naInt())return;poeCss(document);
@@ -634,8 +652,10 @@ function aviso(){const v=document.getElementById('amdintok');if(v)v.remove();if(
   t.querySelector('button').onclick=sai;document.body.append(t);setTimeout(()=>{if(t.isConnected)t.remove();},6000);}
 function portao(id,motivo){if(!DB||!document.body)return;const v=document.getElementById('amdint');if(v)v.remove();poeCss(document);
   const w=document.createElement('div');w.id='amdint';['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
-  const nome0=ls.get('amd-int-nome',{})[id]||'';
-  w.innerHTML=`<div class="bx"><div class="tt">🔒 Campanha interna</div><div class="nm">${esc(nome0)||'…'}</div>
+  const nome0=ls.get('amd-int-nome',{})[id]||'';let logo0='';try{logo0=localStorage.getItem('amd-int-logo-'+id)||'';}catch(e){}
+  let jogos0=null,vis0=null,logoN=null;
+  getJ(`internas/logo/${id}.json`).then(r=>{if(r.ok&&typeof r.d==='string'&&/^data:image\//.test(r.d)&&w.isConnected){logoN=r.d;const b=q('.lg');b.querySelector('img').src=r.d;b.hidden=false;}else if(r.ok&&!r.d)logoN='';});
+  w.innerHTML=`<div class="bx"><div class="lg"${logo0?'':' hidden'}><img alt="" src="${esc(logo0)}"></div><div class="tt">🔒 Campanha interna</div><div class="nm">${esc(nome0)||'…'}</div>
     <p class="tx">${motivo==='mudou'?'O código desta campanha mudou. Digite o código novo.':'Digite o código de 4 números que você recebeu da sua equipe.'}</p>
     <input class="cod" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="••••" aria-label="Código de 4 números">
     <div class="er"></div><button class="ok" type="button">Entrar na campanha</button>
@@ -646,33 +666,59 @@ function portao(id,motivo){if(!DB||!document.body)return;const v=document.getEle
   q('.zr').onclick=()=>{fecha();sai();};
   const trava=(msg)=>{inp.hidden=true;ok.hidden=true;q('.tx').textContent=msg;q('.zr').textContent='Jogar sem a campanha';q('.zr').style.cssText='font-size:17px';};
   getJ(`internas/pub/${id}.json`).then(r=>{if(!w.isConnected)return;
-    if(r.ok&&r.d&&r.d.nome){nome=r.d.nome;q('.nm').textContent=nome;if(r.d.ativo===false)trava('Esta campanha está pausada no momento. Você pode jogar normalmente, fora da campanha.');}
+    if(r.ok&&r.d&&r.d.nome){nome=r.d.nome;jogos0=r.d.jogos||null;vis0=r.d;q('.nm').textContent=nome;if(r.d.ativo===false)trava('Esta campanha está pausada no momento. Você pode jogar normalmente, fora da campanha.');}
     else if(r.ok){q('.nm').textContent='Campanha não encontrada';trava('Confira o link com quem mandou. Você pode jogar normalmente, fora da campanha.');}
     else if(!r.st){if(!nome0)q('.nm').textContent='Sem internet';er.textContent='Para entrar na campanha, conecte o celular à internet.';}});
   inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);er.textContent='';if(inp.value.length===4)vai();});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vai();}});
   let indo=0;const vai=()=>{const c=inp.value;if(indo)return;if(!/^\d{4}$/.test(c)){er.textContent='São 4 números.';inp.focus();return;}
     indo=1;ok.disabled=true;ok.textContent='Conferindo…';confere(id,c).then(v=>{indo=0;ok.disabled=false;ok.textContent='Entrar na campanha';
-      if(v===true){entra(id,c,nome);fecha();aviso();}
+      if(v===true){if(vis0)setVisual(id,vis0);if(logoN!==null)setLogo(id,logoN);entra(id,c,nome,jogos0);fecha();aviso();}
       else if(v===false){er.textContent='Código errado. Confira com a sua equipe.';inp.value='';inp.focus();}
       else er.textContent='Sem internet agora. Conecte e tente de novo.';});};
   ok.onclick=vai;
   let fino=false;try{fino=matchMedia('(pointer:fine)').matches;}catch(e){}if(fino)setTimeout(()=>{try{inp.focus();}catch(e){}},300);}
 function iniciaInt(){const novo=lerInt(),id=novo||ss.get('amd-int');if(!id||!DB)return;if(novo)ss.set('amd-int',id);
   if(naInt()&&INT.id===id)return;const cod=ls.get('amd-int-cod',{})[id];
-  if(cod){INT.id=id;INT.cod=cod;INT.nome=ls.get('amd-int-nome',{})[id]||'';marcaTitulos();
+  if(cod){INT.id=id;INT.cod=cod;INT.nome=ls.get('amd-int-nome',{})[id]||'';INT.jogos=ls.get('amd-int-jogos',{})[id]||null;lerVisual(id);marcaTitulos();filtra();visual();
+    getJ(`internas/logo/${id}.json`).then(r=>{if(r.ok&&INT.id===id)setLogo(id,r.d);});
     /* confere em silêncio: se o código mudou ou a campanha foi pausada, pede de novo */
     confere(id,cod).then(v=>{if(v===false&&INT.id===id){const c=ls.get('amd-int-cod',{});delete c[id];ls.set('amd-int-cod',c);INT.cod=null;portao(id,'mudou');}});
     getJ(`internas/pub/${id}.json`).then(r=>{if(r.ok&&r.d&&INT.id===id){if(r.d.nome&&r.d.nome!==INT.nome){INT.nome=r.d.nome;const n=ls.get('amd-int-nome',{});n[id]=INT.nome;ls.set('amd-int-nome',n);}
-      if(r.d.ativo===false){INT.cod=null;portao(id);}}});
+      setJogos(id,r.d.jogos||null);setVisual(id,r.d);
+      if(r.d.ativo===false){INT.cod=null;filtra();portao(id);}}});
     if(novo)aviso();}
   else{INT.id=null;INT.cod=null;portao(id);}}
+/* campanha com jogos escolhidos: o cardápio mostra só esses jogos; jogo de fora aberto pelo link avisa */
+const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl);
+function filtra(){try{const ok=naInt()&&INT.jogos;let topo=document.getElementById('amdint-topo');
+  [['g-brand','cnt-b'],['g-quick','cnt-q']].forEach(([g,c])=>{const gr=document.getElementById(g);if(!gr)return;let n=0;
+    gr.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h3');const sl=h?slug(h.textContent):'';const v=!ok||INT.jogos.includes(sl);if(v)n++;
+      if(cd.style.display!==(v?'':'none'))cd.style.display=v?'':'none';});
+    const sec=gr.closest('section');if(sec){const d=ok&&!n?'none':'';if(sec.style.display!==d)sec.style.display=d;}
+    const ce=document.getElementById(c);if(ce&&ok){const t='· '+n;if(ce.textContent!==t)ce.textContent=t;}});
+  if(naInt()){const mn=document.getElementById('menu'),g=document.getElementById('g-brand')||document.getElementById('g-quick'),sec=g&&g.closest('section');
+    if(mn&&(!topo||topo.parentNode!==mn)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';mn.prepend(topo);}
+    else if(!mn&&sec&&(!topo||topo.nextElementSibling!==sec)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';sec.before(topo);}
+    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'jogo liberado':'jogos liberados'}`:''}</span><button type="button">Sair da campanha</button>`;
+      if(topo.dataset.t!==t){topo.dataset.t=t;topo.innerHTML=t;topo.querySelector('button').onclick=sai;}}}
+  else if(topo)topo.remove();
+  /* jogo aberto que não está na campanha */
+  const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),fora=m&&!liberado(m[1]);let av=document.getElementById('amdintfora');
+  if(fora&&!av&&!document.getElementById('amdint')){poeCss(document);av=document.createElement('div');av.id='amdint';av.dataset.fora=1;
+    av.innerHTML=`<div class="bx"><div class="tt">🔒 Campanha ${esc(INT.nome||INT.id)}</div><div class="nm">Este jogo não faz parte da campanha</div>
+      <p class="tx">Escolha um dos jogos liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os jogos da campanha</button><button class="zr" type="button">Jogar fora da campanha</button></div>`;
+    ['click','pointerdown','touchstart','keydown'].forEach(t=>av.addEventListener(t,e=>e.stopPropagation()));
+    av.querySelector('.ok').onclick=()=>{av.remove();const b=document.getElementById('bback')&&!document.getElementById('brandv').hidden?document.getElementById('bback'):document.getElementById('back');
+      if(b)b.click();else location.hash='';};
+    av.querySelector('.zr').onclick=()=>{av.remove();sai();};document.body.append(av);}
+  const ab=document.querySelector('#amdint[data-fora]');if(ab&&!fora)ab.remove();}catch(e){}}
 /* põe o nome da campanha embaixo do título "Ranking · Top 3" dos jogos rápidos */
 function marcaTitulos(){if(!naInt())return;document.querySelectorAll('.rank .rt').forEach(e=>{if(!e.querySelector('.amdint-tag'))e.insertAdjacentHTML('beforeend',`<span class="amdint-tag">🔒 Campanha ${esc(INT.nome||INT.id)}</span>`);});}
 if(window===window.top||!(()=>{try{return window.parent.AMDRank;}catch(e){return null;}})()){
   const vai=()=>{iniciaInt();poeCss(document);};if(document.body)vai();else document.addEventListener('DOMContentLoaded',vai);
   addEventListener('hashchange',()=>{const n=lerInt();if(n&&n!==INT.id)iniciaInt();});
-  setInterval(marcaTitulos,600);}
+  setInterval(()=>{marcaTitulos();filtra();},500);}
 window.AMDRank={fim,lista,posicao,add,busca,zerar,rows,form,botoes,compartilhar,online:!!DB,interna:()=>naInt()?{id:INT.id,nome:INT.nome}:null,sairDaCampanha:sai};
 
 /* ---------- vigia automático: acha a tela de resultado dos jogos das marcas (também dentro dos quadros) ---------- */
