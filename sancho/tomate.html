@@ -66,6 +66,7 @@ input.campo:focus{outline:none;border-color:var(--pk)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:50;display:none}
 
+html,body,main{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,8,12,.55)}
 #ov[hidden]{display:none}
@@ -126,10 +127,10 @@ const plateia=Array.from({length:40},(_,i)=>({x:Math.random(),r:.75+Math.random(
 function geo(){const chao=H*.62,S=Math.min(H*.36,W*.42);return{chao,S,u:S/100};}
 function novo(){G={t0:performance.now(),fim:false,px:.5,dir:1,vel:.18,jy:0,jt:-1,prox:1.6,troca:1.2,tom:[],man:[],chao:[],txt:[],pts:0,hits:0,joga:0,combo:0,ult:0,cara:0};}
 function ts(){return(performance.now()-G.t0)/1000;}
-function jogar(e){if(!G||G.fim)return;e.preventDefault();const n=performance.now();if(n-G.ult<280)return;G.ult=n;
-  const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e,tx=(p.clientX-r.left)*DPR,ty=(p.clientY-r.top)*DPR;
+function jogar(e){if(!G||G.fim)return;e.preventDefault();const n=performance.now();if(n-G.ult<200)return;G.ult=n;
+  const r=cv.getBoundingClientRect(),p=e,tx=(p.clientX-r.left)*DPR,ty=(p.clientY-r.top)*DPR;
   const {chao}=geo();G.tom.push({sx:tx*.6+W*.2,sy:H*1.02,tx,ty:Math.min(ty,chao+H*.02),st:n});G.joga++;if(navigator.vibrate)navigator.vibrate(15);}
-cv.addEventListener('touchstart',jogar,{passive:false});cv.addEventListener('mousedown',jogar);
+cv.addEventListener('pointerdown',jogar);document.addEventListener('touchmove',e=>{if(G&&!G.fim)e.preventDefault();},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 function passo(dt){const t=ts(),{chao,S,u}=geo();
   G.vel=.18+t*.006;G.px+=G.dir*G.vel*dt;if(G.px>.9){G.px=.9;G.dir=-1;}if(G.px<.1){G.px=.1;G.dir=1;}
   G.troca-=dt;if(G.troca<=0){if(Math.random()<.55)G.dir*=-1;G.troca=.6+Math.random()*1.6-Math.min(.4,t*.008);}

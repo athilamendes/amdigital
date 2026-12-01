@@ -66,6 +66,7 @@ input.campo:focus{outline:none;border-color:var(--pk)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:50;display:none}
 
+html,body,main{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,8,12,.55)}
 #ov[hidden]{display:none}
@@ -125,21 +126,24 @@ function samurai(cx,cy,S,ang,t,golpe){const u=S/100;x.save();x.translate(cx,cy);
 let G=null,melhor=ls.get('sancho-samurai-rec',0);
 const plateia=Array.from({length:36},(_,i)=>({x:Math.random(),r:.75+Math.random()*.5,c:['#E50064','#7A2CF0','#FB6A03','#0A84FF','#3a2e2a'][i%5],f:Math.random()*6}));
 function geo(){const chao=H*.62,S=Math.min(H*.34,W*.38);return{chao,S,u:S/100};}
-function novo(){G={t0:performance.now(),fim:false,ob:[],pd:[],sum:[],rast:[],txt:[],pts:0,vidas:3,cortes:0,prox:.6,ang:-.6,golpe:0,alvoAng:-.6,ultCorte:0,serie:0,serieT:0};}
+function novo(){G={t0:performance.now(),fim:false,ob:[],pd:[],sum:[],rast:[],txt:[],pts:0,vidas:3,cortes:0,prox:.6,ang:-.6,golpe:0,alvoAng:-.6,sx:.5,dedo:null,ultCorte:0,serie:0,serieT:0};}
 function ts(){return(performance.now()-G.t0)/1000;}
 function lanca(){const t=ts(),{chao,S}=geo(),n=1+(Math.random()<Math.min(.6,t/60)?1:0)+(Math.random()<Math.min(.3,t/120)?1:0);
   for(let k=0;k<n;k++){const mic=Math.random()<Math.min(.18,.05+t/300);const f=FRUTAS[Math.floor(Math.random()*FRUTAS.length)];
-    const sx=W*(.1+Math.random()*.8),alvoX=W*(.25+Math.random()*.5),alt=chao-S*(.3+Math.random()*1.1);const g=H*1.1;const vy=-Math.sqrt(2*g*(H*1.02-alt));const tt=-vy/g;
+    const sx=W*(.1+Math.random()*.8),alvoX=W*(.25+Math.random()*.5),alt=chao-S*(.3+Math.random()*1.1);const g=H*(.7+Math.min(.35,ts()*.004));const vy=-Math.sqrt(2*g*(H*1.02-alt));const tt=-vy/g;
     G.ob.push({e:mic?'🎤':f[0],c:mic?'#888':f[1],mic,x:sx,y:H*1.02,vx:(alvoX-sx)/tt*.9,vy,g,r:S*(mic?.12:.15),rot:0,vr:(Math.random()-.5)*4,cut:false});}}
 let toque=false;
 function ponto(e){const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*DPR,y:(p.clientY-r.top)*DPR,t:performance.now()};}
-cv.addEventListener('pointerdown',e=>{if(!G||G.fim)return;toque=true;G.rast=[ponto(e)];cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);e.preventDefault();});
-cv.addEventListener('pointermove',e=>{if(!toque||!G||G.fim)return;const p=ponto(e),a=G.rast[G.rast.length-1];G.rast.push(p);if(a)corta(a,p);e.preventDefault();});
-addEventListener('pointerup',()=>{toque=false;});
+function pt(ev){const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)*DPR,y:(ev.clientY-r.top)*DPR,t:performance.now()};}
+cv.addEventListener('pointerdown',e=>{if(!G||G.fim)return;toque=true;const p=pt(e);G.rast=[p];G.dedo=p;try{cv.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+cv.addEventListener('pointermove',e=>{if(!toque||!G||G.fim)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const ev of (evs.length?evs:[e])){const p=pt(ev),a=G.rast[G.rast.length-1];G.rast.push(p);G.dedo=p;if(a)corta(a,p);}e.preventDefault();},{passive:false});
+const solta=()=>{toque=false;if(G)G.dedo=null;};addEventListener('pointerup',solta);addEventListener('pointercancel',solta);
+document.addEventListener('touchmove',e=>{if(G&&!G.fim)e.preventDefault();},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 function distSeg(px,py,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1;let k=((px-a.x)*dx+(py-a.y)*dy)/l;k=Math.max(0,Math.min(1,k));const qx=a.x+k*dx,qy=a.y+k*dy;return Math.hypot(px-qx,py-qy);}
-function corta(a,b){if(Math.hypot(b.x-a.x,b.y-a.y)<4*DPR)return;const n=performance.now();
-  G.alvoAng=Math.atan2(b.y-a.y,b.x-a.x)-Math.PI/2;
-  for(const o of G.ob){if(o.cut||distSeg(o.x,o.y,a,b)>o.r)continue;o.cut=true;G.golpe=1;
+function corta(a,b){const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd<1)return;const n=performance.now();if(dd>12*DPR)G.golpe=Math.min(1,G.golpe+.35);
+  for(const o of G.ob){if(o.cut||distSeg(o.x,o.y,a,b)>o.r*1.35)continue;o.cut=true;G.golpe=1;
     if(o.mic){G.vidas--;G.txt.push({x:o.x,y:o.y,s:'Cortou o microfone! 💥',st:n,m:1});if(navigator.vibrate)navigator.vibrate([60,40,60]);G.pd.push({e:'🎤',x:o.x,y:o.y,vx:-60,vy:-200,rot:0,vr:-5,lado:-1,r:o.r},{e:'🎤',x:o.x,y:o.y,vx:60,vy:-200,rot:0,vr:5,lado:1,r:o.r});if(G.vidas<=0)acaba();continue;}
     if(n-G.serieT<250)G.serie++;else G.serie=1;G.serieT=n;G.cortes++;const v=10+(G.serie>1?(G.serie-1)*10:0);G.pts+=v;
     const ang=Math.atan2(b.y-a.y,b.x-a.x);G.txt.push({x:o.x,y:o.y-o.r,s:G.serie>1?`Combo x${G.serie}! +${v}`:'+10',st:n});
@@ -151,8 +155,10 @@ function passo(dt){const t=ts(),{chao,S}=geo();G.prox-=dt;if(G.prox<=0){lanca();
   G.ob=G.ob.filter(o=>{if(o.cut)return false;if(o.y>H*1.08&&o.vy>0){if(!o.mic){G.vidas--;G.txt.push({x:Math.max(W*.15,Math.min(W*.85,o.x)),y:H*.8,s:'Deixou cair!',st:performance.now(),m:1});if(G.vidas<=0)acaba();}return false;}return true;});
   G.pd.forEach(p=>{p.vy+=H*1.1*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;});G.pd=G.pd.filter(p=>p.y<H*1.2);
   G.sum.forEach(p=>{p.vy+=H*.9*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;});G.sum=G.sum.filter(p=>performance.now()-p.st<700);
-  G.ang+=(G.alvoAng-G.ang)*Math.min(1,dt*18);G.golpe=Math.max(0,G.golpe-dt*3);if(G.golpe<=0)G.alvoAng=-.6+Math.sin(t*2)*.1;
-  const n=performance.now();G.rast=G.rast.filter(p=>n-p.t<140);}
+  const {u}=geo();if(G.dedo){G.sx+=(Math.max(.15,Math.min(.85,G.dedo.x/W))-G.sx)*Math.min(1,dt*12);const ox=G.sx*W+15*u,oy=chao-70*u;G.alvoAng=Math.atan2(G.dedo.y-oy,G.dedo.x-ox)-Math.PI/2;}
+  else G.alvoAng=-.6+Math.sin(t*2)*.1;
+  let da=G.alvoAng-G.ang;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;G.ang+=da*Math.min(1,dt*30);G.golpe=Math.max(0,G.golpe-dt*2.5);
+  const n=performance.now();G.rast=G.rast.filter(p=>n-p.t<220);}
 function emoji(e,cx,cy,r,rot){x.save();x.translate(cx,cy);x.rotate(rot);x.font=`${r*2}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,0,r*.08);x.restore();}
 function desenha(){const {chao,S}=geo(),n=performance.now(),t=G?ts():n/1000;x.clearRect(0,0,W,H);
   const g=x.createLinearGradient(0,0,0,chao);g.addColorStop(0,'#5b0f33');g.addColorStop(1,'#2b0a1a');x.fillStyle=g;x.fillRect(0,0,W,chao);
@@ -160,18 +166,18 @@ function desenha(){const {chao,S}=geo(),n=performance.now(),t=G?ts():n/1000;x.cl
   if(logo.complete&&logo.naturalWidth){const lw=Math.min(W*.34,S*1.1),lh=lw*logo.naturalHeight/logo.naturalWidth;x.globalAlpha=.8;x.drawImage(logo,(W-lw)/2,H*.06,lw,lh);x.globalAlpha=1;}
   x.fillStyle='#8a5a32';x.fillRect(0,chao,W,H*.1);x.fillStyle='#6b4325';for(let i=0;i<W;i+=W/10)x.fillRect(i,chao,2*DPR,H*.1);x.fillStyle='#3d2614';x.fillRect(0,chao+H*.1,W,H*.02);
   const lu=x.createRadialGradient(W/2,chao,0,W/2,chao,S*.9);lu.addColorStop(0,'rgba(255,240,200,.28)');lu.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=lu;x.fillRect(0,0,W,chao+H*.1);
-  samurai(W/2,chao,S,G?G.ang:-.6+Math.sin(t*2)*.1,t,G?G.golpe:0);
+  samurai((G?G.sx:.5)*W,chao,S,G?G.ang:-.6+Math.sin(t*2)*.1,t,G?G.golpe:0);
   x.fillStyle='#181311';x.fillRect(0,chao+H*.12,W,H);plateia.forEach((p,i)=>{const row=i%2,yy=H*(.86+row*.08),xx=p.x*W,rr=S*.09*p.r,b=Math.sin(n/300+p.f)*rr*.15;
     x.fillStyle=p.c;x.globalAlpha=.55+row*.3;x.beginPath();x.arc(xx,yy-rr*1.6+b,rr,0,7);x.fill();x.beginPath();x.ellipse(xx,yy+b,rr*1.4,rr*1.1,0,Math.PI,0);x.fill();x.globalAlpha=1;});
   if(!G)return;
   G.sum.forEach(p=>{x.globalAlpha=1-(n-p.st)/700;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();});x.globalAlpha=1;
   G.ob.forEach(o=>{if(o.mic){x.fillStyle='rgba(229,0,95,.35)';x.beginPath();x.arc(o.x,o.y,o.r*1.25,0,7);x.fill();}emoji(o.e,o.x,o.y,o.r,o.rot);});
   G.pd.forEach(p=>{x.save();x.beginPath();const a=(p.ang||0);x.translate(p.x,p.y);x.rotate(a);x.rect(-p.r*1.5,p.lado<0?-p.r*1.5:0,p.r*3,p.r*1.5);x.rotate(-a);x.clip();emoji(p.e,0,0,p.r,p.rot);x.restore();});
-  if(G.rast.length>1){x.lineCap='round';for(let i=1;i<G.rast.length;i++){const a=G.rast[i-1],b=G.rast[i],k=1-(n-b.t)/140;x.strokeStyle=`rgba(255,255,255,${Math.max(0,k)})`;x.lineWidth=Math.max(1,k*10*DPR);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
+  if(G.rast.length>1){x.lineCap='round';x.lineJoin='round';for(const [cor,lw] of [['rgba(229,0,95,',18],['rgba(255,255,255,',8]]){for(let i=1;i<G.rast.length;i++){const a=G.rast[i-1],b=G.rast[i],k=Math.max(0,1-(n-b.t)/220);x.strokeStyle=cor+(k*(lw>10?.45:1))+')';x.lineWidth=Math.max(1,k*lw*DPR);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}}
   G.txt=G.txt.filter(o=>n-o.st<900);G.txt.forEach(o=>{const k=(n-o.st)/900;x.globalAlpha=1-k;x.font=`900 ${S*.1}px Montserrat,sans-serif`;x.textAlign='center';x.lineWidth=S*.02;x.strokeStyle='rgba(0,0,0,.6)';x.fillStyle=o.m?'#ff6b6b':'#ffd23f';x.strokeText(o.s,o.x,o.y-k*S*.3);x.fillText(o.s,o.x,o.y-k*S*.3);x.globalAlpha=1;});}
 let ultT=0;function loop(n){const dt=Math.min(.05,(n-ultT)/1000||0);ultT=n;if(G&&!G.fim){passo(dt);$('hp').textContent=G.pts;$('hv').textContent='❤️'.repeat(Math.max(0,G.vidas))+'🤍'.repeat(3-Math.max(0,G.vidas));}desenha();requestAnimationFrame(loop);}
 function inicio(){$('ov').hidden=false;$('ov').innerHTML=`<div class="card"><div style="font-size:52px">⚔️</div><h1 class="big" style="font-size:32px">Samurai do <span style="color:var(--pk)">Palco</span></h1>
-  <p class="mu" style="margin:0;font-weight:700">A plateia joga frutas no palestrante samurai. <b>Deslize o dedo</b> para ele cortar tudo!<br>Não deixe nenhuma cair e <b>não corte o microfone 🎤</b>. Cortar várias de uma vez dá combo.</p>
+  <p class="mu" style="margin:0;font-weight:700">A plateia joga frutas no palestrante samurai. <b>Deslize o dedo</b>: o samurai segue sua mão e a espada corta tudo no caminho!<br>Não deixe nenhuma cair e <b>não corte o microfone 🎤</b>. Cortar várias de uma vez dá combo.</p>
   ${melhor?`<div style="font-weight:800">Seu recorde: ${melhor} pontos</div>`:''}<button class="btn" id="go">Começar</button></div>`;
   $('go').onclick=()=>{$('ov').hidden=true;tam();novo();};}
 function acaba(){if(G.fim)return;G.fim=true;const rec=G.pts>melhor;if(rec){melhor=G.pts;ls.set('sancho-samurai-rec',melhor);}
