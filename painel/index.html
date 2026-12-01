@@ -78,20 +78,20 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .escolha .sh .gt{display:flex;gap:8px;align-items:baseline}.escolha .sh .gt span{font-weight:700;letter-spacing:0;text-transform:none;font-size:12.5px}
 .escolha .sh button{padding:.4em .8em;font-size:12.5px;white-space:nowrap}
 .escolha .busca{width:100%;font:600 15px Montserrat,system-ui,sans-serif;padding:.6em .85em;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box}
-.escolha .js label{position:relative;display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px;height:62px;padding:8px 30px 8px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:13.5px;font-weight:700;line-height:1.2;cursor:pointer;user-select:none;color:var(--ink);box-sizing:border-box}
-.escolha .js label input{position:absolute;opacity:0;pointer-events:none}
-.escolha .js label .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.escolha .js>label{position:relative;display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px;height:62px;padding:8px 30px 8px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:13.5px;font-weight:700;line-height:1.2;cursor:pointer;user-select:none;color:var(--ink);box-sizing:border-box}
+.escolha .js>label input{position:absolute;opacity:0;pointer-events:none}
+.escolha .js>label .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
 .escolha .js .th{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:rgba(251,106,3,.13);color:var(--signal);overflow:hidden}
 .escolha .js .th.lg{background:#fff;padding:4px;box-sizing:border-box}.escolha .js .th.lg.dk{background:#181311}
 .escolha .js .th img{max-width:100%;max-height:100%;object-fit:contain}.escolha .js .th svg{width:26px;height:26px}
-.escolha .js label::after{content:"";position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
-.escolha .js label:has(input:checked){border-color:var(--signal);background:rgba(251,106,3,.10)}
-.escolha .js label:has(input:checked)::after{content:"✓";border-color:var(--signal);background:var(--signal);color:#fff;font:900 11px/14px Montserrat,sans-serif;text-align:center}
-.escolha .js label:has(input:focus-visible){outline:3px solid var(--signal);outline-offset:2px}
+.escolha .js>label::after{content:"";position:absolute;top:7px;right:7px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
+.escolha .js>label:has(input:checked){border-color:var(--signal);background:rgba(251,106,3,.10)}
+.escolha .js>label:has(input:checked)::after{content:"✓";border-color:var(--signal);background:var(--signal);color:#fff;font:900 11px/14px Montserrat,sans-serif;text-align:center}
+.escolha .js>label:has(input:focus-visible){outline:3px solid var(--signal);outline-offset:2px}
 .escolha .tot{font-weight:800;color:var(--ink);font-size:14px}
 .escolha .sh .gt{white-space:nowrap}.escolha .pe{flex-wrap:wrap}.escolha .pe .tot{flex-basis:100%}
 @media (max-width:520px){.escolha .js{grid-template-columns:1fr 1fr}
-  .escolha .js label{grid-template-columns:1fr;grid-template-rows:44px auto;justify-items:center;align-content:center;text-align:center;height:112px;padding:10px 8px 8px;gap:7px;font-size:13px}
+  .escolha .js>label{grid-template-columns:1fr;grid-template-rows:44px auto;justify-items:center;align-content:center;text-align:center;height:112px;padding:10px 8px 8px;gap:7px;font-size:13px}
   .escolha .js .th.lg{width:min(112px,100%);padding:5px 8px}.escolha .js .th.lg img{max-height:34px}
   .escolha .pe .row{width:100%}.escolha .pe .row button{flex:1}}
 .escolha>label{display:inline-flex;align-items:center;gap:7px;padding:.45em .8em;border-radius:999px;border:2px solid var(--line);font-size:14px;font-weight:700;cursor:pointer;user-select:none;color:var(--muted)}
@@ -100,18 +100,27 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .jl{font-size:14px;color:var(--muted)}.jl b{color:var(--ink)}
 body:has(#tema) #eitah-tema-btn{display:none!important}
 .escolha .js.mini{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.escolha .js.mini label .nm{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal}
-.escolha .js.mini label{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;padding:6px 6px 9px;gap:7px;text-align:center;justify-items:stretch;align-content:start}
+.escolha .js.mini>label .nm{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal}
+.escolha .js.mini>label{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;padding:6px 6px 9px;gap:7px;text-align:center;justify-items:stretch;align-content:start}
 .escolha .js.mini .mi{display:block;width:100%;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:#181311;position:relative}
 .escolha .js.mini .mi img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .escolha .js.mini .mi .th{position:absolute;inset:0;margin:auto}
-.escolha .js.mini label::after{top:12px;right:12px;width:24px;height:24px;background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.25)}
-.escolha .js.mini label:has(input:checked)::after{font-size:14px;line-height:20px}
-.escolha .js.mini label:has(input:checked) .mi{outline:3px solid var(--signal);outline-offset:-3px}
+.escolha .js.mini>label::after{top:12px;right:12px;width:24px;height:24px;background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.25)}
+.escolha .js.mini>label:has(input:checked)::after{font-size:14px;line-height:20px}
+.escolha .js.mini>label:has(input:checked) .mi{outline:3px solid var(--signal);outline-offset:-3px}
+.escolha .js.mini>label.parc{border-color:var(--signal);border-style:dashed}.escolha .js.mini>label.parc .mi{outline:3px dashed var(--signal);outline-offset:-3px}
+.escolha .js.mini>label .pc{position:absolute;top:10px;left:10px;background:var(--signal);color:#fff;font:900 12px/1 Montserrat,sans-serif;padding:5px 7px;border-radius:999px;z-index:1}.escolha .js.mini>label .pc[hidden],.escolha .js.mini>label .pc:empty{display:none}
+.escolha .js.mini>label .sb{font:800 12px/1.1 Montserrat,sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 8px;cursor:pointer;justify-self:center;max-width:100%}
+.escolha .js.mini>label .sb:hover{border-color:var(--signal);color:var(--signal)}
+.escolha .js .subp{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;padding:10px;border:2px dashed var(--signal);border-radius:12px;background:color-mix(in srgb,var(--signal) 6%,transparent)}
+.escolha .js .subp .st,.escolha .js .subp .dica,.escolha .js .subp .msg{grid-column:1/-1;margin:0;font-size:13px}.escolha .js .subp .dica{opacity:.75;font-size:12px}
+.escolha .js .subp label{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 13px/1.2 Montserrat,Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.escolha .js .subp input{width:18px;height:18px;accent-color:var(--signal);flex:none}
 .escolha .js.mini{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-@media (max-width:520px){.escolha .js.mini{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.escolha .js.mini label{height:auto;padding:4px 4px 6px;gap:4px;border-radius:10px;font-size:11px;line-height:1.15;min-width:0}
-  .escolha .js.mini .mi{border-radius:7px}.escolha .js.mini label .nm{min-height:2.3em;display:-webkit-box;align-content:center;font-size:10.5px;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal}
-  .escolha .js.mini label::after{top:7px;right:7px;width:19px;height:19px}.escolha .js.mini label:has(input:checked)::after{font-size:11px;line-height:15px}}
+@media (max-width:520px){.escolha .js.mini{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.escolha .js.mini>label{height:auto;padding:4px 4px 6px;gap:4px;border-radius:10px;font-size:11px;line-height:1.15;min-width:0}
+  .escolha .js.mini .mi{border-radius:7px}.escolha .js.mini>label .nm{min-height:2.3em;display:-webkit-box;align-content:center;font-size:10.5px;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal}
+  .escolha .js.mini>label .sb{font-size:10px;padding:5px 6px}.escolha .js.mini>label .pc{top:7px;left:7px;font-size:10px;padding:4px 6px}.escolha .js .subp{grid-template-columns:1fr 1fr;padding:8px}.escolha .js .subp label{font-size:12px;padding:7px 8px}
+  .escolha .js.mini>label::after{top:7px;right:7px;width:19px;height:19px}.escolha .js.mini>label:has(input:checked)::after{font-size:11px;line-height:15px}}
 
 #conv{position:fixed;inset:0;z-index:50;background:rgba(10,7,6,.82);display:grid;place-items:center;padding:14px;overflow:auto}
 #conv .bx{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:10px;width:min(100%,440px);border:1px solid var(--line)}
@@ -229,7 +238,10 @@ function carrega(){$('mC').textContent='Carregando…';
   db.ref('contatos').once('value').then(s=>{C=Object.entries(s.val()||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(b.t||0)-(a.t||0));tudo();})
     .catch(e=>{$('mC').innerHTML='<span class="err">Sem permissão para ver os contatos. Confira se entrou com a conta certa e se colou as regras novas no Firebase.</span>';});
   db.ref('ranking').once('value').then(s=>{R=s.val()||{};tudo();}).catch(e=>{$('tR').innerHTML='<p class="err">Não consegui ler o ranking.</p>';});
-  carregaInt();listaJogos().then(()=>{poeEscolhaNova();desenhaInt();});}
+  carregaInt();listaJogos().then(()=>{poeEscolhaNova();desenhaInt();
+    /* nomes dos jogos de dentro das marcas usados nas campanhas */
+    setTimeout(()=>{const bs=new Set();Object.values(IP||{}).forEach(c=>String((c&&c.jogos)||'').split(',').forEach(x=>{if(x.includes('/'))bs.add(x.split('/')[0]);}));
+      if(bs.size)Promise.all([...bs].map(subJogos)).then(()=>{if(!document.querySelector('.ejbox:not([hidden])'))desenhaInt();});},1500);});}
 /* ---------- campanhas internas (internas/pub, internas/cod, internas/rank/<id>/<código>/<jogo>) ---------- */
 let IP={},IC={},IR={},IL={};const abertos=new Set();
 const site=()=>new URL('../',location.href).href;
@@ -247,23 +259,52 @@ function listaJogos(){if(JOGOS)return Promise.resolve(JOGOS);return new Promise(
   f.src='../#jogo=lista-do-painel';let n=0;const le=()=>{let L=[];try{const d=f.contentDocument;['g-brand','g-quick'].forEach((g,i)=>{const gr=d&&d.getElementById(g);if(gr)gr.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h3'),nm=h?h.textContent.trim():'';if(!nm)return;const im=cd.querySelector('.logo img'),ic=cd.querySelector('.ico svg');
       L.push({s:slugJ(nm),n:nm,g:i?'Outros jogos':'Jogos das marcas',img:im?im.src:'',dk:!!cd.querySelector('.logo.dark'),svg:ic?ic.outerHTML:''});});});}catch(e){}
     if(L.length||++n>40){f.remove();JOGOS=L;res(L);}else setTimeout(le,250);};f.onload=()=>setTimeout(le,300);document.body.append(f);});}
-const nomeJ=s=>{const j=(JOGOS||[]).find(x=>x.s===s);return j?j.n:s;};
+const SUBS={},SUBN={};const bonito=t=>t.replace(/-/g,' ').replace(/(^| )(\S)/g,(m,a,c)=>a+c.toUpperCase());
+const nomeJ=s=>{const [b,u]=String(s).split('/');const j=(JOGOS||[]).find(x=>x.s===b);const n=j?j.n:b;return u?n+' › '+(SUBN[s]||bonito(u)):n;};
+/* jogos de dentro de uma marca: abre a marca num quadro escondido e lê o menu dela */
+function subJogos(b){if(SUBS[b])return Promise.resolve(SUBS[b]);return new Promise(res=>{const f=document.createElement('iframe');f.style.cssText='position:absolute;width:390px;height:700px;left:-9999px;top:0;border:0';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+  f.src='../#jogo='+encodeURIComponent(b);let n=0;
+  const nome=el=>{const x=(el.querySelector('b,h3,strong')||el).cloneNode(true);x.querySelectorAll('.nv,small,.tag,.badge').forEach(y=>y.remove());return x.textContent.replace(/\s+/g,' ').replace(/NOVO$/,'').trim().replace(/^jogo\s*\d+\s*[·.:-]\s*/i,'').trim();};
+  const acha=d=>{let L=[];try{L=[...d.querySelectorAll('.mode,button.g[data-i],a.j')].filter(e=>!e.closest('[hidden]')).map(e=>{const nm=nome(e);return {s:slugJ(nm),n:nm};}).filter(x=>x.s);
+      if(!L.length)for(const fr of d.querySelectorAll('iframe')){try{if(fr.contentDocument){L=acha(fr.contentDocument);if(L.length)break;}}catch(e){}}}catch(e){}return L;};
+  const le=()=>{let L=[];try{const d=f.contentDocument;d.querySelectorAll('iframe').forEach(fr=>{if(!L.length)try{L=acha(fr.contentDocument);}catch(e){}});}catch(e){}
+    const u=[];L.forEach(x=>{if(!u.some(y=>y.s===x.s))u.push(x);});
+    if(u.length||++n>40){f.remove();SUBS[b]=u;u.forEach(x=>SUBN[b+'/'+x.s]=x.n);res(u);}else setTimeout(le,300);};
+  f.onload=()=>setTimeout(le,800);document.body.append(f);});}
 function escolhaHtml(sel){if(!JOGOS)return '<p class="msg">Carregando a lista de jogos…</p>';if(!JOGOS.length)return '<p class="err">Não consegui ler a lista de jogos do portal. Atualize a página.</p>';
   const S=new Set(sel||[]);const ic=j=>j.img?`<span class="th lg${j.dk?' dk':''}"><img alt="" loading="lazy" src="${esc(j.img)}"></span>`:`<span class="th">${j.svg||'🎮'}</span>`;
   /* miniatura do ambiente do jogo (cards/mini/<jogo>.jpg); se não existir, fica o ícone */
   const th=j=>`<span class="mi"><img alt="" loading="lazy" src="${esc(new URL('../cards/mini/'+j.s+'.jpg',location.href).href)}" onerror="this.parentNode.innerHTML=this.nextElementSibling.innerHTML">${'<template>'+ic(j)+'</template>'}</span>`;
   return '<input class="busca" type="search" placeholder="🔎 Procurar jogo" aria-label="Procurar jogo">'+[['Jogos das marcas','Marcas'],['Outros jogos','Jogos rápidos']].map(([g,t])=>{const L=JOGOS.filter(j=>j.g===g);return L.length?`<div class="sec" data-g="${g}"><div class="sh"><div class="gt">${t}<span class="sc"></span></div><button class="gh" type="button" data-sec="1">Marcar todos</button></div>
-    <div class="js mini">${L.map(j=>`<label data-n="${esc(slugJ(j.n))}"><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${th(j)}<span class="nm">${esc(j.n)}</span></label>`).join('')}</div></div>`:'';}).join('')+
+    <div class="js mini">${L.map(j=>{const mc=g==='Jogos das marcas',sub=mc?(sel||[]).filter(x=>x.startsWith(j.s+'/')).map(x=>x.slice(j.s.length+1)):[];
+      return `<label data-n="${esc(slugJ(j.n))}"${mc?` data-b="${esc(j.s)}" data-sub="${esc(sub.join(','))}"`:''}${sub.length&&!S.has(j.s)?' class="parc"':''}><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${th(j)}${mc?'<span class="pc"></span>':''}<span class="nm">${esc(j.n)}</span>${mc?'<button type="button" class="sb">▸ jogos</button>':''}</label>`;}).join('')}</div></div>`:'';}).join('')+
   '<div class="sh pe" style="border:0;border-top:1px solid var(--line);padding:8px 0 0"><span class="tot cnt"></span><span class="row" style="gap:8px"><button class="gh" type="button" data-todos="1">Marcar todos</button><button class="gh" type="button" data-todos="0">Desmarcar todos</button></span></div>';}
-function ligaEscolha(box){const conta=()=>{const all=box.querySelectorAll('.js input'),n=box.querySelectorAll('.js input:checked').length,c=box.querySelector('.cnt');if(c)c.textContent=n+' de '+all.length+(n===1?' jogo marcado':' jogos marcados');
-    box.querySelectorAll('.sec').forEach(sc=>{const I=sc.querySelectorAll('input'),k=sc.querySelectorAll('input:checked').length;sc.querySelector('.sc').textContent=k+'/'+I.length;sc.querySelector('[data-sec]').textContent=k===I.length?'Desmarcar todos':'Marcar todos';});};conta();
-  box.addEventListener('change',conta);
-  const bu=box.querySelector('.busca');if(bu)bu.addEventListener('input',()=>{const q=slugJ(bu.value);box.querySelectorAll('.js label').forEach(l=>{l.style.display=!q||l.dataset.n.includes(q)?'':'none';});
-    box.querySelectorAll('.sec').forEach(sc=>{sc.style.display=[...sc.querySelectorAll('label')].some(l=>l.style.display!=='none')?'':'none';});});
-  box.addEventListener('click',e=>{const b=e.target.closest('button[data-todos],button[data-sec]');if(!b)return;
-    if(b.dataset.sec){const sc=b.closest('.sec'),I=[...sc.querySelectorAll('input')],v=!I.every(i=>i.checked);I.forEach(i=>i.checked=v);}
-    else box.querySelectorAll('.js input').forEach(i=>i.checked=b.dataset.todos==='1');conta();});}
-const marcados=box=>[...box.querySelectorAll('.js input:checked')].map(i=>i.value);
+function ligaEscolha(box){const M='.js>label>input';
+  const selo=l=>{if(!l.dataset.b)return;const pc=l.querySelector('.pc'),cb=l.querySelector('input'),u=(l.dataset.sub||'').split(',').filter(Boolean),tot=(SUBS[l.dataset.b]||[]).length;
+    const parc=!cb.checked&&u.length>0;l.classList.toggle('parc',parc);pc.textContent=parc?(tot?u.length+'/'+tot:u.length+(u.length===1?' jogo':' jogos')):'';pc.hidden=!parc;
+    if(parc&&!tot)subJogos(l.dataset.b).then(()=>selo(l));};
+  const conta=()=>{const all=box.querySelectorAll(M),n=[...all].filter(i=>i.checked||i.parentNode.classList.contains('parc')).length,c=box.querySelector('.cnt');if(c)c.textContent=n+' de '+all.length+(n===1?' jogo marcado':' jogos marcados');
+    box.querySelectorAll('.sec').forEach(sc=>{const I=[...sc.querySelectorAll(M)],k=I.filter(i=>i.checked||i.parentNode.classList.contains('parc')).length;sc.querySelector('.sc').textContent=k+'/'+I.length;sc.querySelector('[data-sec]').textContent=I.every(i=>i.checked)?'Desmarcar todos':'Marcar todos';});};
+  const sincroniza=l=>{l.dataset.sub='';const p=l.nextElementSibling;if(p&&p.classList.contains('subp'))p.querySelectorAll('input').forEach(i=>i.checked=l.querySelector('input').checked);selo(l);};
+  box.querySelectorAll('label[data-b]').forEach(selo);conta();
+  box.addEventListener('change',e=>{const i=e.target;const p=i.closest('.subp');
+    if(p){const l=p.previousElementSibling,I=[...p.querySelectorAll('input')],k=I.filter(x=>x.checked);const cb=l.querySelector('input');
+      if(k.length===I.length){cb.checked=true;l.dataset.sub='';}else{cb.checked=false;l.dataset.sub=k.map(x=>x.value).join(',');}selo(l);}
+    else if(i.matches(M)&&i.parentNode.dataset.b)sincroniza(i.parentNode);conta();});
+  const bu=box.querySelector('.busca');if(bu)bu.addEventListener('input',()=>{const q=slugJ(bu.value);box.querySelectorAll('.js>label').forEach(l=>{const v=!q||l.dataset.n.includes(q);l.style.display=v?'':'none';const p=l.nextElementSibling;if(p&&p.classList.contains('subp'))p.style.display=v?'':'none';});
+    box.querySelectorAll('.sec').forEach(sc=>{sc.style.display=[...sc.querySelectorAll('.js>label')].some(l=>l.style.display!=='none')?'':'none';});});
+  box.addEventListener('click',e=>{const sb=e.target.closest('.sb');
+    if(sb){e.preventDefault();e.stopPropagation();const l=sb.closest('label'),b=l.dataset.b;let p=l.nextElementSibling;
+      if(p&&p.classList.contains('subp')){p.remove();sb.textContent='▸ jogos';return;}
+      p=document.createElement('div');p.className='subp';p.innerHTML='<p class="msg">Carregando os jogos de '+esc(nomeJ(b))+'…</p>';l.after(p);sb.textContent='▾ fechar';
+      subJogos(b).then(L=>{if(!p.isConnected)return;if(!L.length){p.innerHTML='<p class="msg">Esta marca abre direto num jogo só.</p>';return;}
+        const all=l.querySelector('input').checked,u=(l.dataset.sub||'').split(',');
+        p.innerHTML='<div class="st">Jogos de <b>'+esc(nomeJ(b))+'</b> liberados</div>'+L.map(x=>`<label><input type="checkbox" value="${esc(x.s)}"${all||u.includes(x.s)?' checked':''}><span>${esc(x.n)}</span></label>`).join('')+'<p class="dica">Marcou só um? O time cai direto nele ao abrir a marca.</p>';selo(l);});return;}
+    const b=e.target.closest('button[data-todos],button[data-sec]');if(!b)return;
+    if(b.dataset.sec){const sc=b.closest('.sec'),I=[...sc.querySelectorAll(M)],v=!I.every(i=>i.checked);I.forEach(i=>i.checked=v);sc.querySelectorAll('label[data-b]').forEach(sincroniza);}
+    else{box.querySelectorAll(M).forEach(i=>i.checked=b.dataset.todos==='1');box.querySelectorAll('label[data-b]').forEach(sincroniza);}conta();});}
+const marcados=box=>{const r=[];box.querySelectorAll('.js>label>input').forEach(i=>{const l=i.parentNode;if(i.checked)r.push(i.value);else if(l.dataset.sub)l.dataset.sub.split(',').filter(Boolean).forEach(u=>r.push(i.value+'/'+u));});return r;};
+const todosJ=js=>JOGOS&&js.filter(x=>!x.includes('/')).length>=JOGOS.length;
 function poeEscolhaNova(){$('iEsc').innerHTML='<div class="gt" style="font-size:13px;color:var(--ink)">Jogos liberados nesta campanha</div><p class="sub" style="margin:0">O time só vê e joga os jogos marcados.</p>'+escolhaHtml([]);ligaEscolha($('iEsc'));}
 const jogosDe=id=>{const j=IP[id]&&IP[id].jogos;return j?String(j).split(',').filter(Boolean):null;};
 function jogosTxt(id){const L=jogosDe(id);if(!L)return 'Todos os jogos do portal';return L.length+(L.length===1?' jogo: ':' jogos: ')+L.map(nomeJ).join(', ');}
@@ -303,7 +344,7 @@ async function arteConvite(id){const W=1080,H=1350,c=document.createElement('can
   x.fillStyle='#ffffff';cabeTxt(x,P.nome,'900',72,W-120);x.fillText(P.nome,W/2,y);y+=56;
   x.fillStyle='rgba(255,255,255,.78)';x.font='700 32px Montserrat, Inter, system-ui, sans-serif';x.fillText('Jogue e entre no ranking do time',W/2,y);y+=50;
   /* jogos liberados */
-  const L=(jogosDe(id)||(JOGOS||[]).map(j=>j.s)).map(s=>(JOGOS||[]).find(j=>j.s===s)||{s,n:nomeJ(s)});
+  const L=(jogosDe(id)||(JOGOS||[]).map(j=>j.s)).map(s=>{const j=(JOGOS||[]).find(j=>j.s===s.split('/')[0]);return j?(s.includes('/')?Object.assign({},j,{s,n:nomeJ(s)}):j):{s,n:nomeJ(s)};});
   const foot=250,area=H-foot-y-20,cols=3,gap=18,tw=(W-120-gap*(cols-1))/cols,th=150;const maxRows=Math.max(1,Math.floor((area+gap)/(th+gap)));
   let mostra=L.slice(0,cols*maxRows);const resto=L.length-mostra.length;if(resto>0)mostra=mostra.slice(0,cols*maxRows-1);
   const n=mostra.length+(resto>0?1:0),rows=Math.ceil(n/cols);let ty=y+Math.max(0,(area-(rows*th+(rows-1)*gap))/2);
@@ -356,7 +397,7 @@ function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].
 $('iCria').onclick=()=>{const nome=$('iNome').value.replace(/\s+/g,' ').trim();$('iErr').textContent='';if(!nome){$('iNome').focus();$('iErr').textContent='Dê um nome para a campanha.';return;}
   let id=slugI(nome);if(id.length<2)id='campanha-'+id;while(IP[id])id=slugI(nome).slice(0,30)+'-'+Math.random().toString(36).slice(2,5);
   const js=marcados($('iEsc'));if(JOGOS&&JOGOS.length&&!js.length){$('iErr').textContent='Marque pelo menos 1 jogo (ou toque em Marcar todos).';return;}
-  const pub={nome,ativo:true,t:Date.now()};if(js.length&&js.length<JOGOS.length)pub.jogos=js.join(',');
+  const pub={nome,ativo:true,t:Date.now()};if(js.length&&!todosJ(js))pub.jogos=js.join(',');
   const cod=sorteia(),up={};up['internas/pub/'+id]=pub;up['internas/cod/'+id]=cod;$('iCria').disabled=true;
   db.ref().update(up).then(()=>{$('iNome').value='';abertos.delete(id);poeEscolhaNova();return carregaInt();}).then(()=>{const bx=document.querySelector(`.camp[data-id="${id}"]`);if(bx){evAbre(bx,id);bx.scrollIntoView({block:'start',behavior:'smooth'});}}).catch(()=>{$('iErr').textContent='Não deu para criar. Confira se colou as regras novas no Firebase.';}).finally(()=>{$('iCria').disabled=false;});};
 $('iNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('iCria').click();}});
@@ -371,7 +412,7 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   if(a==='convite'){abreConvite(id);}
   if(a==='ej'){const eb=box.querySelector('.ejbox');eb.hidden=!eb.hidden;if(!eb.hidden){eb.innerHTML=escolhaHtml(jogosDe(id)||(JOGOS||[]).map(j=>j.s))+'<div class="row"><button type="button" data-act="sj">Salvar jogos</button></div>';ligaEscolha(eb);}}
   if(a==='sj'){const js=marcados(box.querySelector('.ejbox'));if(!js.length){$('iErr').textContent='Marque pelo menos 1 jogo.';return;}$('iErr').textContent='';
-    b.disabled=true;db.ref('internas/pub/'+id+'/jogos').set(js.length>=(JOGOS||[]).length?null:js.join(',')).then(carregaInt).catch(falhou);}
+    b.disabled=true;db.ref('internas/pub/'+id+'/jogos').set(todosJ(js)?null:js.join(',')).then(carregaInt).catch(falhou);}
   if(a==='troca'){const t=box.querySelector('.troca');t.hidden=!t.hidden;if(!t.hidden){const i=t.querySelector('.nc');i.value=sorteia(IC[id]);i.focus();}}
   if(a==='sorteia')box.querySelector('.nc').value=sorteia(IC[id]);
   if(a==='salva'){const nc=box.querySelector('.nc').value.replace(/\D/g,''),old=IC[id];if(!/^\d{4}$/.test(nc)){box.querySelector('.nc').focus();return;}if(nc===old){box.querySelector('.troca').hidden=true;return;}

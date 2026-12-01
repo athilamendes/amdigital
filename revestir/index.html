@@ -1095,10 +1095,18 @@ function iniciaInt(){const novo=lerInt(),id=novo||ss.get('amd-int');if(!id||!DB)
     if(novo)aviso();}
   else{INT.id=null;INT.cod=null;portao(id);}}
 /* campanha com jogos escolhidos: o cardápio mostra só esses jogos; jogo de fora aberto pelo link avisa */
-const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl);
+const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl)||INT.jogos.some(x=>x.startsWith(sl+'/'));
+/* jogos de dentro de uma marca (ex.: desafios-3m/pega-fita): a campanha pode liberar só alguns */
+const subNome=el=>{const b=(el.querySelector('b,h3,strong')||el).cloneNode(true);b.querySelectorAll('.nv,small,.tag,.badge').forEach(x=>x.remove());return limpa(b.textContent).replace(/^jogo\s*\d+\s*[·.:-]\s*/i,'').trim();};
+const subItens=doc=>[...doc.querySelectorAll('.mode,button.g[data-i],a.j')].filter(e=>!e.closest('[hidden]'));
+function filtraSub(doc){try{const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),b=m&&m[1];if(!b)return;
+  const L=naInt()&&INT.jogos&&!INT.jogos.includes(b)?INT.jogos.filter(x=>x.startsWith(b+'/')).map(x=>x.slice(b.length+1)):null;
+  const its=subItens(doc);if(!its.length)return;let um=null,k=0;
+  its.forEach(el=>{const ok=!L||!L.length||L.includes(slug(subNome(el)));const d=ok?'':'none';if(el.style.display!==d)el.style.display=d;if(ok&&L&&L.length){k++;um=el;}});
+  if(L&&L.length===1&&k===1&&um&&!doc.__amdSub1){doc.__amdSub1=1;setTimeout(()=>{try{um.click();}catch(_){}},350);}}catch(_){}}
 function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.classList.toggle('amdint-on',naInt());let topo=document.getElementById('amdint-topo');
   [['g-brand','cnt-b'],['g-quick','cnt-q']].forEach(([g,c])=>{const gr=document.getElementById(g);if(!gr)return;let n=0;
-    gr.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h3');const sl=h?slug(h.textContent):'';const v=!ok||INT.jogos.includes(sl);if(v)n++;
+    gr.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h3');const sl=h?slug(h.textContent):'';const v=!ok||liberado(sl);if(v)n++;
       if(cd.style.display!==(v?'':'none'))cd.style.display=v?'':'none';});
     const sec=gr.closest('section');if(sec){const d=ok&&!n?'none':'';if(sec.style.display!==d)sec.style.display=d;}
     const ce=document.getElementById(c);if(ce&&ok){const t='· '+n;if(ce.textContent!==t)ce.textContent=t;}});
@@ -1151,7 +1159,7 @@ function logoDe(doc){/* logo do fabricante: primeira imagem do cabeçalho que n�
       if(im)return im.src;const w=d.defaultView;if(!w||w.parent===w||w.parent===window)break;d=w.parent.document;}}catch(_){}return null;}
 function vigia(doc){if(!doc||doc.__amdrk)return;doc.__amdrk=1;const st={};
   doc.addEventListener('click',e=>{try{const b=e.target.closest&&e.target.closest('.mode,[data-g],[id^="go"]');if(b&&(b.classList.contains('mode')||(b.dataset&&b.dataset.g)||!/^(go|goArc)$/.test(b.id))){const l=limpa((b.querySelector('b')||b).textContent);if(l&&l.length<60)doc.__amdrkJogo=l;}}catch(_){}},true);
-  const olha=()=>{TELAS.forEach(T=>{const el=doc.getElementById(T.r);const v=vis(el);
+  const olha=()=>{filtraSub(doc);TELAS.forEach(T=>{const el=doc.getElementById(T.r);const v=vis(el);
       if(v&&!st[T.r]){st[T.r]=1;setTimeout(()=>{if(!vis(el))return;const r=valor(doc,T);if(!r)return;const mc=marca(doc),jg=nomeJogo(doc);
           fim({id:slug(mc+' '+jg),jogo:(mc&&jg&&mc!==jg?mc+' · ':'')+jg,valor:r.v,texto:r.x,menor:r.menor,logo:logoDe(doc)});},1300);}
       if(!v)st[T.r]=0;});
