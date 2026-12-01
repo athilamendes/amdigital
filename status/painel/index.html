@@ -86,7 +86,11 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 <div class="marca-eitah"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games" width="362" height="144"></div>
 <header class="top"><img src="../logo.png" alt=""><div><h1>Painel · <span>Status do WhatsApp Premiado</span></h1><p class="sub" id="quem">Sua audiência vale pontos</p></div></header>
 
-<section class="box" id="entrar" hidden><h2>Entrar</h2><p class="sub">Use a conta Google que a EITAH Live Games cadastrou para a sua empresa.</p>
+<section class="box" id="entrar" hidden><h2>Entrar</h2>
+  <div id="cxCod" hidden style="display:grid;gap:10px"><p class="sub">Digite o <b>código de acesso</b> da campanha <b id="codCli"></b>, que a EITAH Live Games mandou para você.</p>
+    <div class="row"><input id="codTxt" placeholder="XXXX-XXXX" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:220px;font-size:20px;letter-spacing:.12em;text-transform:uppercase"><button id="codBtn">Entrar</button></div>
+    <p class="err" id="codErr"></p><p class="sub" style="font-size:12.5px;border-top:1px solid var(--line);padding-top:10px">Tem e-mail Google liberado? Também pode entrar por ele:</p></div>
+  <p class="sub" id="txtGoogle">Use a conta Google que a EITAH Live Games cadastrou para a sua empresa. Se você recebeu um código, abra o link que veio junto com ele.</p>
   <div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p>
   <p class="sub" id="inapp" hidden>Abriu pelo WhatsApp ou Instagram? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b>.</p></section>
 <section class="box" id="carregando"><p class="sub">Carregando…</p></section>
@@ -166,6 +170,12 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
         </div></div></form>
 
     <div id="t-acesso" hidden style="display:grid;gap:12px">
+      <div class="box" style="background:var(--card2)"><h3>Acesso por link e código (o mais simples)</h3>
+        <p class="sub">Mande para o cliente o link do painel e o código. Ele entra sem e-mail e sem conta Google. Quem tiver o código vê os contatos da equipe, então mande só para o responsável.</p>
+        <div class="row"><span id="aCod" style="font:900 26px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;background:var(--bg);border:2px dashed var(--line);border-radius:12px;padding:.4em .7em">––––-––––</span></div>
+        <div class="row"><button id="aConv">📋 Copiar convite (link + código)</button><button class="gh" id="aTroca">↻ Trocar código</button></div>
+        <p class="sub" style="font-size:12.5px">Trocar o código desconecta na hora quem entrou com o código antigo. Use se o código vazar ou se trocar o responsável.</p><p class="err" id="aCodErr"></p></div>
+      <h3>Acesso por e-mail Google (opcional)</h3>
       <p class="sub">Quem do lado do cliente pode entrar neste painel (precisa ser conta Google: Gmail ou e-mail da empresa no Google).</p>
       <div id="aLista" style="display:grid;gap:8px"></div>
       <div class="row"><input id="aEmail" type="email" placeholder="novo@empresa.com.br" style="flex:1;min-width:200px"><button id="aAdd">Liberar acesso</button></div>
@@ -188,19 +198,42 @@ function mostra(id){for(const s of ['entrar','carregando','semAcesso','app'])$(s
 function duasVezes(btn,fn,txt){if(btn.dataset.sure){fn();return;}btn.dataset.sure='1';const o=btn.textContent;btn.textContent=txt||'Toque de novo para confirmar';btn.classList.add('sure');
   setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=o;btn.classList.remove('sure');}},3500);}
 
+const QCID=new URLSearchParams(location.search).get('c');
+const ALF='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const normCod=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmtCod=t=>{t=normCod(t);return t.length>4?t.slice(0,4)+'-'+t.slice(4):t;};
+const novoCod=()=>{const a=new Uint32Array(8);crypto.getRandomValues(a);return [...a].map(n=>ALF[n%ALF.length]).join('');};
+const codCids=()=>{try{return JSON.parse(localStorage.getItem('amd-status-adm')||'[]');}catch(e){return [];}};
+const guardaCid=id=>{const l=codCids();if(!l.includes(id))l.push(id);try{localStorage.setItem('amd-status-adm',JSON.stringify(l));}catch(e){}};
+let erros=0,travaAte=0;
+async function entraCodigo(){const cod=normCod($('codTxt').value);$('codErr').textContent='';
+  if(Date.now()<travaAte){$('codErr').textContent='Muitas tentativas. Espere alguns segundos.';return;}
+  if(cod.length!==8){$('codErr').textContent='O código tem 8 letras e números (ex.: K7QM-3XPA).';return;}
+  $('codBtn').disabled=true;
+  try{let u=ST.auth.currentUser;if(!u)u=(await ST.auth.signInAnonymously()).user;
+    await ST.S.set(R()+'/adm/'+QCID+'/'+u.uid,cod);guardaCid(QCID);erros=0;
+    if(!u.isAnonymous){await abre();}else{$('quem').textContent='Entrou com código de acesso';mostra('carregando');await abre();}}
+  catch(e){erros++;if(erros>=5){travaAte=Date.now()+30000*Math.pow(2,erros-5);}
+    $('codErr').textContent=e.code==='PERMISSION_DENIED'||/permission/i.test(e.message||'')?'Código errado. Confira com a EITAH Live Games.':('Não consegui entrar: '+(e.code||e.message));}
+  $('codBtn').disabled=false;}
+$('codBtn').onclick=entraCodigo;$('codTxt').addEventListener('keydown',e=>{if(e.key==='Enter')entraCodigo();});
+$('codTxt').addEventListener('input',()=>{const v=fmtCod($('codTxt').value);if(v!==$('codTxt').value)$('codTxt').value=v;});
+
 async function inicia(){
   try{await ST.inicia({demo:DEMO});}catch(e){$('carregando').innerHTML='<p class="err">Não consegui conectar. Confira a internet e atualize.</p>';return;}
   if(DEMO){$('demo').hidden=false;MASTER=true;EMAIL='voce@demonstracao';$('quem').textContent='Demonstração';await abre();return;}
   if(/Instagram|FBAN|FBAV|WhatsApp|Line\//i.test(navigator.userAgent))$('inapp').hidden=false;
   ST.auth.getRedirectResult().catch(e=>{$('lerr').textContent=msgErro(e);});
-  ST.auth.onAuthStateChanged(async u=>{if(!u||u.isAnonymous){mostra('entrar');return;}
+  if(QCID){$('cxCod').hidden=false;$('login').className='gh';$('txtGoogle').hidden=true;try{const c=await ST.S.get(R()+'/clientes/'+QCID);if(c)$('codCli').textContent=c.nome;}catch(e){}
+    const k=(location.hash.match(/k=([A-Za-z0-9-]+)/)||[])[1];if(k)$('codTxt').value=fmtCod(k);}
+  ST.auth.onAuthStateChanged(async u=>{if(!u||u.isAnonymous){if(u&&codCids().length){$('quem').textContent='Entrou com código de acesso';mostra('carregando');await abre();return;}mostra('entrar');return;}
     EMAIL=u.email||'';$('quem').textContent='Conectado como '+(u.displayName?u.displayName+' · ':'')+EMAIL;mostra('carregando');await abre();});
 }
 function msgErro(e){if(e.code==='auth/unauthorized-domain')return 'Falta autorizar este site no Firebase (Authentication > Configurações > Domínios autorizados).';
   if(e.code==='auth/popup-closed-by-user')return '';return 'Não deu para entrar: '+(e.message||e.code);}
 $('login').onclick=()=>{$('lerr').textContent='';const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
   ST.auth.signInWithPopup(pr).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return ST.auth.signInWithRedirect(pr);$('lerr').textContent=msgErro(e);});};
-const sair=()=>{if(DEMO){location.href='../?c=demo';return;}ST.auth.signOut().then(()=>location.reload());};
+const sair=()=>{if(DEMO){location.href='../?c=demo';return;}try{localStorage.removeItem('amd-status-adm');}catch(e){}ST.auth.signOut().then(()=>location.reload());};
 $('sair').onclick=sair;$('sair2').onclick=sair;$('atual').onclick=()=>abre(true);
 
 async function abre(manter){
@@ -210,9 +243,10 @@ async function abre(manter){
   CLIS={};
   if(MASTER){CLIS=await ST.S.get(R()+'/clientes')||{};}
   else{let meus={};try{meus=await ST.S.get(R()+'/meus/'+ST.ek(EMAIL))||{};}catch(e){}
-    for(const id of Object.keys(meus)){const c=await ST.S.get(R()+'/clientes/'+id);if(c)CLIS[id]=c;}}
+    for(const id of Object.keys(meus)){const c=await ST.S.get(R()+'/clientes/'+id);if(c)CLIS[id]=c;}
+    for(const id of codCids()){if(CLIS[id])continue;try{await ST.S.get(R()+'/acesso/'+id);const c=await ST.S.get(R()+'/clientes/'+id);if(c)CLIS[id]=c;}catch(e){}}}
   const ids=Object.keys(CLIS);
-  if(!MASTER&&!ids.length){$('semTxt').innerHTML='A conta <b>'+ST.esc(EMAIL)+'</b> não está liberada em nenhuma campanha. Peça à EITAH Live Games para liberar este e-mail.';mostra('semAcesso');return;}
+  if(!MASTER&&!ids.length){if(!EMAIL){try{localStorage.removeItem('amd-status-adm');}catch(e){}if(QCID){$('codErr').textContent='Esse código não vale mais. Peça o código novo à EITAH Live Games.';}mostra('entrar');return;}$('semTxt').innerHTML='A conta <b>'+ST.esc(EMAIL)+'</b> não está liberada em nenhuma campanha. Peça à EITAH Live Games para liberar este e-mail ou use o link com código.';mostra('semAcesso');return;}
   mostra('app');$('mestre').hidden=!MASTER&&ids.length<2;$('novoBtn').hidden=!MASTER;$('tabAcesso').hidden=!MASTER;
   desenhaClis();
   if(!manter||!CLIS[CID])CID=ids.sort((a,b)=>(CLIS[b].t||0)-(CLIS[a].t||0))[0]||null;
@@ -235,7 +269,7 @@ $('novo').onsubmit=async e=>{e.preventDefault();$('nErr').textContent='';
   const c={nome,camp:'Status do WhatsApp Premiado',slogan:'Sua audiência vale pontos',ini,fim,bonus:50,ativo:true,t:Date.now(),
     ori:'Poste a oferta do dia da '+nome+' (foto do produto + preço) no seu status.',
     faixas:[{p:400,pr:'Prêmio Bronze (defina)'},{p:800,pr:'Prêmio Prata (defina)'},{p:1200,pr:'Prêmio Ouro (defina)'}],top:['Prêmio do 1º lugar (defina)','','']};
-  try{await ST.S.set(R()+'/clientes/'+id,c);if(email)await libera(id,email);
+  try{await ST.S.set(R()+'/clientes/'+id,c);await ST.S.set(R()+'/cod/'+id,novoCod());if(email)await libera(id,email);
     $('novo').reset();$('novo').hidden=true;toast('Cliente criado!');CID=id;await abre(true);trocaAba('resumo');}
   catch(err){$('nErr').textContent='Não consegui criar: '+(err.code||err.message);}};
 async function libera(id,email){const k=ST.ek(email);await ST.S.set(R()+'/acesso/'+id+'/'+k,true);await ST.S.set(R()+'/meus/'+k+'/'+id,true);}
@@ -398,7 +432,16 @@ $('t-config').onsubmit=async e=>{e.preventDefault();$('kErr').textContent='';
   try{await ST.S.update(R()+'/clientes/'+CID,up);Object.assign(CLIS[CID],up);toast('Salvo!');await abreCli(CID);}catch(err){$('kErr').textContent='Não consegui salvar: '+(err.code||err.message);}};
 
 /* ---- acesso (só o dono) ---- */
-function acesso(){const ks=Object.keys(ACESSO||{});
+let CODIGO=null;
+const linkPainel=id=>location.origin+location.pathname.replace(/(index\.html)?$/,'')+'?c='+encodeURIComponent(id);
+async function mostraCod(){$('aCodErr').textContent='';CODIGO=null;$('aCod').textContent='––––-––––';
+  try{CODIGO=await ST.S.get(R()+'/cod/'+CID);}catch(e){}
+  if(!CODIGO){$('aCod').textContent='sem código';$('aTroca').textContent='＋ Gerar código';$('aConv').disabled=true;}
+  else{$('aCod').textContent=fmtCod(CODIGO);$('aTroca').textContent='↻ Trocar código';$('aConv').disabled=false;}}
+$('aTroca').onclick=function(){const f=async()=>{try{const n=novoCod();await ST.S.set(R()+'/cod/'+CID,n);toast('Código novo: '+fmtCod(n));mostraCod();}catch(e){$('aCodErr').textContent='Não consegui: '+(e.code||e.message)+'. Confira se as regras novas do Firebase foram coladas.';}};
+  if(!CODIGO){f();return;}duasVezes(this,f,'Toque de novo: trocar e desconectar quem usa o antigo');};
+$('aConv').onclick=()=>{if(!CODIGO)return;copia(`Painel da campanha *${C.camp||'Status do WhatsApp Premiado'}* · ${C.nome}\n\n1) Abra: ${linkPainel(CID)}\n2) Digite o código: *${fmtCod(CODIGO)}*\n\nPor ele você confere os prints da equipe, vê o ranking e baixa o cartaz da campanha. Não repasse o código.`,'Convite copiado! Cole no WhatsApp do responsável.');};
+function acesso(){mostraCod();const ks=Object.keys(ACESSO||{});
   $('aLista').innerHTML=ks.map(k=>`<div class="row" style="justify-content:space-between;background:var(--card2);padding:8px 12px;border-radius:12px"><b>${ST.esc(k.replace(/,/g,'.'))}</b><button class="bad" data-k="${ST.esc(k)}" style="padding:.4em .7em;font-size:13px">Tirar acesso</button></div>`).join('')||'<p class="sub">Ninguém liberado ainda.</p>';
   $('aLista').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>duasVezes(b,async()=>{const k=b.dataset.k;try{await ST.S.remove(R()+'/acesso/'+CID+'/'+k);await ST.S.remove(R()+'/meus/'+k+'/'+CID);delete ACESSO[k];toast('Acesso retirado');acesso();}catch(e){toast('Não consegui: '+(e.code||e.message));}},'Confirmar'));
 }
