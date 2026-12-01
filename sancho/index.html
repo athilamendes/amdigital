@@ -268,7 +268,7 @@ function Telao(){
   function motor(){const R=D.r||{},ev=[],P=D.p||{},byC={};for(const id in (H.cod||{}))byC[H.cod[id].c]=id;
     for(const n in R)for(const id in R[n]){const x=R[n][id];if(x&&typeof x.a==='string')ev.push({id,n:+n,a:x.a,t:x.t||0});}
     ev.sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
-    const S={},me={},busy={},duels={},met={},rep={},feed=[];let nd=0;
+    const S={},me={},busy={},duels={},met={},rep={},feed=[],tom={};let nd=0;
     const nome=id=>(P[id]&&P[id].n)||'?',eqd=id=>((P[id]&&P[id].e)|0)%4;
     jog().forEach(p=>{S[p.id]=0;me[p.id]={};});
     const add=(id,v)=>{if(id in S)S[id]+=v;};
@@ -288,15 +288,68 @@ function Telao(){
         if(!er&&m.length===2&&(rep[m.slice().sort().join('|')]||0)>=2)er=`Você e ${nome(m[1])} já duelaram 2 vezes: procure outra pessoa!`;
         if(er){me[e.id].er={t:e.t,m:er};continue;}
         const id=e.id+'.'+e.n,ini=e.t+4000,go=ini+1500+hs(id)%2500;duels[id]={id,m,ini,go,res:{},done:false};m.forEach(o=>{busy[o]=id;});}
+      else if(a[0]==='K'){const mm=/^K(\d+):(\d+):(\d+)$/.exec(a);if(!mm)continue;const si=+mm[1],T=(H.tom||[])[si];if(!T||!(e.id in S))continue;const x=Math.min(1000,+mm[2])/1000,dt=+mm[3];
+        if(dt>T.fim-T.ini+300)continue;const lag=e.t-(T.ini+dt);if(lag<-600||lag>5000)continue;const tm=tom[si]=tom[si]||{hits:0,list:[],por:{},ult:{}};
+        if(tm.ult[e.id]!=null&&dt-tm.ult[e.id]<650)continue;tm.ult[e.id]=dt;const hit=Math.abs(x-posPal((dt+600)/1000,T.sd))<0.075;
+        tm.list.push({k:e.id+e.n,id:e.id,x,hit});if(hit){tm.hits++;tm.por[e.id]=(tm.por[e.id]||0)+1;add(e.id,15);}}
       else if(a[0]==='R'){const mm=/^R([a-z0-9]+\.\d+):(F|\d+)$/.exec(a);if(!mm)continue;const d=duels[mm[1]];if(!d||d.done||!d.m.includes(e.id)||(e.id in d.res))continue;
         d.res[e.id]=mm[2]==='F'?-1:Math.min(9999,+mm[2]);if(d.m.every(o=>o in d.res))fecha(d);}}
     expira(agora());
     for(const id in busy){const d=duels[busy[id]];if(d&&!d.done)me[id].d={id:d.id,ini:d.ini,go:d.go,vs:d.m.filter(o=>o!==id).map(o=>({n:nome(o),e:eqd(o)}))};}
-    M={S,feed,nd,np:Object.keys(met).length,me};return M;}
+    for(const id in (H.bonus||{}))add(id,H.bonus[id]);(H.feedx||[]).forEach(f=>feed.push(f));feed.sort((a,b)=>a.t-b.t);
+    for(const k in tom){const T=tom[k];T.list.forEach(l=>{});}
+    M={S,feed,nd,np:Object.keys(met).length,me,tom};if(H.f==='tomate')setTimeout(atualizaTomate,0);return M;}
   let escritos={},pend=0;
   function enviaPts(){if(pend)return;pend=setTimeout(()=>{pend=0;const P=pontua(),up={};
     P.L.forEach(p=>{const x=M.me[p.id]||{};const o={s:p.s,r:p.r,t:P.L.length};if(x.d)o.d=x.d;if(x.u)o.u=x.u;if(x.er)o.er=x.er;const j=JSON.stringify(o);if(escritos[p.id]!==j){escritos[p.id]=j;up['pts/'+p.id]=o;}});
     if(Object.keys(up).length)escreve(up).catch(()=>{escritos={};});},250);}
+  /* =================== 🍅 Acerte o Palestrante e 🎁 Prendas (telão) =================== */
+  function tomateInicia(){if(!H||H.f==='podio')return;H.tom=H.tom||[];const ini=agora()+4000;H.tom.push({ini,fim:ini+30000,sd:Math.floor(Math.random()*1e6)});H.f='tomate';H.ts=H.tom.length-1;TA.vistos=new Set();TA.anim=[];TA.manchas=[];publica();render();}
+  function tomateFim(){if(H.f!=='tomate')return;const T=(M.tom||{})[H.ts];H.f='livre';publica();render();
+    if(T&&T.hits){const top=Object.entries(T.por).sort((a,b)=>b[1]-a[1])[0];if(top)toast(`🍅 ${(D.p[top[0]]||{}).n||''} acertou ${top[1]}!`,4000);}}
+  function prendaInicia(q,v){if(!H||!q)return;H.prendas=H.prendas||[];H.prendas.push({q:String(q).slice(0,120),v:v||200,g:[]});H.f='prenda';publica();render();}
+  function premia(c,v){const pr=(H.prendas||[])[H.prendas.length-1];if(!pr)return toast('Lance uma prenda primeiro');let id=null;for(const k in (H.cod||{}))if(H.cod[k].c===+c)id=k;
+    if(!id||!D.p[id])return toast(`Código ${c} não encontrado`,2500);H.bonus=H.bonus||{};const val=+v||pr.v;H.bonus[id]=(H.bonus[id]||0)+val;pr.g.push(id);
+    H.feedx=H.feedx||[];H.feedx.push({t:agora(),txt:`🎁 ${D.p[id].n} cumpriu a prenda: +${val}`,eq:(D.p[id].e|0)%4});salva();motor();enviaPts();render();confete(1800);}
+  const TA={vistos:new Set(),anim:[],manchas:[],raf:0};
+  function telaTomate(m){const T=H.tom[H.ts];
+    m.innerHTML=hud('🍅 Acerte o Palestrante',`<span class="pill">⏱ <span id="trest">30s</span></span><span class="pill">🍅 <span id="thits">0</span> acertos</span>`)+
+      `<div class="T" style="padding-bottom:1vh"><div class="perg" style="font-size:4.4vh" id="tmsg">Mire pelo celular e jogue tomates no palestrante!</div>
+       <div style="flex:1;display:grid;grid-template-columns:1fr 26vh;gap:2vw;min-height:0"><canvas id="tcv" style="width:100%;height:100%;border-radius:2vh;background:linear-gradient(#3b2a4d,#241c19)"></canvas>
+       <div><h2 style="font-size:3vh;margin-bottom:1vh">Melhores mãos</h2><div id="ttop" class="rank" style="gap:.8vh"></div></div></div></div>`;
+    cancelAnimationFrame(TA.raf);const cv=$('tcv');
+    const loop=()=>{if(H.f!=='tomate'||!$('tcv'))return;const r=cv.getBoundingClientRect();if(cv.width!==Math.round(r.width)){cv.width=Math.round(r.width);cv.height=Math.round(r.height);}
+      const x=cv.getContext('2d'),W=cv.width,Hh=cv.height,t=agora(),ts=Math.max(0,(t-T.ini)/1000);x.clearRect(0,0,W,Hh);
+      x.fillStyle='rgba(255,255,255,.06)';x.fillRect(0,Hh*.9,W,Hh*.1);
+      const px=posPal(ts,T.sd)*W,S=Hh*.7;let flash=false;const now=performance.now();
+      TA.anim=TA.anim.filter(a=>{const k=(now-a.st)/600;if(k>=1){if(a.hit){TA.manchas.push({x:(Math.random()-.5)*22,y:-50-Math.random()*45,r:.8+Math.random()*.6,g:Math.random()*6});TA.ultHit=now;}else TA.chao=(TA.chao||[]).concat([{x:a.x*W,st:now}]).slice(-30);return false;}return true;});
+      (TA.chao||[]).forEach(c=>{const al=Math.max(0,1-(now-c.st)/2500);if(al<=0)return;x.globalAlpha=al;x.fillStyle='#d62020';x.beginPath();x.ellipse(c.x,Hh*.93,S*.06,S*.02,0,0,7);x.fill();x.globalAlpha=1;});
+      desenhaPal(x,px,Hh*.92,S,ts,TA.manchas.slice(-25),TA.ultHit&&now-TA.ultHit<350);
+      TA.anim.forEach(a=>{const k=(now-a.st)/600,sx=a.x*W,sy=Hh*1.05,ex=a.hit?px+(a.x*W-px)*.2:a.x*W,ey=a.hit?Hh*.92-S*.6:Hh*.9;
+        desenhaTomate(x,sx+(ex-sx)*k,sy+(ey-sy)*k-Math.sin(k*Math.PI)*Hh*.35,S*.05*(1-k*.4));if(a.n&&k<.9){x.font=`800 ${Hh*.03}px Montserrat`;x.fillStyle='#fff';x.textAlign='center';x.fillText(a.n,sx+(ex-sx)*k,sy+(ey-sy)*k-Math.sin(k*Math.PI)*Hh*.35-S*.07);}});
+      if(t<T.ini){x.font=`900 ${Hh*.3}px Montserrat`;x.textAlign='center';x.fillStyle='#E50064';x.fillText(Math.ceil((T.ini-t)/1000),W/2,Hh*.45);}
+      if($('trest'))$('trest').textContent=(t<T.ini?30:Math.max(0,Math.ceil((T.fim-t)/1000)))+'s';
+      TA.raf=requestAnimationFrame(loop);};loop();atualizaTomate();}
+  function atualizaTomate(){if(H.f!=='tomate')return;const T=(M.tom||{})[H.ts];if(!T)return;
+    T.list.forEach(l=>{if(TA.vistos.has(l.k))return;TA.vistos.add(l.k);TA.anim.push({x:l.x,hit:l.hit,st:performance.now()+Math.random()*120,n:(D.p[l.id]||{}).n||''});});
+    if($('thits'))$('thits').textContent=T.hits;
+    if($('ttop'))$('ttop').innerHTML=Object.entries(T.por).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,n],k)=>`<div class="l eq${(D.p[id]||{}).e|0}" style="font-size:2.4vh;padding:.6vh 1.2vh;grid-template-columns:4vh 1fr auto"><span class="p">${k+1}º</span><span>${esc((D.p[id]||{}).n||'')}</span><span>🍅${n}</span></div>`).join('');}
+  function telaPrenda(m){const pr=H.prendas[H.prendas.length-1];
+    m.innerHTML=hud('🎁 Prenda ao vivo',`<span class="pill">vale +${pr.v} pontos</span>`)+`<div class="T"><div class="intro">
+      <div class="tipo">🎁 Prenda</div><div class="perg" style="font-size:7vh">${esc(pr.q)}</div>
+      <div style="font-size:3vh;font-weight:800" class="mu">Cumpriu? Mostre o código do seu celular para o palestrante.</div>
+      <div class="feed">${pr.g.slice(-5).reverse().map(id=>`<div>🎉 ${esc((D.p[id]||{}).n||'')} ganhou +${pr.v}!</div>`).join('')}</div>
+      <div style="display:flex;gap:1vh;align-items:center;margin-top:2vh"><input id="pcod2" class="campo" inputmode="numeric" maxlength="3" placeholder="código" style="width:22vh;font-size:3vh;padding:1vh"><button class="btn" id="pdar" style="width:auto;font-size:2.6vh;padding:1.2vh 2.4vh">Dar +${pr.v}</button></div>
+      <div class="dica">Digite o código de quem cumpriu (pode dar para várias pessoas). Avançar ▶ volta para a arena.</div></div></div>`;
+    const go=()=>{const v=$('pcod2').value;if(!/^\d{3}$/.test(v))return toast('O código tem 3 números');premia(v);};$('pdar').onclick=go;$('pcod2').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go();};}
+  function prendaModal(){const d=modal(`<h2>🎁 Lançar uma prenda</h2><p class="dica">Escreva o desafio (ou toque numa sugestão). Ele aparece no telão e nos celulares. Depois você digita o código de quem cumpriu. Evite pedir para subir em cadeira ou mesa.</p>
+      <div class="rod"><div class="lin"><input type="text" id="pq" maxlength="120" placeholder="Ex.: Quem trouxer um batom aqui na frente primeiro"></div>
+      <div class="lin"><span class="dica">Pontos</span><input type="number" id="pv" value="200" min="10" max="1000"></div>
+      <div class="lin" style="flex-wrap:wrap">${PRESETS.map(p=>`<button class="mini" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div></div>
+      <div style="display:flex;gap:10px;margin-top:10px"><button class="btn" id="pgo">Lançar no telão</button><button class="btn sec" id="p0">Cancelar</button></div>`);
+    d.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{d.querySelector('#pq').value=b.dataset.p;});d.querySelector('#p0').onclick=()=>d.remove();
+    d.querySelector('#pgo').onclick=()=>{const q=d.querySelector('#pq').value.trim();if(!q)return toast('Escreva a prenda');d.remove();prendaInicia(q,Math.max(10,Math.min(1000,+d.querySelector('#pv').value||200)));};
+    d.querySelector('#pq').onkeydown=e=>e.stopPropagation();}
   function renderLivre(m){const P=pontua(),top=P.L.slice(0,8),eqs=P.eq.filter(x=>x.n>0).sort((a,b)=>b.s-a.s),mxe=Math.max(1,...eqs.map(x=>x.s)),link=base()+'#sala='+H.code;
     const frases=['⚔️ Desafie quem está do seu lado!','👥 Forme um trio com gente de outras equipes!','🤝 Cada pessoa nova que você conhece vale +50','⚡ Quem tocar primeiro no verde vence'];
     const fr=frases[Math.floor(Date.now()/8000)%frases.length];
@@ -328,7 +381,8 @@ function Telao(){
   /* ---------- publicar o estado para os celulares ---------- */
   function publica(extra){H.v=(H.v||0)+1;salva();const run=H.runs[H.i],cfg=run?run.cfg:null;
     const st={v:H.v,f:H.f,i:H.i,n:H.deck.length,np:jog().length,qn:contaEq()};
-    if(cfg){st.ty=cfg.ty;st.q=cfg.q;if(cfg.o)st.o=cfg.o;st.ini=run.ini;st.fim=run.fim;if(H.f==='res'&&cfg.ty==='quiz')st.ok=cfg.ok;}
+    if(H.f==='tomate'){const T=H.tom[H.ts];st.ts=H.ts;st.ini=T.ini;st.fim=T.fim;st.sd=T.sd;}else if(H.f==='prenda'){const pr=H.prendas[H.prendas.length-1];st.pq=pr.q;st.pv=pr.v;}
+    else if(cfg){st.ty=cfg.ty;st.q=cfg.q;if(cfg.o)st.o=cfg.o;st.ini=run.ini;st.fim=run.fim;if(H.f==='res'&&cfg.ty==='quiz')st.ok=cfg.ok;}
     if(H.f==='placar'||H.f==='podio'||H.f==='res'){const P=pontua();st.eq=P.eq.map(x=>x.s);}
     const b={st};if(extra)Object.assign(b,extra);
     return escreve(b).catch(e=>{toast('Sem conexão com o servidor ('+e+'). Tentando de novo…',3000);setTimeout(()=>publica(extra),2500);});}
@@ -352,19 +406,21 @@ function Telao(){
   function avanca(){if(!H)return;
     if(H.f==='lobby'){H.f='livre';H.livreIni=agora();publica();render();return;}
     if(H.f==='livre')return podio();
+    if(H.f==='tomate')return tomateFim();
+    if(H.f==='prenda'){H.f='livre';publica();render();return;}
     if(H.f==='q')return encerra();
     if(H.f==='res'){const ty=H.runs[H.i].cfg.ty;if(ty==='quiz'||ty==='par'||ty==='corrida')return placar();return H.i+1<H.deck.length?iniciaRodada(H.i+1):podio();}
     if(H.f==='placar')return H.i+1<H.deck.length?iniciaRodada(H.i+1):podio();}
   function volta(){/* volta para o lobby sem apagar ninguém */if(!confirm('Voltar para a tela de entrada? Os pontos continuam.'))return;H.f='lobby';publica();render();}
   /* ---------- tique (cronômetro) ---------- */
-  let ultLivre=0;function tique(){if(H&&H.f==='livre'&&Date.now()-ultLivre>1000){ultLivre=Date.now();motor();enviaPts();render();}if(!H||H.f!=='q')return;const run=H.runs[H.i],t=agora();
+  let ultLivre=0;function tique(){if(H&&H.f==='tomate'){const T=H.tom[H.ts];if(agora()>T.fim+1500)tomateFim();}if(H&&H.f==='livre'&&Date.now()-ultLivre>1000){ultLivre=Date.now();motor();enviaPts();render();}if(!H||H.f!=='q')return;const run=H.runs[H.i],t=agora();
     const el=$('tconta'),bar=$('tbar');
     if(t<run.ini){if(el)el.textContent=Math.ceil((run.ini-t)/1000);if(!el)render();return;}
     if(el&&!el.dataset.fase){render();return;}
     const rest=Math.max(0,run.fim-t);if($('trest'))$('trest').textContent=Math.ceil(rest/1000)+'s';if(bar)bar.style.width=(100*rest/(run.fim-run.ini))+'%';
     if(t>run.fim+700)encerra();}
   /* ---------- dados chegando ---------- */
-  let rq=0;function mudou(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;motor();if(H.f==='livre'||H.f==='lobby')enviaPts();
+  let rq=0;function mudou(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;motor();if(['livre','lobby','tomate','prenda'].includes(H.f))enviaPts();if(H.f==='tomate'){atualizaTomate();return;}
     if(H.f==='q'){const run=H.runs[H.i],ty=run.cfg.ty;
       if(ty==='par'){jog().forEach(p=>{if(!H.par[H.i]||!H.par[H.i][p.id])novoNoPar(p.id);});
         const c=conexoes(H.i),av=H.avis=H.avis||{},up={};for(const id in c){const k=H.i+'|'+id;if(av[k])continue;av[k]=1;up['pts/'+id]={s:0,r:0,g:0,t:0,cx:H.i,cn:(D.p[c[id]]||{}).n||''};}
@@ -372,13 +428,13 @@ function Telao(){
       if((ty==='quiz'||ty==='enquete')&&agora()>run.ini){const n=Object.keys((D.r||{})[H.i]||{}).length,np=jog().length;if(np>0&&n>=np)return encerra();}}
     render();});}
   function liga(){fontes.forEach(f=>f.fecha());fontes=['p','r','x','c','cmd'].map(k=>ouvir(`palco/${H.code}/${k}`,d=>{
-    if(k==='cmd'){if(d&&d.n&&d.n>(H.lastCmd||0)){H.lastCmd=d.n;salva();if(d.a==='next')avanca();else if(d.a==='end'&&H.f==='q')encerra();else if(d.a==='podio')podio();else if(d.a==='lobby'){H.f='lobby';publica();render();}}return;}
+    if(k==='cmd'){if(d&&d.n&&d.n>(H.lastCmd||0)){H.lastCmd=d.n;salva();if(d.a==='next')avanca();else if(d.a==='tomate'){if(H.f==='lobby'||H.f==='livre')tomateInicia();}else if(d.a==='prenda'){prendaInicia(d.q,+d.v||200);}else if(d.a==='premio'){premia(d.c);}else if(d.a==='end'&&H.f==='q')encerra();else if(d.a==='podio')podio();else if(d.a==='lobby'){H.f='lobby';publica();render();}}return;}
     if(k==='p'){const antes=Object.keys(D.p||{}).length;D.p=d||{};equilibra();codigos();if(Object.keys(D.p).length!==antes&&(H.f==='lobby')){clearTimeout(H._pt);H._pt=setTimeout(()=>publica(),400);}}
     else D[k]=d||{};mudou();}));}
   /* ---------- telas do telão ---------- */
   function hud(txt,dir){return `<div class="hud"><img src="eitah-icone.png" alt="EITAH Live Games"><span>${txt}</span><span class="sp"></span>${dir||''}</div>`;}
   function render(){const m=$('main');if(!H){m.innerHTML='<div class="wrap"><h2>Abrindo a sala…</h2></div>';return;}
-    const L=jog(),np=L.length;if(H.f==='livre')return renderLivre(m);
+    const L=jog(),np=L.length;if(H.f==='livre')return renderLivre(m);if(H.f==='tomate'){if(!$('tcv'))telaTomate(m);return;}if(H.f==='prenda')return telaPrenda(m);
     if(H.f==='lobby'){const link=base()+'#sala='+H.code,q=contaEq();
       m.innerHTML=hud('Sala '+H.code,`<span class="pill">${np} ${np===1?'pessoa':'pessoas'} na arena</span>`)+`<div class="T"><div class="lob">
         <div style="display:flex;flex-direction:column;align-items:center;gap:1.6vh"><div class="qr">${qrSvg(link)}</div>
@@ -426,8 +482,8 @@ function Telao(){
         ${H.f==='q'?'<div class="mu" style="font-size:2.6vh;font-weight:700">Levante, procure quem tem o mesmo símbolo e cor no celular e digite o código da pessoa.</div>':''}</div></div>`;return;}
     m.innerHTML=hd+'<div class="wrap"><h2>…</h2></div>';}
   /* ---------- botões do palestrante ---------- */
-  function acoes(){$('acoes').innerHTML=`<button class="ib" id="bav" title="Avançar (seta →, espaço ou passador de slides)">Avançar ▶</button><button class="ib" id="bctl" title="Controle no celular">📱</button><button class="ib" id="bfs" title="Tela cheia">⛶ Tela cheia</button><button class="ib" id="btema" title="Fundo claro ou escuro">🌓</button><button class="ib" id="bmenu" title="Mais">⋯</button>`;
-    $('bav').onclick=avanca;$('bctl').onclick=controleQR;$('btema').onclick=trocaTema;
+  function acoes(){$('acoes').innerHTML=`<button class="ib" id="bav" title="Avançar (seta →, espaço ou passador de slides)">Avançar ▶</button><button class="ib" id="btom" title="Acerte o Palestrante (T)">🍅</button><button class="ib" id="bpre" title="Prenda (P)">🎁</button><button class="ib" id="bctl" title="Controle no celular">📱</button><button class="ib" id="bfs" title="Tela cheia">⛶ Tela cheia</button><button class="ib" id="btema" title="Fundo claro ou escuro">🌓</button><button class="ib" id="bmenu" title="Mais">⋯</button>`;
+    $('bav').onclick=avanca;$('bctl').onclick=controleQR;$('btom').onclick=()=>{if(H.f==='lobby'||H.f==='livre')tomateInicia();else toast('Abra a arena primeiro');};$('bpre').onclick=()=>{if(H.f==='lobby'||H.f==='livre'||H.f==='prenda')prendaModal();else toast('Espere terminar o que está no telão');};$('btema').onclick=trocaTema;
     $('bfs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});};
     $('bmenu').onclick=menu;}
   function modal(html){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="cx">${html}</div>`;d.onclick=e=>{if(e.target===d)d.remove();};document.body.appendChild(d);return d;}
@@ -468,7 +524,7 @@ function Telao(){
         H.deck.forEach(r=>{if(r.o){const o=r.o.map(x=>String(x).trim());/* opções vazias saem do fim */while(o.length>2&&!o[o.length-1]&&(r.ty!=='quiz'||r.ok<o.length-1))o.pop();r.o=o;}});guarda();d.remove();render();};};
     const guarda=()=>{salva();ls.set('sancho-roteiro',H.deck);};desenha();}
   document.addEventListener('keydown',e=>{if(document.querySelector('.modal'))return;if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();avanca();}
-    else if(e.key==='f'||e.key==='F'){$('bfs')&&$('bfs').click();}});
+    else if(e.key==='f'||e.key==='F'){$('bfs')&&$('bfs').click();}else if(e.key==='t'||e.key==='T'){$('btom').click();}else if(e.key==='p'||e.key==='P'){$('bpre').click();}});
   acoes();render();
   (H?Promise.resolve():cria()).then(()=>{liga();publica();render();clearInterval(timer);timer=setInterval(tique,200);}).catch(e=>{$('main').innerHTML=`<div class="wrap"><div class="card"><h2>Não consegui abrir a sala</h2><p class="mu">Confira a internet do computador do telão e recarregue a página. (erro ${esc(e)})</p></div></div>`;});
 }
@@ -479,17 +535,20 @@ function Telao(){
 function Controle(code,key){
   $('acoes').innerHTML='<button class="ib" id="btema">🌓</button>';$('btema').onclick=trocaTema;
   let st=null;
+  const mandaX=o=>{o.n=Date.now();api('palco/'+code,'PATCH',{cmd:o,w:{k:key,t:SV}}).then(()=>toast('Enviado ✓',900)).catch(e=>toast('Não enviou ('+e+')'));};
   const manda=a=>{const n=Date.now();api('palco/'+code,'PATCH',{cmd:{a,n},w:{k:key,t:SV}}).then(()=>{toast('Enviado ✓',900);if(navigator.vibrate)navigator.vibrate(30);}).catch(e=>toast('Não enviou ('+e+')'));};
-  const desenha=()=>{const f=st?st.f:'',nome=st&&st.i>=0&&st.ty?`Rodada ${st.i+1} de ${st.n}: ${TIPOS[st.ty]}`:'Tela do QR Code';
-    const prox={lobby:'Começar o jogo',q:'Encerrar a rodada agora',res:'Seguir',placar:'Próxima rodada',podio:'Fim'}[f]||'Avançar';
+  const desenha=()=>{const f=st?st.f:'',nome=({lobby:'Tela do QR Code',livre:'⚔️ Arena aberta',tomate:'🍅 Acerte o Palestrante',prenda:'🎁 Prenda: '+(st&&st.pq),podio:'🏆 Pódio'})[f]||(st&&st.i>=0&&st.ty?`Rodada ${st.i+1} de ${st.n}: ${TIPOS[st.ty]}`:'Conectando…');
+    const prox={livre:'Encerrar e mostrar o pódio',tomate:'Encerrar os tomates',prenda:'Voltar para a arena',lobby:'Abrir a arena',q:'Encerrar a rodada agora',res:'Seguir',placar:'Próxima rodada',podio:'Fim'}[f]||'Avançar';
     $('main').innerHTML=`<div class="wrap"><div class="card" style="display:grid;gap:12px">
       <div class="mu" style="font-weight:800">🎤 Controle do palestrante · sala ${code}</div>
       <h2>${esc(nome)}</h2><div class="mu" style="font-weight:700">${st?esc(st.q||''):'Conectando…'}</div>
       <div style="font-weight:800">${st?st.np:0} pessoas na arena</div>
       <button class="btn" id="a1" style="padding:28px;font-size:24px">${prox} ▶</button>
+      ${f==='prenda'?`<div style="display:flex;gap:8px"><input class="campo" id="pc" inputmode="numeric" maxlength="3" placeholder="código"><button class="btn" id="pd" style="width:auto">Dar +${st.pv}</button></div>`:''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="a4" style="background:#e23b2e">🍅 Tomates</button><button class="btn" id="a5" style="background:var(--rx)">🎁 Prenda</button></div>
       <button class="btn sec" id="a2">🏆 Ir para o pódio</button>
       <button class="btn sec" id="a3">↩ Mostrar o QR Code de novo</button></div></div>`;
-    $('a1').onclick=()=>manda('next');$('a2').onclick=()=>{if(confirm('Encerrar e mostrar o pódio?'))manda('podio');};$('a3').onclick=()=>manda('lobby');};
+    $('a1').onclick=()=>manda('next');$('a4').onclick=()=>manda('tomate');$('a5').onclick=()=>{const q=prompt('Qual a prenda?\n(ex.: '+PRESETS[0]+')',PRESETS[Math.floor(Math.random()*PRESETS.length)]);if(q)mandaX({a:'prenda',q:q.slice(0,120),v:200});};if($('pd'))$('pd').onclick=()=>{const c=$('pc').value;if(!/^\d{3}$/.test(c))return toast('3 números');mandaX({a:'premio',c:+c});$('pc').value='';};$('a2').onclick=()=>{if(confirm('Encerrar e mostrar o pódio?'))manda('podio');};$('a3').onclick=()=>manda('lobby');};
   const lê=()=>api(`palco/${code}/st`).then(d=>{if(d&&(!st||d.v!==st.v)){st=d;desenha();}}).catch(()=>{});
   desenha();lê();setInterval(lê,1500);}
 
@@ -515,7 +574,7 @@ function Plateia(code){
     .catch(()=>registra().catch(()=>{}));lê();}
   function lê(){clearTimeout(pollT);api(`palco/${code}/st`).then(d=>{if(d&&d.v!==lastV){lastV=d.v;const antes=st;st=d;novoEstado(antes);}}).catch(()=>{}).finally(()=>{
     const r=st&&st.f==='q'?900:2000;pollT=setTimeout(lê,r);});}
-  function novoEstado(antes){if(st.f==='livre'||st.f==='lobby'){pegaCod();pollPts();}if(st.f==='lobby')api(`palco/${code}/p/${eu.id}`).then(p=>{if(!p){registra().catch(()=>{});return;}if(typeof p.e==='number'&&p.e!==eu.e){eu.e=p.e;ls.set(K,eu);render(true);}}).catch(()=>{});if(st.f==='res'||st.f==='placar'||st.f==='podio'){meusPts=null;pegaPts(0);}
+  function novoEstado(antes){L.chave='';if(['livre','lobby','tomate','prenda'].includes(st.f)){pegaCod();pollPts();}if(st.f==='lobby')api(`palco/${code}/p/${eu.id}`).then(p=>{if(!p){registra().catch(()=>{});return;}if(typeof p.e==='number'&&p.e!==eu.e){eu.e=p.e;ls.set(K,eu);render(true);}}).catch(()=>{});if(st.f==='res'||st.f==='placar'||st.f==='podio'){meusPts=null;pegaPts(0);}
     if(st.f==='q'&&st.ty==='par'&&(!par||par.i!==st.i)){par=null;pegaPar();}
     render(true);}
   function pegaPts(n){api(`palco/${code}/pts/${eu.id}`).then(p=>{if(p&&(st.f!=='q')){meusPts=p;render(true);}else if(n<6)setTimeout(()=>pegaPts(n+1),900);}).catch(()=>{if(n<6)setTimeout(()=>pegaPts(n+1),1200);});}
@@ -526,7 +585,7 @@ function Plateia(code){
   const L={feitos:{},cod:null,pts:null,modo:'home',vistoU:ls.get(K+'-u',''),vistoEr:0,n:ls.get(K+'-n',0),du:null,ptsT:0,raf:0,chave:''};
   function pegaCod(k){k=k||0;if(L.cod)return;api(`palco/${code}/par/${eu.id}`).then(p=>{if(p&&p.c){L.cod=p;renderLivre(true);}else if(k<30)setTimeout(()=>pegaCod(k+1),1500);}).catch(()=>{if(k<30)setTimeout(()=>pegaCod(k+1),2000);});}
   function pollPts(){clearTimeout(L.ptsT);if(!st||!['livre','lobby','tomate','prenda'].includes(st.f))return;
-    api(`palco/${code}/pts/${eu.id}`).then(p=>{L.pts=p||null;if(p&&p.er&&p.er.t>L.vistoEr){if(L.vistoEr)toast(p.er.m,3500);L.vistoEr=p.er.t;}if(st.f==='livre')renderLivre();}).catch(()=>{})
+    api(`palco/${code}/pts/${eu.id}`).then(p=>{L.pts=p||null;if(p&&p.er&&p.er.t>L.vistoEr){if(L.vistoEr)toast(p.er.m,3500);L.vistoEr=p.er.t;}if(st.f==='livre')renderLivre();else if(st.f==='prenda')renderPrenda();}).catch(()=>{})
       .finally(()=>{L.ptsT=setTimeout(pollPts,(L.pts&&L.pts.d)||L.esperando?700:1300);});}
   function acao(a){const tenta=k=>api(`palco/${code}/r/${L.n}/${eu.id}`,'PUT',{a,t:SV}).then(()=>{L.n++;ls.set(K+'-n',L.n);},e=>{if((e===401||e===403)&&k<8){L.n++;ls.set(K+'-n',L.n);return tenta(k+1);}throw e;});return tenta(0);}
   function simbolo(){if(!L.cod)return'';const em=EMO[L.cod.s%EMO.length],cr=COR[Math.floor(L.cod.s/EMO.length)%COR.length];return `<div class="simb" style="--c:${cr[1]};font-size:64px;padding:10px 20px">${em}</div>`;}
@@ -556,6 +615,31 @@ function Plateia(code){
       <button class="btn" id="bd" style="padding:20px;font-size:21px">⚔️ Desafiar alguém</button><button class="btn" id="bt" style="background:var(--rx)">👥 Formar trio</button>
       <div class="dica" style="max-width:420px">Quem tocar primeiro quando a tela ficar verde vence. Cada pessoa nova que você conhece vale +50, e gente de outra equipe +20.</div></div>`;
     $('bd').onclick=()=>{L.modo='dupla';renderLivre(true);};$('bt').onclick=()=>{L.modo='trio';renderLivre(true);};}
+  function renderTomate(){if(L.tomS===st.ts&&$('pcv'))return;L.tomS=st.ts;L.tHits=0;L.tUlt=0;const TA2=[];let flash=0,manch=[];
+    m.innerHTML=topo()+`<div class="wrap" style="justify-content:flex-start;gap:8px;padding-top:6px"><h2 style="font-size:20px">🍅 Acerte o Palestrante!</h2><div class="mu" style="font-weight:700;font-size:14px">Toque onde ele vai estar: o tomate leva meio segundo para chegar.</div>
+      <canvas id="pcv" style="width:100%;max-width:520px;flex:1;min-height:280px;border-radius:16px;background:linear-gradient(#3b2a4d,#241c19);touch-action:manipulation"></canvas>
+      <div style="font-weight:900;font-size:22px">🍅 <span id="ph">0</span> acertos · <span id="ptm" class="mu">30s</span></div></div>`;
+    const cv=$('pcv'),S0={ini:st.ini,fim:st.fim,sd:st.sd,ts:st.ts};
+    const joga=e=>{e.preventDefault();const t=agora();if(t<S0.ini||t>S0.fim)return;if(Date.now()-L.tUlt<700)return;L.tUlt=Date.now();
+      const r=cv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,x=Math.max(0,Math.min(1,cx/r.width)),dt=Math.round(t-S0.ini);
+      const hit=Math.abs(x-posPal((dt+600)/1000,S0.sd))<0.075;TA2.push({x,hit,st:performance.now()});acao('K'+S0.ts+':'+Math.round(x*1000)+':'+dt).catch(()=>{});if(navigator.vibrate)navigator.vibrate(20);};
+    cv.addEventListener('touchstart',joga,{passive:false});cv.addEventListener('mousedown',joga);
+    const loop=()=>{if(!$('pcv')||st.f!=='tomate'||st.ts!==S0.ts)return;const rr=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+      if(cv.width!==Math.round(rr.width*dpr)){cv.width=Math.round(rr.width*dpr);cv.height=Math.round(rr.height*dpr);}
+      const x=cv.getContext('2d'),W=cv.width,Hh=cv.height,t=agora(),ts=Math.max(0,(t-S0.ini)/1000),now=performance.now();x.clearRect(0,0,W,Hh);
+      const px=posPal(ts,S0.sd)*W,S=Hh*.66;
+      for(let i=TA2.length-1;i>=0;i--){const a=TA2[i],k=(now-a.st)/600;if(k>=1){if(a.hit){L.tHits++;flash=now;manch.push({x:(Math.random()-.5)*22,y:-50-Math.random()*45,r:.9+Math.random()*.5,g:Math.random()*6});$('ph').textContent=L.tHits;}TA2.splice(i,1);}}
+      desenhaPal(x,px,Hh*.94,S,ts,manch.slice(-20),now-flash<350);
+      TA2.forEach(a=>{const k=(now-a.st)/600,sx=a.x*W,sy=Hh*1.05,ey=a.hit?Hh*.94-S*.6:Hh*.92;desenhaTomate(x,sx,sy+(ey-sy)*k-Math.sin(k*Math.PI)*Hh*.25,S*.07*(1-k*.4));});
+      if(now-flash<600){x.font=`900 ${Hh*.07}px Montserrat,sans-serif`;x.textAlign='center';x.fillStyle='#ffd23f';x.fillText('+15!',W/2,Hh*.12);}
+      if(t<S0.ini){x.font=`900 ${Hh*.3}px Montserrat,sans-serif`;x.textAlign='center';x.fillStyle='#E50064';x.fillText(Math.ceil((S0.ini-t)/1000),W/2,Hh*.45);}
+      if($('ptm'))$('ptm').textContent=t<S0.ini?'prepare-se':(t>S0.fim?'fim!':Math.ceil((S0.fim-t)/1000)+'s');
+      requestAnimationFrame(loop);};loop();}
+  function renderPrenda(forca){const p=L.pts||{},ch='pr|'+st.pq+'|'+(L.cod&&L.cod.c)+'|'+p.s;if(!forca&&L.chave===ch)return;L.chave=ch;
+    m.innerHTML=topo()+`<div class="wrap"><div class="card" style="display:grid;gap:10px;border:3px solid var(--pk)"><div class="tag" style="--c:var(--pk);justify-self:center">🎁 PRENDA · +${st.pv} pontos</div>
+      <h2 style="font-size:24px">${esc(st.pq)}</h2><div class="mu" style="font-weight:800">Cumpriu? Mostre este código ao palestrante:</div>
+      <div style="font-size:72px;font-weight:900;letter-spacing:6px;color:var(--pk);line-height:1">${L.cod?L.cod.c:'…'}</div>${simbolo()}
+      <div style="font-weight:800">${p.s!=null?`${nfmt(p.s)} pontos · ${p.r}º de ${p.t}`:''}</div></div></div>`;}
   function duelo(){const D2=L.du;L.chave='';
     m.innerHTML=`<div id="arena" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;user-select:none;touch-action:manipulation"></div>`;
     const ar=$('arena');const vs=D2.vs.map(v=>`<span class="tag eq${v.e}">${esc(v.n)}</span>`).join(' ');
@@ -575,7 +659,7 @@ function Plateia(code){
       L.raf=requestAnimationFrame(loop);};loop();}
   function topo(){return `<div class="hud"><img src="eitah-icone.png" alt="EITAH Live Games"><span>${esc(eu.n)}</span><span class="sp"></span><span class="tag eq${eu.e}" style="padding:3px 10px;font-size:13px">${EQ[eu.e].e} ${EQ[eu.e].n}</span></div>`;}
   function render(forca){if(!eu)return;if(!st){m.innerHTML=topo()+'<div class="wrap"><h2>Conectando…</h2></div>';return;}
-    if(st.f==='livre')return renderLivre(forca);
+    if(st.f==='livre')return renderLivre(forca);if(st.f==='tomate')return renderTomate();if(st.f==='prenda')return renderPrenda(forca);
     const t=agora(),f=st.f;let chave=f+'|'+st.i+'|'+(f==='lobby'?st.np:'')+'|'+(f==='q'?(t<st.ini?'c':'a'):'')+'|'+(resp[st.i]!=null)+'|'+(meusPts?meusPts.s:'')+'|'+(par?par.c+'.'+par.ok:'');
     if(!forca&&chave===tela)return;tela=chave;
     if(f==='lobby'){m.innerHTML=topo()+`<div class="wrap"><div class="card eq${eu.e}" style="display:grid;gap:12px;border:3px solid var(--c)">
@@ -630,6 +714,34 @@ function Plateia(code){
   if(eu)ciclo();else entrar();
 }
 
+/* ---------- 🍅 Acerte o Palestrante: movimento e desenho (iguais no telão e no celular) ---------- */
+function posPal(ts,sd){const a=0.7+(sd%7)/10,b=1.9+(sd%5)/6,c=sd%6,d=0.33+(sd%3)/10;
+  const v=0.55*Math.sin(a*ts+c)+0.3*Math.sin(b*ts+c*2)+0.15*Math.sin(d*7*ts);return 0.5+0.4*Math.max(-1,Math.min(1,v));}
+function desenhaPal(x,cx,cy,S,ts,manchas,ai){/* cx = centro, cy = chão, S = altura */
+  const u=S/100,sw=Math.sin(ts*13),dir=Math.cos(ts*13)>0?1:-1;x.save();x.translate(cx,cy);x.lineCap='round';x.lineJoin='round';
+  const pele='#c99268',cabelo='#c9c9c9',terno='#1f2a44',gravata='#E50064';
+  /* pernas */x.strokeStyle='#2a2a2a';x.lineWidth=7*u;[[1,sw],[-1,-sw]].forEach(([s,k])=>{x.beginPath();x.moveTo(s*5*u,-38*u);x.lineTo(s*5*u+k*9*u,-4*u);x.stroke();
+    x.fillStyle='#111';x.beginPath();x.ellipse(s*5*u+k*9*u+3*u,-2*u,6*u,3*u,0,0,7);x.fill();});
+  /* braços */x.strokeStyle=terno;x.lineWidth=7*u;[[1,-sw],[-1,sw]].forEach(([s,k])=>{x.beginPath();x.moveTo(s*13*u,-66*u);x.lineTo(s*19*u+k*6*u,-46*u);x.stroke();
+    x.fillStyle=pele;x.beginPath();x.arc(s*19*u+k*6*u,-44*u,3.6*u,0,7);x.fill();});
+  /* corpo (terno) */x.fillStyle=terno;x.beginPath();x.roundRect(-15*u,-72*u,30*u,36*u,7*u);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.moveTo(-6*u,-72*u);x.lineTo(6*u,-72*u);x.lineTo(0,-58*u);x.fill();
+  x.fillStyle=gravata;x.beginPath();x.moveTo(-2*u,-70*u);x.lineTo(2*u,-70*u);x.lineTo(3*u,-56*u);x.lineTo(0,-52*u);x.lineTo(-3*u,-56*u);x.fill();
+  /* cabeça */x.fillStyle=pele;x.beginPath();x.arc(-12*u,-86*u,3.5*u,0,7);x.arc(12*u,-86*u,3.5*u,0,7);x.fill();
+  x.beginPath();x.ellipse(0,-86*u,12*u,14*u,0,0,7);x.fill();
+  /* cabelo grisalho (laterais + topete) e barba por fazer */x.fillStyle=cabelo;x.beginPath();x.ellipse(0,-97*u,12.5*u,6*u,0,Math.PI,0);x.fill();
+  x.beginPath();x.ellipse(-10*u,-92*u,3.5*u,6*u,0,0,7);x.ellipse(10*u,-92*u,3.5*u,6*u,0,0,7);x.fill();
+  x.beginPath();x.moveTo(-9*u,-100*u);x.quadraticCurveTo(-2*u,-108*u,8*u,-101*u);x.quadraticCurveTo(2*u,-103*u,-9*u,-100*u);x.fill();
+  x.globalAlpha=.55;x.beginPath();x.ellipse(0,-77*u,9*u,5*u,0,0,Math.PI);x.fill();x.globalAlpha=1;
+  /* rosto */x.fillStyle='#222';x.beginPath();x.arc(-4.5*u+dir*.8*u,-87*u,1.6*u,0,7);x.arc(4.5*u+dir*.8*u,-87*u,1.6*u,0,7);x.fill();
+  x.strokeStyle=cabelo;x.lineWidth=1.8*u;x.beginPath();x.moveTo(-7*u,-91.5*u);x.lineTo(-2.5*u,-92*u);x.moveTo(2.5*u,-92*u);x.lineTo(7*u,-91.5*u);x.stroke();
+  x.strokeStyle='#5a2b1a';x.lineWidth=1.8*u;x.beginPath();x.arc(0,-81*u,4.5*u,0.15*Math.PI,0.85*Math.PI);x.stroke();
+  /* microfone de cabeça */x.strokeStyle='#333';x.lineWidth=1.4*u;x.beginPath();x.moveTo(-11*u,-85*u);x.quadraticCurveTo(-11*u,-77*u,-4*u,-78*u);x.stroke();x.fillStyle='#333';x.beginPath();x.arc(-4*u,-78*u,1.6*u,0,7);x.fill();
+  /* manchas de tomate */(manchas||[]).forEach(m=>{x.fillStyle='rgba(214,32,32,.9)';x.beginPath();for(let k=0;k<9;k++){const r=(k%2?2.6:5)*u*m.r,a2=k/9*Math.PI*2+m.g;x.lineTo(m.x*u+Math.cos(a2)*r,m.y*u+Math.sin(a2)*r);}x.closePath();x.fill();});
+  if(ai){x.font=`900 ${16*u}px Montserrat,sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#d62020';x.lineWidth=4*u;x.strokeText('SPLAT!',0,-118*u);x.fillText('SPLAT!',0,-118*u);}
+  x.restore();}
+function desenhaTomate(x,cx,cy,r){x.fillStyle='#e23b2e';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#2f9e44';x.beginPath();x.ellipse(cx,cy-r*.85,r*.5,r*.22,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(cx-r*.35,cy-r*.3,r*.22,0,7);x.fill();}
+const PRESETS=['Quem trouxer um batom aqui na frente primeiro','Quem mostrar a foto mais antiga do celular','Quem achar alguém que faz aniversário no mesmo mês','Selfie com 5 pessoas de outras equipes','A equipe que fizer mais barulho agora','Quem cantar o refrão de uma música famosa','Quem trouxer um cartão de visita primeiro','Quem tiver mais apps abertos no celular'];
 /* ---------- confete ---------- */
 function confete(ms){const cv=$('confete');cv.hidden=false;const W=cv.width=innerWidth,H=cv.height=innerHeight,x=cv.getContext('2d');
   const cores=['#E50064','#7A2CF0','#FB6A03','#0A84FF','#18b26b','#ffd23f'];const P=Array.from({length:180},()=>({x:Math.random()*W,y:-20-Math.random()*H,vx:(Math.random()-.5)*2,vy:2+Math.random()*4,r:Math.random()*6.3,s:6+Math.random()*8,c:cores[Math.floor(Math.random()*cores.length)]}));
