@@ -1495,13 +1495,13 @@ let menuY=0,lastId=null,pushed=false,backing=false;try{history.scrollRestoration
 /* contador de acessos invisível: soma +1 no Firebase (acessos/d/<dia>/<jogo>) a cada jogo aberto e conta 1 pessoa (aparelho) por dia. Sem cookies, sem dado pessoal, nada aparece na tela. Sem internet, não faz nada. Os números aparecem no Painel geral. */
 const AC='https://amdigital-ranking-default-rtdb.firebaseio.com/acessos/';
 function acDia(){try{const d=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;}catch(e){}return new Date(Date.now()-108e5).toISOString().slice(0,10);}
-function acPut(p,v){try{fetch(AC+p+'.json',{method:'PUT',body:JSON.stringify(v),keepalive:true,mode:'cors',credentials:'omit'}).catch(()=>{});}catch(e){}}
+function acPut(p,v,ok){try{fetch(AC+p+'.json',{method:'PUT',body:JSON.stringify(v),keepalive:true,mode:'cors',credentials:'omit'}).then(r=>{if(r.ok&&ok)ok();}).catch(()=>{});}catch(e){}}
 function acSoma(k,nome){try{if(navigator.onLine===false)return;k=String(k).slice(0,60);if(!/^[a-z0-9_-]+$/.test(k))return;const d=acDia(),inc={'.sv':{increment:1}};
   let v={};try{v=JSON.parse(localStorage.getItem('amd-acessos')||'{}')||{};}catch(e){}if(!v.n)v.n={};
+  const salva=f=>{try{const w=JSON.parse(localStorage.getItem('amd-acessos')||'{}')||{};if(!w.n)w.n={};f(w);localStorage.setItem('amd-acessos',JSON.stringify(w));}catch(e){}};
   acPut('d/'+d+'/'+k,inc);
-  if(v.d!==d){v.d=d;acPut('d/'+d+'/_pessoas',inc);}
-  if(nome&&!v.n[k]){v.n[k]=1;acPut('n/'+k,String(nome).slice(0,80));}
-  try{localStorage.setItem('amd-acessos',JSON.stringify(v));}catch(e){}}catch(e){}}
+  if(v.d!==d)acPut('d/'+d+'/_pessoas',inc,()=>salva(w=>{w.d=d;}));
+  if(nome&&!v.n[k])acPut('n/'+k,String(nome).slice(0,80),()=>salva(w=>{w.n[k]=1;}));}catch(e){}}
 function conta(id){try{if(!window.AMD_SRC)return;const n=id?gameName(id):'Portal (cardápio)';if(!n)return;acSoma(id?slug(n):'_portal',n);}catch(e){}}
 function markPos(id){lastId=id;if(!$('menu').hidden)menuY=scrollY;try{sessionStorage.setItem('amd-last',id);}catch(e){}}
 /* volta mostrando o cartão do último jogo aberto, no centro da tela e destacado (repete depois que fontes e imagens assentam) */
