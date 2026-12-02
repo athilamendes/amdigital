@@ -503,11 +503,20 @@ function toast(m){const t=document.createElement('div');t.className='toast';t.te
 function result(big,tier,sum,rank){$('final').textContent=big;$('medal').textContent=tier[0];$('medal').className='medal '+tier[1];$('sum').textContent=sum;
   $('rank').hidden=!rank;if(rank)$('rank').innerHTML=rank;show('result');sWin();setTimeout(()=>$('again').focus({preventScroll:true}),50)}
 function stopAll(){sStop();hStop();rStop();pStop()}
-/* contador de acessos discreto (GoatCounter: só a quantidade, sem cookies nem dados pessoais; sem internet não faz nada) */
-function hit(path,title){try{if(navigator.onLine===false)return;new Image().src='https://amdigital.goatcounter.com/count?p='+encodeURIComponent(path)+'&t='+encodeURIComponent(title)+'&rnd='+Math.random()}catch(e){}}
-hit('/revestir','Revestir');
+/* contador de acessos invisível: soma +1 no Firebase (acessos/d/<dia>/<jogo>) a cada jogo aberto e conta 1 pessoa (aparelho) por dia. Sem cookies, sem dado pessoal, nada aparece na tela. Sem internet, não faz nada. Os números aparecem no Painel geral. */
+const AC='https://amdigital-ranking-default-rtdb.firebaseio.com/acessos/';
+function acDia(){try{const d=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});if(/^\d{4}-\d{2}-\d{2}$/.test(d))return d;}catch(e){}return new Date(Date.now()-108e5).toISOString().slice(0,10);}
+function acPut(p,v){try{fetch(AC+p+'.json',{method:'PUT',body:JSON.stringify(v),keepalive:true,mode:'cors',credentials:'omit'}).catch(()=>{});}catch(e){}}
+function acSoma(k,nome){try{if(navigator.onLine===false)return;k=String(k).slice(0,60);if(!/^[a-z0-9_-]+$/.test(k))return;const d=acDia(),inc={'.sv':{increment:1}};
+  let v={};try{v=JSON.parse(localStorage.getItem('amd-acessos')||'{}')||{};}catch(e){}if(!v.n)v.n={};
+  acPut('d/'+d+'/'+k,inc);
+  if(v.d!==d){v.d=d;acPut('d/'+d+'/_pessoas',inc);}
+  if(nome&&!v.n[k]){v.n[k]=1;acPut('n/'+k,String(nome).slice(0,80));}
+  try{localStorage.setItem('amd-acessos',JSON.stringify(v));}catch(e){}}catch(e){}}
+function hit(path,title){try{acSoma(path.replace(/^\//,'').replace(/\//g,'-'),title);}catch(e){}}
+hit('/revestir','Revestir (menu)');
 const MODES={shop:'compras',hunt:'caca-palavras',race:'carrinho-cheio',puz:'quebra-cabeca'};
-function start(g){stopAll();game=g;hit('/revestir/'+MODES[g],'Revestir · '+MODES[g]);({shop:startShop,hunt:startHunt,race:startRace,puz:startPuz})[g]()}
+function start(g){stopAll();game=g;hit('/revestir/'+MODES[g],'Revestir: '+({compras:'Compras na Revestir','caca-palavras':'Caça-Palavras','carrinho-cheio':'Carrinho Cheio','quebra-cabeca':'Quebra-Cabeça'})[MODES[g]]);({shop:startShop,hunt:startHunt,race:startRace,puz:startPuz})[g]()}
 function home(){stopAll();game=null;show('menu');selMode(mSel)}
 document.querySelectorAll('.mode').forEach((b,i)=>b.onclick=()=>{mSel=i;start(b.dataset.g)});
 let mSel=0;function selMode(i){const ms=[...document.querySelectorAll('.mode')];mSel=(i+ms.length)%ms.length;ms.forEach((m,k)=>m.classList.toggle('sel',k===mSel));ms[mSel].focus({preventScroll:true})}

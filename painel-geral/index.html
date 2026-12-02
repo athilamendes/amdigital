@@ -43,6 +43,26 @@ a.card:active{transform:scale(.985)}a.card:hover{border-color:var(--lar)}
 .dica{font-size:13px;color:var(--muted);background:var(--card2);border-radius:12px;padding:10px 12px;margin:0}
 @media (max-width:420px){.marca .logo{height:60px}.marca .eitah{font-size:34px}.marca .logo{height:72px;width:auto;display:block}
 .marca .tarja{font-size:11.5px}a.card{grid-template-columns:48px 1fr auto;padding:15px;gap:12px}.ico{width:48px;height:48px;font-size:24px;border-radius:14px}.card h3{font-size:16.5px}}
+.ac-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.ac-t{background:var(--card2);border-radius:14px;padding:12px 12px 10px}
+.ac-t small{display:block;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ac-t b{display:block;font-size:28px;font-weight:900;line-height:1.1;margin-top:4px}
+.ac-t span{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+.ac-dias{display:flex;align-items:flex-end;gap:2px;height:110px;padding-top:6px;border-bottom:1px solid var(--line)}
+.ac-dias div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:default;position:relative}
+.ac-dias i{display:block;background:var(--lar);border-radius:4px 4px 0 0;min-height:2px}
+.ac-dias div:hover i,.ac-dias div.on i{background:var(--rosa)}
+.ac-eixo{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;margin-top:4px}
+.ac-dica{min-height:1.4em;font-size:13px;font-weight:700;color:var(--ink)}
+.ac-chips{display:flex;gap:8px;flex-wrap:wrap}
+.ac-chips button{background:transparent;border:2px solid var(--line);color:var(--muted);font-size:13px;padding:.4em .9em;border-radius:999px}
+.ac-chips button.on{background:var(--lar);border-color:var(--lar);color:#fff}
+.ac-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ac-lista li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;font-weight:700}
+.ac-lista li em{font-style:normal;color:var(--muted);font-weight:800}
+.ac-lista li s{grid-column:1/-1;display:block;height:6px;border-radius:0 4px 4px 0;background:var(--lar);text-decoration:none}
+.ac-tab{width:100%;border-collapse:collapse;font-size:13px}.ac-tab td,.ac-tab th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}.ac-tab td:first-child,.ac-tab th:first-child{text-align:left}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:700}
 </style><!--tema-inicio--><script>try{if(localStorage.getItem('eitah-tema')==='claro')document.documentElement.dataset.tema='claro';}catch(e){}</script>
 <style>
 html[data-tema=claro]{--bg:#f6f1ee;--card:#ffffff;--card2:#f2ebe6;--line:rgba(40,25,15,.15);--ink:#1e1714;--muted:#6b5e57;--ok:#13914f;--bad:#d4373c;color-scheme:light}
@@ -71,6 +91,20 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 
 <div id="app" hidden style="display:grid;gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button></div>
+  <section class="box" id="acessos">
+    <h2>📈 Acessos aos jogos</h2>
+    <p class="sub" id="acMsg">Carregando os acessos…</p>
+    <div id="acBox" hidden style="display:grid;gap:14px">
+      <div class="ac-tiles" id="acTiles"></div>
+      <div><p class="sub" style="font-size:13px;margin:0 0 2px">Pessoas por dia, últimos 14 dias (toque numa barra)</p>
+        <div class="ac-dias" id="acDias" role="img"></div><div class="ac-eixo" id="acEixo"></div><div class="ac-dica" id="acDica"></div></div>
+      <div style="display:grid;gap:10px"><div class="row"><h2 style="font-size:16px">Jogos mais abertos</h2>
+        <div class="ac-chips" id="acChips"><button data-p="1">Hoje</button><button data-p="7" class="on">7 dias</button><button data-p="30">30 dias</button><button data-p="0">Tudo</button></div></div>
+        <ul class="ac-lista" id="acLista"></ul></div>
+      <details><summary>Ver dia a dia em tabela</summary><table class="ac-tab" id="acTab"></table></details>
+      <p class="mini" style="text-align:left;margin:0">Conta sozinho, sem aparecer nada para quem joga. Pessoas = aparelhos diferentes no dia. Sem internet o jogo funciona normal e esse acesso não entra na conta.</p>
+    </div>
+  </section>
   <nav class="cards">
     <a class="card" href="../painel/"><span class="ico j">🎮</span><div><h3>Jogos: ranking e contatos</h3><p>Top de cada jogo, contatos do WhatsApp, filtros por marca e período, planilhas.</p>
       <div class="nums" id="nJ"></div></div><span class="seta">›</span></a>
@@ -104,8 +138,48 @@ if(auth){
     auth.signInWithPopup(pr).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(pr);$('lerr').textContent=msgErro(e);});};
   $('sair').onclick=()=>auth.signOut();
   auth.onAuthStateChanged(u=>{if(!u||u.isAnonymous){mostra('entrar');return;}
-    $('quem').textContent='Conectado como '+(u.displayName||u.email);mostra('app');numeros();});
+    $('quem').textContent='Conectado como '+(u.displayName||u.email);mostra('app');numeros();acessos();});
 }
+// Acessos aos jogos (o portal soma sozinho em acessos/d/<dia>/<jogo>; nomes em acessos/n)
+let AC=null,acP=7;
+const acHoje=()=>{try{return new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});}catch(e){return new Date(Date.now()-108e5).toISOString().slice(0,10);}};
+const acMenos=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10);};
+const acBr=d=>d.slice(8,10)+'/'+d.slice(5,7);
+const acNum=n=>Number(n||0).toLocaleString('pt-BR');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function acNome(k){const n=AC.n[k];if(n)return n;if(k==='_portal')return 'Portal (cardápio)';const t=k.replace(/-/g,' ');return t.charAt(0).toUpperCase()+t.slice(1);}
+function acSoma(dias){let p=0,j=0;const g={};for(const d of dias){const v=AC.d[d];if(!v)continue;for(const k in v){const n=+v[k]||0;if(k==='_pessoas')p+=n;else{if(k!=='_portal')j+=n;g[k]=(g[k]||0)+n;}}}return{p,j,g};}
+function acDias(p){const h=acHoje();if(!p)return Object.keys(AC.d);const r=[];for(let i=0;i<p;i++)r.push(acMenos(h,i));return r;}
+function acessos(){
+  db.ref('acessos').once('value').then(s=>{const v=s.val()||{};AC={d:v.d||{},n:v.n||{}};acDesenha();}).catch(e=>{
+    $('acMsg').innerHTML=/permission/i.test(e&&(e.code||e.message)||'')?'Falta só colar as regras novas no Firebase (o código está na conversa). Depois disso os números aparecem aqui.':'Não deu para ler os acessos agora. Atualize a página.';});
+}
+function acDesenha(){
+  const h=acHoje();
+  if(!Object.keys(AC.d).length){$('acMsg').textContent='Ainda não tem acesso registrado. A contagem começou em 02/12/2026: assim que alguém abrir um jogo, aparece aqui.';$('acBox').hidden=true;return;}
+  $('acMsg').hidden=true;$('acBox').hidden=false;
+  const tiles=[['Hoje',[h]],['Ontem',[acMenos(h,1)]],['7 dias',acDias(7)],['30 dias',acDias(30)],['Desde o início',acDias(0)]];
+  $('acTiles').innerHTML=tiles.map(([t,d])=>{const x=acSoma(d);return '<div class="ac-t"><small>'+t+'</small><b>'+acNum(x.p)+'</b><span>'+(x.p===1?'pessoa':'pessoas')+'</span><span>'+acNum(x.j)+' '+(x.j===1?'jogo aberto':'jogos abertos')+'</span></div>';}).join('');
+  const ds=[];for(let i=13;i>=0;i--)ds.push(acMenos(h,i));
+  const vals=ds.map(d=>({d,...acSoma([d])}));const mx=Math.max(1,...vals.map(v=>v.p));
+  const dica=v=>acBr(v.d)+(v.d===h?' (hoje)':'')+': '+acNum(v.p)+' '+(v.p===1?'pessoa':'pessoas')+', '+acNum(v.j)+' '+(v.j===1?'jogo aberto':'jogos abertos');
+  $('acDias').innerHTML=vals.map((v,i)=>'<div data-i="'+i+'" title="'+esc(dica(v))+'"><i style="height:'+(v.p?Math.max(3,v.p/mx*100):0)+'%"></i></div>').join('');
+  $('acDias').setAttribute('aria-label','Pessoas por dia: '+vals.map(dica).join('; '));
+  $('acEixo').innerHTML='<span>'+acBr(ds[0])+'</span><span>hoje</span>';
+  const mark=i=>{[...$('acDias').children].forEach((c,j)=>c.classList.toggle('on',j===i));$('acDica').textContent=dica(vals[i]);};
+  [...$('acDias').children].forEach((c,i)=>{c.onmouseenter=c.onclick=()=>mark(i);});mark(13);
+  acLista();
+  const todos=Object.keys(AC.d).sort().reverse().slice(0,60);
+  $('acTab').innerHTML='<tr><th>Dia</th><th>Pessoas</th><th>Jogos abertos</th></tr>'+todos.map(d=>{const x=acSoma([d]);return '<tr><td>'+acBr(d)+'/'+d.slice(0,4)+'</td><td>'+acNum(x.p)+'</td><td>'+acNum(x.j)+'</td></tr>';}).join('');
+}
+function acLista(){
+  [...$('acChips').children].forEach(b=>b.classList.toggle('on',+b.dataset.p===acP));
+  const g=acSoma(acDias(acP)).g;const it=Object.keys(g).filter(k=>k!=='_portal').sort((a,b)=>g[b]-g[a]);
+  if(!it.length){$('acLista').innerHTML='<li><span class="sub">Nenhum jogo aberto nesse período.</span></li>';return;}
+  const mx=g[it[0]];
+  $('acLista').innerHTML=it.slice(0,25).map(k=>'<li><span>'+esc(acNome(k))+'</span><em>'+acNum(g[k])+'</em><s style="width:'+Math.max(2,g[k]/mx*100)+'%"></s></li>').join('')+(g._portal?'<li><span class="sub" style="font-size:13px">Portal (cardápio) aberto: '+acNum(g._portal)+' vezes</span></li>':'');
+}
+$('acChips').onclick=e=>{const b=e.target.closest('button');if(!b||!AC)return;acP=+b.dataset.p;acLista();};
 // Resumo rápido em cada cartão (se não der para ler, o cartão continua funcionando)
 function numeros(){
   $('nJ').innerHTML='';$('nS').innerHTML='';
