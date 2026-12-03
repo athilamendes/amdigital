@@ -163,7 +163,27 @@ function confete(ms){const cv=$('confete');cv.hidden=false;const W=cv.width=inne
   const fim=performance.now()+ms;(function f(){const n=performance.now();x.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;if(p.y>H+20&&n<fim){p.y=-20;p.x=Math.random()*W;}
     x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});
     if(n<fim+4000&&P.some(p=>p.y<H+20))requestAnimationFrame(f);else{x.clearRect(0,0,W,H);cv.hidden=true;}})();}
-desenha();if(SALA&&!eu)pedeNome();
+
+/* ---------- cadastro (nome + WhatsApp + LGPD) -> contatos/ do Painel dos Jogos ---------- */
+const LGPD='Autorizo a Sancho Gestão de Carreiras e a EITAH Live Games a falar comigo pelo WhatsApp sobre esta palestra, eventos e novidades. Posso pedir para sair quando quiser.';
+const KCAD='sancho-bingo-cad';
+function zapNum(v){let d=String(v||'').replace(/\D/g,'').replace(/^0+/,'');if(d.length===10||d.length===11)d='55'+d;return /^55[0-9]{10,11}$/.test(d)?d:'';}
+function mandaContatos(){const f=ls.get(KCAD+'-fila',[]);if(!f.length)return;const [id,o]=f[0];
+  api('contatos/'+id,'PUT',Object.assign({},o,{t:SV})).then(()=>{ls.set(KCAD+'-fila',ls.get(KCAD+'-fila',[]).slice(1));mandaContatos();},e=>{if(e===401||e===403||e===400)ls.set(KCAD+'-fila',ls.get(KCAD+'-fila',[]).slice(1));});}
+function cadastro(){const c=ls.get(KCAD,null);if(c&&c.n)return Promise.resolve(c);return new Promise(res=>{$('ov').hidden=false;
+  $('ov').innerHTML=`<div class="card" style="max-width:420px;width:100%"><div style="font-size:44px">🎯</div><h2 style="margin:0">Pegue sua cartela</h2><p class="mu" style="margin:0;font-weight:700">Coloque seu nome e WhatsApp para jogar o Bingo do Palestrante.</p>
+  <input class="campo" style="background:#fff;color:#181311;border-color:#cfc6c0" id="cn" maxlength="20" autocomplete="name" placeholder="Seu nome">
+  <input class="campo" style="background:#fff;color:#181311;border-color:#cfc6c0" id="cw" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="WhatsApp com DDD">
+  <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;font-weight:600;line-height:1.35;cursor:pointer"><input type="checkbox" id="cl" style="width:22px;height:22px;flex:none;margin:0;accent-color:#E50064"><span>${LGPD}</span></label>
+  <button class="btn" id="cok">Pegar minha cartela</button><button class="btn sec" id="cpula" style="font-size:14px;padding:10px">Agora não</button></div>`;
+  $('cok').onclick=()=>{const n=$('cn').value.replace(/\s+/g,' ').trim(),w=zapNum($('cw').value);
+    if(n.length<2)return toast('Escreva seu nome');if(!w)return toast('Confira o WhatsApp com DDD');if(!$('cl').checked)return toast('Marque a autorização para enviar');
+    const id=Date.now().toString(36)+rnd(6),o={n:n.slice(0,24),w,jogo:'Sancho · Bingo do Palestrante'+(SALA?' (ao vivo)':''),x:SALA?('Sala '+SALA):'',autorizou:LGPD};
+    ls.set(KCAD+'-fila',ls.get(KCAD+'-fila',[]).concat([[id,o]]));mandaContatos();const cad={n,w};ls.set(KCAD,cad);$('ov').hidden=true;res(cad);};
+  $('cpula').onclick=()=>{$('ov').hidden=true;res(null);};});}
+function entraSala(n){eu={id:rnd(10),n,e:Math.floor(Math.random()*4)};return api(`palco/${SALA}/p/${eu.id}`,'PUT',{n:eu.n,e:eu.e,t:SV}).then(()=>{ls.set(KE,eu);}).catch(()=>{toast('Sem conexão com o telão: o bingo funciona mesmo assim',3500);eu=null;});}
+desenha();mandaContatos();
+cadastro().then(c=>{if(SALA&&!eu){if(c&&c.n)entraSala(c.n.slice(0,20));else pedeNome();}});
 </script>
 </body>
 </html>
