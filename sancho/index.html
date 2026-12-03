@@ -27,6 +27,8 @@ button{cursor:pointer}
 #topo{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;border-bottom:3px solid var(--pk);background:var(--card);position:relative;min-height:56px}
 #topo .marca{height:40px;max-width:60vw;object-fit:contain}
 #topo .acoes{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+body.telao #topo{justify-content:flex-start;padding-left:18px}
+@media (max-width:1100px){body.telao #topo .ib .tx{display:none}}
 .ib{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:38px;height:38px;padding:0 9px;font-weight:800;font-size:15px}
 .ib:hover{border-color:var(--pk)}
 /* faixa fixa EITAH Live Games */
@@ -435,7 +437,7 @@ function Telao(){
       if((ty==='quiz'||ty==='enquete')&&agora()>run.ini){const n=Object.keys((D.r||{})[H.i]||{}).length,np=jog().length;if(np>0&&n>=np)return encerra();}}
     render();});}
   function liga(){fontes.forEach(f=>f.fecha());fontes=['p','r','x','c','cmd'].map(k=>ouvir(`palco/${H.code}/${k}`,d=>{
-    if(k==='cmd'){if(d&&d.n&&d.n>(H.lastCmd||0)){H.lastCmd=d.n;salva();if(d.a==='next')avanca();else if(d.a==='tomate'){if(H.f==='lobby'||H.f==='livre')tomateInicia();}else if(d.a==='prenda'){prendaInicia(d.q,+d.v||200);}else if(d.a==='premio'){premia(d.c);}else if(d.a==='end'&&H.f==='q')encerra();else if(d.a==='podio')podio();else if(d.a==='lobby'){H.f='lobby';publica();render();}}return;}
+    if(k==='cmd'){if(d&&d.n&&d.n>(H.lastCmd||0)){H.lastCmd=d.n;salva();document.querySelectorAll('.modal').forEach(m=>m.remove());if(d.a==='bingo')bingoQR();else if(d.a==='next')avanca();else if(d.a==='tomate'){if(H.f==='lobby'||H.f==='livre')tomateInicia();}else if(d.a==='prenda'){prendaInicia(d.q,+d.v||200);}else if(d.a==='premio'){premia(d.c);}else if(d.a==='end'&&H.f==='q')encerra();else if(d.a==='podio')podio();else if(d.a==='lobby'){H.f='lobby';publica();render();}}return;}
     if(k==='p'){const antes=Object.keys(D.p||{}).length;D.p=d||{};equilibra();codigos();if(Object.keys(D.p).length!==antes&&(H.f==='lobby')){clearTimeout(H._pt);H._pt=setTimeout(()=>publica(),400);}}
     else D[k]=d||{};mudou();}));}
   /* ---------- telas do telão ---------- */
@@ -489,7 +491,7 @@ function Telao(){
         ${H.f==='q'?'<div class="mu" style="font-size:2.6vh;font-weight:700">Levante, procure quem tem o mesmo símbolo e cor no celular e digite o código da pessoa.</div>':''}</div></div>`;return;}
     m.innerHTML=hd+'<div class="wrap"><h2>…</h2></div>';}
   /* ---------- botões do palestrante ---------- */
-  function acoes(){$('acoes').innerHTML=`<button class="ib" id="bav" title="Avançar (seta →, espaço ou passador de slides)">Avançar ▶</button><button class="ib" id="btom" title="Acerte o Palestrante (T)">🍅</button><button class="ib" id="bpre" title="Prenda (P)">🎁</button><button class="ib" id="bbin" title="Bingo do Palestrante (B)">🎯</button><button class="ib" id="bctl" title="Controle no celular">📱</button><button class="ib" id="bfs" title="Tela cheia">⛶ Tela cheia</button><button class="ib" id="btema" title="Fundo claro ou escuro">🌓</button><button class="ib" id="bmenu" title="Mais">⋯</button>`;
+  function acoes(){$('acoes').innerHTML=`<button class="ib" id="bav" title="Avançar (seta →, espaço ou passador de slides)">Avançar ▶</button><button class="ib" id="btom" title="Acerte o Palestrante (T)">🍅<span class="tx"> Tomates</span></button><button class="ib" id="bpre" title="Prenda (P)">🎁<span class="tx"> Prenda</span></button><button class="ib" id="bbin" title="Bingo do Palestrante (B)">🎯<span class="tx"> Bingo</span></button><button class="ib" id="bctl" title="Controle no celular">📱<span class="tx"> Controle</span></button><button class="ib" id="bfs" title="Tela cheia (F)">⛶</button><button class="ib" id="btema" title="Fundo claro ou escuro">🌓</button><button class="ib" id="bmenu" title="Mais">⋯</button>`;
     $('bav').onclick=avanca;$('bctl').onclick=controleQR;$('bbin').onclick=bingoQR;$('btom').onclick=()=>{if(H.f==='lobby'||H.f==='livre')tomateInicia();else toast('Abra a arena primeiro');};$('bpre').onclick=()=>{if(H.f==='lobby'||H.f==='livre'||H.f==='prenda')prendaModal();else toast('Espere terminar o que está no telão');};$('btema').onclick=trocaTema;
     $('bfs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});};
     $('bmenu').onclick=menu;}
@@ -499,6 +501,7 @@ function Telao(){
       <button class="btn sec" id="m1">⏭ Ir direto para o pódio</button>
       <button class="btn sec" id="m2">↩ Voltar para a tela do QR Code (mantém os pontos)</button>
       <button class="btn sec" id="m3">🆕 Nova sala (zera tudo, novo QR Code)</button>
+      <a class="btn sec" id="m4" href="manual/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">📖 Manual do palestrante</a>
       <button class="btn" id="m0">Fechar</button></div>`);
     d.querySelector('#m0').onclick=()=>d.remove();
     d.querySelector('#m1').onclick=()=>{d.remove();podio();};
@@ -549,13 +552,14 @@ function Controle(code,key){
     $('main').innerHTML=`<div class="wrap"><div class="card" style="display:grid;gap:12px">
       <div class="mu" style="font-weight:800">🎤 Controle do palestrante · sala ${code}</div>
       <h2>${esc(nome)}</h2><div class="mu" style="font-weight:700">${st?esc(st.q||''):'Conectando…'}</div>
-      <div style="font-weight:800">${st?st.np:0} pessoas na arena</div>
+      <div style="font-weight:800">${st?st.np:0} ${st&&st.np===1?'pessoa':'pessoas'} na arena</div>
       <button class="btn" id="a1" style="padding:28px;font-size:24px">${prox} ▶</button>
       ${f==='prenda'?`<div style="display:flex;gap:8px"><input class="campo" id="pc" inputmode="numeric" maxlength="3" placeholder="código"><button class="btn" id="pd" style="width:auto">Dar +${st.pv}</button></div>`:''}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="a4" style="background:#e23b2e">🍅 Tomates</button><button class="btn" id="a5" style="background:var(--rx)">🎁 Prenda</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="a4" style="background:#e23b2e">🍅 Tomates</button><button class="btn" id="a5" style="background:var(--rx)">🎁<span class="tx"> Prenda</span></button></div>
+      <button class="btn" id="a6" style="background:var(--az,#0A84FF)">🎯 Mostrar o QR do bingo no telão</button>
       <button class="btn sec" id="a2">🏆 Ir para o pódio</button>
       <button class="btn sec" id="a3">↩ Mostrar o QR Code de novo</button></div></div>`;
-    $('a1').onclick=()=>manda('next');$('a4').onclick=()=>manda('tomate');$('a5').onclick=()=>{const q=prompt('Qual a prenda?\n(ex.: '+PRESETS[0]+')',PRESETS[Math.floor(Math.random()*PRESETS.length)]);if(q)mandaX({a:'prenda',q:q.slice(0,120),v:200});};if($('pd'))$('pd').onclick=()=>{const c=$('pc').value;if(!/^\d{3}$/.test(c))return toast('3 números');mandaX({a:'premio',c:+c});$('pc').value='';};$('a2').onclick=()=>{if(confirm('Encerrar e mostrar o pódio?'))manda('podio');};$('a3').onclick=()=>manda('lobby');};
+    $('a1').onclick=()=>manda('next');$('a6').onclick=()=>manda('bingo');$('a4').onclick=()=>manda('tomate');$('a5').onclick=()=>{const q=prompt('Qual a prenda?\n(ex.: '+PRESETS[0]+')',PRESETS[Math.floor(Math.random()*PRESETS.length)]);if(q)mandaX({a:'prenda',q:q.slice(0,120),v:200});};if($('pd'))$('pd').onclick=()=>{const c=$('pc').value;if(!/^\d{3}$/.test(c))return toast('3 números');mandaX({a:'premio',c:+c});$('pc').value='';};$('a2').onclick=()=>{if(confirm('Encerrar e mostrar o pódio?'))manda('podio');};$('a3').onclick=()=>manda('lobby');};
   const lê=()=>api(`palco/${code}/st`).then(d=>{if(d&&(!st||d.v!==st.v)){st=d;desenha();}}).catch(()=>{});
   desenha();lê();setInterval(lê,1500);}
 
@@ -671,7 +675,7 @@ function Plateia(code){
     if(!forca&&chave===tela)return;tela=chave;
     if(f==='lobby'){m.innerHTML=topo()+`<div class="wrap"><div class="card eq${eu.e}" style="display:grid;gap:12px;border:3px solid var(--c)">
         <div style="font-size:54px">${EQ[eu.e].e}</div><h2>Você está na<br><span style="color:var(--c);font-size:34px">Equipe ${EQ[eu.e].n}</span></h2>
-        <p class="mu" style="margin:0;font-weight:700">Olhe para o telão: o jogo começa já já!</p><div class="dica">${st.np||1} pessoas na arena</div></div></div>`;return;}
+        <p class="mu" style="margin:0;font-weight:700">Olhe para o telão: o jogo começa já já!</p><div class="dica">${st.np||1} ${(st.np||1)===1?'pessoa':'pessoas'} na arena</div></div></div>`;return;}
     if(f==='q'){
       if(t<st.ini){m.innerHTML=topo()+`<div class="wrap"><div class="tag" style="--c:var(--pk)">${TIPOS[st.ty]}</div><h2 style="font-size:22px">${esc(st.q)}</h2><div class="conta" id="pc">${Math.ceil((st.ini-t)/1000)}</div><div class="mu" style="font-weight:800">Prepare-se!</div></div>`;return;}
       const fimTxt=`<div class="barra"><i id="pb" style="width:${100*Math.max(0,st.fim-t)/(st.fim-st.ini)}%"></i></div>`;
