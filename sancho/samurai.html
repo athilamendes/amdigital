@@ -26,6 +26,8 @@ button{cursor:pointer}
 #topo{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;border-bottom:3px solid var(--pk);background:var(--card);position:relative;min-height:56px}
 #topo .marca{height:40px;max-width:60vw;object-fit:contain}
 #topo .acoes{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+body.telao #topo{justify-content:flex-start;padding-left:18px}
+@media (max-width:1100px){body.telao #topo .ib .tx{display:none}}
 .ib{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:38px;height:38px;padding:0 9px;font-weight:800;font-size:15px}
 .ib:hover{border-color:var(--pk)}
 /* faixa fixa EITAH Live Games */
@@ -139,8 +141,9 @@ const SOM={ac:null,on:ls.get('sancho-som',true),mst:null,prox:0,passo:0,ultW:0,
     g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.3,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(this.mst);o.start(t);o.stop(t+dur+.02);},
   ruid(dur,tipo,f,f2,vol,q,atr){if(!this.ok())return;const a=this.ac,t=a.currentTime+(atr||0),s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=this.ruido;fl.type=tipo;fl.Q.value=q||1;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);
     g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.3,t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(this.mst);s.start(t,Math.random()*.5);s.stop(t+dur+.02);},
-  voz(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[],pt=vs.filter(v=>/^pt[-_]BR/i.test(v.lang));return pt.find(v=>/daniel|felipe|ricardo|antonio|male|mascul/i.test(v.name))||pt[0]||vs.find(v=>/^pt/i.test(v.lang))||null;},
-  fala(txt){if(!this.on||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';const v=this.voz();if(v)u.voice=v;u.rate=1.08;u.pitch=.75;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}},
+  voz(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[],pt=vs.filter(v=>/^pt[-_]BR/i.test(v.lang)),pt2=pt.length?pt:vs.filter(v=>/^pt/i.test(v.lang)),HOM=/daniel|felipe|ricardo|ant[oô]nio|f[aá]bio|marcos|humberto|donato|j[uú]lio|nicolau|val[eé]rio|reed|eddy|rocko|grandpa|ptd|ptz|\bmale|mascul|homem/i,MUL=/female|feminin|luciana|maria|francisca|thalita|joana|fernanda|leila|let[ií]cia|manuela|yara|giovanna|vit[oó]ria|camila|brenda|elza|afs|pte/i;
+    const h=pt2.find(v=>HOM.test(v.name+' '+v.voiceURI)&&!MUL.test(v.name));this.homem=!!h;return h||pt2[0]||null;},
+  fala(txt){if(!this.on||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';const v=this.voz();if(v)u.voice=v;u.rate=1.05;u.pitch=this.homem?.85:.5;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}},
   vento(){const n=performance.now();if(n-this.ultW<140)return;this.ultW=n;this.ruid(.18,'bandpass',900,4200,.22,1.2);},
   corte(serie){const p=1+Math.min(6,serie-1)*.12;this.ruid(.12,'highpass',2500*p,null,.35);this.ruid(.16,'lowpass',700,180,.45);this.tom(220*p,.12,'triangle',.25,110*p);if(serie>1)this.tom(523*p,.15,'square',.08,null,.03);},
   triplo(){[523,659,784,1047].forEach((f,i)=>{this.tom(f,.35,'triangle',.22,null,i*.07);this.tom(f*2,.3,'sine',.06,null,i*.07);});this.ruid(.6,'bandpass',3000,800,.08,2,.05);},
@@ -157,11 +160,14 @@ const SOM={ac:null,on:ls.get('sancho-som',true),mst:null,prox:0,passo:0,ultW:0,
     const pad=[1,0,0,1,1,0,1,0, 1,0,0,1,1,0,.6,.6],kn=[0,0,1,0,0,0,1,0];
     while(this.prox<a.currentTime+.25){const i=this.passo%16,at=this.prox-a.currentTime;if(pad[i])this.taiko(at,.55*pad[i]);if(kn[i%8])this.ruid(.04,'highpass',5000,null,.08,1,at);if(i===0&&this.passo%64===0)this.tom(98,1.6,'triangle',.06,null,at);this.prox+=b;this.passo++;}}};
 addEventListener('pointerdown',()=>SOM.liga(),{capture:true});addEventListener('touchend',()=>SOM.liga(),{capture:true});addEventListener('keydown',()=>SOM.liga());
+/* frases do golpe triplo: [como aparece no balão, como a voz fala] */
+try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}}catch(e){}
+const FRASES=[['VAI COMENDO RAIMUNDO!','Vai comendo, Raimundo!'],['ANDE TONHA!','Ande, Tonha!'],['AÍ DENTO!','Aí dento!'],['ARROCHA!','Arrocha!'],['ARRIÉGUA!','Arriégua!'],['NUM TÔ DIZENDO!','Num tô dizendo!']];
 /* ---------- jogo ---------- */
 let G=null,melhor=ls.get('sancho-samurai-rec',0);
 const plateia=Array.from({length:36},(_,i)=>({x:Math.random(),r:.75+Math.random()*.5,c:['#E50064','#7A2CF0','#FB6A03','#0A84FF','#3a2e2a'][i%5],f:Math.random()*6}));
 function geo(){const chao=H*.62,S=Math.min(H*.34,W*.38);return{chao,S,u:S/100};}
-function novo(){SOM.liga();SOM.inicio();SOM.fala('Eu sou o samurai Vlad!');G={balao:{s:'Eu sou o samurai Vlad!',st:performance.now(),dur:2200},t0:performance.now(),fim:false,ob:[],pd:[],sum:[],rast:[],txt:[],pts:0,vidas:3,cortes:0,prox:1.8,ang:-.6,golpe:0,alvoAng:-.6,sx:.5,dedo:null,ultCorte:0,serie:0,serieT:0,choque:0,fum:[],gN:0,gT:0,lento:0,big:null,trio:6,alto:5,pulo:null,tapUp:0,dn:null,dica:0};}
+function novo(){SOM.liga();SOM.inicio();SOM.fala('Eu sou o samurai Vlad!');G={balao:{s:'Eu sou o samurai Vlad!',st:performance.now(),dur:3200},t0:performance.now(),fim:false,ob:[],pd:[],sum:[],rast:[],txt:[],pts:0,vidas:3,cortes:0,prox:1.8,ang:-.6,golpe:0,alvoAng:-.6,sx:.5,dedo:null,ultCorte:0,serie:0,serieT:0,choque:0,fum:[],gN:0,gT:0,lento:0,big:null,trio:6,alto:5,pulo:null,tapUp:0,dn:null,dica:0};}
 function ts(){return(performance.now()-G.t0)/1000;}
 function lancaTrio(){const {chao,S}=geo(),t=ts(),g=H*(.7+Math.min(.35,t*.004)),alt=chao-S*(.75+Math.random()*.35),vy=-Math.sqrt(2*g*(H*1.02-alt)),tt=-vy/g,cx=W*(.38+Math.random()*.24),gap=Math.min(W*.2,S*.42);
   G.txt.push({x:W/2,y:H*.22,s:'Trio de frutas! 🍉🍍🍊',st:performance.now()});
@@ -187,7 +193,7 @@ function corta(a,b){if(G.morto)return;const dd=Math.hypot(b.x-a.x,b.y-a.y);if(dd
 function cortaObj(o,ang,n){o.cut=true;G.golpe=1;
     if(o.mic){G.vidas--;G.choque=n;SOM.choque();G.raio={x:o.x,y:o.y};G.txt.push({x:o.x,y:o.y,s:'ZZZAP! Levou choque! ⚡',st:n,m:1});if(navigator.vibrate)navigator.vibrate([80,30,80,30,120]);G.pd.push({e:'🎤',x:o.x,y:o.y,vx:-60,vy:-200,rot:0,vr:-5,lado:-1,r:o.r},{e:'🎤',x:o.x,y:o.y,vx:60,vy:-200,rot:0,vr:5,lado:1,r:o.r});if(G.vidas<=0){G.morto=true;const g=G;setTimeout(()=>{if(G===g)acaba();},1400);}return;}
     if(n-G.serieT<250)G.serie++;else G.serie=1;G.serieT=n;G.cortes++;const v=10+(G.serie>1?(G.serie-1)*10:0);G.pts+=v;SOM.corte(G.serie);
-    if(n-G.gT>450)G.gN=0;G.gN++;G.gT=n;if(G.gN>=3){const bn=G.gN===3?100:50;G.pts+=bn;SOM.triplo();if(G.gN===3){SOM.fala('Arre égua!');G.balao={s:'Arre égua!',st:n};}G.lento=n;G.big={s:G.gN===3?'TRIPLO!':`x${G.gN}!`,v:'+'+bn,st:n};if(navigator.vibrate)navigator.vibrate(40);}
+    if(n-G.gT>450)G.gN=0;G.gN++;G.gT=n;if(G.gN>=3){const bn=G.gN===3?100:50;G.pts+=bn;SOM.triplo();if(G.gN===3){let i;do{i=Math.floor(Math.random()*FRASES.length);}while(FRASES.length>1&&i===G.ultFrase);G.ultFrase=i;SOM.fala(FRASES[i][1]);G.balao={s:FRASES[i][0],st:n,dur:2800};}G.lento=n;G.big={s:G.gN===3?'TRIPLO!':`x${G.gN}!`,v:'+'+bn,st:n};if(navigator.vibrate)navigator.vibrate(40);}
     if(o.alto){SOM.ouro();G.pts+=50;G.lento=n;G.big={s:'GOLPE MORTAL!',v:'+'+(50+v),st:n};}
     G.txt.push({x:o.x,y:o.y-o.r,s:G.serie>1?`Combo x${G.serie}! +${v}`:'+10',st:n});
     for(let k=0;k<14;k++){const aa=Math.random()*7,vv=(60+Math.random()*220)*DPR;G.sum.push({x:o.x,y:o.y,vx:Math.cos(aa)*vv,vy:Math.sin(aa)*vv,c:o.c,st:n,r:(2+Math.random()*4)*DPR});}
