@@ -404,7 +404,7 @@ const rpath=k=>naInt()?`internas/rank/${INT.id}/${INT.cod}/${fkey(k)}`:'ranking/
 /* ---------- online (Firebase REST, sem biblioteca) ---------- */
 const ON={};let onCache=ls.get('amd-rank-on',{});
 function busca(k,menor){if(!DB||navigator.onLine===false)return Promise.resolve(false);const kk=ck(k);
-  const q=`${DB}/${rpath(k).split('/').map(encodeURIComponent).join('/')}.json?orderBy=${encodeURIComponent('"s"')}&${menor?'limitToFirst':'limitToLast'}=3`;
+  const q=`${DB}/${rpath(k).split('/').map(encodeURIComponent).join('/')}.json?orderBy=${encodeURIComponent('"s"')}&${menor?'limitToFirst':'limitToLast'}=60`;
   return fetch(q,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return false;const L=Object.values(d).filter(e=>e&&typeof e.s==='number'&&e.n);
     onCache[kk]=L;ON[kk]=1;ls.set('amd-rank-on',onCache);return true;}).catch(()=>false);}
 function envia(path,obj){const fila=ls.get('amd-rank-fila',[]);fila.push([path,obj]);ls.set('amd-rank-fila',fila.slice(-200));manda();}
@@ -416,13 +416,16 @@ let mandando=0;function manda(){if(!DB||mandando||navigator.onLine===false)retur
     .catch(()=>{mandando=0;});}
 addEventListener('online',manda);setTimeout(manda,3000);
 /* lista = online (todos os celulares) + este aparelho, sem repetir */
+/* mesmo jogador (mesmo nome, sem acento/maiúscula) aparece uma vez só no ranking, com o melhor resultado; todas as jogadas continuam guardadas */
+const rkJog=e=>String((e&&e.n)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const rkUm=L=>{const s=new Set();return L.filter(e=>{const q=rkJog(e);if(s.has(q))return false;s.add(q);return true;});};
 function lista(k,menor){k=ck(k);const loc=Array.isArray(load()[k])?load()[k]:[];const on=Array.isArray(onCache[k])?onCache[k]:[];const seen=new Set(),all=[];
-  on.concat(loc).forEach(e=>{const id=e.t+'|'+e.n;if(!seen.has(id)){seen.add(id);all.push(e);}});return all.sort(cmp(menor)).slice(0,3);}
+  on.concat(loc).forEach(e=>{const id=e.t+'|'+e.n;if(!seen.has(id)){seen.add(id);all.push(e);}});return rkUm(all.sort(cmp(menor))).slice(0,3);}
 function posicao(k,v,menor){if(!(menor||v>0))return 9;return lista(k,menor).filter(e=>menor?e.s<=v:e.s>=v).length;}
-function add(k,e,menor,extra){const r=load(),kk=ck(k);r[kk]=(Array.isArray(r[kk])?r[kk]:[]).concat([e]).sort(cmp(menor)).slice(0,10);ls.set(K,r);
+function add(k,e,menor,extra){const r=load(),kk=ck(k);r[kk]=rkUm((Array.isArray(r[kk])?r[kk]:[]).concat([e]).sort(cmp(menor))).slice(0,10);ls.set(K,r);
   const pub={n:e.n,c:e.c||'',l:e.l||'',s:e.s,x:e.x||String(e.s),t:e.t,j:String((extra&&extra.jogo)||k).slice(0,80)};if(menor)pub.m=true;envia(rpath(k),pub);
   if(extra&&extra.w)envia('contatos',{n:e.n,c:e.c||'',l:e.l||'',w:extra.w,jogo:String((naInt()?'Campanha '+(INT.nome||INT.id)+' · ':'')+(extra.jogo||k)).slice(0,80),x:pub.x,t:e.t,autorizou:LGPD});
-  return lista(k,menor).findIndex(x=>x.t===e.t&&x.n===e.n);}
+  const L=lista(k,menor);const i=L.findIndex(x=>x.t===e.t&&x.n===e.n);return i>=0?i:L.findIndex(x=>rkJog(x)===rkJog(e));}
 function zerar(k){k=ck(k);const r=load();delete r[k];ls.set(K,r);delete onCache[k];ls.set('amd-rank-on',onCache);}
 const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(12,9,8,.78);display:grid;place-items:center;padding:16px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #amdrk .bx{width:min(100%,420px);background:#181311;color:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 14px 50px rgba(0,0,0,.55);display:grid;gap:10px;text-align:center;border:2px solid rgba(255,255,255,.14);animation:amdrkin .35s ease-out}
