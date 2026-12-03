@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Manual da Arena Sancho</title>
+<meta name="description" content="Passo a passo para conduzir a Arena Sancho na palestra: telão, plateia no celular, duelos, tomates, prendas, bingo e pódio.">
+<meta property="og:title" content="Manual da Arena Sancho">
+<meta property="og:description" content="Como conduzir o jogo ao vivo da palestra, passo a passo.">
+<meta property="og:image" content="https://athilamendes.github.io/amdigital/sancho/manual/t04-arena.jpg">
+<link rel="icon" href="../eitah-icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--pk:#E50064;--rx:#7A2CF0;--lj:#FB6A03;--az:#0A84FF;--ok:#18b26b;--bg:#fff7fa;--card:#ffffff;--tx:#1d1418;--mu:#6b5a62;--ln:#f1d9e3;--soft:#fde8f1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#181311;--card:#241c1f;--tx:#f6eef1;--mu:#c2b0b8;--ln:#3a2c31;--soft:#3a1426}}
+:root[data-theme="dark"]{--bg:#181311;--card:#241c1f;--tx:#f6eef1;--mu:#c2b0b8;--ln:#3a2c31;--soft:#3a1426}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Montserrat,system-ui,sans-serif;font-weight:500;line-height:1.55;font-size:16.5px;padding-bottom:64px}
+header.topo{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:3px solid var(--pk);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px}
+header.topo img{height:34px;width:auto}
+header.topo button{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:10px;padding:6px 10px;font:700 13px Montserrat,sans-serif;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:0 16px}
+.hero{padding:28px 0 8px}
+.hero .tag{display:inline-block;background:var(--soft);color:var(--pk);font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:12px 0 10px;font-weight:900}
+h1 span,h2 span{color:var(--pk)}
+h2{font-size:clamp(23px,5.4vw,30px);line-height:1.2;margin:0 0 12px;font-weight:900;display:flex;gap:10px;align-items:center}
+h2 .n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--pk);color:#fff;display:grid;place-items:center;font-size:20px}
+h3{font-size:19px;margin:22px 0 8px;font-weight:800}
+p{margin:0 0 12px}
+.lead{font-size:18px;color:var(--mu);font-weight:600}
+section{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:22px 18px;margin:18px 0}
+.toc{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:16px 0 0}
+.toc a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px}
+.toc a b{color:var(--pk);font-size:18px;width:22px;text-align:center}
+ol.passos{list-style:none;padding:0;min-width:0;margin:0 0 8px;counter-reset:p;display:grid;gap:10px}
+ol.passos li{min-width:0;overflow-wrap:anywhere;counter-increment:p;position:relative;padding:2px 0 2px 44px;min-height:32px}
+ol.passos li::before{content:counter(p);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--pk);font-weight:900;display:grid;place-items:center}
+ul{padding-left:22px;margin:0 0 12px}li{margin:4px 0}
+.fala{border-left:5px solid var(--pk);background:var(--soft);border-radius:0 14px 14px 0;padding:12px 14px;margin:12px 0;font-weight:700}
+.fala::before{content:"🎤 Fale no microfone";display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--pk);font-weight:900;margin-bottom:4px}
+.dica{background:color-mix(in srgb,var(--ok) 13%,transparent);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:600}
+.dica b:first-child{color:var(--ok)}
+.atencao{background:color-mix(in srgb,var(--lj) 13%,transparent);border:1px solid color-mix(in srgb,var(--lj) 45%,transparent);border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:600}
+figure{margin:14px 0}
+figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--ln);background:#000}
+figcaption{font-size:13.5px;color:var(--mu);font-weight:700;margin-top:6px;text-align:center}
+.cels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.cels figure{margin:0}
+.cels img{border-radius:18px;max-width:240px;margin:0 auto;aspect-ratio:390/600;object-fit:cover;object-position:top}
+.botoes{display:grid;gap:8px;margin:10px 0}
+.botoes div{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--ln);border-radius:12px}
+.botoes div span:first-child{font-weight:900;text-align:center;background:#241c1f;color:#fff;border-radius:10px;padding:6px 4px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}
+td{border-bottom:1px solid var(--ln);padding:8px 6px;vertical-align:top}td:last-child{text-align:right;font-weight:900;color:var(--pk);white-space:nowrap}
+.tl{display:grid;gap:0;margin:8px 0}
+.tl div{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed var(--ln)}
+.tl div b{color:var(--pk);font-weight:900}
+details{border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--bg)}
+summary{font-weight:800;cursor:pointer}
+details p{margin:8px 0 0}
+.links{display:grid;gap:10px}
+.links a{display:block;text-decoration:none;background:var(--pk);color:#fff;font-weight:800;border-radius:14px;padding:14px 16px;text-align:center}
+.links a.sec{background:transparent;color:var(--pk);border:2px solid var(--pk)}
+kbd{font:800 13px Montserrat,sans-serif;background:var(--bg);border:1px solid var(--ln);border-bottom-width:3px;border-radius:6px;padding:1px 6px}
+.rodape{position:fixed;left:0;right:0;bottom:0;z-index:5;height:52px;background:#181311;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:800;font-size:15px}
+.rodape img{height:30px;width:auto}
+#zoom{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:12px}
+#zoom img{max-width:100%;max-height:100%;border-radius:10px}
+#zoom.on{display:flex}
+@media print{header.topo,.rodape{position:static}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="topo"><img src="../logo-sancho.png" alt="Sancho Gestão de Carreiras"><button id="tema" type="button">🌓 Tema</button></header>
+<main>
+
+<div class="hero">
+  <span class="tag">Manual do palestrante</span>
+  <h1>Como conduzir a <span>Arena Sancho</span></h1>
+  <p class="lead">A plateia joga no celular e o placar aparece no telão. Ninguém precisa baixar app nem criar conta. Aqui está o passo a passo, do começo ao fim.</p>
+  <nav class="toc">
+    <a href="#ideia"><b>💡</b>A ideia em 1 minuto</a>
+    <a href="#antes"><b>1</b>Antes de começar</a>
+    <a href="#botoes"><b>2</b>Os botões do telão</a>
+    <a href="#entrar"><b>3</b>A plateia entra</a>
+    <a href="#arena"><b>4</b>A arena: duelos e trios</a>
+    <a href="#tomates"><b>5</b>Acerte o Palestrante</a>
+    <a href="#prenda"><b>6</b>Prendas</a>
+    <a href="#bingo"><b>7</b>Bingo do Palestrante</a>
+    <a href="#podio"><b>8</b>Pódio e fim</a>
+    <a href="#roteiro"><b>⏱</b>Roteiro de 1 hora</a>
+    <a href="#problemas"><b>🛟</b>Se der problema</a>
+  </nav>
+</div>
+
+<section id="ideia">
+  <h2>💡 A ideia em 1 minuto</h2>
+  <p>São <b>três telas</b> trabalhando juntas:</p>
+  <ul>
+    <li><b>Telão</b> é o computador ligado no projetor. Ele mostra o QR Code, o placar e as brincadeiras.</li>
+    <li><b>Celular da plateia</b>: cada pessoa aponta a câmera para o QR Code, digita o nome e já está jogando.</li>
+    <li><b>Seu celular (opcional)</b> vira um controle remoto. Com ele, você avança o jogo do palco sem voltar ao computador.</li>
+  </ul>
+  <p>A plateia é dividida sozinha em <b>4 equipes</b>: Rosa, Roxa, Laranja e Azul. O jogo principal é a <b>arena</b>. Nela, as pessoas se desafiam umas às outras, em duplas e trios, com quem está sentado perto. No meio da palestra, você solta momentos especiais: <b>🍅 tomates</b>, <b>🎁 prendas</b> e <b>🎯 bingo</b>. No final, aparece o <b>🏆 pódio</b>.</p>
+  <div class="dica"><b>A regra de ouro:</b> o botão <b>Avançar ▶</b> sempre leva para a próxima etapa. Na dúvida, aperte Avançar.</div>
+</section>
+
+<section id="antes">
+  <h2><span class="n">1</span>Antes de começar</h2>
+  <p>Faça isso uns 15 minutos antes de a palestra começar:</p>
+  <ol class="passos">
+    <li>No computador ligado ao projetor, abra o link do telão:<br><b>athilamendes.github.io/amdigital/sancho/#telao</b></li>
+    <li>Toque em <b>⋯</b> e depois em <b>🆕 Nova sala</b>. Isso zera tudo e cria um QR Code novo, só desta palestra.</li>
+    <li>Toque em <b>⛶ Tela cheia</b>.</li>
+    <li>Quer usar o celular como controle? Toque em <b>📱</b> e leia o QR Code que aparece com o <b>seu</b> celular. Não mostre esse QR para a plateia.</li>
+    <li>Faça um teste: entre na sala com o seu celular pelo QR grande, como se fosse da plateia.</li>
+  </ol>
+  <figure><img src="t03-qr-controle.jpg" alt="Telão mostrando o QR Code do controle do palestrante" loading="lazy"><figcaption>Botão 📱: QR Code só para o seu celular virar controle remoto</figcaption></figure>
+  <div class="atencao"><b>Internet:</b> o computador do telão precisa de internet o tempo todo. A plateia pode usar o 4G ou o Wi-Fi do local. Se o Wi-Fi for fraco, peça para usarem o 4G.</div>
+</section>
+
+<section id="botoes">
+  <h2><span class="n">2</span>Os botões do telão</h2>
+  <p>Ficam no alto, à direita:</p>
+  <figure><img src="barra.jpg" alt="Barra de botões do telão" loading="lazy"></figure>
+  <div class="botoes">
+    <div><span>Avançar ▶</span><span>Vai para a próxima etapa: abre a arena, encerra os tomates, volta da prenda ou mostra o pódio.</span></div>
+    <div><span>🍅</span><span>Começa o <b>Acerte o Palestrante</b> (30 segundos).</span></div>
+    <div><span>🎁</span><span>Lança uma <b>prenda</b> (um desafio que vale pontos).</span></div>
+    <div><span>🎯</span><span>Mostra o QR Code do <b>Bingo do Palestrante</b>.</span></div>
+    <div><span>📱</span><span>QR Code do <b>seu controle</b> remoto, que é só para você.</span></div>
+    <div><span>⛶</span><span>Tela cheia.</span></div>
+    <div><span>🌓</span><span>Fundo claro ou escuro.</span></div>
+    <div><span>⋯</span><span>Mais opções: ir direto ao pódio, voltar para a tela do QR Code ou criar uma nova sala.</span></div>
+  </div>
+  <p><b>Atalhos de teclado:</b> <kbd>→</kbd>, <kbd>espaço</kbd> ou o <b>passador de slides</b> avançam. <kbd>T</kbd> começa os tomates, <kbd>P</kbd> lança uma prenda, <kbd>B</kbd> abre o bingo e <kbd>F</kbd> põe em tela cheia.</p>
+</section>
+
+<section id="entrar">
+  <h2><span class="n">3</span>A plateia entra</h2>
+  <p>Deixe esta tela no telão enquanto o público chega. O QR Code fica grande, e o código da sala aparece embaixo dele.</p>
+  <figure><img src="t02-lobby.jpg" alt="Telão com o QR Code e as equipes" loading="lazy"><figcaption>Os nomes de quem entrou aparecem com a cor da equipe</figcaption></figure>
+  <div class="cels">
+    <figure><img src="c01-entrar.jpg" alt="Celular: digitar o nome" loading="lazy"><figcaption>1. Digita o nome</figcaption></figure>
+    <figure><img src="c02-espera.jpg" alt="Celular: equipe sorteada" loading="lazy"><figcaption>2. Já cai numa equipe</figcaption></figure>
+  </div>
+  <div class="fala">"Peguem o celular, apontem a câmera para o QR Code e coloquem seu nome. Vocês vão jogar em equipes, e cada um já ganhou a sua cor!"</div>
+  <p>Quando quiser começar, aperte <b>Avançar ▶</b> (<b>Abrir a arena</b>). Quem chegar atrasado ainda consegue entrar, porque o QR Code continua no canto da tela.</p>
+</section>
+
+<section id="arena">
+  <h2><span class="n">4</span>A arena: duelos e trios</h2>
+  <p>Este é o coração do jogo. As pessoas <b>se levantam, se conhecem e se desafiam</b>. Você não precisa fazer nada: o telão atualiza o ranking sozinho.</p>
+  <figure><img src="t05-arena-pts.jpg" alt="Telão da arena com ranking e equipes" loading="lazy"><figcaption>No telão aparecem o ranking ao vivo, os pontos das equipes e os últimos duelos</figcaption></figure>
+  <h3>Como funciona um duelo</h3>
+  <ol class="passos">
+    <li>Cada celular mostra um <b>código de 3 números</b> e um símbolo.</li>
+    <li>A pessoa toca em <b>⚔️ Desafiar alguém</b> e digita o código do celular do vizinho.</li>
+    <li>Os dois celulares fazem uma contagem e ficam <b>vermelhos: ESPERE…</b></li>
+    <li>De repente, a tela fica <b>verde: TOQUE!</b> Quem tocar primeiro vence. Quem tocar antes do verde <b>queima a largada</b> e perde.</li>
+  </ol>
+  <div class="cels">
+    <figure><img src="c03-arena.jpg" alt="Celular com o código" loading="lazy"><figcaption>O código da pessoa</figcaption></figure>
+    <figure><img src="c04-desafiar.jpg" alt="Digitar o código do outro" loading="lazy"><figcaption>Digita o código do outro</figcaption></figure>
+    <figure><img src="c06-espere.jpg" alt="Tela vermelha: espere" loading="lazy"><figcaption>Vermelho: espere…</figcaption></figure>
+    <figure><img src="c07-toque.jpg" alt="Tela verde: toque" loading="lazy"><figcaption>Verde: toque!</figcaption></figure>
+    <figure><img src="c08-resultado.jpg" alt="Resultado do duelo" loading="lazy"><figcaption>Resultado e pontos</figcaption></figure>
+    <figure><img src="c09-trio.jpg" alt="Formar trio" loading="lazy"><figcaption>Trio: digita 2 códigos</figcaption></figure>
+  </div>
+  <p><b>👥 Trio:</b> funciona igual, só que com 3 pessoas. A pessoa digita os códigos das outras duas.</p>
+  <h3>Quanto vale</h3>
+  <table>
+    <tr><td>Vencer um duelo</td><td>+100</td></tr>
+    <tr><td>Perder um duelo (por participar)</td><td>+30</td></tr>
+    <tr><td>Trio: 1º, 2º e 3º</td><td>+120 · +70 · +40</td></tr>
+    <tr><td>Cada pessoa <b>nova</b> que você conhece</td><td>+50</td></tr>
+    <tr><td>Desafiar alguém de <b>outra equipe</b></td><td>+20</td></tr>
+  </table>
+  <p>A mesma dupla só pontua 2 vezes. Assim, vale mais a pena conhecer gente nova do que ficar jogando com o colega do lado.</p>
+  <div class="fala">"Agora é com vocês: levantem e desafiem quem vocês ainda não conhecem! Pessoa nova vale mais pontos, e pessoa de outra equipe vale mais ainda."</div>
+  <div class="dica"><b>Dica:</b> deixe a arena aberta por 3 a 5 minutos de cada vez, por exemplo no começo, num intervalo e antes do encerramento. Os pontos ficam guardados, e você pode voltar a ela quantas vezes quiser.</div>
+</section>
+
+<section id="tomates">
+  <h2><span class="n">5</span>Acerte o Palestrante 🍅</h2>
+  <p>A plateia joga tomates no palestrante, que aparece em desenho no telão. Ele corre e pula de um lado para o outro, e cada acerto vale <b>+15 pontos</b>.</p>
+  <ol class="passos">
+    <li>Toque em <b>🍅</b> no telão, aperte a tecla <kbd>T</kbd> ou use o botão <b>Tomates</b> no controle.</li>
+    <li>Tem uma contagem curta e depois <b>30 segundos</b> de tomatada.</li>
+    <li>No celular, a pessoa toca onde o palestrante <b>vai estar</b>, porque o tomate leva meio segundo para chegar.</li>
+    <li>Acabou o tempo, o jogo volta sozinho para a arena.</li>
+  </ol>
+  <figure><img src="t07-tomate.jpg" alt="Telão do Acerte o Palestrante" loading="lazy"><figcaption>No telão aparecem as manchas de tomate e as "melhores mãos"</figcaption></figure>
+  <div class="cels"><figure><img src="c10-tomate.jpg" alt="Celular jogando tomates" loading="lazy"><figcaption>No celular: toque para jogar</figcaption></figure></div>
+  <div class="fala">"Chegou a hora da vingança: 30 segundos para me acertar com tomates! Quem acertar mais ganha pontos para a equipe."</div>
+</section>
+
+<section id="prenda">
+  <h2><span class="n">6</span>Prendas 🎁</h2>
+  <p>É aquele momento de "quem trouxer primeiro um batom aqui na frente ganha". A diferença é que aqui vale pontos no jogo.</p>
+  <ol class="passos">
+    <li>Toque em <b>🎁</b>. Escolha uma das sugestões ou escreva a sua, e defina quantos pontos vale (o padrão é 200).</li>
+    <li>Toque em <b>Lançar no telão</b>. O desafio aparece grande no telão e em todos os celulares.</li>
+    <li>Quem cumprir mostra o <b>código do celular</b> para você.</li>
+    <li>Digite esse código e toque em <b>Dar +200</b>. Sai confete no telão. Dá para premiar várias pessoas na mesma prenda.</li>
+    <li>Aperte <b>Avançar ▶</b> para voltar à arena.</li>
+  </ol>
+  <figure><img src="t09-prenda-escolher.jpg" alt="Escolher a prenda" loading="lazy"><figcaption>Escolha uma sugestão ou escreva a sua</figcaption></figure>
+  <figure><img src="t12-prenda-dada.jpg" alt="Prenda no telão com pontos dados" loading="lazy"><figcaption>Digite o código de quem cumpriu e toque em Dar</figcaption></figure>
+  <div class="cels"><figure><img src="c11-prenda.jpg" alt="Celular mostrando a prenda e o código" loading="lazy"><figcaption>O celular mostra a prenda e o código bem grande</figcaption></figure></div>
+  <div class="atencao"><b>Segurança:</b> não peça para subir em cadeira ou mesa nem para correr no meio das pessoas. Prefira desafios como mostrar um objeto, tirar uma foto ou cantar um refrão.</div>
+  <p>Pelo controle no celular também dá: toque em <b>Prenda</b>, escreva o desafio e depois digite o código de quem cumpriu.</p>
+</section>
+
+<section id="bingo">
+  <h2><span class="n">7</span>Bingo do Palestrante 🎯</h2>
+  <p>Cada pessoa recebe uma cartela com 16 bordões e gestos do palestrante, como "Falou 'mindset'", "Pediu palmas" ou "Bebeu água". Durante a palestra, ela vai marcando o que acontece.</p>
+  <ol class="passos">
+    <li>Toque em <b>🎯</b> (ou aperte <kbd>B</kbd>) e mostre o QR Code do bingo. Dá para fazer isso logo no começo.</li>
+    <li>A pessoa coloca nome e WhatsApp (com a autorização) e recebe a cartela.</li>
+    <li>Fechou uma linha? No telão aparece <b>LINHA</b> e ela ganha <b>+50</b>. Fechou a cartela? Aparece <b>BINGO</b> com confete. O primeiro ganha <b>+300</b>, o segundo +200, o terceiro +150 e os demais +100.</li>
+  </ol>
+  <figure><img src="t13-bingo-qr.jpg" alt="QR Code do bingo no telão" loading="lazy"><figcaption>O QR Code do bingo já liga a cartela a esta sala</figcaption></figure>
+  <div class="dica"><b>Os contatos ficam com você:</b> o nome e o WhatsApp de quem autorizou aparecem no <b>Painel dos Jogos</b>, como "Sancho · Bingo do Palestrante".</div>
+  <p><b>Quer trocar as frases da cartela?</b> Abra o bingo e toque em <b>🎤 Sou o palestrante</b>. Escreva as frases, uma por linha (pelo menos 16), e use o link novo.</p>
+</section>
+
+<section id="podio">
+  <h2><span class="n">8</span>Pódio e fim</h2>
+  <p>Na arena, aperte <b>Avançar ▶</b> (<b>Encerrar e mostrar o pódio</b>). Aparecem a equipe campeã, os 3 melhores jogadores e os pontos de cada equipe. Cada pessoa vê no celular a sua colocação.</p>
+  <figure><img src="t15-podio.jpg" alt="Pódio no telão" loading="lazy"><figcaption>Hora de chamar os vencedores para a frente!</figcaption></figure>
+  <div class="cels"><figure><img src="c12-podio.jpg" alt="Celular com a colocação" loading="lazy"><figcaption>No celular: a colocação de cada um</figcaption></figure></div>
+  <div class="fala">"E a equipe campeã é… a Rosa! Bruno, Carla e Diego, venham aqui para a frente!"</div>
+</section>
+
+<section id="roteiro">
+  <h2>⏱ Roteiro sugerido para 1 hora</h2>
+  <div class="tl">
+    <div><b>Antes</b><span>Telão com o QR Code enquanto o público chega. Mostre também o QR do 🎯 bingo.</span></div>
+    <div><b>0 a 5 min</b><span>Abertura: "entrem com o celular". Depois, Avançar abre a arena por 4 minutos.</span></div>
+    <div><b>5 a 25 min</b><span>Palestra. A plateia vai marcando o bingo.</span></div>
+    <div><b>25 min</b><span>🍅 Tomates (30 s), para acordar a sala.</span></div>
+    <div><b>26 a 45 min</b><span>Palestra, com 1 ou 2 🎁 prendas no meio.</span></div>
+    <div><b>45 min</b><span>Arena de novo por 3 minutos: "desafiem quem vocês ainda não conhecem".</span></div>
+    <div><b>50 min</b><span>🍅 Rodada final de tomates.</span></div>
+    <div><b>55 min</b><span>Avançar: 🏆 pódio e foto com os campeões.</span></div>
+  </div>
+</section>
+
+<section id="problemas">
+  <h2>🛟 Se der problema</h2>
+  <details><summary>Fechei o telão sem querer</summary><p>Abra o mesmo link no mesmo computador e no mesmo navegador. A sala, os jogadores e os pontos continuam de onde pararam.</p></details>
+  <details><summary>Quero voltar para a tela do QR Code</summary><p>Toque em <b>⋯</b> e depois em <b>Voltar para a tela do QR Code</b>. Os pontos ficam guardados.</p></details>
+  <details><summary>Quero começar do zero (outra palestra)</summary><p>Toque em <b>⋯</b> e depois em <b>🆕 Nova sala</b>. Isso cria outro QR Code e zera tudo.</p></details>
+  <details><summary>Alguém chegou atrasado</summary><p>Na arena, o QR Code fica no canto direito do telão. É só apontar a câmera e entrar.</p></details>
+  <details><summary>O celular de alguém não entra</summary><p>Peça para trocar o Wi-Fi pelo 4G (ou o contrário) e abrir o QR Code de novo. Funciona em qualquer navegador, sem baixar nada.</p></details>
+  <details><summary>O duelo não começou</summary><p>Confira se o código digitado é o do celular da outra pessoa (3 números) e se as duas pessoas estão com o jogo aberto na tela.</p></details>
+  <details><summary>Quantas pessoas podem jogar?</summary><p>Funciona bem com até umas 100 pessoas ao mesmo tempo. Para plateias maiores, avise antes para reforçarmos o servidor.</p></details>
+</section>
+
+<section>
+  <h2>🔗 Links</h2>
+  <div class="links">
+    <a href="../#telao">Abrir o telão da Arena</a>
+    <a class="sec" href="../bingo.html">Bingo do Palestrante</a>
+    <a class="sec" href="../tomate.html">Acerte o Palestrante (versão para jogar sozinho)</a>
+  </div>
+</section>
+
+</main>
+<div class="rodape"><img src="../eitah.png" alt="EITAH Live Games"><span>@eitahlive</span></div>
+<div id="zoom"><img alt=""></div>
+<script>
+(function(){const r=document.documentElement,k='sancho-manual-tema';try{const t=localStorage.getItem(k);if(t)r.dataset.theme=t;}catch(e){}
+document.getElementById('tema').onclick=()=>{const escuro=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=escuro?'light':'dark';try{localStorage.setItem(k,r.dataset.theme);}catch(e){}};
+const z=document.getElementById('zoom'),zi=z.querySelector('img');document.querySelectorAll('figure img').forEach(i=>{i.style.cursor='zoom-in';i.onclick=()=>{zi.src=i.src;zi.alt=i.alt;z.classList.add('on');};});z.onclick=()=>z.classList.remove('on');})();
+</script>
+</body>
+</html>
