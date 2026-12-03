@@ -806,7 +806,7 @@ const subItens=doc=>[...doc.querySelectorAll('.mode,button.g[data-i],a.j')].filt
 function filtraSub(doc){try{const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),b=m&&m[1];if(!b)return;
   const L=naInt()&&INT.jogos&&!INT.jogos.includes(b)?INT.jogos.filter(x=>x.startsWith(b+'/')).map(x=>x.slice(b.length+1)):null;
   const its=subItens(doc);if(!its.length)return;let um=null,k=0;
-  its.forEach(el=>{const ok=!L||!L.length||L.includes(slug(subNome(el)));const d=ok?'':'none';if(el.style.display!==d)el.style.display=d;if(ok&&L&&L.length){k++;um=el;}});
+  its.forEach(el=>{const ok=!L||!L.length||L.includes(slug(subNome(el)));if(ok){if(el.style.display==='none')el.style.removeProperty('display');}else if(el.style.display!=='none'||el.style.getPropertyPriority('display')!=='important')el.style.setProperty('display','none','important');if(ok&&L&&L.length){k++;um=el;}});
   if(L&&L.length===1&&k===1&&um&&!doc.__amdSub1){doc.__amdSub1=1;setTimeout(()=>{try{um.click();}catch(_){}},350);}}catch(_){}}
 function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.classList.toggle('amdint-on',naInt());let topo=document.getElementById('amdint-topo');
   [['g-brand','cnt-b'],['g-quick','cnt-q']].forEach(([g,c])=>{const gr=document.getElementById(g);if(!gr)return;let n=0;
