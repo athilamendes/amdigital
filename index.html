@@ -362,6 +362,10 @@ body.reorder .card .num{display:none}
 
 
 
+
+
+
+
 <!--AMD-RANK--><script id="amd-rank">/*amd-rank-inicio*/
 /* EITAH Live Games · Ranking Top 3 de todos os jogos.
    Guarda no aparelho (funciona sem internet) e, com DB preenchido, também no Firebase (ranking de todos os celulares).
@@ -1060,7 +1064,7 @@ window.AMDSala={codigo:()=>S.code||linkCod,pid:()=>ME,sala:()=>S.room,agora,ante
 
 /*amd-sala-fim*/</script>
 
-<script>window.AMD_SRC={"rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "mz": "jogos/mz.html", "df": "jogos/df.html", "sancho": "jogos/sancho.html", "cl": "jogos/cl.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html", "vento": "jogos/vento.html", "jessica": "jogos/jessica.html", "luana": "jogos/luana.html", "bia": "jogos/bia.html", "marina": "jogos/marina.html", "samurai": "jogos/samurai.html", "tomate": "jogos/tomate.html"};</script>
+<script>window.AMD_SRC={"rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "mz": "jogos/mz.html", "df": "jogos/df.html", "sancho": "jogos/sancho.html", "cl": "jogos/cl.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html", "vento": "jogos/vento.html", "jessica": "jogos/jessica.html", "luana": "jogos/luana.html", "bia": "jogos/bia.html", "marina": "jogos/marina.html", "octogono": "jogos/octogono.html", "manopla": "jogos/manopla.html", "campmma": "jogos/campmma.html", "pesagem": "jogos/pesagem.html", "samurai": "jogos/samurai.html", "tomate": "jogos/tomate.html"};</script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1365,7 +1369,11 @@ const EXT=[{id:'acerte',name:'Acerte o Tempo',desc:'Será que você acerta o tem
  {id:'jessica',name:'Trilha da Jéssica',desc:'A Jéssica corre pela selva: pule raízes e lama, abaixe sob os galhos, pegue frutas e fotografe os bichos.',tags:['60 s','Ação'],ico:'jessica',added:'2026-12-02'},
  {id:'luana',name:'Mergulho da Luana',desc:'A Luana desce a cachoeira: arraste para desviar das pedras e troncos e pegar flores e borboletas.',tags:['60 s','Reflexo'],ico:'luana',added:'2026-12-02'},
  {id:'bia',name:'Bia nas Alturas',desc:'Tirolesa e bungee jump: freie na hora certa para parar na plataforma e faça a Bia encostar a mão na água do rio.',tags:['6 rodadas','Precisão'],ico:'bia',added:'2026-12-02'},
- {id:'marina',name:'Marina na Onda',desc:'Corrida na areia e surf: pule castelinhos e siris, suba na onda, faça aéreos e fuja das águas-vivas.',tags:['60 s','Ação'],ico:'marina',added:'2026-12-02'}];
+ {id:'marina',name:'Marina na Onda',desc:'Corrida na areia e surf: pule castelinhos e siris, suba na onda, faça aéreos e fuja das águas-vivas.',tags:['60 s','Ação'],ico:'marina',added:'2026-12-02'},
+ {id:'octogono',name:'Arthur no Octógono',desc:'Luta no octógono da Liga Octo: você e o adversário escolhem o golpe ao mesmo tempo. Carreira com 5 rivais, 2 no mesmo celular ou luta online com amigo pelo convite. Vale o Cinturão!',tags:['3 rounds','Luta'],ico:'octogono',added:'2026-12-03'},
+ {id:'manopla',name:'Arthur na Manopla',desc:'Treino de manopla: o treinador grita o combo, as manoplas acendem e você bate na ordem e no ritmo. Esquive quando ele girar a manopla!',tags:['60 s','Ritmo'],ico:'manopla',added:'2026-12-03'},
+ {id:'campmma',name:'Arthur no Camp',desc:'8 semanas para preparar o Arthur para a luta: boxe, wrestling, jiu-jitsu, muay thai, cardio ou descanso. Leia o relatório do rival e vença na noite da luta.',tags:['8 semanas','Estratégia'],ico:'campmma',added:'2026-12-03'},
+ {id:'pesagem',name:'Arthur na Pesagem',desc:'Bata o peso da categoria do jeito certo, sem secar demais, e vença a encarada no palco sem piscar.',tags:['5 dias','Estratégia'],ico:'pesagem',added:'2026-12-03'}];
 ICON.caca=`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="4" width="24" height="24" rx="3"/><path d="M9 10h14M9 16h14M9 22h8"/><circle cx="22" cy="22" r="4"/><path d="m25 25 3 3"/></g></svg>`;
 ICON.samurai=`<svg viewBox="0 0 32 32"><g ${S}><path d="M6 26 24 8"/><path d="M24 8l3-3"/><path d="M9 20l3 3"/><circle cx="22" cy="22" r="5"/><path d="M18 24l8-4"/></g></svg>`;
 ICON.tomate=`<svg viewBox="0 0 32 32"><g ${S}><circle cx="16" cy="18" r="9"/><path d="M12 9c2 1 6 1 8 0M16 9V5"/><path d="M26 6l-3 3"/><path d="M27 11h-3"/></g></svg>`;
@@ -1373,6 +1381,10 @@ ICON.jessica=`<svg viewBox="0 0 32 32"><g ${S}><path d="M4 28c6-2 8-8 12-10s10-2
 ICON.luana=`<svg viewBox="0 0 32 32"><g ${S}><path d="M6 4v8c0 4 2 6 2 10M13 4v10c0 4-1 6-1 10M20 4v8c0 4 2 6 2 10"/><path d="M4 28c4-2 20-2 24 0"/></g></svg>`;
 ICON.bia=`<svg viewBox="0 0 32 32"><g ${S}><path d="M3 6l26 12"/><path d="M16 12v6"/><circle cx="16" cy="21" r="3"/><path d="M10 28h12"/></g></svg>`;
 ICON.marina=`<svg viewBox="0 0 32 32"><g ${S}><path d="M3 20c4-8 12-12 20-10 3 1 5 4 6 7-5-3-10-1-12 3"/><path d="M3 27c3-2 6-2 9 0s6 2 9 0 6-2 8 0"/></g></svg>`;
+ICON.octogono=`<svg viewBox="0 0 32 32"><g ${S}><path d="M11 3h10l7 7v12l-7 7H11l-7-7V10z"/><path d="M12 19c0-3 2-5 4-5s4 2 4 5v3h-8z"/><path d="M16 14v-3"/></g></svg>`;
+ICON.manopla=`<svg viewBox="0 0 32 32"><g ${S}><circle cx="11" cy="12" r="6"/><circle cx="22" cy="20" r="6"/><circle cx="11" cy="12" r="2"/><circle cx="22" cy="20" r="2"/></g></svg>`;
+ICON.campmma=`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="6" width="24" height="22" rx="3"/><path d="M4 12h24M10 3v6M22 3v6"/><path d="M10 18l3 3 6-6"/></g></svg>`;
+ICON.pesagem=`<svg viewBox="0 0 32 32"><g ${S}><rect x="5" y="20" width="22" height="7" rx="2"/><path d="M16 20V8"/><path d="M8 8h16"/><path d="M8 8l-3 7h6zM24 8l-3 7h6z"/></g></svg>`;
 ICON.vento=`<svg viewBox="0 0 32 32"><g ${S}><path d="M5 13C9 5 19 3 27 8"/><path d="M5 13l9 13M27 8 14 26"/><path d="M8 28h12"/><path d="M3 20h5M2 24h4"/></g></svg>`;
 ICON.sudoku=`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="4" width="24" height="24" rx="2"/><path d="M12 4v24M20 4v24M4 12h24M4 20h24"/></g></svg>`;
 
