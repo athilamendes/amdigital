@@ -399,6 +399,71 @@ async function abreConvite(id){const old=$('conv');if(old)old.remove();const d=d
     if(b.dataset.c==='baixa'){baixa();copia();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');}
     if(b.dataset.c==='env'){copia();try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});ok('✓ Enviado');return;}}catch(err){if(err&&err.name==='AbortError')return;}
       baixa();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');}});}
+/* card do ranking parcial: arte 1080x1350 com o top N de um jogo da campanha + texto pronto para o WhatsApp */
+const quando=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
+const posTxt=i=>['🥇','🥈','🥉'][i]||(i+1)+'º';
+function txtRkParcial(id,g,top,t){const L=g.L.slice(0,top);
+  return `*🏆 Ranking parcial · ${IP[id].nome}*\n🎮 ${g.j}\n_Atualizado em ${quando(t)}_\n\n`+L.map((e,i)=>`${posTxt(i)} ${e.n}${e.l?' ('+e.l+')':''} · *${e.x||e.s}*`).join('\n')+
+    `\n\nAinda dá tempo de subir no ranking! Jogue de novo:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
+async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
+  const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',L=g.L.slice(0,top),N=L.length;
+  /* fundo escuro da marca com brilho roxo e laranja */
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d1530');bg.addColorStop(1,'#0e0a0c');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  let sp=x.createRadialGradient(W/2,-60,20,W/2,-60,820);sp.addColorStop(0,'rgba(122,44,240,.55)');sp.addColorStop(1,'rgba(122,44,240,0)');x.fillStyle=sp;x.fillRect(0,0,W,H);
+  sp=x.createRadialGradient(W,H,20,W,H,700);sp.addColorStop(0,'rgba(251,106,3,.22)');sp.addColorStop(1,'rgba(251,106,3,0)');x.fillStyle=sp;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  /* logo */
+  const lg=await carregaImg(new URL('../marca/eitah-live-games.svg',location.href).href);let y=70;
+  if(lg){const h=118,w=lg.naturalWidth*h/lg.naturalHeight;x.drawImage(lg,(W-w)/2,y,w,h);y+=h+40;}else{x.fillStyle='#fff';x.font='900 56px'+FT;x.fillText('EITAH Live Games',W/2,y+60);y+=110;}
+  /* selo + títulos */
+  x.save();x.font='900 30px'+FT;x.letterSpacing='6px';const st='🏆 RANKING PARCIAL',sw=x.measureText(st).width+60;x.fillStyle=ROXO;rr(x,(W-sw)/2,y,sw,60,30);x.fill();x.fillStyle='#fff';x.fillText(st,W/2+3,y+42);x.restore();y+=60+62;
+  x.fillStyle='#ffffff';cabeTxt(x,g.j,'900',58,W-140);x.fillText(g.j,W/2,y);y+=50;
+  x.fillStyle='rgba(255,255,255,.78)';const sub=IP[id].nome+' · atualizado em '+quando(t);cabeTxt(x,sub,'700',28,W-140);x.fillText(sub,W/2,y);y+=40;
+  /* linhas */
+  const LB=H-150,gap=N>8?10:14,rh=Math.min(N<=3?150:N<=5?120:104,(LB-y-gap*(N-1))/Math.max(N,1)),X=70,RW=W-140;
+  const y0=y+Math.max(0,(LB-y-(N*rh+gap*(N-1)))/2)*.6;
+  const MED=[['#ffd35c','#f0a81c'],['#eef0f7','#b9bfd0'],['#f2b07a','#c47436']];
+  L.forEach((e,i)=>{const Y=y0+i*(rh+gap),top3=i<3;
+    x.save();if(i===0){x.shadowColor='rgba(251,106,3,.45)';x.shadowBlur=30;}
+    const rg=x.createLinearGradient(X,Y,X+RW,Y);if(i===0){rg.addColorStop(0,'rgba(251,106,3,.95)');rg.addColorStop(1,'rgba(122,44,240,.95)');}else{rg.addColorStop(0,'rgba(255,255,255,'+(top3?.13:.08)+')');rg.addColorStop(1,'rgba(255,255,255,'+(top3?.07:.04)+')');}
+    x.fillStyle=rg;rr(x,X,Y,RW,rh,rh*.22);x.fill();x.restore();
+    /* posição */
+    const r=rh*.33,cx=X+28+r,cy=Y+rh/2;
+    if(top3){const mg=x.createLinearGradient(cx,cy-r,cx,cy+r);mg.addColorStop(0,MED[i][0]);mg.addColorStop(1,MED[i][1]);x.fillStyle=mg;}else x.fillStyle='rgba(255,255,255,.14)';
+    x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
+    x.fillStyle=top3?'#2a1a08':'#ffffff';x.font=`900 ${Math.round(r*.95)}px`+FT;x.fillText((i+1)+'º',cx,cy+r*.34);
+    /* nome, cargo · loja e resultado */
+    const res=String(e.x||e.s),tx0=cx+r+26;x.textAlign='right';x.fillStyle='#ffffff';cabeTxt(x,res,'900',Math.round(rh*(i===0?.34:.3)),RW*.36);const rw=x.measureText(res).width;x.fillText(res,X+RW-30,cy+rh*.11);
+    x.textAlign='left';const nW=X+RW-30-rw-30-tx0,info=[e.c,e.l].filter(Boolean).join(' · ');
+    x.fillStyle='#ffffff';cabeTxt(x,e.n,'900',Math.round(rh*(i===0?.34:.3)),nW);x.fillText(e.n,tx0,info?cy-rh*.02:cy+rh*.11);
+    if(info){x.fillStyle='rgba(255,255,255,.75)';cabeTxt(x,info,'700',Math.round(rh*.19),nW);x.fillText(info,tx0,cy+rh*.27);}
+    x.textAlign='center';});
+  /* rodapé */
+  x.fillStyle=LAR;rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,'🎮 Ainda dá tempo de subir! Jogue de novo','900',34,W-200);x.fillText('🎮 Ainda dá tempo de subir! Jogue de novo',W/2,H-69);
+  return new Promise(r=>c.toBlob(r,'image/png'));}
+async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';
+  d.innerHTML=`<div class="bx"><h2 style="font-size:17px">🏆 Card do ranking parcial</h2>
+    <div class="row">${G.length>1?`<select data-c="jogo" aria-label="Jogo" style="flex:1 1 100%">${G.map((g,i)=>`<option value="${i}">${esc(g.j)} (${g.L.length})</option>`).join('')}</select>`:''}
+    <select data-c="top" aria-label="Quantos aparecem" style="flex:1 1 auto"></select></div>
+    <img alt="Card do ranking parcial"><pre></pre>
+    <div class="row"><button type="button" data-c="env" disabled>📲 Enviar (imagem + texto)</button></div>
+    <div class="row"><button class="gh" type="button" data-c="baixa" disabled>⬇ Baixar imagem</button><button class="gh" type="button" data-c="copia">Copiar texto</button></div>
+    <span class="ok-msg" hidden></span><button class="gh" type="button" data-c="fecha">Fechar</button></div>`;
+  document.body.append(d);const msg=d.querySelector('.ok-msg'),ok=t=>{msg.textContent=t;msg.hidden=false;},sJ=d.querySelector('[data-c=jogo]'),sT=d.querySelector('[data-c=top]'),im=d.querySelector('img');
+  let txt='',file=null,url='',nome='',ver=0;
+  const opTop=()=>{const g=G[sJ?+sJ.value:0],n=Math.min(g.L.length,10),v=+sT.value||7;sT.innerHTML=Array.from({length:n},(_,i)=>i+1).filter(k=>k>=3||k===n).map(k=>`<option value="${k}">Top ${k}</option>`).join('');sT.value=String(Math.min(v,n));if(!sT.value)sT.value=String(n);};
+  const gera=async()=>{const v=++ver,g=G[sJ?+sJ.value:0],top=+sT.value,t=Date.now();txt=txtRkParcial(id,g,top,t);d.querySelector('pre').textContent=txt;
+    d.querySelectorAll('[data-c=env],[data-c=baixa]').forEach(b=>b.disabled=true);msg.hidden=true;
+    const blob=await arteRkParcial(id,g,top,t);if(v!==ver||!d.isConnected||!blob)return;if(url)URL.revokeObjectURL(url);
+    nome='ranking-parcial-'+id+'.png';file=new File([blob],nome,{type:'image/png'});url=URL.createObjectURL(blob);im.src=url;d.querySelectorAll('[data-c=env],[data-c=baixa]').forEach(b=>b.disabled=false);};
+  opTop();gera();if(sJ)sJ.onchange=()=>{opTop();gera();};sT.onchange=gera;
+  const copia=()=>{try{navigator.clipboard.writeText(txt).catch(()=>{});}catch(e){}};
+  const baixa=()=>{const a=document.createElement('a');a.href=url;a.download=nome;document.body.append(a);a.click();a.remove();};
+  d.addEventListener('click',async e=>{const b=e.target.closest('button[data-c]');if(e.target===d||(b&&b.dataset.c==='fecha')){d.remove();if(url)URL.revokeObjectURL(url);return;}if(!b)return;
+    if(b.dataset.c==='copia'){copia();ok('✓ Texto copiado');}
+    if(b.dataset.c==='baixa'){baixa();copia();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');}
+    if(b.dataset.c==='env'){copia();try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});ok('✓ Enviado');return;}}catch(err){if(err&&err.name==='AbortError')return;}
+      baixa();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');}});}
 function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
   const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
 function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
@@ -412,7 +477,7 @@ function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].
     <div class="escolha"><div class="jl">🎮 <b>Jogos liberados:</b> ${esc(jogosTxt(id))}</div><div class="row"><button class="gh" data-act="ej" type="button">Escolher jogos</button></div><div class="ejbox" hidden></div></div>
     <div class="escolha"><div class="jl">🎨 <b>Visual do time:</b> ${IL[id]?`<img class="vthumb" alt="" src="${esc(IL[id])}">`:'sem logo'} ${c.cor?`<span class="sw" style="background:${esc(c.cor)}" title="Cor principal"></span>`:''}${c.fundo?` <span class="sw" style="background:${esc(c.fundo)}" title="Cor do fundo"></span>`:''}${!c.cor&&!c.fundo?' · cores padrão EITAH':''}</div>
       <div class="row"><button class="gh" data-act="ev" type="button">Logo e cores do time</button></div><div class="evbox" hidden></div></div>
-    <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'resultado':'resultados'}</button>${n?'<button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
+    <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'resultado':'resultados'}</button>${n?'<button class="btn zap" data-act="rkcard" type="button">🏆 Card do ranking parcial</button><button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
       <button class="gh" data-act="pausa" type="button">${on?'Pausar':'Ativar de novo'}</button><button class="bad" data-act="apaga" type="button">Apagar campanha</button></div>
     <div class="rk"${abertos.has(id)?'':' hidden'}>${G.length?G.map(g=>`<div class="jogo"><h3>${esc(g.j)}</h3><div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${g.L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-act="apagaR" data-k="${esc(g.k)}" data-e="${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`).join(''):'<p class="msg">Ninguém do time jogou ainda.</p>'}</div></div>`;}).join('')
    :'<p class="msg">Nenhuma campanha interna ainda. Dê um nome e toque em Criar.</p>';}
@@ -432,6 +497,7 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   if(a==='evsalva'){const r=evRasc[id],up={};up['internas/pub/'+id+'/cor']=r.cor||null;up['internas/pub/'+id+'/fundo']=r.fundo||null;up['internas/logo/'+id]=r.logo||null;
     b.disabled=true;b.textContent='Salvando…';db.ref().update(up).then(()=>{delete evRasc[id];return carregaInt();}).catch(falhou);}
   if(a==='convite'){abreConvite(id);}
+  if(a==='rkcard'){abreRkParcial(id);}
   if(a==='ej'){const eb=box.querySelector('.ejbox');eb.hidden=!eb.hidden;if(!eb.hidden){eb.innerHTML=escolhaHtml(jogosDe(id)||(JOGOS||[]).map(j=>j.s))+'<div class="row"><button type="button" data-act="sj">Salvar jogos</button></div>';ligaEscolha(eb);}}
   if(a==='sj'){const js=marcados(box.querySelector('.ejbox'));if(!js.length){$('iErr').textContent='Marque pelo menos 1 jogo.';return;}$('iErr').textContent='';
     b.disabled=true;db.ref('internas/pub/'+id+'/jogos').set(todosJ(js)?null:js.join(',')).then(carregaInt).catch(falhou);}
