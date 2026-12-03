@@ -182,7 +182,7 @@ function passo(dt){const t=ts(),{chao,S,u}=geo();
     const dx=(o.tx-cx)/u,dy=(o.ty-pe)/u,corpo=Math.abs(dx)<17&&dy<-34&&dy>-74,cab=Math.abs(dx)<14&&dy<=-74&&dy>-104,perna=Math.abs(dx)<12&&dy<=0&&dy>=-34;
     if(corpo||cab||perna){G.combo++;const v=(cab?25:10)+Math.min(20,(G.combo-1)*2);G.pts+=v;G.hits++;if(cab)G.cara=n;SOM.splat(cab,G.combo);
       G.man.push({x:dx,y:dy,r:.9+Math.random()*.6,g:Math.random()*6});G.txt.push({x:o.tx,y:o.ty,s:(cab?'NA CARA! ':'')+'+'+v,st:n});}
-    else{G.combo=0;SOM.errou();G.seg=(G.seg||0)+1;if(n-(G.yeahT||-1e9)>3500&&(G.seg>=2||Math.random()<.35)){G.yeahT=n;G.seg=0;SOM.fala('Yeah!',1.15,.95);G.balao={s:'Yeah! 😎',st:n};}G.chao.push({x:o.tx,y:o.ty,st:n});G.txt.push({x:o.tx,y:o.ty,s:['Errou!','Quase!','Ops!'][Math.floor(Math.random()*3)],st:n,m:1});}
+    else{G.combo=0;SOM.errou();G.seg=(G.seg||0)+1;if(n-(G.yeahT||-1e9)>3500&&(G.seg>=2||Math.random()<.35)){G.yeahT=n;G.seg=0;SOM.fala('Yeah!',1.15,.95);}G.chao.push({x:o.tx,y:o.ty,st:n});G.txt.push({x:o.tx,y:o.ty,s:['Errou!','Quase!','Ops!'][Math.floor(Math.random()*3)],st:n,m:1});}
     return false;});
   const rest=Math.ceil(DUR-t);if(rest<=5&&rest>0&&rest!==G.tq){G.tq=rest;SOM.tique(rest===1);}
   if(t>=DUR&&!G.fim)acaba();}
