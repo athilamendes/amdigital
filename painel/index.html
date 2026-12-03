@@ -252,8 +252,8 @@ const slugI=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().r
 function carregaInt(){return Promise.all([db.ref('internas/pub').once('value'),db.ref('internas/cod').once('value'),db.ref('internas/rank').once('value'),db.ref('internas/logo').once('value').catch(()=>null)])
   .then(([p,c,r,l])=>{IP=p.val()||{};IC=c.val()||{};IR=r.val()||{};IL=(l&&l.val())||{};desenhaInt();})
   .catch(()=>{$('iLista').innerHTML='<p class="err">Não consegui ler as campanhas internas. Falta colar as regras novas no Firebase (eu mandei o texto no chat).</p>';});}
-/* mesmo jogador (nome + loja, sem acento/maiúscula) aparece uma vez só, com o melhor resultado; a planilha traz todas as jogadas */
-const rkJog=e=>[e&&e.n,e&&e.l].map(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()).join('|');
+/* mesmo jogador (mesmo nome, sem acento/maiúscula) aparece uma vez só, com o melhor resultado; a planilha traz todas as jogadas */
+const rkJog=e=>String((e&&e.n)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const rkUm=L=>{const s=new Set();return L.filter(e=>{const q=rkJog(e);if(s.has(q))return false;s.add(q);return true;});};
 const rkPos=(L,e)=>L.findIndex(x=>rkJog(x)===rkJog(e))+1;
 function rkInt(id){const T=(IR[id]||{})[IC[id]]||{};return Object.entries(T).map(([k,v])=>{const L=Object.entries(v||{}).map(([eid,e])=>Object.assign({id:eid},e)).filter(e=>typeof e.s==='number');

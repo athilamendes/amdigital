@@ -874,8 +874,8 @@ let mandando=0;function manda(){if(!DB||mandando||navigator.onLine===false)retur
     .catch(()=>{mandando=0;});}
 addEventListener('online',manda);setTimeout(manda,3000);
 /* lista = online (todos os celulares) + este aparelho, sem repetir */
-/* mesmo jogador (nome + loja, sem acento/maiúscula) aparece uma vez só no ranking, com o melhor resultado; todas as jogadas continuam guardadas */
-const rkJog=e=>[e&&e.n,e&&e.l].map(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()).join('|');
+/* mesmo jogador (mesmo nome, sem acento/maiúscula) aparece uma vez só no ranking, com o melhor resultado; todas as jogadas continuam guardadas */
+const rkJog=e=>String((e&&e.n)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const rkUm=L=>{const s=new Set();return L.filter(e=>{const q=rkJog(e);if(s.has(q))return false;s.add(q);return true;});};
 function lista(k,menor){k=ck(k);const loc=Array.isArray(load()[k])?load()[k]:[];const on=Array.isArray(onCache[k])?onCache[k]:[];const seen=new Set(),all=[];
   on.concat(loc).forEach(e=>{const id=e.t+'|'+e.n;if(!seen.has(id)){seen.add(id);all.push(e);}});return rkUm(all.sort(cmp(menor))).slice(0,3);}
