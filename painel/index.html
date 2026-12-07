@@ -406,11 +406,16 @@ async function abreConvite(id){const old=$('conv');if(old)old.remove();const d=d
 /* card do ranking parcial: arte 1080x1350 com o top N de um jogo da campanha + texto pronto para o WhatsApp */
 const quando=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
 const posTxt=i=>['🥇','🥈','🥉'][i]||(i+1)+'º';
-function txtRkParcial(id,g,top,t){const L=g.L.slice(0,top);
-  return `*🏆 Ranking parcial · ${IP[id].nome}*\n🎮 ${g.j}\n_Atualizado em ${quando(t)}_\n\n`+L.map((e,i)=>`${posTxt(i)} ${e.n}${e.l?' ('+e.l+')':''} · *${e.x||e.s}*`).join('\n')+
+/* campanha encerrada (não aceita mais jogadas): o card vira Resultado final e parabeniza os ganhadores */
+const encerrada=id=>!!IP[id]&&IP[id].ativo===false;
+function txtRkParcial(id,g,top,t){const L=g.L.slice(0,top),lin=L.map((e,i)=>`${posTxt(i)} ${e.n}${e.l?' ('+e.l+')':''} · *${e.x||e.s}*`).join('\n');
+  if(encerrada(id)){const pod=L.slice(0,3).map(e=>e.n),nm=pod.length>1?pod.slice(0,-1).join(', ')+' e '+pod[pod.length-1]:pod[0];
+    return `*🏆 Resultado final · ${IP[id].nome}*\n🎮 ${g.j}\n_Campanha encerrada_\n\n`+lin+
+    `\n\n🎉 Parabéns, ${nm}! ${pod.length>1?'Vocês mandaram':'Você mandou'} muito bem.\n👏 Obrigado a todo o time que jogou e fez essa campanha acontecer!\n_EITAH Live Games_`;}
+  return `*🏆 Ranking parcial · ${IP[id].nome}*\n🎮 ${g.j}\n_Atualizado em ${quando(t)}_\n\n`+lin+
     `\n\nAinda dá tempo de subir no ranking! Jogue de novo:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
 async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
-  const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',L=g.L.slice(0,top),N=L.length;
+  const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',L=g.L.slice(0,top),N=L.length,fim=encerrada(id);
   /* fundo escuro da marca com brilho roxo e laranja */
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d1530');bg.addColorStop(1,'#0e0a0c');x.fillStyle=bg;x.fillRect(0,0,W,H);
   let sp=x.createRadialGradient(W/2,-60,20,W/2,-60,820);sp.addColorStop(0,'rgba(122,44,240,.55)');sp.addColorStop(1,'rgba(122,44,240,0)');x.fillStyle=sp;x.fillRect(0,0,W,H);
@@ -420,9 +425,9 @@ async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createEl
   const lg=await carregaImg(new URL('../marca/eitah-live-games.svg',location.href).href);let y=70;
   if(lg){const h=118,w=lg.naturalWidth*h/lg.naturalHeight;x.drawImage(lg,(W-w)/2,y,w,h);y+=h+40;}else{x.fillStyle='#fff';x.font='900 56px'+FT;x.fillText('EITAH Live Games',W/2,y+60);y+=110;}
   /* selo + títulos */
-  x.save();x.font='900 30px'+FT;x.letterSpacing='6px';const st='🏆 RANKING PARCIAL',sw=x.measureText(st).width+60;x.fillStyle=ROXO;rr(x,(W-sw)/2,y,sw,60,30);x.fill();x.fillStyle='#fff';x.fillText(st,W/2+3,y+42);x.restore();y+=60+62;
+  x.save();x.font='900 30px'+FT;x.letterSpacing='6px';const st=fim?'🏆 RESULTADO FINAL':'🏆 RANKING PARCIAL',sw=x.measureText(st).width+60;if(fim){const sg=x.createLinearGradient((W-sw)/2,0,(W+sw)/2,0);sg.addColorStop(0,'#f0a81c');sg.addColorStop(1,LAR);x.fillStyle=sg;}else x.fillStyle=ROXO;rr(x,(W-sw)/2,y,sw,60,30);x.fill();x.fillStyle='#fff';x.fillText(st,W/2+3,y+42);x.restore();y+=60+62;
   x.fillStyle='#ffffff';cabeTxt(x,g.j,'900',58,W-140);x.fillText(g.j,W/2,y);y+=50;
-  x.fillStyle='rgba(255,255,255,.78)';const sub=IP[id].nome+' · atualizado em '+quando(t);cabeTxt(x,sub,'700',28,W-140);x.fillText(sub,W/2,y);y+=40;
+  x.fillStyle='rgba(255,255,255,.78)';const sub=IP[id].nome+(fim?' · campanha encerrada':' · atualizado em '+quando(t));cabeTxt(x,sub,'700',28,W-140);x.fillText(sub,W/2,y);y+=40;
   /* linhas */
   const LB=H-150,gap=N>8?10:14,rh=Math.min(N<=3?150:N<=5?120:104,(LB-y-gap*(N-1))/Math.max(N,1)),X=70,RW=W-140;
   const y0=y+Math.max(0,(LB-y-(N*rh+gap*(N-1)))/2)*.6;
@@ -443,13 +448,15 @@ async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createEl
     if(info){x.fillStyle='rgba(255,255,255,.75)';cabeTxt(x,info,'700',Math.round(rh*.19),nW);x.fillText(info,tx0,cy+rh*.27);}
     x.textAlign='center';});
   /* rodapé */
-  x.fillStyle=LAR;rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,'🎮 Ainda dá tempo de subir! Jogue de novo','900',34,W-200);x.fillText('🎮 Ainda dá tempo de subir! Jogue de novo',W/2,H-69);
+  const rod=fim?(N>1?'🎉 Parabéns aos campeões!':'🎉 Parabéns ao campeão!'):'🎮 Ainda dá tempo de subir! Jogue de novo';
+  if(fim){const fg=x.createLinearGradient(70,0,W-70,0);fg.addColorStop(0,'#f0a81c');fg.addColorStop(.5,LAR);fg.addColorStop(1,ROXO);x.fillStyle=fg;}else x.fillStyle=LAR;
+  rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,rod,'900',34,W-200);x.fillText(rod,W/2,H-69);
   return new Promise(r=>c.toBlob(r,'image/png'));}
 async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';
-  d.innerHTML=`<div class="bx"><h2 style="font-size:17px">🏆 Card do ranking parcial</h2>
+  const fim=encerrada(id);d.innerHTML=`<div class="bx"><h2 style="font-size:17px">🏆 ${fim?'Card do resultado final':'Card do ranking parcial'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Campanha encerrada: o card parabeniza os ganhadores, sem link para jogar de novo.</p>':''}
     <div class="row">${G.length>1?`<select data-c="jogo" aria-label="Jogo" style="flex:1 1 100%">${G.map((g,i)=>`<option value="${i}">${esc(g.j)} (${g.L.length})</option>`).join('')}</select>`:''}
     <select data-c="top" aria-label="Quantos aparecem" style="flex:1 1 auto"></select></div>
-    <img alt="Card do ranking parcial"><pre></pre>
+    <img alt="${fim?'Card do resultado final':'Card do ranking parcial'}"><pre></pre>
     <div class="row"><button type="button" data-c="env" disabled>📲 Enviar (imagem + texto)</button></div>
     <div class="row"><button class="gh" type="button" data-c="baixa" disabled>⬇ Baixar imagem</button><button class="gh" type="button" data-c="copia">Copiar texto</button></div>
     <span class="ok-msg" hidden></span><button class="gh" type="button" data-c="fecha">Fechar</button></div>`;
@@ -459,7 +466,7 @@ async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old
   const gera=async()=>{const v=++ver,g=G[sJ?+sJ.value:0],top=+sT.value,t=Date.now();txt=txtRkParcial(id,g,top,t);d.querySelector('pre').textContent=txt;
     d.querySelectorAll('[data-c=env],[data-c=baixa]').forEach(b=>b.disabled=true);msg.hidden=true;
     const blob=await arteRkParcial(id,g,top,t);if(v!==ver||!d.isConnected||!blob)return;if(url)URL.revokeObjectURL(url);
-    nome='ranking-parcial-'+id+'.png';file=new File([blob],nome,{type:'image/png'});url=URL.createObjectURL(blob);im.src=url;d.querySelectorAll('[data-c=env],[data-c=baixa]').forEach(b=>b.disabled=false);};
+    nome=(encerrada(id)?'resultado-final-':'ranking-parcial-')+id+'.png';file=new File([blob],nome,{type:'image/png'});url=URL.createObjectURL(blob);im.src=url;d.querySelectorAll('[data-c=env],[data-c=baixa]').forEach(b=>b.disabled=false);};
   opTop();gera();if(sJ)sJ.onchange=()=>{opTop();gera();};sT.onchange=gera;
   const copia=()=>{try{navigator.clipboard.writeText(txt).catch(()=>{});}catch(e){}};
   const baixa=()=>{const a=document.createElement('a');a.href=url;a.download=nome;document.body.append(a);a.click();a.remove();};
@@ -472,7 +479,7 @@ function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(n
   const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
 function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
   $('iLista').innerHTML=ids.length?ids.map(id=>{const c=IP[id],G=rkInt(id),n=G.reduce((a,g)=>a+g.L.length,0),nA=G.reduce((a,g)=>a+g.A.length,0),on=c.ativo!==false;
-    return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Pausada'}</span></h3>
+    return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Encerrada'}</span></h3>
     <div class="cgrid"><div class="codbox"><div class="lab">Código de acesso</div><div class="cod">${esc(IC[id]||'----')}</div><button class="gh" data-act="troca">Trocar código</button>
       <div class="troca" hidden><input class="nc" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Código novo"><button class="gh" data-act="sorteia" type="button">🎲</button><button data-act="salva" type="button">Salvar</button>
       <span class="sub" style="flex-basis:100%;font-size:12.5px">Quem já entrou vai precisar digitar o código novo. O ranking continua.</span></div></div>
@@ -481,8 +488,8 @@ function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].
     <div class="escolha"><div class="jl">🎮 <b>Jogos liberados:</b> ${esc(jogosTxt(id))}</div><div class="row"><button class="gh" data-act="ej" type="button">Escolher jogos</button></div><div class="ejbox" hidden></div></div>
     <div class="escolha"><div class="jl">🎨 <b>Visual do time:</b> ${IL[id]?`<img class="vthumb" alt="" src="${esc(IL[id])}">`:'sem logo'} ${c.cor?`<span class="sw" style="background:${esc(c.cor)}" title="Cor principal"></span>`:''}${c.fundo?` <span class="sw" style="background:${esc(c.fundo)}" title="Cor do fundo"></span>`:''}${!c.cor&&!c.fundo?' · cores padrão EITAH':''}</div>
       <div class="row"><button class="gh" data-act="ev" type="button">Logo e cores do time</button></div><div class="evbox" hidden></div></div>
-    <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'jogador':'jogadores'}${nA>n?' · '+nA+' jogadas':''}</button>${n?'<button class="btn zap" data-act="rkcard" type="button">🏆 Card do ranking parcial</button><button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
-      <button class="gh" data-act="pausa" type="button">${on?'Pausar':'Ativar de novo'}</button><button class="bad" data-act="apaga" type="button">Apagar campanha</button></div>
+    <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'jogador':'jogadores'}${nA>n?' · '+nA+' jogadas':''}</button>${n?'<button class="btn zap" data-act="rkcard" type="button">'+(on?'🏆 Card do ranking parcial':'🏆 Card do resultado final')+'</button><button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
+      <button class="gh" data-act="pausa" type="button">${on?'🏁 Encerrar':'Reabrir'}</button><button class="bad" data-act="apaga" type="button">Apagar campanha</button></div>
     <div class="rk"${abertos.has(id)?'':' hidden'}>${G.length?G.map(g=>`<div class="jogo"><h3>${esc(g.j)}</h3><div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${g.L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-act="apagaR" data-k="${esc(g.k)}" data-e="${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`).join(''):'<p class="msg">Ninguém do time jogou ainda.</p>'}</div></div>`;}).join('')
    :'<p class="msg">Nenhuma campanha interna ainda. Dê um nome e toque em Criar.</p>';}
 $('iCria').onclick=()=>{const nome=$('iNome').value.replace(/\s+/g,' ').trim();$('iErr').textContent='';if(!nome){$('iNome').focus();$('iErr').textContent='Dê um nome para a campanha.';return;}

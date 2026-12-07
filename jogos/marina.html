@@ -778,7 +778,7 @@ function portao(id,motivo){if(!DB||!document.body)return;const v=document.getEle
   q('.zr').onclick=()=>{fecha();sai();};
   const trava=(msg)=>{inp.hidden=true;ok.hidden=true;q('.tx').textContent=msg;q('.zr').textContent='Jogar sem a campanha';q('.zr').style.cssText='font-size:17px';};
   getJ(`internas/pub/${id}.json`).then(r=>{if(!w.isConnected)return;
-    if(r.ok&&r.d&&r.d.nome){nome=r.d.nome;jogos0=r.d.jogos||null;vis0=r.d;q('.nm').textContent=nome;if(r.d.ativo===false)trava('Esta campanha está pausada no momento. Você pode jogar normalmente, fora da campanha.');}
+    if(r.ok&&r.d&&r.d.nome){nome=r.d.nome;jogos0=r.d.jogos||null;vis0=r.d;q('.nm').textContent=nome;if(r.d.ativo===false)trava('Esta campanha foi encerrada. Você pode jogar normalmente, fora da campanha.');}
     else if(r.ok){q('.nm').textContent='Campanha não encontrada';trava('Confira o link com quem mandou. Você pode jogar normalmente, fora da campanha.');}
     else if(!r.st){if(!nome0)q('.nm').textContent='Sem internet';er.textContent='Para entrar na campanha, conecte o celular à internet.';}});
   inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);er.textContent='';if(inp.value.length===4)vai();});
