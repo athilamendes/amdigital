@@ -397,7 +397,7 @@ const fkey=k=>String(k).replace(/[.#$\[\]\/:]/g,'_');
 /* ---------- campanha interna: ranking só do time, aberto com o código de 4 números (sem login) ----------
    Link: #int=<campanha> (portal) ou #jogo=<jogo>&int=<campanha>. O código fica guardado no aparelho (amd-int-cod).
    Firebase: internas/pub/<id> {nome,ativo} (público), internas/cod/<id> (só o dono lê), internas/rank/<id>/<código>/<jogo> (só abre com o código certo). */
-const INT={id:null,cod:null,nome:'',jogos:null,cor:'',fundo:'',logo:''}; /* jogos: lista de jogos liberados (nome do jogo no link, ex. toque-turbo); null = todos */
+const INT={id:null,cod:null,nome:'',jogos:null,cor:'',fundo:'',logo:'',liga:null}; /* jogos: lista de jogos liberados (nome do jogo no link, ex. toque-turbo); null = todos */
 const naInt=()=>!!(INT.id&&INT.cod);
 const ck=k=>naInt()?'@'+INT.id+'/'+k:k;
 const rpath=k=>naInt()?`internas/rank/${INT.id}/${INT.cod}/${fkey(k)}`:'ranking/'+fkey(k);
@@ -421,7 +421,7 @@ const rkJog=e=>String((e&&e.n)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,
 const rkUm=L=>{const s=new Set();return L.filter(e=>{const q=rkJog(e);if(s.has(q))return false;s.add(q);return true;});};
 function lista(k,menor){k=ck(k);const loc=Array.isArray(load()[k])?load()[k]:[];const on=Array.isArray(onCache[k])?onCache[k]:[];const seen=new Set(),all=[];
   on.concat(loc).forEach(e=>{const id=e.t+'|'+e.n;if(!seen.has(id)){seen.add(id);all.push(e);}});return rkUm(all.sort(cmp(menor))).slice(0,3);}
-function posicao(k,v,menor){if(!(menor||v>0))return 9;return lista(k,menor).filter(e=>menor?e.s<=v:e.s>=v).length;}
+function posicao(k,v,menor){if(!(menor||v>0))return 9;if(naLiga())return 0;return lista(k,menor).filter(e=>menor?e.s<=v:e.s>=v).length;}
 function add(k,e,menor,extra){const r=load(),kk=ck(k);r[kk]=rkUm((Array.isArray(r[kk])?r[kk]:[]).concat([e]).sort(cmp(menor))).slice(0,10);ls.set(K,r);
   const pub={n:e.n,c:e.c||'',l:e.l||'',s:e.s,x:e.x||String(e.s),t:e.t,j:String((extra&&extra.jogo)||k).slice(0,80)};if(menor)pub.m=true;envia(rpath(k),pub);
   if(extra&&extra.w)envia('contatos',{n:e.n,c:e.c||'',l:e.l||'',w:extra.w,jogo:String((naInt()?'Campanha '+(INT.nome||INT.id)+' · ':'')+(extra.jogo||k)).slice(0,80),x:pub.x,t:e.t,autorizou:LGPD});
@@ -482,13 +482,36 @@ html.amdint-on .sec:has(>.how),html.amdint-on #pshare,html.amdint-on #painelbtn,
 #amdint .lg{justify-self:center}#amdint .lg img{max-width:220px;max-height:110px;width:auto;height:auto;object-fit:contain;display:block}#amdint-topo button{background:none;border:0;color:inherit;opacity:.75;font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
 #amdintok{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483001;background:#181311;color:#fff;border:2px solid #3ddc84;border-radius:16px;padding:.6em 1em;width:max-content;font:700 14px/1.3 Inter,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px)}
 #amdintok button{background:none;border:0;color:#c2b5ad;font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0;white-space:nowrap}
+.amdliga{display:grid;gap:6px;text-align:center;background:color-mix(in srgb,var(--signal,#3ddc84) 14%,#181311);border:2px solid var(--signal,#3ddc84);border-radius:16px;padding:10px 12px;margin:6px auto;width:min(100%,420px);box-sizing:border-box;color:#fff;font-family:Inter,system-ui,sans-serif}
+.amdliga .lt{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#ffc933}.amdliga .lm{font-size:16px;font-weight:800}.amdliga .lp{font-size:15px;font-weight:700;color:#e9e2dd}.amdliga .lp small{font-size:12.5px;color:#c2b5ad}
+.amdliga .lb,#amdint-topo .pl{border:0;background:#ffc933;color:#181311;font:900 15px Inter,system-ui,sans-serif;padding:.55em 1em;border-radius:12px;cursor:pointer;justify-self:center;text-decoration:none;opacity:1}
+.amdligaf .lgt{font-size:15px;font-weight:900;color:#ffc933;text-align:center}.amdligaf .lgx{margin:0;font-size:13.5px;color:#e9e2dd;text-align:center;line-height:1.35}
+.amdligaf select{font:700 17px/1.2 Inter,system-ui,sans-serif;padding:.65em .85em;border-radius:12px;border:2px solid rgba(255,255,255,.18);background:#241c19;color:#fff;width:100%;box-sizing:border-box;margin:0}
+.amdligaf select:focus{outline:none;border-color:#ffc933}
+#amdligapl,.amdligaov{position:fixed;inset:0;z-index:2147483002;background:rgba(12,9,8,.82);display:grid;place-items:center;padding:16px;overflow:auto;font-family:Inter,system-ui,sans-serif;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#amdligapl .bx,.amdligaov .bx{width:min(100%,440px);background:#181311;color:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 14px 50px rgba(0,0,0,.55);display:grid;gap:10px;text-align:center;border:2px solid var(--signal,rgba(255,255,255,.14));animation:amdrkin .35s ease-out}
+.amdligaov .bx .amdrkf{width:100%}
+#amdligapl .tt,#amdligapl .tt2{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#ffc933}#amdligapl .tt2{margin-top:6px}
+#amdligapl .nm{font-size:22px;font-weight:900;line-height:1.15}
+#amdligapl .ch{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#amdligapl .ch:empty{display:none}
+#amdligapl .ch button{border:2px solid rgba(255,255,255,.2);background:none;color:#fff;font:800 13px Inter,system-ui,sans-serif;padding:.4em .8em;border-radius:99px;cursor:pointer}
+#amdligapl .ch button.on{background:var(--signal,#3ddc84);border-color:var(--signal,#3ddc84);color:#181311}
+#amdligapl .lj{display:grid;gap:6px}#amdligapl .lr{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:8px 10px;text-align:left}
+#amdligapl .lr.p1{background:linear-gradient(90deg,rgba(251,106,3,.9),rgba(122,44,240,.9))}#amdligapl .lr.eu{outline:3px solid #ffc933}
+#amdligapl .md{font-size:20px;font-weight:900;text-align:center}#amdligapl .nm2{font-size:16px;font-weight:800;line-height:1.2;position:relative;min-width:0;overflow-wrap:anywhere}
+#amdligapl .nm2 small{display:block;font-size:12px;font-weight:700;color:#e0d6cf}#amdligapl .nm2 i{display:block;height:5px;border-radius:3px;background:#ffc933;margin-top:5px;min-width:2px}
+#amdligapl .lr.pp .nm2 i{display:none}#amdligapl .sc{font-size:16px;font-weight:900;white-space:nowrap}#amdligapl .lx{margin:0;color:#c2b5ad;font-weight:700}
+#amdligapl .on{font-size:12.5px;color:#c2b5ad;font-weight:600;margin:0;line-height:1.4}#amdligapl .on b{color:#fff}
+#amdligapl .tr{background:none;border:0;color:#ffc933;font:800 12.5px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+#amdligapl .ok{border:0;background:#ffc933;color:#181311;font-size:19px;padding:.6em 1.3em;box-shadow:0 5px 0 #c79400;border-radius:12px;font-weight:900;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+html[data-tema=claro] .amdliga{color:#fff}
 @keyframes amdrkin{from{transform:translateY(14px) scale(.96);opacity:0}to{transform:none;opacity:1}}`;
 function poeCss(doc){doc=doc||document;if(!doc.getElementById('amdrk-css')){const s=doc.createElement('style');s.id='amdrk-css';s.textContent=css;(doc.head||doc.documentElement).append(s);}}
 function rows(L,hl){let o='';for(let i=0;i<3;i++){const e=L[i];
   o+=e?`<div class="rr p${i+1}${i===hl?' hl':''}"><div class="md">${i+1}º</div><div class="nm">${esc(e.n)}${(e.c||e.l)?`<small>${esc([e.c,e.l].filter(Boolean).join(' · '))}</small>`:''}</div><div class="sc">${esc(e.x)}</div></div>`
    :`<div class="rr p${i+1} vz"><div class="md">${i+1}º</div><div class="nm">${L.length===i?'Seja você!':'Vaga livre'}</div><div class="sc"></div></div>`;}return o;}
 /* ---------- formulário (usado no painel das marcas e nos jogos rápidos) ---------- */
-function form(box,{onSave,onSkip}){poeCss(box.ownerDocument);const f=box.ownerDocument.createElement('form');f.className='amdrkf';f.noValidate=true;
+function form(box,{onSave,onSkip}){if(naLiga())return formLiga(box,{onSave,onSkip});poeCss(box.ownerDocument);const f=box.ownerDocument.createElement('form');f.className='amdrkf';f.noValidate=true;
   f.innerHTML='<input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome">'+
     '<input name="c" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="Cargo, ex.: vendedor (opcional)" aria-label="Cargo">'+
     '<input name="l" maxlength="32" autocomplete="off" enterkeyhint="next" placeholder="Empresa ou loja (opcional)" aria-label="Empresa ou loja">'+
@@ -671,7 +694,7 @@ html:root:not([data-tema=claro]) body{background:${f}!important}html[data-tema=c
   if(!st){st=document.createElement('style');st.id='amdint-vis';(document.head||document.documentElement).append(st);}if(st.textContent!==c)st.textContent=c;}
 function entra(id,cod,nome,jogos){INT.id=id;INT.cod=cod;INT.nome=nome||'';setJogos(id,jogos);visual();const c=ls.get('amd-int-cod',{});c[id]=cod;ls.set('amd-int-cod',c);
   const n=ls.get('amd-int-nome',{});n[id]=INT.nome;ls.set('amd-int-nome',n);ss.set('amd-int',id);marcaTitulos();try{dispatchEvent(new Event('amd-int'));}catch(e){}}
-function sai(){const t=document.getElementById('amdintok');if(t)t.remove();INT.id=INT.cod=null;INT.nome='';INT.jogos=null;INT.cor=INT.fundo=INT.logo='';filtra();visual();ss.set('amd-int',null);
+function sai(){const t=document.getElementById('amdintok');if(t)t.remove();INT.id=INT.cod=null;INT.nome='';INT.jogos=null;INT.liga=null;INT.cor=INT.fundo=INT.logo='';filtra();visual();ss.set('amd-int',null);
   try{if(/[#&]int=/.test(location.hash)){const h=location.hash.replace(/[#&]int=[a-z0-9-]+/,'').replace(/^&/,'#').replace(/^#&/,'#');history.replaceState(null,'',location.pathname+location.search+(h==='#'?'':h));}}catch(e){}
   document.querySelectorAll('.amdint-tag').forEach(e=>e.remove());try{dispatchEvent(new Event('amd-int'));}catch(e){}}
 function aviso(){const v=document.getElementById('amdintok');if(v)v.remove();if(!naInt())return;poeCss(document);
@@ -700,22 +723,108 @@ function portao(id,motivo){if(!DB||!document.body)return;const v=document.getEle
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vai();}});
   let indo=0;const vai=()=>{const c=inp.value;if(indo)return;if(!/^\d{4}$/.test(c)){er.textContent='São 4 números.';inp.focus();return;}
     indo=1;ok.disabled=true;ok.textContent='Conferindo…';confere(id,c).then(v=>{indo=0;ok.disabled=false;ok.textContent='Entrar na campanha';
-      if(v===true){if(vis0)setVisual(id,vis0);if(logoN!==null)setLogo(id,logoN);entra(id,c,nome,jogos0);fecha();aviso();}
+      if(v===true){if(vis0)setVisual(id,vis0);if(logoN!==null)setLogo(id,logoN);setLiga(id,vis0&&vis0.liga);entra(id,c,nome,jogos0);fecha();aviso();setTimeout(()=>cadastroLiga(),600);}
       else if(v===false){er.textContent='Código errado. Confira com a sua equipe.';inp.value='';inp.focus();}
       else er.textContent='Sem internet agora. Conecte e tente de novo.';});};
   ok.onclick=vai;
   let fino=false;try{fino=matchMedia('(pointer:fine)').matches;}catch(e){}if(fino)setTimeout(()=>{try{inp.focus();}catch(e){}},300);}
 function iniciaInt(){const novo=lerInt(),id=novo||ss.get('amd-int');if(!id||!DB)return;if(novo)ss.set('amd-int',id);
   if(naInt()&&INT.id===id)return;const cod=ls.get('amd-int-cod',{})[id];
-  if(cod){INT.id=id;INT.cod=cod;INT.nome=ls.get('amd-int-nome',{})[id]||'';INT.jogos=ls.get('amd-int-jogos',{})[id]||null;lerVisual(id);marcaTitulos();filtra();visual();
+  if(cod){INT.id=id;INT.cod=cod;INT.nome=ls.get('amd-int-nome',{})[id]||'';INT.jogos=ls.get('amd-int-jogos',{})[id]||null;INT.liga=ligaDe(ls.get('amd-int-liga',{})[id]);lerVisual(id);marcaTitulos();filtra();visual();
     getJ(`internas/logo/${id}.json`).then(r=>{if(r.ok&&INT.id===id)setLogo(id,r.d);});
     /* confere em silêncio: se o código mudou ou a campanha foi pausada, pede de novo */
     confere(id,cod).then(v=>{if(v===false&&INT.id===id){const c=ls.get('amd-int-cod',{});delete c[id];ls.set('amd-int-cod',c);INT.cod=null;portao(id,'mudou');}});
     getJ(`internas/pub/${id}.json`).then(r=>{if(r.ok&&r.d&&INT.id===id){if(r.d.nome&&r.d.nome!==INT.nome){INT.nome=r.d.nome;const n=ls.get('amd-int-nome',{});n[id]=INT.nome;ls.set('amd-int-nome',n);}
-      setJogos(id,r.d.jogos||null);setVisual(id,r.d);
+      setLiga(id,r.d.liga);setJogos(id,r.d.jogos||null);setVisual(id,r.d);if(r.d.ativo!==false)setTimeout(()=>cadastroLiga(),800);
       if(r.d.ativo===false){INT.cod=null;filtra();portao(id);}}});
     if(novo)aviso();}
   else{INT.id=null;INT.cod=null;portao(id);}}
+/* ---------- Liga das Lojas: disputa entre filiais de uma rede, dentro de uma campanha interna ----------
+   internas/pub/<id>/liga = {lojas:'Loja A|Loja B|…', regra:'soma'|'media', fases:{0:{n:'Semana 1',t:início},…}}.
+   Na liga TODA jogada conta: o jogador diz nome e loja uma vez (o aparelho lembra) e cada resultado soma pontos para a loja.
+   Pontos: em cada jogo de cada fase, o melhor resultado vale 100 e os outros valem proporcional (ex.: metade do melhor = 50).
+   Loja: soma dos pontos dos seus jogadores (regra soma) ou média por jogador (regra media, loja pequena não perde para a grande). */
+const normL=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function ligaDe(d){if(!d||!d.lojas)return null;const lojas=String(d.lojas).split('|').map(s=>s.trim()).filter(Boolean);if(lojas.length<2)return null;
+  const fases=Object.values(d.fases||{}).filter(f=>f&&f.n).map(f=>({n:String(f.n),t:+f.t||0})).sort((a,b)=>a.t-b.t);
+  return {lojas,regra:d.regra==='media'?'media':'soma',fases:fases.length?fases:[{n:'Liga',t:0}]};}
+function placarLiga(T,liga,fi){const F=liga.fases,faseDe=t=>{let i=0;F.forEach((f,j)=>{if(t>=f.t)i=j;});return i;};
+  const lojaDe=l=>liga.lojas.find(x=>normL(x)===normL(l)),best={};
+  Object.entries(T||{}).forEach(([k,v])=>Object.values(v||{}).forEach(e=>{if(!e||typeof e.s!=='number'||!e.n)return;const lj=lojaDe(e.l);if(!lj)return;
+    const f=faseDe(+e.t||0);if(fi>=0&&f!==fi)return;if(e.m&&e.s<=0)return;const g=f+'|'+k,p=normL(e.n)+'|'+normL(lj),B=best[g]||(best[g]={}),o=B[p];
+    if(!o||(e.m?e.s<o.s:e.s>o.s))B[p]=Object.assign({},e,{lj});}));
+  const J={};Object.entries(best).forEach(([g,B])=>{const L=Object.values(B),low=L.some(e=>e.m),ref=low?Math.min(...L.map(e=>e.s)):Math.max(...L.map(e=>e.s)),f=g.split('|')[0];
+    L.forEach(e=>{const pts=low?Math.round(100*ref/e.s):(ref>0?Math.round(100*Math.max(0,e.s)/ref):0),p=normL(e.n)+'|'+normL(e.lj),j=J[p]||(J[p]={n:e.n,l:e.lj,p:0,f:{},jg:0});
+      j.p+=pts;j.jg++;j.f[f]=(j.f[f]||0)+pts;});});
+  const jog=Object.values(J).sort((a,b)=>b.p-a.p),fs=fi>=0?[fi]:F.map((_,i)=>i);
+  const lojas=liga.lojas.map(l=>{const P=jog.filter(j=>j.l===l);const pts=liga.regra==='media'?fs.reduce((a,f)=>{const Q=P.filter(j=>j.f[f]!=null);return a+(Q.length?Q.reduce((s,j)=>s+j.f[f],0)/Q.length:0);},0):P.reduce((s,j)=>s+j.p,0);
+    return {l,p:Math.round(pts),n:P.length,top:P};}).sort((a,b)=>b.p-a.p||b.n-a.n);
+  return {lojas,jog};}
+/*LIGA-PLACAR-FIM*/
+const naLiga=()=>naInt()&&!!INT.liga;
+function setLiga(id,d){INT.liga=ligaDe(d);const m=ls.get('amd-int-liga',{});m[id]=d||null;ls.set('amd-int-liga',m);}
+const euLiga=()=>{if(!naLiga())return null;const e=ls.get('amd-liga-eu',{})[INT.id];const l=e&&INT.liga.lojas.find(x=>normL(x)===normL(e.l));return e&&e.n&&l?{n:e.n,l}:null;};
+const setEu=e=>{const m=ls.get('amd-liga-eu',{});if(e)m[INT.id]=e;else delete m[INT.id];ls.set('amd-liga-eu',m);};
+const faseAt=()=>{const F=INT.liga.fases;let i=0;const t=Date.now();F.forEach((f,j)=>{if(t>=f.t)i=j;});return i;};
+/* placar: lê o ranking da campanha (precisa do código) e junta as jogadas deste aparelho que ainda estão na fila */
+function dadosLiga(){const id=INT.id,cod=INT.cod,pre=`internas/rank/${id}/${cod}/`;
+  return getJ(`internas/rank/${id}/${cod}.json`).then(r=>{const T=JSON.parse(JSON.stringify((r.ok&&r.d)||{}));
+    ls.get('amd-rank-fila',[]).forEach(([p,o],i)=>{if(typeof p==='string'&&p.startsWith(pre)){const k=p.slice(pre.length);(T[k]||(T[k]={}))['fila'+i]=o;}});return {T,ok:r.ok};});}
+const ptsTxt=n=>Number(n||0).toLocaleString('pt-BR')+' pts';
+/* identificação: nome + loja (uma vez só por campanha) */
+function formEu(box,{titulo,botao,onOk,onSkip,skip}){poeCss(box.ownerDocument);const d=box.ownerDocument,f=d.createElement('form');f.className='amdrkf amdligaf';f.noValidate=true;const eu=ls.get('amd-liga-eu',{})[INT.id]||{};
+  f.innerHTML=`<div class="lgt">${esc(titulo||'🏬 Liga das Lojas')}</div><p class="lgx">Diga seu nome e a sua loja uma vez só. Cada jogo seu soma pontos para a sua loja.</p>
+    <input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome" value="${esc(eu.n||'')}">
+    <select name="l" aria-label="Sua loja"><option value="">Escolha a sua loja ▾</option>${INT.liga.lojas.map(l=>`<option${normL(l)===normL(eu.l)?' selected':''}>${esc(l)}</option>`).join('')}</select>
+    <input name="w" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" enterkeyhint="done" placeholder="WhatsApp com DDD (opcional)" aria-label="WhatsApp">
+    <label class="lg" hidden><input type="checkbox" name="ok"><span>${esc(LGPD)}</span></label><div class="er"></div>
+    <div class="rw"><button class="ok" type="submit">${esc(botao||'Somar pontos para a minha loja')}</button>${skip?`<button class="gh" type="button">${esc(skip)}</button>`:''}</div>`;
+  box.append(f);const cl=s=>s.replace(/\s+/g,' ').trim(),dig=()=>f.w.value.replace(/\D/g,''),lg=f.querySelector('.lg'),er=f.querySelector('.er');
+  f.w.addEventListener('input',()=>{lg.hidden=!dig().length;er.textContent='';});f.l.addEventListener('change',()=>{er.textContent='';});
+  f.addEventListener('submit',e=>{e.preventDefault();const n=cl(f.n.value);if(!n){f.n.focus();f.n.placeholder='Digite seu nome';return;}
+    if(!f.l.value){er.textContent='Escolha a sua loja.';f.l.focus();return;}
+    let w=dig();if(w){if(w.length<10||w.length>13){er.textContent='Confira o WhatsApp com DDD (ex.: 98 99999-9999).';f.w.focus();return;}
+      if(!f.ok.checked){er.textContent='Para guardar o WhatsApp, marque a autorização. Ou apague o número.';return;}if(w.length<=11)w='55'+w;}
+    const me={n,l:f.l.value};setEu(me);
+    if(w)envia('contatos',{n,c:'',l:me.l,w,jogo:String('Campanha '+(INT.nome||INT.id)+' · Liga das Lojas').slice(0,80),x:'',t:Date.now(),autorizou:LGPD});
+    f.remove();onOk(me);});
+  const g=f.querySelector('.gh');if(g)g.addEventListener('click',()=>{f.remove();onSkip&&onSkip();});
+  f.querySelectorAll('input,select').forEach(i=>i.addEventListener('touchstart',()=>{if(d.activeElement===i)i.blur();},{passive:true}));
+  return f;}
+/* no fim de cada jogo da liga: o resultado vai direto (sem formulário) e aparece a posição da loja */
+function formLiga(box,{onSave,onSkip}){poeCss(box.ownerDocument);const salva=me=>{onSave({n:me.n,c:'',l:me.l,t:Date.now()},'');setTimeout(()=>miniLiga(box),40);};
+  const eu=euLiga();if(eu){salva(eu);return null;}
+  box.querySelectorAll('.rkmsg,.ms').forEach(m=>{m.textContent='Some pontos para a sua loja!';});
+  return formEu(box,{titulo:'🏬 Liga das Lojas · '+(INT.nome||''),onOk:salva,onSkip,skip:'Pular'});}
+function miniLiga(box){if(!naLiga()||!box.isConnected)return;const eu=euLiga();if(!eu)return;const d=box.ownerDocument;let m=box.querySelector('.amdliga');if(m)m.remove();
+  m=d.createElement('div');m.className='amdliga';const fa=INT.liga.fases[faseAt()];
+  m.innerHTML=`<div class="lt">🏬 Liga das Lojas${INT.liga.fases.length>1||fa.n!=='Liga'?' · '+esc(fa.n):''}</div><div class="lm">✅ Pontos somados para a <b>${esc(eu.l)}</b></div><div class="lp">Carregando o placar…</div><button type="button" class="lb">📊 Ver placar das lojas</button>`;
+  const r=box.querySelector(':scope>.rank,:scope>.rk,:scope>.rw');if(r)r.before(m);else box.append(m);
+  m.querySelector('.lb').onclick=e=>{e.stopPropagation();abrePlacar();};
+  dadosLiga().then(({T})=>{if(!m.isConnected)return;const P=placarLiga(T,INT.liga,faseAt()),i=P.lojas.findIndex(x=>x.l===eu.l),L=P.lojas[i];
+    m.querySelector('.lp').innerHTML=L?`Sua loja está em <b>${i+1}º lugar</b> de ${P.lojas.length} · ${ptsTxt(L.p)}`+(i>0?`<br><small>Faltam ${ptsTxt(P.lojas[i-1].p-L.p+1)} para passar a ${esc(P.lojas[i-1].l)}</small>`:'<br><small>Sua loja está na frente! 🔥</small>'):'';});}
+/* placar completo por cima da tela */
+function abrePlacar(){if(!naLiga())return;poeCss(document);let w=document.getElementById('amdligapl');if(w)w.remove();w=document.createElement('div');w.id='amdligapl';
+  ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+  const lg=INT.liga,eu=euLiga();let fi=faseAt(),T=null;
+  w.innerHTML=`<div class="bx"><div class="tt">🏬 Liga das Lojas</div><div class="nm">${esc(INT.nome||'')}</div><div class="ch"></div><div class="cx"><p class="lx">Carregando…</p></div>
+    <p class="on">${lg.regra==='media'?'Pontos da loja = média dos seus jogadores (loja pequena disputa de igual com a grande).':'Pontos da loja = soma dos pontos dos seus jogadores.'} Em cada jogo, o melhor resultado vale 100 pontos e os outros valem proporcional.</p>
+    ${eu?`<p class="on">Você joga por <b>${esc(eu.l)}</b> como ${esc(eu.n)} · <button type="button" class="tr">trocar</button></p>`:''}
+    <div class="rw"><button class="ok" type="button">Fechar</button></div></div>`;
+  document.body.append(w);const q=s=>w.querySelector(s);q('.ok').onclick=()=>w.remove();w.addEventListener('click',e=>{if(e.target===w)w.remove();});
+  const tr=q('.tr');if(tr)tr.onclick=()=>{w.remove();cadastroLiga(true);};
+  const chips=()=>{const F=lg.fases;q('.ch').innerHTML=(F.length>1?F.map((f,i)=>`<button type="button" data-f="${i}"${i===fi?' class="on"':''}>${esc(f.n)}${i===faseAt()?' •':''}</button>`).join('')+`<button type="button" data-f="-1"${fi<0?' class="on"':''}>Geral</button>`:'');
+    q('.ch').querySelectorAll('button').forEach(b=>b.onclick=()=>{fi=+b.dataset.f;chips();desenha();});};
+  const desenha=()=>{if(!T)return;const P=placarLiga(T,lg,fi),mx=Math.max(1,...P.lojas.map(x=>x.p));
+    q('.cx').innerHTML=`<div class="lj">${P.lojas.map((x,i)=>`<div class="lr${eu&&x.l===eu.l?' eu':''}${i<3&&x.p>0?' p'+(i+1):''}"><div class="md">${i+1}º</div><div class="nm2">${esc(x.l)}<small>${x.n} ${x.n===1?'jogador':'jogadores'}</small><i style="width:${Math.round(100*x.p/mx)}%"></i></div><div class="sc">${ptsTxt(x.p)}</div></div>`).join('')}</div>
+      <div class="tt2">⭐ Destaques ${eu?'da '+esc(eu.l):'da liga'}</div><div class="lj">${(eu?P.jog.filter(j=>j.l===eu.l):P.jog).slice(0,5).map((j,i)=>`<div class="lr pp${eu&&normL(j.n)===normL(eu.n)&&j.l===eu.l?' eu':''}"><div class="md">${i+1}º</div><div class="nm2">${esc(j.n)}<small>${esc(j.l)} · ${j.jg} ${j.jg===1?'jogo':'jogos'}</small></div><div class="sc">${ptsTxt(j.p)}</div></div>`).join('')||'<p class="lx">Ninguém jogou ainda. Seja o primeiro!</p>'}</div>`;};
+  chips();dadosLiga().then(({T:t,ok})=>{T=t;if(!ok&&!Object.keys(t).length){q('.cx').innerHTML='<p class="lx">Sem internet agora. Conecte e abra de novo.</p>';return;}desenha();});}
+/* ao entrar na campanha da liga: pergunta nome e loja logo de cara */
+function cadastroLiga(trocar){if(!naLiga()||(!trocar&&euLiga())||!document.body)return;poeCss(document);let w=document.getElementById('amdligacad');if(w)w.remove();
+  w=document.createElement('div');w.id='amdligacad';w.className='amdligaov';['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+  w.innerHTML='<div class="bx"></div>';document.body.append(w);
+  formEu(w.querySelector('.bx'),{titulo:'🏬 Liga das Lojas · '+(INT.nome||''),botao:'Pronto, vamos jogar!',skip:'Depois',onOk:()=>{w.remove();filtra();},onSkip:()=>w.remove()});}
+
 /* campanha com jogos escolhidos: o cardápio mostra só esses jogos; jogo de fora aberto pelo link avisa */
 const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl)||INT.jogos.some(x=>x.startsWith(sl+'/'));
 /* jogos de dentro de uma marca (ex.: desafios-3m/pega-fita): a campanha pode liberar só alguns */
@@ -735,8 +844,8 @@ function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.class
   if(naInt()){const mn=document.getElementById('menu'),g=document.getElementById('g-brand')||document.getElementById('g-quick'),sec=g&&g.closest('section');
     if(mn&&(!topo||topo.parentNode!==mn)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';mn.prepend(topo);}
     else if(!mn&&sec&&(!topo||topo.nextElementSibling!==sec)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';sec.before(topo);}
-    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'jogo liberado':'jogos liberados'}`:''}</span><button type="button">Sair da campanha</button>`;
-      if(topo.dataset.t!==t){topo.dataset.t=t;topo.innerHTML=t;topo.querySelector('button').onclick=sai;}}}
+    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'jogo liberado':'jogos liberados'}`:''}</span>${naLiga()?`<button type="button" class="pl">📊 Placar das lojas${euLiga()?' · '+esc(euLiga().l):''}</button>`:''}<button type="button" class="sai">Sair da campanha</button>`;
+      if(topo.dataset.t!==t){topo.dataset.t=t;topo.innerHTML=t;topo.querySelector('.sai').onclick=sai;const pl=topo.querySelector('.pl');if(pl)pl.onclick=abrePlacar;}}}
   else if(topo)topo.remove();
   /* jogo aberto que não está na campanha */
   const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),fora=m&&!liberado(m[1]);let av=document.getElementById('amdintfora');
@@ -754,7 +863,7 @@ if(window===window.top||!(()=>{try{return window.parent.AMDRank;}catch(e){return
   const vai=()=>{iniciaInt();poeCss(document);};if(document.body)vai();else document.addEventListener('DOMContentLoaded',vai);
   addEventListener('hashchange',()=>{const n=lerInt();if(n&&n!==INT.id)iniciaInt();});
   setInterval(()=>{marcaTitulos();filtra();},500);}
-window.AMDRank={fim,lista,posicao,add,busca,zerar,rows,form,botoes,compartilhar,online:!!DB,interna:()=>naInt()?{id:INT.id,nome:INT.nome}:null,sairDaCampanha:sai};
+window.AMDRank={fim,lista,posicao,add,busca,zerar,rows,form,botoes,compartilhar,online:!!DB,interna:()=>naInt()?{id:INT.id,nome:INT.nome,liga:!!INT.liga}:null,placarLiga:abrePlacar,sairDaCampanha:sai};
 
 /* ---------- vigia automático: acha a tela de resultado dos jogos das marcas (também dentro dos quadros) ---------- */
 const TELAS=[{r:'result',f:'final',s:'sum'},{r:'tres',f:'tfinal',s:'tsum'},{r:'win',f:'winval',t:1},{r:'miss',f:'missval',t:1}];

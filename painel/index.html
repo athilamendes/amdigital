@@ -55,6 +55,18 @@ input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .
 .rkt td{vertical-align:middle;overflow-wrap:anywhere}.rkt td:nth-child(3){text-align:right;white-space:nowrap}.rkt td:nth-child(4){padding-left:22px;white-space:nowrap}.rkt td:last-child{text-align:right;padding-right:0}
 .jogo .row button.bad{margin-left:auto}
 @media (max-width:640px){.rkt{table-layout:auto;min-width:0}.rkt colgroup{display:none}.rkt td:nth-child(3),.rkt td:last-child{text-align:left}.rkt td:nth-child(4){padding-left:0}}
+/* liga das lojas */
+.lgnova{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;font-weight:700;cursor:pointer;line-height:1.35}.lgnova input{width:20px;height:20px;accent-color:var(--signal);flex:none;margin:1px 0 0}
+.escolha textarea{font:600 15px/1.45 Montserrat,system-ui,sans-serif;padding:.6em .8em;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%;box-sizing:border-box;resize:vertical}
+.lgreg{display:grid;gap:8px}.lgreg label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.35;cursor:pointer;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.lgreg label:has(input:checked){border-color:var(--signal)}.lgreg input{accent-color:var(--signal);width:18px;height:18px;flex:none;margin:1px 0 0}
+.lgfs{display:grid;gap:6px}.lgf{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center}.lgf .n{font-weight:900;color:var(--signal);text-align:center}.lgf .sub{font-size:12px;white-space:nowrap}
+.lgf input,.lgnf{font:700 14.5px Montserrat,system-ui,sans-serif;padding:.55em .75em;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-width:0}.lgnf{flex:1 1 220px}
+.lgtab{display:grid;gap:6px}.lgr{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:9px 12px;border:1px solid var(--line)}
+.lgr.p1{background:linear-gradient(90deg,rgba(251,106,3,.85),rgba(122,44,240,.85));color:#fff;border-color:transparent}.lgr .md{font-size:19px;font-weight:900;text-align:center}
+.lgr .nm{font-weight:800;font-size:15.5px;min-width:0;overflow-wrap:anywhere}.lgr .nm small{display:block;font-size:12px;font-weight:700;opacity:.8}.lgr .nm i{display:block;height:5px;border-radius:3px;background:var(--signal);margin-top:5px;min-width:2px}.lgr.p1 .nm i{background:#ffc933}
+.lgr b{font-size:16px;white-space:nowrap}.lgv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);padding:0 12px 6px 66px}
+@media (max-width:520px){.lgv{padding-left:12px}.lgf{grid-template-columns:24px 1fr}.lgf .sub{grid-column:2}}
 /* campanhas internas */
 .camp{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;background:rgba(255,255,255,.03)}
 .camp h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -158,6 +170,10 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
   <section class="box" id="int"><h2>🔒 Campanhas internas</h2>
     <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que o jogador escolha "Com link para jogar".</p>
     <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"></div>
+    <label class="lgnova"><input type="checkbox" id="iLiga"><span>🏬 É uma <b>Liga das Lojas</b>: disputa entre filiais da mesma rede (placar por loja)</span></label>
+    <div id="iLigaBox" class="escolha" hidden><div class="gt">Lojas da rede (uma por linha)</div><textarea id="iLojas" rows="5" placeholder="Loja Centro&#10;Loja Cohama&#10;Loja Turu&#10;Loja Calhau&#10;Loja Maiobão"></textarea>
+      <div class="gt">Como a loja soma pontos</div><div class="lgreg"><label><input type="radio" name="iRg" value="soma" checked><span><b>Soma</b> · cada jogador soma para a loja. Ganha quem engaja mais gente.</span></label><label><input type="radio" name="iRg" value="media"><span><b>Média por jogador</b> · loja pequena disputa de igual com a grande.</span></label></div>
+      <p class="sub" style="margin:0;font-size:12.5px">A liga começa na fase "Semana 1". Para virar a semana, use "Lojas, regra e fases" no cartão da campanha.</p></div>
     <div class="escolha" id="iEsc"><div class="gt">Jogos liberados nesta campanha</div><p class="msg">Carregando a lista de jogos…</p></div>
     <div class="row"><button id="iCria">+ Criar campanha interna</button></div>
     <p class="err" id="iErr"></p>
@@ -477,6 +493,136 @@ async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old
       baixa();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');}});}
 function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
   const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
+/* ---------- Liga das Lojas (disputa entre filiais): internas/pub/<id>/liga {lojas:'A|B|…', regra:'soma'|'media', fases:{0:{n,t},…}} ----------
+   Mesma conta de pontos do rank.js (placarLiga): em cada jogo de cada fase o melhor resultado vale 100 e os outros valem proporcional. */
+/* ---------- Liga das Lojas: disputa entre filiais de uma rede, dentro de uma campanha interna ----------
+   internas/pub/<id>/liga = {lojas:'Loja A|Loja B|…', regra:'soma'|'media', fases:{0:{n:'Semana 1',t:início},…}}.
+   Na liga TODA jogada conta: o jogador diz nome e loja uma vez (o aparelho lembra) e cada resultado soma pontos para a loja.
+   Pontos: em cada jogo de cada fase, o melhor resultado vale 100 e os outros valem proporcional (ex.: metade do melhor = 50).
+   Loja: soma dos pontos dos seus jogadores (regra soma) ou média por jogador (regra media, loja pequena não perde para a grande). */
+const normL=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function ligaDe(d){if(!d||!d.lojas)return null;const lojas=String(d.lojas).split('|').map(s=>s.trim()).filter(Boolean);if(lojas.length<2)return null;
+  const fases=Object.values(d.fases||{}).filter(f=>f&&f.n).map(f=>({n:String(f.n),t:+f.t||0})).sort((a,b)=>a.t-b.t);
+  return {lojas,regra:d.regra==='media'?'media':'soma',fases:fases.length?fases:[{n:'Liga',t:0}]};}
+function placarLiga(T,liga,fi){const F=liga.fases,faseDe=t=>{let i=0;F.forEach((f,j)=>{if(t>=f.t)i=j;});return i;};
+  const lojaDe=l=>liga.lojas.find(x=>normL(x)===normL(l)),best={};
+  Object.entries(T||{}).forEach(([k,v])=>Object.values(v||{}).forEach(e=>{if(!e||typeof e.s!=='number'||!e.n)return;const lj=lojaDe(e.l);if(!lj)return;
+    const f=faseDe(+e.t||0);if(fi>=0&&f!==fi)return;if(e.m&&e.s<=0)return;const g=f+'|'+k,p=normL(e.n)+'|'+normL(lj),B=best[g]||(best[g]={}),o=B[p];
+    if(!o||(e.m?e.s<o.s:e.s>o.s))B[p]=Object.assign({},e,{lj});}));
+  const J={};Object.entries(best).forEach(([g,B])=>{const L=Object.values(B),low=L.some(e=>e.m),ref=low?Math.min(...L.map(e=>e.s)):Math.max(...L.map(e=>e.s)),f=g.split('|')[0];
+    L.forEach(e=>{const pts=low?Math.round(100*ref/e.s):(ref>0?Math.round(100*Math.max(0,e.s)/ref):0),p=normL(e.n)+'|'+normL(e.lj),j=J[p]||(J[p]={n:e.n,l:e.lj,p:0,f:{},jg:0});
+      j.p+=pts;j.jg++;j.f[f]=(j.f[f]||0)+pts;});});
+  const jog=Object.values(J).sort((a,b)=>b.p-a.p),fs=fi>=0?[fi]:F.map((_,i)=>i);
+  const lojas=liga.lojas.map(l=>{const P=jog.filter(j=>j.l===l);const pts=liga.regra==='media'?fs.reduce((a,f)=>{const Q=P.filter(j=>j.f[f]!=null);return a+(Q.length?Q.reduce((s,j)=>s+j.f[f],0)/Q.length:0);},0):P.reduce((s,j)=>s+j.p,0);
+    return {l,p:Math.round(pts),n:P.length,top:P};}).sort((a,b)=>b.p-a.p||b.n-a.n);
+  return {lojas,jog};}
+
+const lgAbertos=new Set(),lgRasc={};
+const lojasTxt=t=>String(t||'').split(/\n|\|/).map(s=>s.replace(/\s+/g,' ').trim().slice(0,32)).filter(Boolean).filter((s,i,a)=>a.findIndex(x=>normL(x)===normL(s))===i);
+const ligaRaw=id=>IP[id]&&IP[id].liga;
+const ligaOk=id=>ligaDe(ligaRaw(id));
+const lgFaseAt=lg=>{let i=0;const t=Date.now();lg.fases.forEach((f,j)=>{if(t>=f.t)i=j;});return i;};
+const ptsF=n=>Number(n||0).toLocaleString('pt-BR')+' pts';
+function lgResumo(id){const lg=ligaOk(id);if(!lg)return 'desligada (as lojas não disputam entre si)';const fa=lg.fases[lgFaseAt(lg)];
+  return `${lg.lojas.length} lojas · ${lg.regra==='media'?'média por jogador':'soma dos pontos'}${lg.fases.length>1||fa.n!=='Liga'?' · fase atual: <b>'+esc(fa.n)+'</b>':''}`;}
+function lgEditor(id){const raw=ligaRaw(id)||{},lg=ligaOk(id),r=lgRasc[id]||(lgRasc[id]={lojas:lg?lg.lojas.join('\n'):'',regra:lg?lg.regra:'soma',fases:lg?lg.fases.filter(f=>f.n!=='Liga'||lg.fases.length>1).map(f=>({n:f.n,t:f.t})):[{n:'Semana 1',t:0}]});
+  if(!r.fases.length)r.fases=[{n:'Semana 1',t:0}];
+  return `<label class="gt" style="display:block">Lojas da rede (uma por linha, de 2 a 20)</label>
+    <textarea class="lgl" rows="6" placeholder="Loja Centro&#10;Loja Cohama&#10;Loja Turu&#10;Loja Calhau&#10;Loja Maiobão">${esc(r.lojas)}</textarea>
+    <div class="gt">Como a loja soma pontos</div>
+    <div class="lgreg"><label><input type="radio" name="rg-${esc(id)}" value="soma"${r.regra!=='media'?' checked':''}><span><b>Soma</b> · cada jogador soma para a loja. Ganha quem engaja mais gente.</span></label>
+      <label><input type="radio" name="rg-${esc(id)}" value="media"${r.regra==='media'?' checked':''}><span><b>Média por jogador</b> · loja pequena disputa de igual com a grande.</span></label></div>
+    <div class="gt">Fases (uma por semana, por exemplo)</div>
+    <div class="lgfs">${r.fases.map((f,i)=>`<div class="lgf"><span class="n">${i+1}</span><input data-fi="${i}" maxlength="40" value="${esc(f.n)}" aria-label="Nome da fase ${i+1}"><span class="sub">${i===0?'desde o início':'desde '+dt(f.t)}</span></div>`).join('')}</div>
+    <div class="row"><input class="lgnf" maxlength="40" placeholder="Nome da próxima fase (ex.: Semana 2 · Durafix)" aria-label="Nome da próxima fase"><button class="gh" type="button" data-act="lgfase">▶ Começar esta fase agora</button></div>
+    <p class="sub" style="margin:0;font-size:12.5px">Ao começar uma fase nova, o placar da fase zera e o placar geral continua somando. Depois troque os jogos da fase em <b>Escolher jogos</b>.</p>
+    <div class="row"><button type="button" data-act="lgsalva">Salvar liga</button>${raw&&raw.lojas?'<button class="bad" type="button" data-act="lgdesliga">Desligar liga</button>':''}<button class="gh" type="button" data-act="lgfecha">Fechar</button></div>`;}
+function lgLe(box,id){const r=lgRasc[id];const eb=box.querySelector('.lgbox');if(!r||!eb)return r;const t=eb.querySelector('.lgl');if(t)r.lojas=t.value;const rg=eb.querySelector('input[type=radio]:checked');if(rg)r.regra=rg.value;
+  eb.querySelectorAll('input[data-fi]').forEach(i=>{const f=r.fases[+i.dataset.fi];if(f)f.n=i.value.replace(/\s+/g,' ').trim().slice(0,40);});return r;}
+function lgGrava(id,r){const lojas=lojasTxt(r.lojas);if(lojas.length<2)return Promise.reject('lojas');if(lojas.length>20)return Promise.reject('muitas');
+  const fases={};r.fases.forEach((f,i)=>{fases[String(i)]={n:f.n||('Fase '+(i+1)),t:i===0?0:(+f.t||Date.now())};});
+  return db.ref('internas/pub/'+id+'/liga').set({lojas:lojas.join('|'),regra:r.regra==='media'?'media':'soma',fases});}
+/* placar no painel */
+function lgPlacarHtml(id,fi){const lg=ligaOk(id);if(!lg)return '';const T=(IR[id]||{})[IC[id]]||{},P=placarLiga(T,lg,fi),mx=Math.max(1,...P.lojas.map(x=>x.p));
+  const ch=lg.fases.length>1?`<div class="chips">${lg.fases.map((f,i)=>`<button type="button" data-act="lgf" data-f="${i}"${i===fi?' class="on"':''}>${esc(f.n)}${i===lgFaseAt(lg)?' •':''}</button>`).join('')}<button type="button" data-act="lgf" data-f="-1"${fi<0?' class="on"':''}>Geral</button></div>`:'';
+  return ch+`<div class="lgtab">${P.lojas.map((x,i)=>`<div class="lgr${i===0&&x.p>0?' p1':''}"><span class="md">${i+1}º</span><span class="nm">${esc(x.l)}<small>${x.n} ${x.n===1?'jogador':'jogadores'}</small><i style="width:${Math.round(100*x.p/mx)}%"></i></span><b>${ptsF(x.p)}</b></div>
+    ${x.top.length?`<div class="lgv">${x.top.slice(0,5).map((j,k)=>`<span>${posTxt(k)} ${esc(j.n)} · ${ptsF(j.p)}</span>`).join('')}${x.top.length>5?`<span class="sub">+${x.top.length-5}</span>`:''}</div>`:''}`).join('')}</div>
+    <p class="sub" style="margin:0;font-size:12.5px">${lg.regra==='media'?'Pontos da loja = média dos seus jogadores.':'Pontos da loja = soma dos seus jogadores.'} Em cada jogo, o melhor resultado vale 100 pontos e os outros valem proporcional. Só contam jogadores que escolheram uma loja da lista.</p>`;}
+/* card do placar (1080x1350) */
+function txtLiga(id,fi,modo){const lg=ligaOk(id),T=(IR[id]||{})[IC[id]]||{},P=placarLiga(T,lg,fi),fim=encerrada(id),fn=fi<0?(lg.fases.length>1?'placar geral':''):lg.fases[fi].n;
+  const cab=`*Liga das Lojas · ${IP[id].nome}* 🏆\n${fim?'🏁 *Resultado final*':'📊 Placar parcial'}${fn&&fn!=='Liga'?' · '+fn:''}\n\n`;
+  if(modo==='jog'){const L=P.jog.slice(0,10);return cab+L.map((j,i)=>`${posTxt(i)} ${j.n} (${j.l}) · *${ptsF(j.p)}*`).join('\n')+(fim?`\n\n🎉 Parabéns aos destaques e obrigado a todo o time!`:`\n\n🎮 Cada jogo soma pontos para a sua loja. Bora!`)+'\n_EITAH Live Games_';}
+  const L=P.lojas;return cab+L.map((x,i)=>`${posTxt(i)} ${x.l} · *${ptsF(x.p)}* (${x.n} ${x.n===1?'jogador':'jogadores'})`).join('\n')+
+    (fim&&L[0]&&L[0].p>0?`\n\n🎉 Parabéns, equipe *${L[0].l}*, campeã da liga!${L[0].top[0]?`\n⭐ Destaque: ${L[0].top[0].n}`:''}\nObrigado a todas as lojas que jogaram!`:`\n\n🎮 Ainda dá tempo de virar! Cada jogo soma pontos para a sua loja.\n${linkInt(id)}`)+'\n_EITAH Live Games_';}
+async function arteLiga(id,fi,modo){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
+  const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',lg=ligaOk(id),T=(IR[id]||{})[IC[id]]||{},P=placarLiga(T,lg,fi),fim=encerrada(id);
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d1530');bg.addColorStop(1,'#0e0a0c');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  let sp=x.createRadialGradient(W/2,-60,20,W/2,-60,820);sp.addColorStop(0,'rgba(122,44,240,.55)');sp.addColorStop(1,'rgba(122,44,240,0)');x.fillStyle=sp;x.fillRect(0,0,W,H);
+  sp=x.createRadialGradient(W,H,20,W,H,700);sp.addColorStop(0,'rgba(251,106,3,.22)');sp.addColorStop(1,'rgba(251,106,3,0)');x.fillStyle=sp;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  const lgo=await carregaImg(new URL('../marca/eitah-live-games.svg',location.href).href);let y=60;
+  if(lgo){const h=104,w=lgo.naturalWidth*h/lgo.naturalHeight;x.drawImage(lgo,(W-w)/2,y,w,h);y+=h+34;}else{x.fillStyle='#fff';x.font='900 56px'+FT;x.fillText('EITAH Live Games',W/2,y+60);y+=104;}
+  x.save();x.font='900 30px'+FT;x.letterSpacing='6px';const st=fim?'🏆 RESULTADO FINAL':'📊 PLACAR PARCIAL',sw=x.measureText(st).width+60;if(fim){const sg=x.createLinearGradient((W-sw)/2,0,(W+sw)/2,0);sg.addColorStop(0,'#f0a81c');sg.addColorStop(1,LAR);x.fillStyle=sg;}else x.fillStyle=ROXO;rr(x,(W-sw)/2,y,sw,60,30);x.fill();x.fillStyle='#fff';x.fillText(st,W/2+3,y+42);x.restore();y+=60+64;
+  const tit=modo==='jog'?'Destaques da Liga':'Liga das Lojas';x.fillStyle='#ffffff';cabeTxt(x,tit,'900',62,W-140);x.fillText(tit,W/2,y);y+=50;
+  const fn=fi<0?(lg.fases.length>1?'Placar geral':''):(lg.fases[fi].n==='Liga'?'':lg.fases[fi].n);
+  x.fillStyle='rgba(255,255,255,.8)';const sub=[IP[id].nome,fn].filter(Boolean).join(' · ');cabeTxt(x,sub,'700',30,W-140);x.fillText(sub,W/2,y);y+=44;
+  const L=modo==='jog'?P.jog.slice(0,8).map(j=>({a:j.n,b:j.l,p:j.p})):P.lojas.map(o=>({a:o.l,b:o.n+(o.n===1?' jogador':' jogadores')+(o.top[0]?' · ⭐ '+o.top[0].n:''),p:o.p}));const N=L.length;
+  const LB=H-150,gap=N>8?10:14,rh=Math.min(N<=3?150:N<=5?124:108,(LB-y-gap*(N-1))/Math.max(N,1)),X=70,RW=W-140,y0=y+Math.max(0,(LB-y-(N*rh+gap*(N-1)))/2)*.6;
+  const MED=[['#ffd35c','#f0a81c'],['#eef0f7','#b9bfd0'],['#f2b07a','#c47436']];
+  L.forEach((e,i)=>{const Y=y0+i*(rh+gap),top3=i<3&&e.p>0;x.save();if(i===0&&e.p>0){x.shadowColor='rgba(251,106,3,.45)';x.shadowBlur=30;}
+    const rg=x.createLinearGradient(X,Y,X+RW,Y);if(i===0&&e.p>0){rg.addColorStop(0,'rgba(251,106,3,.95)');rg.addColorStop(1,'rgba(122,44,240,.95)');}else{rg.addColorStop(0,'rgba(255,255,255,'+(top3?.13:.08)+')');rg.addColorStop(1,'rgba(255,255,255,'+(top3?.07:.04)+')');}
+    x.fillStyle=rg;rr(x,X,Y,RW,rh,rh*.22);x.fill();x.restore();
+    const r=rh*.33,cx=X+28+r,cy=Y+rh/2;if(top3){const mg=x.createLinearGradient(cx,cy-r,cx,cy+r);mg.addColorStop(0,MED[i][0]);mg.addColorStop(1,MED[i][1]);x.fillStyle=mg;}else x.fillStyle='rgba(255,255,255,.14)';
+    x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();x.fillStyle=top3?'#2a1a08':'#ffffff';x.font=`900 ${Math.round(r*.95)}px`+FT;x.fillText((i+1)+'º',cx,cy+r*.34);
+    const res=ptsF(e.p),tx0=cx+r+26;x.textAlign='right';x.fillStyle='#ffffff';cabeTxt(x,res,'900',Math.round(rh*(i===0?.32:.28)),RW*.34);const rw=x.measureText(res).width;x.fillText(res,X+RW-30,cy+rh*.11);
+    x.textAlign='left';const nW=X+RW-30-rw-30-tx0;x.fillStyle='#ffffff';cabeTxt(x,e.a,'900',Math.round(rh*(i===0?.33:.29)),nW);x.fillText(e.a,tx0,cy-rh*.02);
+    x.fillStyle='rgba(255,255,255,.78)';cabeTxt(x,e.b,'700',Math.round(rh*.18),nW);x.fillText(e.b,tx0,cy+rh*.27);x.textAlign='center';});
+  const rod=fim?(modo==='jog'?'🎉 Parabéns aos destaques!':(P.lojas[0]&&P.lojas[0].p>0?'🎉 Parabéns, '+P.lojas[0].l+'!':'🎉 Obrigado a todas as lojas!')):'🎮 Cada jogo soma pontos para a sua loja';
+  if(fim){const fg=x.createLinearGradient(70,0,W-70,0);fg.addColorStop(0,'#f0a81c');fg.addColorStop(.5,LAR);fg.addColorStop(1,ROXO);x.fillStyle=fg;}else x.fillStyle=LAR;
+  rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,rod,'900',34,W-200);x.fillText(rod,W/2,H-69);
+  return new Promise(r=>c.toBlob(r,'image/png'));}
+function abreLigaCard(id){const lg=ligaOk(id);if(!lg)return;const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';const fim=encerrada(id),fa=lgFaseAt(lg);
+  d.innerHTML=`<div class="bx"><h2 style="font-size:17px">🏬 ${fim?'Resultado final da Liga':'Placar parcial da Liga'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Liga encerrada: o card parabeniza a loja campeã e os destaques.</p>':''}
+    <div class="row">${lg.fases.length>1?`<select data-c="fase" aria-label="Fase" style="flex:1 1 auto">${lg.fases.map((f,i)=>`<option value="${i}"${i===fa&&!fim?' selected':''}>${esc(f.n)}</option>`).join('')}<option value="-1"${fim?' selected':''}>Placar geral (todas as fases)</option></select>`:''}
+    <select data-c="modo" aria-label="O que mostrar" style="flex:1 1 auto"><option value="loj">Placar das lojas</option><option value="jog">Vendedores destaque (Top 8)</option></select></div>
+    <img alt="Card da Liga das Lojas"><pre></pre>
+    <div class="row"><button type="button" data-c="env" disabled>📲 Enviar (imagem + texto)</button></div>
+    <div class="row"><button class="gh" type="button" data-c="baixa" disabled>⬇ Baixar imagem</button><button class="gh" type="button" data-c="copia">Copiar texto</button></div>
+    <span class="ok-msg" hidden></span><button class="gh" type="button" data-c="fecha">Fechar</button></div>`;
+  document.body.append(d);const msg=d.querySelector('.ok-msg'),ok=t=>{msg.textContent=t;msg.hidden=false;},sF=d.querySelector('[data-c=fase]'),sM=d.querySelector('[data-c=modo]'),im=d.querySelector('img');
+  let txt='',file=null,url='',nome='',ver=0;
+  const gera=async()=>{const v=++ver,fi=sF?+sF.value:-1,modo=sM.value;txt=txtLiga(id,fi,modo);d.querySelector('pre').textContent=txt;
+    d.querySelectorAll('[data-c=env],[data-c=baixa]').forEach(b=>b.disabled=true);msg.hidden=true;
+    const blob=await arteLiga(id,fi,modo);if(v!==ver||!d.isConnected||!blob)return;if(url)URL.revokeObjectURL(url);
+    nome=(fim?'liga-resultado-final-':'liga-placar-')+id+'.png';file=new File([blob],nome,{type:'image/png'});url=URL.createObjectURL(blob);im.src=url;d.querySelectorAll('[data-c=env],[data-c=baixa]').forEach(b=>b.disabled=false);};
+  gera();if(sF)sF.onchange=gera;sM.onchange=gera;
+  const copia=()=>{try{navigator.clipboard.writeText(txt).catch(()=>{});}catch(e){}};
+  const baixa=()=>{const a=document.createElement('a');a.href=url;a.download=nome;document.body.append(a);a.click();a.remove();};
+  d.addEventListener('click',async e=>{const b=e.target.closest('button[data-c]');if(e.target===d||(b&&b.dataset.c==='fecha')){d.remove();if(url)URL.revokeObjectURL(url);return;}if(!b)return;
+    if(b.dataset.c==='copia'){copia();ok('✓ Texto copiado');}
+    if(b.dataset.c==='baixa'){baixa();copia();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');}
+    if(b.dataset.c==='env'){copia();try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});ok('✓ Enviado');return;}}catch(err){if(err&&err.name==='AbortError')return;}
+      baixa();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');}});}
+const lgFi={};
+function lgBloco(id){const lg=ligaOk(id),ab=lgAbertos.has(id),fi=lgFi[id]!=null?lgFi[id]:(lg?lgFaseAt(lg):0);
+  return `<div class="escolha liga"><div class="jl">🏬 <b>Liga das Lojas:</b> ${lgResumo(id)}</div>
+    <div class="row"><button class="gh" data-act="lgedita" type="button">${lg?'Lojas, regra e fases':'Ligar disputa entre lojas'}</button>${lg?`<button class="gh" data-act="lgplacar" type="button">${ab?'Esconder placar':'📊 Placar das lojas'}</button><button class="btn zap" data-act="lgcard" type="button">${encerrada(id)?'🏆 Card do resultado final':'📊 Card do placar'}</button>`:''}</div>
+    <div class="lgbox"${lgRasc[id]&&lgRasc[id].aberto?'':' hidden'}>${lgRasc[id]&&lgRasc[id].aberto?lgEditor(id):''}</div>
+    <div class="lgpl"${ab&&lg?'':' hidden'}>${ab&&lg?lgPlacarHtml(id,fi):''}</div></div>`;}
+function lgAcao(a,b,box,id,falhou){
+  if(a==='lgedita'){const r=lgRasc[id];if(r&&r.aberto){delete lgRasc[id];desenhaInt();return;}lgEditor(id);lgRasc[id].aberto=1;desenhaInt();const lb=document.querySelector(`.camp[data-id="${id}"] .lgl`);if(lb)lb.focus();}
+  if(a==='lgfecha'){delete lgRasc[id];desenhaInt();}
+  if(a==='lgfase'){const r=lgLe(box,id),i=box.querySelector('.lgnf'),n=i.value.replace(/\s+/g,' ').trim().slice(0,40);if(!n){i.focus();i.placeholder='Dê um nome para a fase (ex.: Semana 2)';return;}
+    if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo: começa agora';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='▶ Começar esta fase agora';}},3500);return;}
+    r.fases.push({n,t:Date.now()});b.disabled=true;lgGrava(id,r).then(()=>{delete lgRasc[id];delete lgFi[id];return carregaInt();}).catch(e=>{b.disabled=false;$('iErr').textContent=e==='lojas'?'Coloque pelo menos 2 lojas.':'Não deu para salvar. Confira a internet e se colou as regras novas no Firebase.';r.fases.pop();});}
+  if(a==='lgsalva'){const r=lgLe(box,id);b.disabled=true;$('iErr').textContent='';lgGrava(id,r).then(()=>{delete lgRasc[id];lgAbertos.add(id);return carregaInt();})
+    .catch(e=>{b.disabled=false;$('iErr').textContent=e==='lojas'?'Coloque pelo menos 2 lojas, uma por linha.':e==='muitas'?'No máximo 20 lojas.':'Não deu para salvar. Confira a internet e se colou as regras novas no Firebase.';});}
+  if(a==='lgdesliga'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para desligar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Desligar liga';}},3000);return;}
+    db.ref('internas/pub/'+id+'/liga').remove().then(()=>{delete lgRasc[id];lgAbertos.delete(id);return carregaInt();}).catch(falhou);}
+  if(a==='lgplacar'){if(lgAbertos.has(id))lgAbertos.delete(id);else lgAbertos.add(id);desenhaInt();}
+  if(a==='lgf'){lgFi[id]=+b.dataset.f;desenhaInt();}
+  if(a==='lgcard')abreLigaCard(id);}
+
 function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
   $('iLista').innerHTML=ids.length?ids.map(id=>{const c=IP[id],G=rkInt(id),n=G.reduce((a,g)=>a+g.L.length,0),nA=G.reduce((a,g)=>a+g.A.length,0),on=c.ativo!==false;
     return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Encerrada'}</span></h3>
@@ -488,6 +634,7 @@ function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].
     <div class="escolha"><div class="jl">🎮 <b>Jogos liberados:</b> ${esc(jogosTxt(id))}</div><div class="row"><button class="gh" data-act="ej" type="button">Escolher jogos</button></div><div class="ejbox" hidden></div></div>
     <div class="escolha"><div class="jl">🎨 <b>Visual do time:</b> ${IL[id]?`<img class="vthumb" alt="" src="${esc(IL[id])}">`:'sem logo'} ${c.cor?`<span class="sw" style="background:${esc(c.cor)}" title="Cor principal"></span>`:''}${c.fundo?` <span class="sw" style="background:${esc(c.fundo)}" title="Cor do fundo"></span>`:''}${!c.cor&&!c.fundo?' · cores padrão EITAH':''}</div>
       <div class="row"><button class="gh" data-act="ev" type="button">Logo e cores do time</button></div><div class="evbox" hidden></div></div>
+    ${lgBloco(id)}
     <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'jogador':'jogadores'}${nA>n?' · '+nA+' jogadas':''}</button>${n?'<button class="btn zap" data-act="rkcard" type="button">'+(on?'🏆 Card do ranking parcial':'🏆 Card do resultado final')+'</button><button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
       <button class="gh" data-act="pausa" type="button">${on?'🏁 Encerrar':'Reabrir'}</button><button class="bad" data-act="apaga" type="button">Apagar campanha</button></div>
     <div class="rk"${abertos.has(id)?'':' hidden'}>${G.length?G.map(g=>`<div class="jogo"><h3>${esc(g.j)}</h3><div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${g.L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-act="apagaR" data-k="${esc(g.k)}" data-e="${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`).join(''):'<p class="msg">Ninguém do time jogou ainda.</p>'}</div></div>`;}).join('')
@@ -495,13 +642,16 @@ function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].
 $('iCria').onclick=()=>{const nome=$('iNome').value.replace(/\s+/g,' ').trim();$('iErr').textContent='';if(!nome){$('iNome').focus();$('iErr').textContent='Dê um nome para a campanha.';return;}
   let id=slugI(nome);if(id.length<2)id='campanha-'+id;while(IP[id])id=slugI(nome).slice(0,30)+'-'+Math.random().toString(36).slice(2,5);
   const js=marcados($('iEsc'));if(JOGOS&&JOGOS.length&&!js.length){$('iErr').textContent='Marque pelo menos 1 jogo (ou toque em Marcar todos).';return;}
-  const pub={nome,ativo:true,t:Date.now()};if(js.length&&!todosJ(js))pub.jogos=js.join(',');
+  const pub={nome,ativo:true,t:Date.now()};if($('iLiga').checked){const lj=lojasTxt($('iLojas').value);if(lj.length<2){$('iErr').textContent='Coloque pelo menos 2 lojas, uma por linha.';$('iLojas').focus();return;}if(lj.length>20){$('iErr').textContent='No máximo 20 lojas.';return;}
+    pub.liga={lojas:lj.join('|'),regra:(document.querySelector('input[name=iRg]:checked')||{}).value==='media'?'media':'soma',fases:{'0':{n:'Semana 1',t:0}}};}if(js.length&&!todosJ(js))pub.jogos=js.join(',');
   const cod=sorteia(),up={};up['internas/pub/'+id]=pub;up['internas/cod/'+id]=cod;$('iCria').disabled=true;
-  db.ref().update(up).then(()=>{$('iNome').value='';abertos.delete(id);poeEscolhaNova();return carregaInt();}).then(()=>{const bx=document.querySelector(`.camp[data-id="${id}"]`);if(bx){evAbre(bx,id);bx.scrollIntoView({block:'start',behavior:'smooth'});}}).catch(()=>{$('iErr').textContent='Não deu para criar. Confira se colou as regras novas no Firebase.';}).finally(()=>{$('iCria').disabled=false;});};
+  db.ref().update(up).then(()=>{$('iNome').value='';abertos.delete(id);if(pub.liga){lgAbertos.add(id);$('iLiga').checked=false;$('iLojas').value='';$('iLigaBox').hidden=true;}poeEscolhaNova();return carregaInt();}).then(()=>{const bx=document.querySelector(`.camp[data-id="${id}"]`);if(bx){evAbre(bx,id);bx.scrollIntoView({block:'start',behavior:'smooth'});}}).catch(()=>{$('iErr').textContent='Não deu para criar. Confira se colou as regras novas no Firebase.';}).finally(()=>{$('iCria').disabled=false;});};
+$('iLiga').addEventListener('change',()=>{$('iLigaBox').hidden=!$('iLiga').checked;if($('iLiga').checked)$('iLojas').focus();});
 $('iNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('iCria').click();}});
 $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const box=b.closest('.camp'),id=box.dataset.id,a=b.dataset.act,msg=box.querySelector('.ok-msg');
   const confirma=(txt,volta)=>{if(b.dataset.ok)return true;b.dataset.ok=1;const t0=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=volta||t0;}},3000);return false;};
   const falhou=()=>{$('iErr').textContent='Não deu para salvar. Confira a internet e as regras do Firebase.';};
+  if(/^lg/.test(a)){if(lgRasc[id]&&lgRasc[id].aberto&&a!=='lgfecha'&&a!=='lgedita')lgLe(box,id);lgAcao(a,b,box,id,falhou);return;}
   if(a==='ev'){const eb=box.querySelector('.evbox');if(!eb.hidden){eb.hidden=true;return;}evAbre(box,id);}
   if(a==='evsem'){evRasc[id].logo='';box.querySelector('.evbox').innerHTML=evHtml(id);}
   if(a==='evpadrao'){evRasc[id].cor='';evRasc[id].fundo='';box.querySelector('.evbox').innerHTML=evHtml(id);}
