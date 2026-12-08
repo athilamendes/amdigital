@@ -1,9 +1,25 @@
-// Guarda os jogos no aparelho: depois da primeira abertura, funciona sem internet.
-const CACHE='amd-wd40-catalogo-0812';
-const FILES=["./", "index.html", "jogos/3m.html", "jogos/acerte.html", "jogos/atlas.html", "jogos/bia.html", "jogos/ca.html", "jogos/caca.html", "jogos/campmma.html", "jogos/cl.html", "jogos/cm.html", "jogos/df.html", "jogos/gd.html", "jogos/jessica.html", "jogos/luana.html", "jogos/manopla.html", "jogos/marina.html", "jogos/mp.html", "jogos/mz.html", "jogos/nh.html", "jogos/octogono.html", "jogos/pf.html", "jogos/pesagem.html", "jogos/roco.html", "jogos/rz.html", "jogos/samurai.html", "jogos/sancho.html", "jogos/sudoku.html", "jogos/tomate.html", "jogos/vento.html", "jogos/wd.html", "novos-jogos.js", "acerte-o-tempo.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "evento/", "evento/index.html", "evento/conexao-roco.html", "evento/desafios-3m.html", "evento/resolve-para-voce.html", "evento/desafios-clarus.html", "evento/desafios-sancho.html", "evento/desafios-marchezan.html", "evento/desafios-durafix.html", "evento/desafios-atlas.html", "evento/desafios-casterine.html", "evento/desafios-romazi.html", "evento/novo-horizonte.html", "evento/desafios-polyfort.html", "evento/desafios-comercial-maia.html"];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  // Com internet: busca a versão nova (e guarda). Sem internet: usa a guardada.
-  e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));}return r;})
-    .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||caches.match('index.html'))));});
+// Guarda o portal e TODOS os jogos no aparelho para funcionar sem internet.
+// Ao publicar, mude a VERSAO (ou o CACHE): o app baixa de novo o que mudou (sem apagar o que já está salvo).
+const VERSAO='amd-offline-0812a';
+const CACHE='amd-offline';
+const CORE=["./", "index.html", "novos-jogos.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
+const FILES=["./","index.html","novos-jogos.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/apple-touch-icon.png","jogos/3m.html","jogos/acerte.html","jogos/atlas.html","jogos/bia.html","jogos/ca.html","jogos/caca.html","jogos/campmma.html","jogos/cl.html","jogos/cm.html","jogos/df.html","jogos/gd.html","jogos/jessica.html","jogos/luana.html","jogos/manopla.html","jogos/marina.html","jogos/mp.html","jogos/mz.html","jogos/nh.html","jogos/octogono.html","jogos/pesagem.html","jogos/pf.html","jogos/roco.html","jogos/rz.html","jogos/samurai.html","jogos/sancho.html","jogos/sudoku.html","jogos/tomate.html","jogos/vento.html","jogos/wd.html","acerte-o-tempo.html","sancho/tomate.html","sancho/samurai.html","sancho/bingo.html","sancho/eitah.png","sancho/eitah-icone.png","sancho/logo-sancho.png","sancho/logo-sancho-branca.png","sancho/sancho-palavra.png","sancho/qrcode.js","evento/","evento/index.html","evento/conexao-roco.html","evento/desafios-3m.html","evento/resolve-para-voce.html","evento/desafios-clarus.html","evento/desafios-sancho.html","evento/desafios-marchezan.html","evento/desafios-durafix.html","evento/desafios-atlas.html","evento/desafios-casterine.html","evento/desafios-romazi.html","evento/novo-horizonte.html","evento/desafios-polyfort.html","evento/desafios-comercial-maia.html"];
+const rel=u=>new URL(u,self.registration.scope).href;
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(f=>
+  fetch(new Request(f+(f.includes('?')?'&':'?')+'amdbaixar='+VERSAO,{cache:'reload'})).then(r=>{if(r.ok)return c.put(rel(f),r);}).catch(()=>{}))))
+  .then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
+self.addEventListener('message',e=>{if(e.data==='amd-lista'&&e.ports[0])e.ports[0].postMessage({versao:VERSAO+'|'+CACHE,cache:CACHE,files:FILES});});
+function procura(q){return caches.open(CACHE).then(c=>c.match(q,{ignoreSearch:true})).then(h=>h||caches.match(q,{ignoreSearch:true}));}
+function rede(q,ms){return new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('lento')),ms);fetch(q).then(r=>{clearTimeout(t);ok(r);},x=>{clearTimeout(t);no(x);});});}
+const LISTA=new Set(FILES.map(rel));
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);
+  if(u.origin!==location.origin||u.searchParams.has('amdbaixar')||u.pathname.endsWith('/sw.js'))return;
+  const chave=u.origin+u.pathname;
+  if(LISTA.has(chave)){
+    // Jogos e portal: abre na hora do que está salvo (não espera a internet). Se ainda não estiver salvo, busca e guarda.
+    e.respondWith(procura(q).then(hit=>hit||fetch(q).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(chave,cp));}return r;})
+      .catch(()=>procura(rel('index.html')))));return;}
+  // Outras páginas (painel, campanhas): tenta a internet por até 6 s; sem internet usa a última cópia salva.
+  e.respondWith(rede(q,6000).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(q,cp));}return r;})
+    .catch(()=>procura(q).then(hit=>hit||(q.mode==='navigate'?procura(rel('index.html')):Response.error()))));});

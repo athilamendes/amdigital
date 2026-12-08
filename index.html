@@ -1931,4 +1931,47 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pageshow',e=>{if(e.persisted)check();});addEventListener('focus',check);
 setInterval(check,5*60*1000);})();
 </script>
+<div id="amd-off" hidden style="position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;width:min(420px,92vw);box-sizing:border-box;background:#241c19;color:#fff;border:2px solid #8a4dff;font:700 14px/1.35 Inter,system-ui,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.45);text-align:center"></div>
+<script id="amd-offline-js">
+/* Sem internet: baixa o portal e TODOS os jogos para o aparelho e mostra o progresso.
+   Quando aparece "Pronto para usar sem internet", tudo abre no modo avião. */
+(function(){if(!('serviceWorker' in navigator)||!window.caches)return;
+const box=document.getElementById('amd-off');let tm=null,vis=false;
+const inGame=()=>{const m=document.getElementById('menu');return !!m&&m.hidden;};
+function msg(t,ms){box.innerHTML=t;vis=true;box.hidden=inGame();clearTimeout(tm);if(ms)tm=setTimeout(()=>{vis=false;box.hidden=true;},ms);}
+setInterval(()=>{box.hidden=!vis||inGame();},700);
+function lista(reg){return new Promise((ok,no)=>{const sw=navigator.serviceWorker.controller||reg.active;if(!sw)return no(new Error('sem sw'));
+  const ch=new MessageChannel();ch.port1.onmessage=e=>ok(e.data);sw.postMessage('amd-lista',[ch.port2]);setTimeout(()=>no(new Error('tempo')),5000);});}
+let rodando=false;
+async function baixar(){if(rodando)return;rodando=true;try{
+  const reg=await navigator.serviceWorker.ready;const L=await lista(reg);const scope=reg.scope;
+  const c=await caches.open(L.cache);const tot=L.files.length;
+  let st={};try{st=JSON.parse(localStorage.getItem('amd-off')||'{}');}catch(e){}
+  const pronto=st.v===L.versao&&st.ok;
+  if(pronto){let tudo=true;for(const f of L.files){if(!(await c.match(new URL(f,scope).href))){tudo=false;break;}}
+    if(tudo){if(!navigator.onLine)msg('📴 Sem internet: usando os jogos salvos neste aparelho.',4000);return;}}
+  if(!navigator.onLine){msg('⚠️ Sem internet agora. Abra o app de novo com internet para terminar de salvar os jogos.',8000);return;}
+  let feitos=new Set(st.v===L.versao?(st.f||[]):[]),n=0,erro=null;
+  const barra=()=>msg('⬇️ Salvando os jogos para usar sem internet: <b>'+n+' de '+tot+'</b><br><span style="font-weight:500;font-size:12px;opacity:.85">Deixe o app aberto até aparecer "Pronto".</span><div style="height:6px;background:#ffffff22;border-radius:9px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+Math.round(n*100/tot)+'%;background:#ff4f97"></div></div>');
+  const fila=[];for(const f of L.files){if(feitos.has(f)&&await c.match(new URL(f,scope).href))n++;else fila.push(f);}
+  barra();
+  async function um(f){const k=new URL(f,scope).href;const velho=(await c.match(k))||(await caches.match(k));const h={};
+    if(velho){const et=velho.headers.get('etag'),lm=velho.headers.get('last-modified');if(et)h['If-None-Match']=et;else if(lm)h['If-Modified-Since']=lm;}
+    const r=await fetch(k+(k.includes('?')?'&':'?')+'amdbaixar='+encodeURIComponent(L.versao),{cache:'no-store',headers:h});
+    if(r.status===304&&velho){if(!(await c.match(k)))await c.put(k,velho);return;} if(r.ok)await c.put(k,r);}
+  async function trab(){while(fila.length&&!erro){const f=fila.shift();
+    try{await um(f);feitos.add(f);n++;try{localStorage.setItem('amd-off',JSON.stringify({v:L.versao,f:[...feitos]}));}catch(e){}barra();}
+    catch(x){erro=(x&&x.name==='QuotaExceededError')?'espaco':'rede';}}}
+  await Promise.all([trab(),trab(),trab()]);
+  if(erro==='espaco'){msg('⚠️ Falta espaço no aparelho para salvar todos os jogos ('+n+' de '+tot+'). Libere espaço e abra o app de novo.',15000);return;}
+  if(erro){msg('⚠️ A internet caiu: '+n+' de '+tot+' jogos salvos. Abra o app de novo com internet para terminar.',10000);return;}
+  try{localStorage.setItem('amd-off',JSON.stringify({v:L.versao,ok:1}));}catch(e){}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  try{for(const k of await caches.keys())if(k!==L.cache)await caches.delete(k);}catch(e){}
+  msg('✅ <b>Pronto para usar sem internet!</b><br><span style="font-weight:500;font-size:12px">Todos os jogos estão salvos neste aparelho.</span>',7000);
+}catch(e){}finally{rodando=false;}}
+const vai=()=>setTimeout(baixar,1500);
+addEventListener('load',vai);addEventListener('online',vai);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')vai();});})();
+</script>
 </body></html>
