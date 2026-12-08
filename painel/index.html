@@ -171,7 +171,7 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
     <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que o jogador escolha "Com link para jogar".</p>
     <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"></div>
     <label class="lgnova"><input type="checkbox" id="iLiga"><span>🏬 É uma <b>Liga das Lojas</b>: disputa entre filiais da mesma rede (placar por loja)</span></label>
-    <div id="iLigaBox" class="escolha" hidden><div class="gt">Lojas da rede (uma por linha)</div><textarea id="iLojas" rows="5" placeholder="Loja Centro&#10;Loja Cohama&#10;Loja Turu&#10;Loja Calhau&#10;Loja Maiobão"></textarea>
+    <div id="iLigaBox" class="escolha" hidden><div class="gt">Lojas da rede (uma por linha, quantas quiser)</div><textarea id="iLojas" rows="5" placeholder="Loja Centro&#10;Loja Cohama&#10;Loja Turu&#10;Loja Calhau&#10;Loja Maiobão"></textarea>
       <div class="gt">Como a loja soma pontos</div><div class="lgreg"><label><input type="radio" name="iRg" value="soma" checked><span><b>Soma</b> · cada jogador soma para a loja. Ganha quem engaja mais gente.</span></label><label><input type="radio" name="iRg" value="media"><span><b>Média por jogador</b> · loja pequena disputa de igual com a grande.</span></label></div>
       <p class="sub" style="margin:0;font-size:12.5px">A liga começa na fase "Semana 1". Para virar a semana, use "Lojas, regra e fases" no cartão da campanha.</p></div>
     <div class="escolha" id="iEsc"><div class="gt">Jogos liberados nesta campanha</div><p class="msg">Carregando a lista de jogos…</p></div>
@@ -527,7 +527,7 @@ function lgResumo(id){const lg=ligaOk(id);if(!lg)return 'desligada (as lojas nã
   return `${lg.lojas.length} lojas · ${lg.regra==='media'?'média por jogador':'soma dos pontos'}${lg.fases.length>1||fa.n!=='Liga'?' · fase atual: <b>'+esc(fa.n)+'</b>':''}`;}
 function lgEditor(id){const raw=ligaRaw(id)||{},lg=ligaOk(id),r=lgRasc[id]||(lgRasc[id]={lojas:lg?lg.lojas.join('\n'):'',regra:lg?lg.regra:'soma',fases:lg?lg.fases.filter(f=>f.n!=='Liga'||lg.fases.length>1).map(f=>({n:f.n,t:f.t})):[{n:'Semana 1',t:0}]});
   if(!r.fases.length)r.fases=[{n:'Semana 1',t:0}];
-  return `<label class="gt" style="display:block">Lojas da rede (uma por linha, de 2 a 20)</label>
+  return `<label class="gt" style="display:block">Lojas da rede (uma por linha, quantas quiser)</label>
     <textarea class="lgl" rows="6" placeholder="Loja Centro&#10;Loja Cohama&#10;Loja Turu&#10;Loja Calhau&#10;Loja Maiobão">${esc(r.lojas)}</textarea>
     <div class="gt">Como a loja soma pontos</div>
     <div class="lgreg"><label><input type="radio" name="rg-${esc(id)}" value="soma"${r.regra!=='media'?' checked':''}><span><b>Soma</b> · cada jogador soma para a loja. Ganha quem engaja mais gente.</span></label>
@@ -539,7 +539,7 @@ function lgEditor(id){const raw=ligaRaw(id)||{},lg=ligaOk(id),r=lgRasc[id]||(lgR
     <div class="row"><button type="button" data-act="lgsalva">Salvar liga</button>${raw&&raw.lojas?'<button class="bad" type="button" data-act="lgdesliga">Desligar liga</button>':''}<button class="gh" type="button" data-act="lgfecha">Fechar</button></div>`;}
 function lgLe(box,id){const r=lgRasc[id];const eb=box.querySelector('.lgbox');if(!r||!eb)return r;const t=eb.querySelector('.lgl');if(t)r.lojas=t.value;const rg=eb.querySelector('input[type=radio]:checked');if(rg)r.regra=rg.value;
   eb.querySelectorAll('input[data-fi]').forEach(i=>{const f=r.fases[+i.dataset.fi];if(f)f.n=i.value.replace(/\s+/g,' ').trim().slice(0,40);});return r;}
-function lgGrava(id,r){const lojas=lojasTxt(r.lojas);if(lojas.length<2)return Promise.reject('lojas');if(lojas.length>20)return Promise.reject('muitas');
+function lgGrava(id,r){const lojas=lojasTxt(r.lojas);if(lojas.length<2)return Promise.reject('lojas');if(lojas.join('|').length>3000)return Promise.reject('muitas');
   const fases={};r.fases.forEach((f,i)=>{fases[String(i)]={n:f.n||('Fase '+(i+1)),t:i===0?0:(+f.t||Date.now())};});
   return db.ref('internas/pub/'+id+'/liga').set({lojas:lojas.join('|'),regra:r.regra==='media'?'media':'soma',fases});}
 /* placar no painel */
@@ -566,17 +566,20 @@ async function arteLiga(id,fi,modo){const W=1080,H=1350,c=document.createElement
   const tit=modo==='jog'?'Destaques da Liga':'Liga das Lojas';x.fillStyle='#ffffff';cabeTxt(x,tit,'900',62,W-140);x.fillText(tit,W/2,y);y+=50;
   const fn=fi<0?(lg.fases.length>1?'Placar geral':''):(lg.fases[fi].n==='Liga'?'':lg.fases[fi].n);
   x.fillStyle='rgba(255,255,255,.8)';const sub=[IP[id].nome,fn].filter(Boolean).join(' · ');cabeTxt(x,sub,'700',30,W-140);x.fillText(sub,W/2,y);y+=44;
-  const L=modo==='jog'?P.jog.slice(0,8).map(j=>({a:j.n,b:j.l,p:j.p})):P.lojas.map(o=>({a:o.l,b:o.n+(o.n===1?' jogador':' jogadores')+(o.top[0]?' · ⭐ '+o.top[0].n:''),p:o.p}));const N=L.length;
-  const LB=H-150,gap=N>8?10:14,rh=Math.min(N<=3?150:N<=5?124:108,(LB-y-gap*(N-1))/Math.max(N,1)),X=70,RW=W-140,y0=y+Math.max(0,(LB-y-(N*rh+gap*(N-1)))/2)*.6;
+  const L=modo==='jog'?P.jog.slice(0,8).map(j=>({a:j.n,b:j.l,p:j.p})):P.lojas.map(o=>({a:o.l,b:o.n+(o.n===1?' jogador':' jogadores')+(o.top[0]?' · ⭐ '+o.top[0].n:''),p:o.p}));const extra=L.length>12?L.length-12:0;if(extra)L.length=12;const N=L.length;
+  const LB=H-(extra?190:150),gap=N>8?10:14,rh=Math.min(N<=3?150:N<=5?124:108,(LB-y-gap*(N-1))/Math.max(N,1)),X=70,RW=W-140,y0=y+Math.max(0,(LB-y-(N*rh+gap*(N-1)))/2)*.6;
   const MED=[['#ffd35c','#f0a81c'],['#eef0f7','#b9bfd0'],['#f2b07a','#c47436']];
   L.forEach((e,i)=>{const Y=y0+i*(rh+gap),top3=i<3&&e.p>0;x.save();if(i===0&&e.p>0){x.shadowColor='rgba(251,106,3,.45)';x.shadowBlur=30;}
     const rg=x.createLinearGradient(X,Y,X+RW,Y);if(i===0&&e.p>0){rg.addColorStop(0,'rgba(251,106,3,.95)');rg.addColorStop(1,'rgba(122,44,240,.95)');}else{rg.addColorStop(0,'rgba(255,255,255,'+(top3?.13:.08)+')');rg.addColorStop(1,'rgba(255,255,255,'+(top3?.07:.04)+')');}
     x.fillStyle=rg;rr(x,X,Y,RW,rh,rh*.22);x.fill();x.restore();
     const r=rh*.33,cx=X+28+r,cy=Y+rh/2;if(top3){const mg=x.createLinearGradient(cx,cy-r,cx,cy+r);mg.addColorStop(0,MED[i][0]);mg.addColorStop(1,MED[i][1]);x.fillStyle=mg;}else x.fillStyle='rgba(255,255,255,.14)';
     x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();x.fillStyle=top3?'#2a1a08':'#ffffff';x.font=`900 ${Math.round(r*.95)}px`+FT;x.fillText((i+1)+'º',cx,cy+r*.34);
-    const res=ptsF(e.p),tx0=cx+r+26;x.textAlign='right';x.fillStyle='#ffffff';cabeTxt(x,res,'900',Math.round(rh*(i===0?.32:.28)),RW*.34);const rw=x.measureText(res).width;x.fillText(res,X+RW-30,cy+rh*.11);
-    x.textAlign='left';const nW=X+RW-30-rw-30-tx0;x.fillStyle='#ffffff';cabeTxt(x,e.a,'900',Math.round(rh*(i===0?.33:.29)),nW);x.fillText(e.a,tx0,cy-rh*.02);
-    x.fillStyle='rgba(255,255,255,.78)';cabeTxt(x,e.b,'700',Math.round(rh*.18),nW);x.fillText(e.b,tx0,cy+rh*.27);x.textAlign='center';});
+    const res=ptsF(e.p),tx0=cx+r+26;x.textAlign='right';x.fillStyle='#ffffff';cabeTxt(x,res,'900',Math.round(rh*(rh<80?.42:i===0?.32:.28)),RW*.34);const rw=x.measureText(res).width;x.fillText(res,X+RW-30,cy+rh*(rh<80?.15:.11));
+    x.textAlign='left';const nW=X+RW-30-rw-30-tx0;x.fillStyle='#ffffff';
+    if(rh<80){cabeTxt(x,e.a,'900',Math.round(rh*.46),nW);x.fillText(e.a,tx0,cy+rh*.16);}
+    else{cabeTxt(x,e.a,'900',Math.round(rh*(i===0?.33:.29)),nW);x.fillText(e.a,tx0,cy-rh*.02);x.fillStyle='rgba(255,255,255,.78)';cabeTxt(x,e.b,'700',Math.round(rh*.18),nW);x.fillText(e.b,tx0,cy+rh*.27);}
+    x.textAlign='center';});
+  if(extra){x.fillStyle='rgba(255,255,255,.75)';x.font='700 26px'+FT;x.fillText('+ '+extra+' lojas no placar completo',W/2,H-145);}
   const rod=fim?(modo==='jog'?'🎉 Parabéns aos destaques!':(P.lojas[0]&&P.lojas[0].p>0?'🎉 Parabéns, '+P.lojas[0].l+'!':'🎉 Obrigado a todas as lojas!')):'🎮 Cada jogo soma pontos para a sua loja';
   if(fim){const fg=x.createLinearGradient(70,0,W-70,0);fg.addColorStop(0,'#f0a81c');fg.addColorStop(.5,LAR);fg.addColorStop(1,ROXO);x.fillStyle=fg;}else x.fillStyle=LAR;
   rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,rod,'900',34,W-200);x.fillText(rod,W/2,H-69);
@@ -616,7 +619,7 @@ function lgAcao(a,b,box,id,falhou){
     if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo: começa agora';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='▶ Começar esta fase agora';}},3500);return;}
     r.fases.push({n,t:Date.now()});b.disabled=true;lgGrava(id,r).then(()=>{delete lgRasc[id];delete lgFi[id];return carregaInt();}).catch(e=>{b.disabled=false;$('iErr').textContent=e==='lojas'?'Coloque pelo menos 2 lojas.':'Não deu para salvar. Confira a internet e se colou as regras novas no Firebase.';r.fases.pop();});}
   if(a==='lgsalva'){const r=lgLe(box,id);b.disabled=true;$('iErr').textContent='';lgGrava(id,r).then(()=>{delete lgRasc[id];lgAbertos.add(id);return carregaInt();})
-    .catch(e=>{b.disabled=false;$('iErr').textContent=e==='lojas'?'Coloque pelo menos 2 lojas, uma por linha.':e==='muitas'?'No máximo 20 lojas.':'Não deu para salvar. Confira a internet e se colou as regras novas no Firebase.';});}
+    .catch(e=>{b.disabled=false;$('iErr').textContent=e==='lojas'?'Coloque pelo menos 2 lojas, uma por linha.':e==='muitas'?'Lista de lojas grande demais: encurte os nomes.':'Não deu para salvar. Confira a internet e se colou as regras novas no Firebase.';});}
   if(a==='lgdesliga'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para desligar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Desligar liga';}},3000);return;}
     db.ref('internas/pub/'+id+'/liga').remove().then(()=>{delete lgRasc[id];lgAbertos.delete(id);return carregaInt();}).catch(falhou);}
   if(a==='lgplacar'){if(lgAbertos.has(id))lgAbertos.delete(id);else lgAbertos.add(id);desenhaInt();}
@@ -642,7 +645,7 @@ function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].
 $('iCria').onclick=()=>{const nome=$('iNome').value.replace(/\s+/g,' ').trim();$('iErr').textContent='';if(!nome){$('iNome').focus();$('iErr').textContent='Dê um nome para a campanha.';return;}
   let id=slugI(nome);if(id.length<2)id='campanha-'+id;while(IP[id])id=slugI(nome).slice(0,30)+'-'+Math.random().toString(36).slice(2,5);
   const js=marcados($('iEsc'));if(JOGOS&&JOGOS.length&&!js.length){$('iErr').textContent='Marque pelo menos 1 jogo (ou toque em Marcar todos).';return;}
-  const pub={nome,ativo:true,t:Date.now()};if($('iLiga').checked){const lj=lojasTxt($('iLojas').value);if(lj.length<2){$('iErr').textContent='Coloque pelo menos 2 lojas, uma por linha.';$('iLojas').focus();return;}if(lj.length>20){$('iErr').textContent='No máximo 20 lojas.';return;}
+  const pub={nome,ativo:true,t:Date.now()};if($('iLiga').checked){const lj=lojasTxt($('iLojas').value);if(lj.length<2){$('iErr').textContent='Coloque pelo menos 2 lojas, uma por linha.';$('iLojas').focus();return;}if(lj.join('|').length>3000){$('iErr').textContent='Lista de lojas grande demais: encurte os nomes.';return;}
     pub.liga={lojas:lj.join('|'),regra:(document.querySelector('input[name=iRg]:checked')||{}).value==='media'?'media':'soma',fases:{'0':{n:'Semana 1',t:0}}};}if(js.length&&!todosJ(js))pub.jogos=js.join(',');
   const cod=sorteia(),up={};up['internas/pub/'+id]=pub;up['internas/cod/'+id]=cod;$('iCria').disabled=true;
   db.ref().update(up).then(()=>{$('iNome').value='';abertos.delete(id);if(pub.liga){lgAbertos.add(id);$('iLiga').checked=false;$('iLojas').value='';$('iLigaBox').hidden=true;}poeEscolhaNova();return carregaInt();}).then(()=>{const bx=document.querySelector(`.camp[data-id="${id}"]`);if(bx){evAbre(bx,id);bx.scrollIntoView({block:'start',behavior:'smooth'});}}).catch(()=>{$('iErr').textContent='Não deu para criar. Confira se colou as regras novas no Firebase.';}).finally(()=>{$('iCria').disabled=false;});};
