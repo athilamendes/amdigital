@@ -350,10 +350,20 @@ const PAL={W:'#ffffff',Y:'#ffc933',N:'#181311',O:'#ff8a1f',R:'#ff5a5f',B:'#b8600
 /* fases: cada uma com cenário próprio; muda ao chegar na pontuação */
 const FASES=[
   {pts:0,nome:'Espaço Profundo',bg:'#0a0d45',st:['#262c86','#4a52c0'],wall:'#30241f',edge:'#ffc933',pat:'#283094'},
-  {pts:120,nome:'Caverna de Lava',bg:'#2a0905',st:['#6b1a08','#ff5a1f'],wall:'#4a1a0c',edge:'#ff8a1f',pat:'#8a2a0e',lava:1},
-  {pts:300,nome:'Mar de Gelo',bg:'#05283a',st:['#1d5d78','#bff3ff'],wall:'#1c4558',edge:'#bff3ff',pat:'#2f7f99'},
+  {pts:120,nome:'Caverna de Lava',bg:'#2a0905',st:['#6b1a08','#ff5a1f'],wall:'#4a1a0c',edge:'#ff8a1f',pat:'#8a2a0e',fx:'lava'},
+  {pts:300,nome:'Mar de Gelo',bg:'#05283a',st:['#1d5d78','#bff3ff'],wall:'#1c4558',edge:'#bff3ff',pat:'#2f7f99',fx:'neve'},
   {pts:520,nome:'Floresta Neon',bg:'#04190c',st:['#14502a','#3ddc84'],wall:'#0e2c18',edge:'#3ddc84',pat:'#1f6b3a'},
-  {pts:800,nome:'Cidade EITAH',bg:'#1a0836',st:['#4a1a80','#ff3d9a'],wall:'#2a1250',edge:'#ff3d9a',pat:'#6b2bd9'}];
+  {pts:800,nome:'Cidade EITAH',bg:'#1a0836',st:['#4a1a80','#ff3d9a'],wall:'#2a1250',edge:'#ff3d9a',pat:'#6b2bd9'},
+  {pts:1100,nome:'Deserto Dourado',bg:'#3a2406',st:['#7a5418','#ffd27a'],wall:'#5a3a10',edge:'#ffc933',pat:'#8a6020',fx:'neve'},
+  {pts:1450,nome:'Fundo do Mar',bg:'#021a2e',st:['#0e4a6e','#7fe0ff'],wall:'#0a3048',edge:'#3dd6c4',pat:'#155a78',fx:'bolhas'},
+  {pts:1850,nome:'Tempestade Elétrica',bg:'#14141f',st:['#3a3a5a','#c9c9ff'],wall:'#24243a',edge:'#fff36b',pat:'#3e3e66',fx:'raio'},
+  {pts:2300,nome:'Céu do Pôr do Sol',bg:'#4a1640',st:['#8a2e5a','#ffb36b'],wall:'#2e0f2a',edge:'#ff8a5a',pat:'#6e2250'},
+  {pts:2800,nome:'Mina de Cristais',bg:'#120a26',st:['#3a2470','#d9b3ff'],wall:'#1e1238',edge:'#b56bff',pat:'#3a2070',fx:'cristal'},
+  {pts:3350,nome:'Planeta Tóxico',bg:'#0f1a04',st:['#3a5a0a','#c6ff3d'],wall:'#1e2a08',edge:'#9dff3d',pat:'#40600e',fx:'bolhas'},
+  {pts:3950,nome:'Buraco Negro',bg:'#000000',st:['#2a2a2a','#ffffff'],wall:'#141414',edge:'#ff5a5f',pat:'#2a1a40',fx:'buraco'}];
+/* depois da última, as fases continuam (cenários se repetem, cada vez mais difícil) */
+const fasePts=n=>n<FASES.length?FASES[n].pts:FASES[FASES.length-1].pts+(n-FASES.length+1)*650;
+const CRIST=['#b56bff','#4da3ff','#3ddc84','#ff3d9a'];
 const navCss=document.createElement('style');navCss.textContent=`
 .navebar{display:flex;gap:10px;width:min(100%,560px);flex:none;align-items:stretch}
 .navebar .joy,.stage.jogando .navebar .joy{flex:1 1 0!important;width:auto!important;min-width:0}
@@ -366,36 +376,37 @@ const navCss=document.createElement('style');navCss.textContent=`
 @media (orientation:portrait) and (max-width:700px) and (min-height:600px){.navebar{width:100%}}`;document.head.append(navCss);
 
 function sprite(c,s,x,y,col){for(let j=0;j<s.length;j++)for(let i=0;i<s[j].length;i++){const k=s[j][i];if(k==='.'||k===' ')continue;c.fillStyle=col||PAL[k];c.fillRect(x+i,y+j,1,1);}}
-def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie, atire, solte bombas, resgate astronautas e avance pelas fases.',tags:['até 1 min','Agilidade','Tiro','Fases'],
-  how:'<b>Arraste o dedo para os lados</b> para mover a nave. <b>Deslize para cima</b> para acelerar e <b>para baixo</b> para frear. Com o dedo na tela, ela <b>atira sozinha</b>. Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. As caixas podem soltar <b>❤ vida</b> ou <b>💣 bombas</b>: passe por cima para pegar. Pedras só quebram com <b>bomba</b> (botão laranja). <b>Resgate os astronautas</b> encostando neles (+15). A cada pontuação, <b>nova fase</b> com outro cenário. São <b>3 vidas</b> e até 1 minuto.',
+def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie, atire, solte bombas, resgate astronautas e avance pelas fases.',tags:['sem tempo','Agilidade','Tiro','Fases'],
+  how:'<b>Arraste o dedo para os lados</b> para mover a nave. <b>Deslize para cima</b> para acelerar e <b>para baixo</b> para frear. Com o dedo na tela, ela <b>atira sozinha</b>. Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. As caixas podem soltar <b>❤ vida</b> ou <b>💣 bombas</b>: passe por cima para pegar. Pedras só quebram com <b>bomba</b> (botão laranja). <b>Resgate os astronautas</b> encostando neles (+15). A cada pontuação, <b>nova fase</b> com outro cenário. Não tem relógio: <b>a partida dura enquanto você tiver vidas</b> (começa com 3). Quanto melhor você joga, mais longe vai e mais fases conhece.',
   kb:'Setas ← e → movem a nave. ↑ acelera e ↓ freia. Segure a barra de espaço para atirar. B (ou Enter) solta bomba.',
-  better:'high',fmt:pts,label:'pontos em até 1 minuto',
+  better:'high',fmt:pts,label:'pontos',
   play(A,api){
     const cv=h('canvas','cv nave'),joy=h('div','joy','<i></i><span>◀ Arraste aqui ▶<small>▲ acelera · ▼ freia · segurando, atira</small></span>'),knob=joy.firstChild,fx=joy.lastChild;
-    const bar=h('div','navebar'),bb=h('button','bombbtn');bb.type='button';bar.append(joy,bb);A.append(api.hudEl(),api.barEl(),cv,bar);
+    const bar=h('div','navebar'),bb=h('button','bombbtn');bb.type='button';bar.append(joy,bb);const hudE=api.hudEl(),barE=api.barEl();A.append(hudE,barE,cv,bar);
     const G=canvasOf(cv),LW=72,off=document.createElement('canvas'),o=off.getContext('2d');let LH=128;
     const ship={x:36,tx:36,inv:0},RH=6,MAXV=5,MAXB=5;let rows=[],obs=[],items=[],shots=[],bombs=[],blasts=[],parts=[],stars=[],score=0,lives=3,nb=2,saved=0,fase=0,banner=0,flash=0,
       over=false,down=false,spaceHeld=false,held={l:0,r:0,u:0,d:0},cool=0,cx=36,hw=24,vel=1,velShown=1,dragY=0,dragV=1,last=performance.now(),spawnIn=30,hits=0;
     const t0=last;const eng=RETRO.engine();
     const VMIN=.5,VMAX=2,setVel=v=>{vel=Math.max(VMIN,Math.min(VMAX,v));};
-    const F=()=>FASES[fase];
+    const F=()=>FASES[fase%FASES.length];let segShown=-1;
     const hudU=()=>{api.hud('Pontos <span style="color:var(--ink)">'+score+'</span> <span style="color:var(--bad)">'+'♥'.repeat(lives)+'</span><span style="opacity:.3">'+'♥'.repeat(Math.max(0,3-lives))+'</span> <span style="opacity:.55;font-size:.85em">⚡</span><span style="color:'+(velShown>1.05?'var(--signal)':velShown<.95?'#4da3ff':'var(--ink)')+'">'+velShown.toFixed(1).replace('.',',')+'x</span>','');
       bb.innerHTML='<b>💣</b>'+(nb?'Bomba ×'+nb:'Sem bomba')+'<small>'+(nb?'quebra pedras':'pegue nas caixas')+'</small>';bb.classList.toggle('vazio',!nb);};
-    function newRow(y){cx+=rnd(-3,3);const mn=Math.max(16,24-(performance.now()-t0)/1000*.13);hw=Math.max(mn,Math.min(27,hw+rnd(-2,2)));cx=Math.max(hw+3,Math.min(LW-hw-3,cx));rows.push({y,l:Math.round(cx-hw),r:Math.round(cx+hw)});}
+    function newRow(y){cx+=rnd(-3,3);const mn=Math.max(fase>=8?14:16,24-(performance.now()-t0)/1000*.13);hw=Math.max(mn,Math.min(27,hw+rnd(-2,2)));cx=Math.max(hw+3,Math.min(LW-hw-3,cx));rows.push({y,l:Math.round(cx-hw),r:Math.round(cx+hw)});}
     function lay(){off.width=LW;off.height=LH;rows=[];for(let y=LH;y>-RH;y-=RH)newRow(y);stars=[...Array(20)].map(()=>({x:rnd(0,LW),y:rnd(0,LH),s:Math.random()<.3?2:1}));}
     function rowAt(y){return rows.find(r=>y>=r.y&&y<r.y+RH);}
     function boom(x,y,n,cols){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,t:.5+Math.random()*.3,c:cols[i%cols.length]});}
     const txt=(x,y,t,c)=>parts.push({x,y,vx:0,vy:-18,t:.9,c:c||'#fff',txt:t});
     function addPts(v,x,y){score+=v;txt(x,y,'+'+v);
-      while(fase<FASES.length-1&&score>=FASES[fase+1].pts){fase++;banner=2.4;flash=.5;
+      while(score>=fasePts(fase+1)){fase++;banner=2.4;flash=.5;
         [0,.12,.24,.36].forEach((d,i)=>SND.tone(520+i*160,d,.14,'square',.09));feedback('ok');}
       hudU();}
     function hurt(){if(ship.inv>0||over)return;lives--;hits++;RETRO.crash();feedback('bad',true);boom(ship.x,LH-14,26,['#ffc933','#ff8a1f','#ff5a5f','#fff']);ship.inv=1.6;hudU();
       const r=rowAt(LH-12);if(r)ship.x=ship.tx=(r.l+r.r)/2;if(lives<=0)finish(false);}
     function finish(ok){if(over)return;over=true;if(eng)eng.stop();
-      if(ok){const b=lives*20;score+=b;feedback('ok',true);fx.textContent='Chegou ao fim! Bônus de '+b;}else fx.textContent='Fim das vidas!';hudU();
+      fx.textContent='Fim das vidas!';hudU();const tt=Math.round((performance.now()-t0)/1000);
       const ext=' · Fase '+(fase+1)+' ('+F().nome+')'+(saved?' · '+saved+(saved>1?' astronautas resgatados':' astronauta resgatado'):'');
-      api.after(()=>api.end(score,(ok?'Chegou ao fim com '+lives+(lives>1?' vidas':' vida')+' (+'+lives*20+' de bônus)':'Aguentou '+dec((performance.now()-t0)/1000)+' segundos')+ext),1100);}
+      api.after(()=>api.end(score,'Voou por '+mmss(tt)+ext),1100);}
+    const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
     function fire(){if(over||cool>0)return;cool=.22;shots.push({x:Math.round(ship.x),y:LH-20});RETRO.shot();}
     function bomb(){if(over)return;if(!nb){RETRO.clank();bb.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:180});return;}
       nb--;bombs.push({x:ship.x,y:LH-18,t:0});SND.tone(300,0,.25,'triangle',.12,900);hudU();}
@@ -413,20 +424,22 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie, atire, 
       boom(cx,it.y+3,10,it.type==='vida'?['#ff5a5f','#fff']:it.type==='bombas'?['#ff8a1f','#fff']:['#4da3ff','#fff']);hudU();}
     function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;G.fit();const {c,W,H}=G;if(!W)return;
       const nh=Math.round(H/W*LW);if(nh!==LH||!rows.length){LH=nh;lay();}
-      const el=(now-t0)/1000,sp=over?0:Math.min(62,22+el*.8+fase*2)*vel;if(eng)eng.set(sp);
+      const el=(now-t0)/1000,sp=over?0:Math.min(62+Math.min(fase,15)*2,22+el*.8+fase*2)*vel;if(eng)eng.set(sp);
       if(!over){
         /* rolagem */
         rows.forEach(r=>r.y+=sp*dt);rows=rows.filter(r=>r.y<LH+RH);while(rows[rows.length-1].y>-RH)newRow(rows[rows.length-1].y-RH);
         stars.forEach(s=>{s.y+=sp*dt*(s.s===2?.6:.3);if(s.y>LH){s.y=0;s.x=rnd(0,LW);}});
-        spawnIn-=sp*dt;if(spawnIn<=0){spawnIn=Math.max(12,26-el*.22);const r=rows[rows.length-1],k=Math.random();
+        spawnIn-=sp*dt;if(spawnIn<=0){spawnIn=Math.max(fase>=6?10:12,26-el*.22);const r=rows[rows.length-1],k=Math.random();
           if(k<.11){items.push({type:'astro',x:rnd(r.l+3,Math.max(r.l+3,r.r-10)),y:-8,w:7,h:7,ph:Math.random()*6});}
-          else{const pr=.36+fase*.02,type=k<.11+pr*.89?'pedra':k<.11+(pr+.36)*.89?'caixa':'drone',s=SPR[type];
-            const w=s[0].length,x=rnd(r.l+2,Math.max(r.l+2,r.r-w-2));obs.push({type,x,y:-8,w,h:s.length,vx:type==='drone'?(Math.random()<.5?-1:1)*(10+el*.22+fase*2):0});}}
+          else{const pr=.36+Math.min(fase,10)*.02,type=k<.11+pr*.89?'pedra':k<.11+(pr+.36)*.89?'caixa':'drone',s=SPR[type];
+            const w=s[0].length,x=rnd(r.l+2,Math.max(r.l+2,r.r-w-2));obs.push({type,x,y:-8,w,h:s.length,vx:type==='drone'?(Math.random()<.5?-1:1)*(Math.min(24,10+el*.22)+Math.min(fase,15)*2):0});}}
         obs.forEach(b=>{b.y+=sp*dt;if(b.vx){b.x+=b.vx*dt;const r=rowAt(b.y)||{l:0,r:LW};if(b.x<r.l+1){b.x=r.l+1;b.vx*=-1;}if(b.x+b.w>r.r-1){b.x=r.r-1-b.w;b.vx*=-1;}}});
         items.forEach(it=>{it.y+=sp*dt;if(it.type==='astro'){it.ph+=dt*3;const r=rowAt(it.y)||{l:0,r:LW};it.x=Math.max(r.l+1,Math.min(r.r-1-it.w,it.x+Math.sin(it.ph)*6*dt));}});
         /* velocidade: setas ↑ ↓ */
         if(held.u||held.d)setVel(vel+(held.u-held.d)*1.2*dt);
         const vr=Math.round(vel*10)/10;if(vr!==velShown){velShown=vr;hudU();}
+        const sg=Math.floor(el);if(sg!==segShown){segShown=sg;const he=hudE;if(he&&he.children[1])he.children[1].innerHTML='<span>⏱ '+mmss(sg)+'</span>';}
+        {const be=barE;const a=fasePts(fase),b=fasePts(fase+1);if(be&&be.firstChild)be.firstChild.style.transform='scaleX('+Math.max(0,Math.min(1,(score-a)/(b-a)))+')';}
         /* nave */
         if(held.l||held.r)ship.tx=ship.x+(held.r-held.l)*24;ship.tx=Math.max(4,Math.min(LW-4,ship.tx));
         const d=ship.tx-ship.x,mx=72*dt;ship.x+=Math.max(-mx,Math.min(mx,d));
@@ -448,15 +461,17 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie, atire, 
         items=items.filter(it=>{if(it.y>LH+4)return false;if(sx+4>it.x&&sx-4<it.x+it.w&&sy+8>it.y&&sy<it.y+it.h){grab(it);return false;}return true;});
         if(ship.inv<=0){for(let y=sy+1;y<sy+8;y+=2){const r=rowAt(y);if(r&&(sx-4<r.l||sx+4>r.r)){hurt();break;}}
           for(const b of obs)if(sx+3>b.x&&sx-3<b.x+b.w&&sy+7>b.y&&sy+1<b.y+b.h){b.dead=true;boom(b.x+b.w/2,b.y+b.h/2,10,['#8a8fb8','#fff']);hurt();break;}}
-        if(el>=60)finish(true);
         }
       banner=Math.max(0,banner-dt);flash=Math.max(0,flash-dt);
       parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt;});parts=parts.filter(p=>p.t>0);
       /* desenho em baixa resolução, ampliado sem suavizar (visual 8-bit) */
       const f=F();o.fillStyle=f.bg;o.fillRect(0,0,LW,LH);
-      stars.forEach(s=>{o.fillStyle=f.st[s.s===2?1:0];o.fillRect(Math.round(s.x),Math.round(s.y),1,s.s);});
+      if(f.fx==='buraco'){const r0=10+Math.sin(now/500)*2;for(let k=3;k>=0;k--){o.fillStyle=['#1a0a2a','#3a1450','#6b2bd9','#000'][3-k];o.beginPath();o.arc(LW/2,LH*.35,r0*(k+1)/2.5,0,6.283);o.fill();}}
+      stars.forEach((s,i)=>{let x=s.x,y=s.y;if(f.fx==='neve')x+=Math.sin(now/600+i)*2;if(f.fx==='bolhas'){y=LH-((LH-s.y)+now/1000*12*(s.s===2?1.4:1))%LH;x+=Math.sin(now/400+i)*1.5;}
+        o.fillStyle=f.st[s.s===2?1:0];if(f.fx==='bolhas'&&s.s===2){o.fillRect(Math.round(x)-1,Math.round(y),1,1);o.fillRect(Math.round(x)+1,Math.round(y),1,1);o.fillRect(Math.round(x),Math.round(y)-1,1,1);o.fillRect(Math.round(x),Math.round(y)+1,1,1);}
+        else o.fillRect(Math.round(x),Math.round(y),1,s.s);});
       rows.forEach((r,i)=>{const y=Math.round(r.y);o.fillStyle=f.wall;o.fillRect(0,y,r.l,RH);o.fillRect(r.r,y,LW-r.r,RH);
-        o.fillStyle=f.lava&&((i+Math.floor(now/160))%5===0)?'#ffc933':f.edge;o.fillRect(r.l-1,y,1,RH);o.fillRect(r.r,y,1,RH);
+        o.fillStyle=f.fx==='lava'&&((i+Math.floor(now/160))%5===0)?'#ffc933':f.fx==='cristal'?CRIST[(i+Math.floor(now/220))%4]:f.edge;o.fillRect(r.l-1,y,1,RH);o.fillRect(r.r,y,1,RH);
         o.fillStyle=f.pat;for(let x=(i%2)*4;x<LW;x+=8){if(x+3<r.l||x>r.r+1)o.fillRect(x,y+1,3,2);}});
       obs.forEach(b=>sprite(o,SPR[b.type],Math.round(b.x),Math.round(b.y)));
       items.forEach(it=>{const x=Math.round(it.x),y=Math.round(it.y);if(it.type!=='astro'&&Math.floor(now/160)%2){o.fillStyle='rgba(255,255,255,.22)';o.fillRect(x-1,y-1,it.w+2,it.h+2);}sprite(o,SPR[it.type],x,y);});
@@ -469,6 +484,7 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie, atire, 
         o.fillStyle=vel>1.05?'#ffc933':vel<.95?'#4da3ff':'#ffffff';o.fillRect(LW-3,gy+gh-fl,2,fl);o.fillStyle='#fff';o.fillRect(LW-4,gy+gh-Math.round((1-VMIN)/(VMAX-VMIN)*gh),4,1);}
       parts.forEach(p=>{if(!p.txt){o.fillStyle=p.c;o.fillRect(Math.round(p.x),Math.round(p.y),1,1);}});
       /* fase atual no canto e faixa grande quando muda */
+      if(f.fx==='raio'&&!over){if(Math.random()<dt*.35)flash=Math.max(flash,.18);if(flash>0&&flash<.2){o.strokeStyle='#fff36b';o.lineWidth=1;o.beginPath();let lx=rnd(10,LW-10),ly=0;o.moveTo(lx,ly);while(ly<LH*.6){lx+=rnd(-5,5);ly+=rnd(4,9);o.lineTo(lx,ly);}o.stroke();}}
       if(flash>0){o.fillStyle='rgba(255,255,255,'+(flash*.6)+')';o.fillRect(0,0,LW,LH);}
       c.imageSmoothingEnabled=false;c.clearRect(0,0,W,H);c.drawImage(off,0,0,LW,LH,0,0,W,H);
       /* textos (+10, Resgatado!, +1 vida) em alta resolução para ficarem nítidos */
@@ -495,7 +511,7 @@ def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie, atire, 
     document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
     /* se sair do jogo no meio (Início/Recomeçar), o motor para */
     const watch=setInterval(()=>{if(!cv.isConnected||$('stage').hidden){cleanup();}},250);
-    api.space(fire);hudU();api.every(frame,16);api.clock(60,()=>finish(true),false);
+    api.space(fire);hudU();api.every(frame,16);
   }});
 
 
