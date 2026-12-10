@@ -629,7 +629,7 @@ function lgAcao(a,b,box,id,falhou){
 function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
   $('iLista').innerHTML=ids.length?ids.map(id=>{const c=IP[id],G=rkInt(id),n=G.reduce((a,g)=>a+g.L.length,0),nA=G.reduce((a,g)=>a+g.A.length,0),on=c.ativo!==false;
     return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Encerrada'}</span></h3>
-    <div class="cgrid"><div class="codbox"><div class="lab">Código de acesso</div><div class="cod">${esc(IC[id]||'----')}</div><button class="gh" data-act="troca">Trocar código</button>
+    <div class="cgrid"><div class="codbox"><div class="lab">Código de acesso</div><div class="cod">${esc(IC[id]||'----')}</div><button class="gh" data-act="troca">Trocar código</button><button class="bad" data-act="zera" type="button" style="margin-top:6px">🔄 Nova rodada: zerar tudo e novo código</button>
       <div class="troca" hidden><input class="nc" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Código novo"><button class="gh" data-act="sorteia" type="button">🎲</button><button data-act="salva" type="button">Salvar</button>
       <span class="sub" style="flex-basis:100%;font-size:12.5px">Quem já entrou vai precisar digitar o código novo. O ranking continua.</span></div></div>
     <div class="lkbox"><div class="lab">Link para o time</div><code>${esc(linkInt(id))}</code>
@@ -667,6 +667,10 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
     b.disabled=true;db.ref('internas/pub/'+id+'/jogos').set(todosJ(js)?null:js.join(',')).then(carregaInt).catch(falhou);}
   if(a==='troca'){const t=box.querySelector('.troca');t.hidden=!t.hidden;if(!t.hidden){const i=t.querySelector('.nc');i.value=sorteia(IC[id]);i.focus();}}
   if(a==='sorteia')box.querySelector('.nc').value=sorteia(IC[id]);
+  if(a==='zera'){if(!confirma('Toque de novo: apaga TODOS os resultados e troca o código'))return;const old=IC[id],nc=sorteia(old),up={};
+    /* nova rodada (10/12): apaga o ranking da campanha, sorteia código novo (quem tinha o antigo não entra mais) e reabre se estava encerrada */
+    up['internas/cod/'+id]=nc;if(old)up['internas/rank/'+id+'/'+old]=null;up['internas/pub/'+id+'/ativo']=true;
+    b.disabled=true;db.ref().update(up).then(()=>{carregaInt();setTimeout(()=>alert('Nova rodada pronta! Ranking zerado. Código novo: '+nc+'\nMande o código só para quem vai jogar.'),300);}).catch(falhou);}
   if(a==='salva'){const nc=box.querySelector('.nc').value.replace(/\D/g,''),old=IC[id];if(!/^\d{4}$/.test(nc)){box.querySelector('.nc').focus();return;}if(nc===old){box.querySelector('.troca').hidden=true;return;}
     /* muda o código e leva o ranking junto (o ranking fica guardado embaixo do código) */
     const up={};up['internas/cod/'+id]=nc;if(old){up['internas/rank/'+id+'/'+nc]=(IR[id]||{})[old]||null;up['internas/rank/'+id+'/'+old]=null;}
