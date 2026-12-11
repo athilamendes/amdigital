@@ -8,7 +8,7 @@ const FB_CFG={apiKey:"AIzaSyD49KlB2KADnbM-1ZGErwHPo90vhnMT6fc",authDomain:"amdig
   projectId:"amdigital-ranking",storageBucket:"amdigital-ranking.firebasestorage.app",messagingSenderId:"310400905922",appId:"1:310400905922:web:481adc832514ce78c8815b"};
 const FB_VER='10.12.2';
 const R='selfie';
-const SF={R,demo:false,PTS:{e:5,c:10,r:5,n:50,x:50},HORA_APURA:8,PREMIO:'100 MENDESCOIN'};
+const SF={R,demo:false,BASE:(function(){try{return document.currentScript.src.replace(/comum\.js.*$/,'');}catch(e){return '';}})(),PTS:{e:5,c:10,r:5,n:50,x:50},HORA_APURA:8,PREMIO:'100 MENDESCOIN'};
 SF.TIPO={e:'Selfie na frente da empresa',c:'Selfie com o cliente',n:'Cliente novo',x:'Ponto extra',r:'Check-in da reunião',f:'Faltou o check-in',a:'Cliente novo (assistente)'};
 SF.NOME='Champions Mendes';
 SF.APROVA={n:1,x:1}; // só contam depois que o gestor confere
@@ -72,10 +72,42 @@ SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on|
         out.push({id:'falta-'+u+'-'+d,u,t:SF.reuFecha(camp,d),tp:'f',pts:-R0.p,virtual:true});
       d=SF.dia(SF.ini(d)+36*3600e3);}}
   return out;};
+/* ---------- disputas de quiz (camp.qz/<id>: {tit,m,n,p,ini,fim,qs}) ----------
+   qs = JSON: catálogo [{k,o:[4 índices],c}] ou perguntas do time [{p,o:[4 textos],c}].
+   Respostas em qr/<c>/<q>/<uid>: {st (início, hora do servidor), fim, a ('0'..'3' ou 'x' por pergunta)}.
+   Pontos: p por acerto (na hora da resposta) + pódio quando a disputa fecha (1º +20, 2º +10, 3º +5). Desempate: menos tempo. */
+SF.PODIO=[20,10,5];
+SF.quizzes=camp=>Object.keys((camp&&camp.qz)||{}).map(id=>{const q=Object.assign({id},camp.qz[id]);try{q.Q=JSON.parse(q.qs||'[]');}catch(e){q.Q=[];}return q;}).sort((a,b)=>b.ini-a.ini);
+SF.quizNoAr=(camp,T)=>{T=T||SF.agora();return SF.quizzes(camp).filter(q=>T>=q.ini&&T<q.fim);};
+SF.quizRank=(q,resp,time)=>{const R0=(resp&&resp[q.id])||{};time=time||{};
+  const L=Object.keys(R0).filter(u=>R0[u]&&R0[u].fim&&time[u]).map(u=>{const r=R0[u];let ok=0;q.Q.forEach((x,i)=>{if(String(r.a||'')[i]===String(x.c))ok++;});return {u,n:time[u].n,l:time[u].l||'',ok,ms:r.fim-r.st,fim:r.fim};});
+  L.sort((a,b)=>b.ok-a.ok||a.ms-b.ms);L.forEach((x,i)=>x.pos=i+1);return L;};
+SF.quizItens=(camp,resp,time,T)=>{T=T||SF.agora();const out=[];
+  for(const q of SF.quizzes(camp)){const L=SF.quizRank(q,resp,time);const p=Number(q.p)||10;
+    L.forEach(x=>{if(x.ok)out.push({id:'qz-'+q.id+'-'+x.u,u:x.u,t:x.fim,tp:'q',pts:x.ok*p,virtual:true,qz:q.tit});});
+    if(T>=q.fim)L.filter(x=>x.ok>0).slice(0,3).forEach((x,i)=>out.push({id:'qb-'+q.id+'-'+x.u,u:x.u,t:q.fim,tp:'qb',pts:SF.PODIO[i],virtual:true,qz:q.tit,pos:i+1}));}
+  return out;};
+SF.fmtMs=ms=>{const s=Math.max(0,Math.round(ms/100)/10);return s<60?String(s).replace('.',',')+' s':Math.floor(s/60)+' min '+Math.round(s%60)+' s';};
+/* sorteio com semente (mesmas perguntas para todos) */
+SF.rnd=seed=>{let s=seed>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296;};};
+SF.embaralha=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const duas=n=>SF.norm(n).split(' ').slice(0,2).join(' ');
+SF.geraQuiz=(marca,n,seed)=>{const r=SF.rnd(seed),P=marca.prods,idx=SF.embaralha(P.map((_,i)=>i),r).slice(0,Math.min(n,P.length));
+  return idx.map(k=>{const pool=SF.embaralha(P.map((_,i)=>i).filter(i=>i!==k&&duas(P[i][0])!==duas(P[k][0])),r);
+    const mesma=pool.filter(i=>P[i][1]===P[k][1]),outra=pool.filter(i=>P[i][1]!==P[k][1]);const o=[];
+    for(const i of mesma.concat(outra)){if(o.length>=3)break;if(o.some(j=>duas(P[j][0])===duas(P[i][0])))continue;o.push(i);}
+    const ops=SF.embaralha([k,...o],r);return {k,o:ops,c:ops.indexOf(k)};});};
+/* perguntas do time escritas no painel: blocos separados por linha em branco; 1ª linha = pergunta; a certa começa com * */
+SF.lePerguntas=txt=>{const B=String(txt||'').split(/\n\s*\n/).map(b=>b.split('\n').map(s=>s.trim()).filter(Boolean)).filter(b=>b.length>=3);
+  return B.map(b=>{const p=b[0],ops=b.slice(1,5);const c=ops.findIndex(o=>o.startsWith('*'));return {p,o:ops.map(o=>o.replace(/^\*\s*/,'')),c};}).filter(q=>q.c>=0&&q.o.length>=2);};
+SF.marcaCache={};
+SF.marca=async id=>{if(SF.marcaCache[id])return SF.marcaCache[id];const base=(document.currentScript&&document.currentScript.src)||'';
+  const r=await fetch(SF.BASE+'quiz/'+id+'.json');const j=await r.json();SF.marcaCache[id]=j;return j;};
+
 /* tudo que conta ponto: fotos + faltas do check-in */
-SF.tudo=(fotosObj,time,camp,T)=>{const L=SF.calcula(fotosObj,camp);
+SF.tudo=(fotosObj,time,camp,T,resp)=>{const L=SF.calcula(fotosObj,camp);
   const A=L.filter(f=>SF.tipo(f)==='n'&&f.pts>0&&f.as&&f.as!==f.u).map(f=>({id:'as-'+f.id,u:f.as,t:f.t,tp:'a',pts:SF.PTS.n,cli:f.cli,de:f.u,virtual:true}));
-  return L.concat(A,SF.faltas(L,time,camp,T)).sort((a,b)=>a.t-b.t);};
+  return L.concat(A,SF.faltas(L,time,camp,T),SF.quizItens(camp,resp,time,T)).sort((a,b)=>a.t-b.t);};
 SF.mes=t=>SF.dia(t).slice(0,7);
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 SF.nomeMes=m=>MESES[Number(m.slice(5,7))-1]+(m.slice(0,4)!==SF.mes(SF.agora()).slice(0,4)?' de '+m.slice(0,4):'');
@@ -122,12 +154,13 @@ SF.placar=(lista,time,w)=>{time=time||{};const P={};
   for(const f of lista){if(!SF.noPeriodo(f.t,w))continue;const p=P[f.u]||(P[f.u]={u:f.u,pts:0,fotos:0,com:0,bon:0,reu:0,falta:0,novo:0,extra:0,ult:0});
     if(f.tp==='f'){p.pts+=f.pts;p.falta++;continue;}
     if(f.tp==='a'){p.pts+=f.pts;p.novo++;p.ult=Math.max(p.ult,f.t);continue;}
+    if(f.tp==='q'||f.tp==='qb'){p.pts+=f.pts;p.quiz=(p.quiz||0)+(f.tp==='q'?1:0);p.ult=Math.max(p.ult,f.t);continue;}
     if(f.pts>0){p.pts+=f.pts;const ty=SF.tipo(f);if(ty==='r')p.reu++;else if(ty==='n')p.novo++;else if(ty==='x')p.extra++;else{p.fotos++;if(SF.tipo(f)==='c')p.com++;}p.bon+=f.bon||0;p.ult=Math.max(p.ult,f.t);}}
   const L=Object.values(P).filter(p=>p.pts!==0&&time[p.u]).map(p=>Object.assign(p,{n:time[p.u].n,l:time[p.u].l||''}));
   L.sort((a,b)=>b.pts-a.pts||(a.ult||9e15)-(b.ult||9e15)||String(a.n).localeCompare(b.n));
   let pos=0,prev=null;L.forEach((x,i)=>{if(x.pts!==prev){pos=i+1;prev=x.pts;}x.pos=pos;});
   return L;};
-SF.descr=p=>[p.novo?'🆕 '+p.novo+' cliente'+(p.novo>1?'s':'')+' novo'+(p.novo>1?'s':''):'',p.extra?'📍 '+p.extra+' ponto'+(p.extra>1?'s':'')+' extra':'',p.fotos?p.fotos+' foto'+(p.fotos>1?'s':''):'',p.com?p.com+' com cliente':'',p.reu?'⏰ '+p.reu+' check-in':'',p.falta?'❌ '+p.falta+' falta':''].filter(Boolean).join(' · ');
+SF.descr=p=>[p.quiz?'🧠 '+p.quiz+' disputa'+(p.quiz>1?'s':''):'',p.novo?'🆕 '+p.novo+' cliente'+(p.novo>1?'s':'')+' novo'+(p.novo>1?'s':''):'',p.extra?'📍 '+p.extra+' ponto'+(p.extra>1?'s':'')+' extra':'',p.fotos?p.fotos+' foto'+(p.fotos>1?'s':''):'',p.com?p.com+' com cliente':'',p.reu?'⏰ '+p.reu+' check-in':'',p.falta?'❌ '+p.falta+' falta':''].filter(Boolean).join(' · ');
 /* campeões das semanas já apuradas (a mais nova primeiro). Empate: quem chegou primeiro na pontuação. */
 SF.campeoes=(lista,time,T)=>{T=T||SF.agora();const ws=[...new Set(lista.map(f=>SF.semana(f.t)))].filter(w=>SF.fechada(w,T)).sort().reverse();
   return ws.map(w=>{const p=SF.placar(lista,time,w).filter(x=>x.pts>0);return p.length?{w,c:p[0],seg:p[1]||null}:null;}).filter(Boolean);};
@@ -169,8 +202,8 @@ function demoStore(){let tree;try{tree=JSON.parse(localStorage.getItem(DKEY)||'n
   const get=p=>{let o=tree;for(const k of parts(p)){if(o==null||typeof o!=='object')return null;o=o[k];}return o===undefined?null:JSON.parse(JSON.stringify(o));};
   const set=(p,v)=>{const ks=parts(p);let o=tree;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]];}
     if(v===null||v===undefined)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=JSON.parse(JSON.stringify(v));};
-  let n=0;
-  return {get:async p=>get(p),update:async(p,o)=>{const fx=v=>v&&typeof v==='object'?(v.__ts?SF.agora():Object.fromEntries(Object.entries(v).map(([a,b])=>[a,fx(b)]))):v;for(const k in o)set(p+'/'+k,fx(o[k]));save();},set:async(p,v)=>{set(p,v);save();},remove:async p=>{set(p,null);save();},
+  let n=0;const fx=v=>v&&typeof v==='object'?(v.__ts?SF.agora():Object.fromEntries(Object.entries(v).map(([a,b])=>[a,fx(b)]))):v;
+  return {get:async p=>get(p),update:async(p,o)=>{for(const k in o)set(p+'/'+k,fx(o[k]));save();},set:async(p,v)=>{set(p,fx(v));save();},remove:async p=>{set(p,null);save();},
     chave:()=>'d'+Date.now().toString(36)+(n++),ts:()=>({__ts:1}),reset:()=>{tree={};save();}};}
 function fotoFalsa(txt,cor,w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,cor);g.addColorStop(1,'#181311');x.fillStyle=g;x.fillRect(0,0,w,h);
@@ -194,6 +227,10 @@ async function semeiaDemo(S){if(await S.get(R+'/camp/demo'))return;
     for(let i=0;i<gente.length;i++){if((i+k2)%3===0)continue;const t=SF.reuHora({reu:{h:'08:00'}},d)-(5-i)*60e3;if(t>T)continue;const id='rx'+k2+'-'+i;
       await S.set(R+'/fotos/demo/'+id,{u:'ex'+i,t,tp:'r'});await S.set(R+'/mini/demo/'+id,fotoFalsa('Print da\nreunião',cores[i],180,240));}}
   await S.set(R+'/fotos/demo/nv1',{u:'ex1',t:T-5*3600e3,tp:'n',cli:'Ferragens Nova Era',cat:'Loja',as:'ex4',st:'ok'});await S.set(R+'/mini/demo/nv1',fotoFalsa('Cliente novo\nNova Era',cores[1],180,240));
+  try{const mk=await SF.marca('3m');const Q=SF.geraQuiz(mk,5,777);await S.set(R+'/camp/demo/qz/dq1',{tit:'Quem conhece a 3M?',m:'3m',n:5,p:10,ini:T-600e3,fim:T+3*3600e3,qs:JSON.stringify(Q)});
+    const Q2=[{p:'Qual o prazo para lançar o pedido de um cliente novo?',o:['24 horas','48 horas','Uma semana','Não tem prazo'],c:0}];await S.set(R+'/camp/demo/qz/dq0',{tit:'Processos da empresa',m:'time',n:1,p:10,ini:T-2*864e5,fim:T-2*864e5+3600e3,qs:JSON.stringify(Q2)});
+    for(let i=0;i<3;i++)await S.set(R+'/qr/demo/dq0/ex'+i,{st:T-2*864e5+60e3*i,fim:T-2*864e5+60e3*i+8000+i*3000,a:i===2?'1':'0'});
+    for(let i=1;i<4;i++)await S.set(R+'/qr/demo/dq1/ex'+i,{st:T-500e3,fim:T-500e3+40000+i*5000,a:Q.map((q,j)=>j<5-i?String(q.c):'x').join('')});}catch(e){}
   await S.set(R+'/fotos/demo/px1',{u:'ex3',t:T-4*3600e3,tp:'x',cli:'Mercadão Sul',cat:'Atacado'});await S.set(R+'/mini/demo/px1',fotoFalsa('Ponto extra\nMercadão Sul',cores[3],180,240));}
 
 SF.inicia=async(opt)=>{SF.demo=!!opt.demo;

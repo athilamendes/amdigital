@@ -20,7 +20,7 @@ h1{margin:6px 0 0;font-size:26px;font-weight:900}h2{font-size:18px;margin:0;font
 .sub{color:var(--muted);margin:0;font-size:14px}
 .box{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
 label{display:grid;gap:5px;font-weight:800;font-size:14px}
-input[type=text],input[type=date],input[type=time]{font:700 16px Montserrat,system-ui,sans-serif;padding:.65em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=text],input[type=date],input[type=time],.sel{font:700 16px Montserrat,system-ui,sans-serif;padding:.65em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 input:focus{outline:none;border-color:var(--signal)}
 button,.btn{font:900 15px Montserrat,system-ui,sans-serif;border:0;border-radius:12px;padding:.75em 1em;cursor:pointer;background:var(--signal);color:#fff;text-decoration:none;display:inline-block;text-align:center}
 button.gh,.btn.gh{background:transparent;border:2px solid var(--line);color:var(--ink)}
@@ -91,7 +91,7 @@ button:disabled{opacity:.45;cursor:default}
 
   <div id="camp" hidden style="display:grid;gap:14px">
     <h1 id="cTit"></h1>
-    <div class="tabs" id="tabs"><button data-t="resumo" class="on">📋 Resumo</button><button data-t="fotos">📸 Conferir fotos</button><button data-t="rank">🏆 Ranking</button><button data-t="des">⚡ Desafios</button><button data-t="hall">👑 Campeões</button><button data-t="time">👥 Time</button><button data-t="cfg">⚙️ Configurar</button></div>
+    <div class="tabs" id="tabs"><button data-t="resumo" class="on">📋 Resumo</button><button data-t="fotos">📸 Conferir fotos</button><button data-t="rank">🏆 Ranking</button><button data-t="qz">🧠 Disputas</button><button data-t="des">⚡ Desafios</button><button data-t="hall">👑 Campeões</button><button data-t="time">👥 Time</button><button data-t="cfg">⚙️ Configurar</button></div>
 
     <div class="box" id="t-resumo">
       <div class="stat"><div><b id="sFotos">0</b><small>fotos na semana</small></div><div><b id="sGente">0</b><small>pessoas postando</small></div><div><b id="sPend">0</b><small>a conferir</small></div></div>
@@ -99,7 +99,8 @@ button:disabled{opacity:.45;cursor:default}
       <div class="grid2">
         <div style="display:grid;gap:8px"><h2>Link do time</h2><p class="sub">Mande para o time. Cada um entra uma vez com o código.</p>
           <div class="link" id="rLink"></div><p class="sub">Código do time</p><div class="cod" id="rCod"></div>
-          <div class="row"><button id="rWhats">📲 Mandar no WhatsApp</button><button class="gh" id="rCopia">Copiar convite</button></div></div>
+          <div class="row"><button id="rWhats">📲 Mandar no WhatsApp</button><button class="gh" id="rCopia">Copiar convite</button></div>
+          <a class="btn gh" href="../?demo=1" target="_blank" rel="noopener">👀 Ver o jogo como o time vê (demonstração)</a></div>
         <div class="qr" id="rQr"></div>
       </div>
       <div id="rGestor" hidden style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px"><h2>Link do gestor</h2>
@@ -120,6 +121,15 @@ button:disabled{opacity:.45;cursor:default}
       <div class="row"><button class="gh sm" id="rkCsv">⬇️ Planilha da semana</button></div>
     </div>
 
+    <div class="box" id="t-qz" hidden><h2>🧠 Disputas de quiz entre o time</h2>
+      <p class="sub">Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.</p>
+      <label>Nome da disputa<input id="qTit" type="text" maxlength="40" placeholder="Ex.: Quem conhece a 3M?"></label>
+      <div class="grid2"><label>Perguntas de<select id="qM" class="sel"></select></label><label>Quantas perguntas<select id="qN" class="sel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
+      <label id="qTxtL" hidden>Perguntas do time (processos, produtos, políticas). Uma pergunta por bloco, com linha em branco entre elas. Primeira linha = pergunta; depois 2 a 4 respostas; a certa começa com *.
+        <textarea id="qTxt" rows="9" class="sel" placeholder="Qual o prazo para lançar um pedido de cliente novo?&#10;*24 horas&#10;48 horas&#10;Uma semana&#10;&#10;Quem aprova desconto acima de 5%?&#10;O vendedor&#10;*O gerente&#10;A assistente"></textarea></label>
+      <div class="row"><label>Pontos por acerto<input id="qP" type="text" inputmode="numeric" value="10" style="width:90px"></label><label>Começa<select id="qQuando" class="sel"><option value="agora">Agora</option><option value="data">Em um dia e hora</option></select></label><label id="qDiaL" hidden>Dia<input id="qDia" type="date"></label><label id="qHoraL" hidden>Hora<input id="qHora" type="time" value="09:00"></label><label>Dura (minutos)<input id="qDur" type="text" inputmode="numeric" value="30" style="width:90px"></label></div>
+      <div class="row"><button id="qCriar">Lançar disputa</button></div><p class="err" id="qErr"></p>
+      <div class="rk" id="qLista"></div></div>
     <div class="box" id="t-des" hidden><h2>⚡ Desafios com bônus</h2>
       <p class="sub">Aparecem sozinhos no jogo do time no dia e hora marcados (surpresa: ninguém vê antes). Durante o desafio, toda selfie com o cliente conta, mesmo no mesmo cliente, e ganha o bônus.</p>
       <div class="grid2"><label>Nome do desafio<input id="dTit" type="text" maxlength="40" placeholder="Ex.: Sexta do Time Completo"></label><label>Bônus por foto (pontos)<input id="dB" type="text" inputmode="numeric" value="5"></label></div>
@@ -242,15 +252,16 @@ $('nCriar').onclick=async()=>{const nome=$('nNome').value.trim();$('nErr').textC
   $('nCriar').disabled=false;};
 
 /* ---------- um time ---------- */
-async function carrega(){const [c,time,fotos]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C)]);
-  CAMP=c||{};CAMPS[C]=CAMP;TIME=time||{};FOTOS=SF.tudo(fotos,TIME,CAMP);}
+let RESP={};
+async function carrega(){const [c,time,fotos,resp]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null)]);
+  CAMP=c||{};CAMPS[C]=CAMP;TIME=time||{};RESP=resp||{};FOTOS=SF.tudo(fotos,TIME,CAMP,undefined,RESP);}
 async function abreCamp(id){C=id;desenhaCamps();$('camp').hidden=false;
   try{await carrega();TCOD=await SF.S.get(R+'/tcod/'+C)||'';GCOD=MASTER?(await SF.S.get(R+'/cod/'+C)||''):'';}catch(e){toast('Erro: '+erroTxt(e));return;}
   if(!SEMV)SEMV=SF.semana(SF.agora());
   $('cTit').textContent=SF.titulo(CAMP);aba(TAB);limpaAntigas();}
 function aba(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  for(const x of ['resumo','fotos','rank','des','hall','time','cfg'])$('t-'+x).hidden=x!==t;
-  ({resumo:abaResumo,fotos:abaFotos,rank:abaRank,des:abaDes,hall:abaHall,time:abaTime,cfg:abaCfg})[t]();}
+  for(const x of ['resumo','fotos','rank','qz','des','hall','time','cfg'])$('t-'+x).hidden=x!==t;
+  ({resumo:abaResumo,fotos:abaFotos,rank:abaRank,qz:abaQz,des:abaDes,hall:abaHall,time:abaTime,cfg:abaCfg})[t]();}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t);};
 document.querySelectorAll('.sem button').forEach(b=>b.onclick=()=>{const n=SF.addSem(SEMV,+b.dataset.s);if(SF.ini(n)>SF.agora())return;SEMV=n;aba(TAB);});
 function pintaSem(){document.querySelectorAll('.semTxt').forEach(e=>{e.textContent='Semana '+SF.fmtSem(SEMV)+(SEMV===SF.semana(SF.agora())?' (atual)':'');});}
@@ -310,6 +321,35 @@ $('rkCsv').onclick=()=>{const P=SF.placar(FOTOS,TIME,SEMV);const q=s=>'"'+String
   const linhas=[['Posição','Nome','Função','Pontos','Fotos que valeram','Com cliente','Clientes novos','Pontos extra','Check-ins','Faltas no check-in'].join(';'),...P.map(p=>[p.pos,q(p.n),q(p.l),p.pts,p.fotos,p.com,p.novo,p.extra,p.reu,p.falta].join(';')),'',['Data','Nome','Cliente','Tipo','Tipo de foto','Pontos','Situação','Mapa'].join(';'),
     ...FOTOS.filter(f=>SF.semana(f.t)===SEMV).map(f=>[SF.quando(f.t),q((TIME[f.u]||{}).n||''),q(f.cli||''),q(f.cat||''),SF.TIPO[SF.tipo(f)]||'',f.pts,f.virtual?'Automático':f.late?'Fora do horário':f.st==='nao'?'Recusada':f.rep?'Repetida':f.st==='ok'?'Conferida':'A conferir',f.la!=null?SF.mapa(f):''].join(';'))];
   const b=new Blob(['﻿'+linhas.join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='selfie-premiada-'+C+'-'+SEMV+'.csv';a.click();};
+/* ---------- disputas de quiz ---------- */
+let MARCAS=null;
+async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/marcas.json')).json();}catch(e){MARCAS=[];}
+    $('qM').innerHTML='<option value="time">✍️ Perguntas do time (escrevo aqui)</option>'+MARCAS.filter(m=>m.n>=5).map(m=>'<option value="'+m.id+'">📦 Catálogo '+SF.esc(m.nome)+' ('+m.n+' produtos)</option>').join('');$('qM').value=MARCAS.length?MARCAS[0].id:'time';qmTroca();}
+  if(!$('qDia').value)$('qDia').value=SF.dia(SF.agora());
+  const L=SF.quizzes(CAMP),T=SF.agora();
+  $('qLista').innerHTML=L.length?L.map(q=>{const est=T<q.ini?'Agendada para '+SF.quando(q.ini):T<q.fim?'⚔️ No ar até '+SF.hora(q.fim):'Encerrada';const R0=SF.quizRank(q,RESP,TIME);
+    return '<div style="grid-template-columns:38px 1fr;align-items:start"><span class="md">🧠</span><span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+q.Q.length+' perguntas · '+(q.p||10)+' pts por acerto · '+R0.length+' jogaram</em>'+
+      (R0.length?'<span style="display:grid;gap:4px">'+R0.slice(0,10).map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+x.ok+' certas · '+SF.fmtMs(x.ms)+'</em>').join('')+'</span>':'')+
+      '<span class="row"><button class="sm" data-w="'+q.id+'">📲 Avisar no grupo</button><button class="gh sm" data-x="'+q.id+'">Apagar</button></span></span></div>';}).join(''):'<p class="sub">Nenhuma disputa ainda.</p>';
+  $('qLista').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>avisaGrupo(L.find(q=>q.id===b.dataset.w)));
+  $('qLista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/qz/'+b.dataset.x);await SF.S.remove(R+'/qr/'+C+'/'+b.dataset.x);await carrega();abaQz();}catch(e){$('qErr').textContent=erroTxt(e);}}));}
+function qmTroca(){$('qTxtL').hidden=$('qM').value!=='time';$('qN').parentElement.hidden=$('qM').value==='time';}
+$('qM').onchange=qmTroca;
+$('qQuando').onchange=()=>{const d=$('qQuando').value==='data';$('qDiaL').hidden=!d;$('qHoraL').hidden=!d;};
+function avisaGrupo(q){const txt='⚔️ *DISPUTA NO AR!*\n\n🧠 *'+q.tit+'*\n'+q.Q.length+' perguntas · '+(q.p||10)+' pontos por acerto\n⏰ '+(SF.agora()<q.ini?'Começa '+SF.quando(q.ini)+' e vai':'Vale')+' até as '+SF.hora(q.fim)+'\n\nQuem acertar mais e mais rápido leva o pódio: 🥇 +20 🥈 +10 🥉 +5\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
+  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent))navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
+$('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value.trim(),m=$('qM').value,p=parseInt($('qP').value,10)||10,dur=parseInt($('qDur').value,10)||30;
+  if(!tit){$('qErr').textContent='Dê um nome para a disputa.';return;}if(dur<2||dur>1440){$('qErr').textContent='Duração de 2 a 1440 minutos.';return;}
+  let ini=SF.agora();if($('qQuando').value==='data'){ini=Date.parse($('qDia').value+'T'+($('qHora').value||'09:00')+':00-03:00');if(!(ini>SF.agora()-60000)){$('qErr').textContent='Escolha um dia e hora que ainda não passou.';return;}}
+  const fim=ini+dur*6e4;const seed=Math.floor(Math.random()*2e9)+1;let Qs;
+  try{if(m==='time'){const P=SF.lePerguntas($('qTxt').value);if(P.length<1){$('qErr').textContent='Escreva pelo menos 1 pergunta, com a resposta certa marcada com *.';return;}
+      const r=SF.rnd(seed);Qs=P.map(x=>{const ord=SF.embaralha(x.o.map((_,i)=>i),r);return {p:x.p,o:ord.map(i=>x.o[i]),c:ord.indexOf(x.c)};});}
+    else{const mk=await SF.marca(m);Qs=SF.geraQuiz(mk,parseInt($('qN').value,10)||10,seed);}}
+  catch(e){$('qErr').textContent='Não consegui montar as perguntas: '+(e.message||e);return;}
+  const qs=JSON.stringify(Qs);if(qs.length>30000){$('qErr').textContent='Perguntas demais: divida em duas disputas.';return;}
+  try{const id=SF.S.chave();await SF.S.set(R+'/camp/'+C+'/qz/'+id,{tit,m,n:Qs.length,p:Math.max(1,Math.min(100,p)),ini,fim,qs});$('qTit').value='';await carrega();abaQz();toast((SF.agora()>=ini?'Disputa no ar!':'Disputa agendada!')+' Toque em 📲 Avisar no grupo.');
+    const b=$('qLista').querySelector('[data-w="'+id+'"]');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});b.style.outline='3px solid var(--ok)';}}
+  catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}};
 function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('dDia').value=SF.dia(T);
   $('dLista').innerHTML=L.length?L.map(d=>{const est=T<d.ini?'Agendado':T<d.fim?'⚡ No ar':'Encerrado';const n=FOTOS.filter(f=>f.t>=d.ini&&f.t<d.fim&&f.bon).length;
     return '<div><span class="md">⚡</span><span><b>'+SF.esc(d.tit)+'</b><em>'+est+' · '+SF.quando(d.ini)+' até '+SF.hora(d.fim)+' · +'+d.b+' por foto · '+n+' foto(s) com bônus</em></span><button class="gh sm" data-id="'+d.id+'">Apagar</button></div>';}).join(''):'<p class="sub">Nenhum desafio ainda.</p>';
