@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113c"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -193,7 +193,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113c"></script>
+<script src="../comum.js?v=1113d"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -300,7 +300,20 @@ function abaResumo(){const w=SF.semana(SF.agora());const L=daSemana(w);
   $('rLink').textContent=linkTime();$('rCod').textContent=TCOD||'—';
   $('rQr').innerHTML='';try{const q=qrcode(0,'M');q.addData(linkTime());q.make();$('rQr').innerHTML=q.createImgTag(5,8);}catch(e){}
   $('rGestor').hidden=!MASTER||!GCOD;if(MASTER&&GCOD)$('gLink').textContent=linkGestor()+'   (código '+fmtCod(GCOD)+')';}
-$('rWhats').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(convite()),'_blank');};
+function qrUrl(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(8,2);}catch(e){return null;}}
+async function logoCard(){if(!CAMP.logo)return null;try{return (await SF.logoTime(CAMP.logo)).escuro;}catch(e){return null;}}
+/* card + texto: celular = compartilhar (imagem e texto juntos); computador = baixa o card, copia o texto e abre o WhatsApp */
+async function mandaCard(btn,gera,txt,nome){const o=btn?btn.textContent:'';if(btn){btn.textContent='Gerando o card…';btn.disabled=true;}
+  try{const blob=await gera();const r=await SF.compartilhaImg(blob,nome,txt);
+    if(r==='download'){toast('Card baixado e texto copiado. Anexe o card no WhatsApp!');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}}
+  catch(e){toast('Não consegui gerar o card. Vou mandar só o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
+  if(btn){btn.textContent=o;btn.disabled=false;}}
+async function cardConvite(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),L=[['🏪 Selfie na fachada do cliente',SF.PTS.e+' pts'],['🤝 Selfie com o cliente',SF.PTS.c+' pts']];
+  if(R0.on)L.push(['⏰ Check-in da reunião '+R0.h,'+'+R0.p+' pts']);
+  L.push(['🏆 Campeão da semana',SF.premio(CAMP)]);
+  if(G.on)L.push(['🎯 Meta do time: '+SF.num(G.mm)+' pts no mês',SF.moeda(G.pv)]);
+  return SF.cardInfo({selo:'📣 VOCÊ FOI CONVIDADO!',img:await logoCard(),titulo:SF.titulo(CAMP).split(' · ')[0],sub:CAMP.nome||'',linhas:L,caixa:{rot:'Código do time',val:TCOD||'—',qr:qrUrl(linkTime())},rodape:'Aponte a câmera para o QR ou toque no link da mensagem'});}
+$('rWhats').onclick=()=>mandaCard($('rWhats'),cardConvite,convite(),'convite-time.png');
 const copia=(t,msg)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg||'Copiado!'),()=>{prompt('Copie:',t);});};
 $('rCopia').onclick=()=>copia(convite(),'Convite copiado!');$('gCopia').onclick=()=>copia(linkGestor(),'Link do gestor copiado!');
 
@@ -364,7 +377,7 @@ async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/m
       (R0.length?'<em>Os pontos não mudam porque já tem gente que jogou.</em>':'<span style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><label>✅ Acerto<input data-k="p" type="text" inputmode="numeric" value="'+(q.p||10)+'"></label><label>❌ Erro<input data-k="e" type="text" inputmode="numeric" value="'+(q.e||0)+'"></label><label>🚫 Não jogar<input data-k="ab" type="text" inputmode="numeric" value="'+(q.ab||0)+'"></label></span>')+
       '<span class="row" style="align-items:center;gap:8px"><span data-iv="'+q.id+'">'+(SF.qzImgHtml(q,48)||'<span style="font-size:30px">🧠</span>')+'</span><label class="btn gh sm" style="margin:0">📷 Trocar imagem<input data-if="'+q.id+'" type="file" accept="image/*" hidden></label>'+(q.m!=='time'?'<button class="gh sm" data-il="'+q.id+'">Logo da marca</button>':'')+'<button class="gh sm" data-in="'+q.id+'">Sem imagem</button></span>'+
       '<span class="row"><button class="sm" data-sv="'+q.id+'">Salvar</button><button class="gh sm" data-ed="'+q.id+'">Cancelar</button></span></span></span></div>';}).join(''):'<p class="sub">Nenhuma disputa ainda.</p>';
-  $('qLista').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>avisaGrupo(L.find(q=>q.id===b.dataset.w)));
+  $('qLista').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>avisaGrupo(L.find(q=>q.id===b.dataset.w),b));
   $('qLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const e=$('qed-'+b.dataset.ed);e.hidden=!e.hidden;if(!e.hidden)e.querySelector('input').focus();});
   const EDI={},pintaEd=id=>{const q=L.find(x=>x.id===id);$('qLista').querySelector('[data-iv="'+id+'"]').innerHTML=SF.qzImgHtml(Object.assign({},q,{img:EDI[id]}),48)||'<span style="font-size:30px">🧠</span>';};
   $('qLista').querySelectorAll('[data-if]').forEach(i=>i.onchange=async()=>{const f=i.files[0];i.value='';if(!f)return;try{EDI[i.dataset.if]=await leImgQz(f);pintaEd(i.dataset.if);}catch(e){toast('Não consegui usar essa imagem.');}});
@@ -392,10 +405,11 @@ $('qImgX').onclick=()=>{QIMG=QIMG&&QIMG!=='-'&&$('qM').value!=='time'?'':'-';qIm
 function qmTroca(){if(QIMG==='-')QIMG='';qImgPinta();$('qTxtL').hidden=$('qM').value!=='time';$('qN').parentElement.hidden=$('qM').value==='time';}
 $('qM').onchange=qmTroca;
 $('qQuando').onchange=()=>{const d=$('qQuando').value==='data';$('qDiaL').hidden=!d;$('qHoraL').hidden=!d;};
-function avisaGrupo(q){const txt='⚔️ *DISPUTA NO AR!*\n\n🧠 *'+q.tit+'*\n'+SF.pl(q.Q.length,'pergunta','perguntas')+' · '+(q.p||10)+' pontos por acerto\n⏰ '+(SF.agora()<q.ini?'Começa '+SF.quando(q.ini)+' e vai':'Vale')+' até as '+SF.hora(q.fim)+'\n\nQuem acertar mais e mais rápido leva o pódio: 🥇 +20 🥈 +10 🥉 +5\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
-  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){const im=SF.qzImg(q);
-    (async()=>{let files=null;try{if(im){const bl=await (await fetch(im.src)).blob();const f=new File([bl],'disputa.'+(bl.type.includes('png')?'png':'jpg'),{type:bl.type});if(navigator.canShare&&navigator.canShare({files:[f]}))files=[f];}}catch(e){}
-      try{await navigator.share(files?{files,text:txt}:{text:txt});}catch(e){}})();}else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
+function avisaGrupo(q,btn){const txt='⚔️ *DISPUTA NO AR!*\n\n🧠 *'+q.tit+'*\n'+SF.pl(q.Q.length,'pergunta','perguntas')+' · '+(q.p||10)+' pontos por acerto\n⏰ '+(SF.agora()<q.ini?'Começa '+SF.quando(q.ini)+' e vai':'Vale')+' até as '+SF.hora(q.fim)+'\n\nQuem acertar mais e mais rápido leva o pódio: 🥇 +20 🥈 +10 🥉 +5\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
+  const im=SF.qzImg(q),antes=SF.agora()<q.ini,L=[['🧠 '+SF.pl(q.Q.length,'pergunta','perguntas'),(q.p||10)+' pts cada'],['🏅 Pódio 🥇 +20 🥈 +10 🥉 +5','bônus']];
+  if(q.e)L.push(['❌ Errou ou não respondeu','−'+q.e+' pts']);if(q.ab)L.push(['😴 Quem não jogar','−'+q.ab+' pts']);
+  L.push(['⏰ '+(antes?'Começa '+SF.quando(q.ini):'No ar agora'),'até '+SF.hora(q.fim)]);
+  mandaCard(btn,async()=>SF.cardInfo({selo:antes?'⏰ DISPUTA AGENDADA':'⚔️ DISPUTA NO AR!',cor:antes?'#7a2cf0':'#fa285c',img:im&&im.src,imgFundo:true,titulo:q.tit,sub:'Quem acertar mais e mais rápido leva o pódio',linhas:L,caixa:{rot:'Jogue até as',val:SF.hora(q.fim),qr:qrUrl(linkTime())},rodape:SF.titulo(CAMP)}),txt,'disputa.png');}
 $('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value.trim(),m=$('qM').value,p=parseInt($('qP').value,10)||10,dur=parseInt($('qDur').value,10)||30,qe=Math.max(0,Math.min(100,parseInt($('qE').value,10)||0)),qab=Math.max(0,Math.min(500,parseInt($('qAb').value,10)||0));
   if(!tit){$('qErr').textContent='Dê um nome para a disputa.';return;}if(dur<2||dur>1440){$('qErr').textContent='Duração de 2 a 1440 minutos.';return;}
   let ini=SF.agora();if($('qQuando').value==='data'){ini=Date.parse($('qDia').value+'T'+($('qHora').value||'09:00')+':00-03:00');if(!(ini>SF.agora()-60000)){$('qErr').textContent='Escolha um dia e hora que ainda não passou.';return;}}
@@ -410,8 +424,12 @@ $('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value
   catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}};
 function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('dDia').value=SF.dia(T);
   $('dLista').innerHTML=L.length?L.map(d=>{const est=T<d.ini?'Agendado':T<d.fim?'⚡ No ar':'Encerrado';const n=FOTOS.filter(f=>f.t>=d.ini&&f.t<d.fim&&f.bon).length;
-    return '<div><span class="md">⚡</span><span><b>'+SF.esc(d.tit)+'</b><em>'+est+' · '+SF.quando(d.ini)+' até '+SF.hora(d.fim)+' · +'+d.b+' por foto · '+n+' foto(s) com bônus</em></span><button class="gh sm" data-id="'+d.id+'">Apagar</button></div>';}).join(''):'<p class="sub">Nenhum desafio ainda.</p>';
-  $('dLista').querySelectorAll('button').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/des/'+b.dataset.id);await carrega();abaDes();}catch(e){$('dErr').textContent=erroTxt(e);}}));}
+    return '<div><span class="md">⚡</span><span><b>'+SF.esc(d.tit)+'</b><em>'+est+' · '+SF.quando(d.ini)+' até '+SF.hora(d.fim)+' · +'+d.b+' por foto · '+n+' foto(s) com bônus</em></span>'+(T<d.fim?'<button class="sm" data-av="'+d.id+'">📲 Avisar</button>':'')+'<button class="gh sm" data-id="'+d.id+'">Apagar</button></div>';}).join(''):'<p class="sub">Nenhum desafio ainda.</p>';
+  $('dLista').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>avisaDes(L.find(d=>d.id===b.dataset.av),b));
+  $('dLista').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/des/'+b.dataset.id);await carrega();abaDes();}catch(e){$('dErr').textContent=erroTxt(e);}}));}
+function avisaDes(d,btn){const antes=SF.agora()<d.ini,v=SF.PTS.c+(Number(d.b)||0);
+  const txt='⚡ *DESAFIO RELÂMPAGO'+(antes?' AGENDADO':' NO AR')+'!*\n\n*'+d.tit+'*\n'+(antes?'⏰ '+SF.quando(d.ini)+' até as '+SF.hora(d.fim):'⏰ Vale até as '+SF.hora(d.fim))+'\n\n🤝 Cada selfie com cliente vale *'+v+' pontos* ('+SF.PTS.c+' + '+d.b+' de bônus), até selfie repetida no mesmo cliente!\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
+  mandaCard(btn,()=>SF.cardInfo({selo:antes?'⏰ DESAFIO AGENDADO':'⚡ DESAFIO NO AR!',cor:antes?'#7a2cf0':'#FB6A03',img:null,titulo:d.tit,sub:antes?SF.quando(d.ini)+' até '+SF.hora(d.fim):'Corre que dá tempo!',linhas:[['🤝 Selfie com cliente',v+' pts'],['⚡ Bônus em cada selfie','+'+d.b+' pts'],['🔁 Repetiu o cliente?','vale de novo'],['⏰ Horário',SF.hora(d.ini)+' às '+SF.hora(d.fim)]],caixa:{rot:'Vale até as',val:SF.hora(d.fim),qr:qrUrl(linkTime())},rodape:SF.titulo(CAMP)}),txt,'desafio.png');}
 $('dCriar').onclick=async()=>{$('dErr').textContent='';const tit=$('dTit').value.trim()||'Desafio relâmpago',b=parseInt($('dB').value,10),dia=$('dDia').value,hi=$('dIni').value,hf=$('dFim').value;
   if(!dia||!hi||!hf){$('dErr').textContent='Escolha o dia e os horários.';return;}if(!(b>=1&&b<=100)){$('dErr').textContent='Bônus de 1 a 100 pontos.';return;}
   const ini=Date.parse(dia+'T'+hi+':00-03:00'),fim=Date.parse(dia+'T'+hf+':00-03:00');if(!(fim>ini)){$('dErr').textContent='O fim tem que ser depois do começo.';return;}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113c"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -87,6 +87,13 @@ button:disabled{opacity:.5;cursor:default}
 .lista img{width:44px;height:58px;object-fit:cover;border-radius:8px;background:#000}
 .lista em{display:block;font-style:normal;color:var(--muted);font-size:14.5px}
 .lista b.v{font-size:18.5px}.lista b.nao{color:var(--bad)}
+.vrg{margin-top:10px;width:100%}
+.regras h3{margin:18px 0 8px;font-size:19px}.regras h3.mais{color:var(--ok)}.regras h3.menos{color:var(--bad)}
+.regras .rg{display:grid;gap:7px}.regras .rg>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:16px;line-height:1.3}
+.regras .rg>div>span{flex:1;min-width:0}.regras .rg small{display:block;opacity:.72;font-size:13.5px;margin-top:2px}
+.regras .rg>div>em{font-style:normal;font-weight:900;font-size:17px;white-space:nowrap;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.regras .rg.ruim>div>em{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.regras .rg.time>div>em{background:color-mix(in srgb,var(--signal) 18%,transparent);color:var(--signal)}
+.regras .nota{font-size:14.5px;opacity:.8;margin:8px 2px 0}
 .regras ul{margin:0;padding-left:20px;display:grid;gap:7px;font-size:16.5px}.regras b{color:var(--signal)}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:grid;place-items:center;padding:16px}
 .zoom img{max-width:100%;max-height:80vh;border-radius:12px}.zoom p{color:#fff;text-align:center;font-weight:800;margin:10px 0 0}
@@ -180,24 +187,7 @@ button:disabled{opacity:.5;cursor:default}
   <div class="box" id="t-mural" hidden></div>
   <div class="box" id="t-minhas" hidden></div>
   <div class="box" id="t-hall" hidden></div>
-  <div class="box regras" id="t-regras" hidden>
-    <h2>Como funciona</h2>
-    <ul>
-      <li>🏪 <b>Selfie na frente da empresa</b> do cliente (loja, indústria, atacado): <b>5 pontos</b>.</li>
-      <li>🤝 <b>Selfie com o cliente</b> ou com o time do cliente: <b>10 pontos</b> (o dobro).</li>
-      <li>Vale <b>1 pontuação por fachada</b> e <b>1 por selfie com o cliente</b>, por cliente, por dia, mesmo que você mande várias fotos. Visitou mais clientes, fez mais pontos.</li>
-      <li>🆕 <b>Cliente novo</b> (foto no cliente que nunca comprou): <b>50 pontos</b> para o vendedor e <b>50</b> para a assistente da marca. 📍 <b>Ponto extra</b> no cliente: <b>50 pontos</b> para o promotor. Esses dois valem depois que o gestor confere.</li>
-      <li>🧠 <b>Disputas de quiz</b> sobre os fabricantes e a empresa: quando uma disputa é lançada, aparece um aviso na tela. Cada acerto vale pontos (o erro pode tirar pontos), e quem acertar mais e mais rápido ganha bônus de pódio (1º +20, 2º +10, 3º +5). Algumas disputas tiram pontos de quem não jogar: fique de olho no aviso!</li>
-      <li>⚡ <b>Desafios com bônus</b> aparecem aqui sozinhos, em dias e horários surpresa. Durante o desafio, <b>toda</b> selfie com o cliente conta e ganha bônus extra, mesmo no mesmo cliente.</li>
-      <li>O nome do cliente é obrigatório em toda foto. Data, hora e local entram sozinhos.</li>
-      <li>A foto tem que ser tirada na hora, pela câmera do celular, e enviada <b>em até 15 minutos</b>. Depois disso: FOTO FORA DO PRAZO. O gestor confere: foto recusada não vale ponto.</li>
-      <li>A semana vai de segunda a domingo. O campeão sai sozinho <b>toda <span id="rApu">segunda às 8h</span></b> (horário de Brasília). Ninguém precisa apertar nada.</li>
-      <li id="regraReu" hidden>⏰ <b>Check-in da reunião</b> (vendas e assistentes): entrou na reunião das <span class="rH">8h</span>, tire o print da tela e poste até <span class="rF">08:01</span>: <b>+<span class="rP">5</span> pontos</b>. Não postou até <span class="rF">08:01</span>: <b>perde <span class="rPf">10</span> pontos</b> automaticamente (atraso também conta como falta).</li>
-      <li>Ranking do dia, da semana, da quinzena e do mês. Todo dia, ao abrir, você vê como o time foi ontem.</li>
-      <li>Empate: fica na frente quem chegou primeiro na pontuação.</li>
-      <li>Prêmio do campeão da semana: <b id="premioRegra">100 MENDESCOIN</b>.</li>
-      <li id="grpRegra">🤝 <b>Metas de grupo</b></li>
-    </ul>
+  <div class="box regras" id="t-regras" hidden><div id="regrasCorpo"></div>
   </div>
   <button class="gh" id="sair">Sair e entrar como outra pessoa</button>
 </section>
@@ -209,7 +199,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113c"></script>
+<script src="comum.js?v=1113d"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -225,10 +215,10 @@ function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!=
 const guarda=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
 const lido=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}};
 
-function pintaCamp(){if(!CAMP)return;SF.usaCamp(CAMP);try{$('rApu').textContent=SF.txtApura();}catch(e){}const t=SF.titulo(CAMP);document.title=t;
+function pintaCamp(){if(!CAMP)return;SF.usaCamp(CAMP);const t=SF.titulo(CAMP);document.title=t;
   const m=t.match(/^(.*?)\s*[·\-–]\s*(.+)$/);$('tit').innerHTML=m?SF.esc(m[1])+'<span>'+SF.esc(m[2])+'</span>':SF.esc(t);
-  const R0=SF.reu(CAMP);$('regraReu').hidden=!R0.on;document.querySelectorAll('.rH').forEach(e=>e.textContent=R0.h.replace(':00','h'));document.querySelectorAll('.rF').forEach(e=>e.textContent=SF.hora(SF.reuFecha(CAMP,SF.dia(SF.agora()))));document.querySelectorAll('.rP').forEach(e=>e.textContent=R0.p);document.querySelectorAll('.rPf').forEach(e=>e.textContent=R0.pf);
-  $('premioTxt').textContent=SF.premio(CAMP);$('premioRegra').textContent=SF.premio(CAMP);pintaGrpRegra();
+  const R0=SF.reu(CAMP);document.querySelectorAll('.rH').forEach(e=>e.textContent=R0.h.replace(':00','h'));document.querySelectorAll('.rF').forEach(e=>e.textContent=SF.hora(SF.reuFecha(CAMP,SF.dia(SF.agora()))));document.querySelectorAll('.rP').forEach(e=>e.textContent=R0.p);document.querySelectorAll('.rPf').forEach(e=>e.textContent=R0.pf);
+  $('premioTxt').textContent=SF.premio(CAMP);pintaRegras();
   if(CAMP.logo&&CAMP.logo!==LOGO_ANT){LOGO_ANT=CAMP.logo;SF.logoTime(CAMP.logo).then(L=>{const al=SF.esc(CAMP.nome||'');const dois=c=>'<img class="lgc" src="'+L.claro+'" alt="'+al+'"><img class="lge" src="'+L.escuro+'" alt="'+al+'">';
     $('lg').innerHTML='<img class="lgE" src="../marca/eitah-live-games.svg" alt="EITAH Live Games">'+dois();$('lg').classList.add('cli');$('heroLogo').innerHTML=dois();$('heroLogo').hidden=false;$('heroCam').hidden=true;
     try{const io=new IntersectionObserver(es=>{$('lg').classList.toggle('mostra',!es[0].isIntersecting);});io.observe($('heroLogo'));}catch(e){$('lg').classList.add('mostra');}});}}
@@ -278,10 +268,32 @@ function desenha(){const T=SF.agora(),w=SF.semana(T);
   $('relogio').textContent='⏱ A semana fecha domingo 23h59 · faltam '+SF.falta(SF.fimSem(w)-T);
   banner(T,w);pintaMeta(T);pintaDesafio(T);pintaReu(T);pintaQuiz(T);aba(TAB);
   const clis=[...new Set(FOTOS.filter(f=>f.u===UID).map(f=>f.cli))].slice(-40);$('meusClis').innerHTML=clis.map(c=>'<option value="'+SF.esc(c)+'">').join('');}
-function pintaGrpRegra(){const G=SF.grp(CAMP),el=$('grpRegra');el.hidden=!G.on;if(!G.on)return;
-  el.innerHTML='🤝 <b>Metas de grupo</b> (a partir de '+SF.fmtD(G.ini)+'; contam só no placar do time, não mexem nos seus pontos nem no campeão):<br>• <b>Placar do time</b> = pontos de todo mundo + ganhos − perdas de grupo. <b>Prêmio do mês: '+SF.moeda(G.pv)+'</b> na conta do time se o placar do time somar <b>'+SF.num(G.mm)+' pontos no mês</b>.<br>• <b>Visitas</b> (vendas e promotores): ficar '+G.dias+' dias úteis seguidos sem registrar visita = o time perde <b>'+SF.num(G.vis)+' pontos por dia</b>, até voltar a registrar.<br>• <b>Check-in da reunião</b> (vendas e assistentes): cada dia em que alguém faltar ou atrasar, o time perde <b>'+SF.num(G.rf)+'</b> (uma vez por dia). Todos no horário a semana inteira = time ganha <b>'+SF.num(G.reu)+'</b>.<br>• Férias, folga, atestado e feriado abonados pelo gestor não contam. O extrato mostra cada ganho e perda, com o nome de quem causou.';}
+function pintaRegras(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),P=SF.PTS,F=SF.hora(SF.reuFecha(CAMP,SF.dia(SF.agora()))),H=R0.h.replace(':00','h');
+  const it=(ic,t,sub,v)=>'<div><span>'+ic+' '+t+(sub?'<small>'+sub+'</small>':'')+'</span><em>'+v+'</em></div>',bl=(cl,L)=>'<div class="rg '+cl+'">'+L.join('')+'</div>';
+  let h='<h2>📋 Regras do jogo</h2><p class="sub">Valores do seu time agora. Se o gestor mudar, esta tela muda junto.</p>';
+  h+='<h3 class="mais">✅ Como GANHAR pontos</h3>'+bl('',[
+    it('🏪','<b>Selfie na fachada</b> do cliente','1 por cliente por dia','+'+P.e),
+    it('🤝','<b>Selfie com o cliente</b> ou o time dele','1 por cliente por dia','+'+P.c)]
+    .concat(R0.on?[it('⏰','<b>Check-in da reunião diária</b> ('+H+')','Vendas e assistentes: print da reunião postado até '+F,'+'+R0.p)]:[])
+    .concat([it('🆕','<b>Cliente novo</b>','Vendedor e assistente da marca, depois do Ok do gestor','+'+P.n+' cada'),
+    it('📍','<b>Ponto extra</b> no cliente','Promotor, depois do Ok do gestor','+'+P.x),
+    it('⚡','<b>Desafio relâmpago</b>','Na janela do desafio, toda selfie com cliente ganha bônus, até repetida','+bônus'),
+    it('🧠','<b>Disputa de quiz</b>','Cada acerto vale os pontos da disputa. Pódio: 🥇 +20 🥈 +10 🥉 +5','+acertos')]));
+  h+='<h3 class="menos">❌ Como PERDER pontos</h3>'+bl('ruim',(R0.on?[it('⏰','<b>Faltou ou atrasou</b> no check-in da reunião diária','Sem print até '+F+' (vendas e assistentes)','−'+R0.pf)]:[])
+    .concat([it('🧠','<b>Errou ou não respondeu</b> na disputa','Só nas disputas que avisam isso na abertura','−pontos'),
+    it('😴','<b>Não jogou</b> a disputa','Só nas disputas que avisam isso na abertura','−pontos'),
+    it('🚫','<b>Foto recusada</b> ou fora do prazo','Foto recusada pelo gestor ou enviada depois de 15 minutos não vale','0')]));
+  if(G.on){h+='<h3>🤝 Metas do time</h3><p class="nota" style="margin-top:0">A partir de '+SF.fmtDia(G.ini)+'. Contam só no <b>placar do time</b>: não mexem nos seus pontos nem no campeão da semana.</p>'+bl('time',[
+    it('🎯','<b>Prêmio do mês</b>','Placar do time somar '+SF.num(G.mm)+' pontos no mês','+'+SF.moeda(G.pv)),
+    it('✅','<b>Check-in perfeito</b>','Todos (vendas e assistentes) no horário a semana inteira','+'+SF.num(G.reu))])
+    +bl('ruim',[it('⏰','<b>Alguém faltou ou atrasou</b> no check-in','Uma vez por dia com falta','−'+SF.num(G.rf)),
+    it('🚗','<b>Sem visita</b> por '+G.dias+' dias úteis seguidos','Vendas e promotores. Conta por dia, até voltar a registrar','−'+SF.num(G.vis)+'/dia')])
+    +'<p class="nota">Placar do time = pontos de todo mundo + ganhos − perdas do time. Férias, folga, atestado e feriado abonados pelo gestor não contam. O extrato mostra cada ganho e perda, com o nome de quem causou.</p>';}
+  h+='<h3>📸 Regras da foto</h3><ul><li>O <b>nome do cliente</b> é obrigatório. Data, hora e local entram sozinhos.</li><li>A foto é tirada <b>na hora</b>, pela câmera, com a <b>localização ligada</b>.</li><li>Envie em até <b>15 minutos</b>. Depois disso: FOTO FORA DO PRAZO.</li><li>O gestor confere: foto recusada não vale ponto.</li></ul>';
+  h+='<h3>🏆 Campeão da semana</h3><ul><li>A semana vai de segunda a domingo.</li><li>O campeão sai sozinho <b>toda '+SF.esc(SF.txtApura())+'</b> (horário de Brasília).</li><li>Prêmio: <b>'+SF.esc(SF.premio(CAMP))+'</b>.</li><li>Empate: fica na frente quem chegou primeiro na pontuação.</li><li>Ranking do dia, da semana, da quinzena e do mês. Todo dia, ao abrir, você vê como o time foi ontem.</li></ul>';
+  $('regrasCorpo').innerHTML=h;}
 function pintaMeta(T){const G=SF.grp(CAMP),b=$('meta');if(!G.on){b.hidden=true;return;}b.hidden=false;const hoje=SF.dia(T);
-  if(hoje<G.ini){b.innerHTML='<h2>🤝 Metas de grupo</h2><p class="sub">Começam '+SF.fmtDia(G.ini)+'. O time joga junto: '+SF.num(G.mm)+' pontos no mês colocam <b>'+SF.moeda(G.pv)+'</b> na conta do time. Veja as regras na aba Regras.</p>';return;}
+  if(hoje<G.ini){b.innerHTML='<h2>🤝 Metas de grupo</h2><p class="sub">Começam '+SF.fmtDia(G.ini)+'. O time joga junto: '+SF.num(G.mm)+' pontos no mês colocam <b>'+SF.moeda(G.pv)+'</b> na conta do time. </p><button class="gh sm vrg" type="button" onclick="verRegras()">📋 Como ganhar e perder pontos</button>';return;}
   const GE=SF.grupoEventos(FOTOS,TIME,CAMP,GX,T),w=SF.semana(T),P=SF.placarTime(FOTOS,TIME,CAMP,GX,w,T,GE),pc=Math.max(0,Math.min(100,Math.round(P.total/P.meta*100))),CT=SF.contaTime(FOTOS,TIME,CAMP,GX,T),M=SF.mesTime(FOTOS,TIME,CAMP,GX,SF.mes(T),T,GE),pm=Math.max(0,Math.min(100,Math.round(M.total/M.mm*100)));
   const nomes=L=>L.map(u=>SF.esc((TIME[u]||{}).n||'')).join(', ');let al='';
   if(GE.pend.vis.includes(UID))al+='<div class="alerta">⚠️ <b>Registre uma visita hoje!</b> Você está sem visita há '+(G.dias-1)+' dia'+(G.dias-1>1?'s':'')+' útil'+(G.dias-1>1?'s':'')+'. Sem visita hoje, o time perde '+SF.num(G.vis)+' pontos.</div>';
@@ -291,7 +303,7 @@ function pintaMeta(T){const G=SF.grp(CAMP),b=$('meta');if(!G.on){b.hidden=true;r
     '<p class="sub">'+(P.bateu?'🎉 <b>Semana batida!</b>':'Faltam <b>'+SF.num(P.meta-P.total)+'</b> pontos para bater a semana.')+'</p>':'')+
     '<div class="n"><span>🤝 Placar do time em '+SF.nomeMes(M.m)+'</span><span><b>'+SF.num(M.total)+'</b> / '+SF.num(M.mm)+'</span></div><div class="bar"><i style="width:'+pm+'%"></i></div>'+
     '<p class="sub">'+(M.ganhou?'🎉 <b>PRÊMIO DO MÊS GARANTIDO:</b> '+SF.moeda(M.pv)+' na conta do time quando o mês fechar.':SF.txtMes(M))+'</p>'+(P.meta>0?'':'<p class="sub">Nesta semana: <b>'+SF.sinal(P.total)+'</b> pontos do time.</p>')+al+
-    '<div class="ctl"><span>💰 Conta do time: <b>'+SF.moeda(CT.saldo)+'</b></span><button class="gh" id="exBtn" type="button">📒 Extrato</button></div><div id="exBox" hidden></div>';
+    '<div class="ctl"><span>💰 Conta do time: <b>'+SF.moeda(CT.saldo)+'</b></span><button class="gh" id="exBtn" type="button">📒 Extrato</button></div><div id="exBox" hidden></div><button class="gh sm vrg" type="button" onclick="verRegras()">📋 Como ganhar e perder pontos</button>';
   $('exBtn').onclick=()=>{const x=$('exBox');x.hidden=!x.hidden;EXO=!x.hidden;if(!x.hidden){EXW=w;pintaExtrato(T);}};if(EXO){$('exBox').hidden=false;pintaExtrato(T);}}
 function pintaExtrato(T){const G=SF.grp(CAMP),w0=SF.semana(SF.ini(G.ini)+12*3600e3),wA=SF.semana(T);if(!EXW)EXW=wA;if(EXW<w0)EXW=w0;if(EXW>wA)EXW=wA;
   if(!EXW)EXW=wA;const P=SF.placarTime(FOTOS,TIME,CAMP,GX,EXW,T);
@@ -303,6 +315,7 @@ function banner(T,w){const wp=SF.addSem(w,-1);let h='';
   if(!SF.fechada(wp,T)){h='<div class="campeao espera"><small>Semana '+SF.fmtSem(wp)+'</small><b>Apuração '+SF.txtApuraW(wp,T)+'</b><span>O campeão aparece aqui sozinho.</span></div>';}
   else{const P=SF.placar(FOTOS,TIME,wp).filter(x=>x.pts>0);if(P.length){const c=P[0];h='<div class="campeao"><small>🏆 Campeão da semana <span style="white-space:nowrap">'+SF.fmtSem(wp)+'</span></small><b>'+SF.esc(c.n)+'</b><span>'+c.pts+' pontos · ganhou <span style="white-space:nowrap">'+SF.esc(SF.premio(CAMP))+'</span></span>'+(c.u===UID?'<span>👏 Parabéns, é você!</span>':'')+'</div>';}}
   $('banner').innerHTML=h;}
+function verRegras(){aba('regras');$('tabs').scrollIntoView({behavior:'smooth',block:'start'});}
 function aba(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   for(const x of ['rank','mural','minhas','hall','regras'])$('t-'+x).hidden=x!==t;
   ({rank:abaRank,mural:abaMural,minhas:abaMinhas,hall:abaHall,regras:()=>{}})[t]();}
