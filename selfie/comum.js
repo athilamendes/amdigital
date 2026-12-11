@@ -163,6 +163,70 @@ SF.checaFoto=async file=>{const ex=await SF.exif(file);const hoje=SF.dia(SF.agor
   if(!SF.ehDaHora(file))return {ok:false,msg:SF.FORA,ex};
   return {ok:true,ex};};
 
+/* ---------- METAS DE GRUPO (placar do time, separado do ranking individual) ----------
+   camp.grp = {on, ini 'AAAA-MM-DD', vis (perda por dia sem visita), dias (dias úteis seguidos), reu (check-in da semana +/-), meta (pontos do time na semana), pv (M$ para a conta do time)}
+   gx/<time> = {abn:{id:{u,de,ate,m}} (abonos), cx:{id:{t,v,d}} (usos da conta do time)} */
+SF.GRP_DEF={on:true,ini:'2026-12-14',vis:300,dias:2,reu:300,meta:500,pv:500};
+SF.grp=c=>{const g=Object.assign({},SF.GRP_DEF,(c&&c.grp)||{});['vis','dias','reu','meta','pv'].forEach(k=>{g[k]=Number(g[k]);if(!Number.isFinite(g[k]))g[k]=SF.GRP_DEF[k];});return g;};
+SF.moeda=v=>'M$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+SF.papel=p=>{const l=SF.norm(p&&p.l);return /televend/.test(l)?'tv':/vend/.test(l)?'v':/promot/.test(l)?'p':/assist/.test(l)?'a':'o';};
+SF.GRP_VIS={v:1,p:1};SF.GRP_REU={v:1,tv:1,a:1};
+SF.feriados=c=>String(SF.reu(c).sem||'').split(',').map(s=>s.trim()).filter(Boolean);
+SF.diaSem=d=>new Date(SF.ini(d)+12*3600e3).getUTCDay();
+SF.diaUtil=(c,d)=>{const n=SF.diaSem(d);return n>=1&&n<=5&&!SF.feriados(c).includes(d);};
+SF.prox=d=>SF.dia(SF.ini(d)+30*3600e3);
+SF.NOME_DIA=['dom','seg','ter','qua','qui','sex','sáb'];
+SF.fmtDia=d=>SF.NOME_DIA[SF.diaSem(d)]+' '+SF.fmtD(d);
+SF.abonado=(gx,u,d)=>Object.values((gx&&gx.abn)||{}).some(a=>a&&a.u===u&&d>=a.de&&d<=a.ate);
+/* todos os ganhos e perdas de grupo desde o início + quem está pendente hoje */
+SF.grupoEventos=(lista,time,camp,gx,T)=>{T=T||SF.agora();time=time||{};const G=SF.grp(camp),ev=[],pend={vis:[],reu:[],reuAte:0};
+  if(!G.on||!G.ini)return {ev,pend};const hoje=SF.dia(T);if(hoje<G.ini)return {ev,pend};
+  const nome=u=>(time[u]||{}).n||'Alguém';
+  /* visitas: Vendas e Promotor; N dias úteis seguidos sem visita = perde G.vis por dia, até voltar a registrar */
+  const vis={};for(const f of lista){if(!f.virtual&&f.st!=='nao'&&'ecnx'.includes(SF.tipo(f)))vis[f.u+'|'+SF.dia(f.t)]=1;}
+  for(const u in time){if(!SF.GRP_VIS[SF.papel(time[u])])continue;let d=SF.prox(SF.dia(time[u].t||0));if(d<G.ini)d=G.ini;let st=0;
+    for(let i=0;i<500&&d<hoje;i++,d=SF.prox(d)){if(!SF.diaUtil(camp,d)||SF.abonado(gx,u,d))continue;
+      if(vis[u+'|'+d]){st=0;continue;}st++;
+      if(st>=G.dias&&G.vis)ev.push({t:SF.ini(SF.prox(d))-1,d,pts:-G.vis,k:'vis',u,txt:nome(u)+' ficou '+st+' dias úteis sem registrar visita'});}
+    if(d===hoje&&SF.diaUtil(camp,hoje)&&!SF.abonado(gx,u,hoje)&&!vis[u+'|'+hoje]&&st+1>=G.dias&&G.vis)pend.vis.push(u);}
+  /* check-in da reunião: Vendas, Televendas e Assistentes; fecha 1 vez por semana: todos no horário = +G.reu; faltou alguém = −G.reu (uma vez) */
+  const R0=SF.reu(camp);
+  if(R0.on&&G.reu){const ok={};for(const f of lista){if(SF.tipo(f)==='r'&&f.pts>0)ok[f.u+'|'+SF.dia(f.t)]=1;}
+    const ini=R0.ini&&R0.ini>G.ini?R0.ini:G.ini;
+    for(let w=SF.semana(SF.ini(ini)+12*3600e3);w<=SF.semana(T);w=SF.dia(SF.fimSem(w)+12*3600e3)){
+      const falta=[];let cont=0,todos=true,ult=0;
+      for(let k=0;k<7;k++){const d=SF.dia(SF.ini(w)+k*864e5+12*3600e3);if(d<ini||!SF.ehDiaReu(camp,d))continue;const fe=SF.reuFecha(camp,d);
+        const quem=Object.keys(time).filter(u=>{if(!SF.GRP_REU[SF.papel(time[u])])return false;const ent=SF.dia(time[u].t||0);if(ent>d)return false;if(ent===d&&(time[u].t||0)>SF.reuAbre(camp,d))return false;return !SF.abonado(gx,u,d);});
+        if(T<fe){todos=false;if(d===hoje){pend.reu=quem.filter(u=>!ok[u+'|'+d]);pend.reuAte=fe;}continue;}
+        ult=fe;for(const u of quem){if(ok[u+'|'+d])cont++;else falta.push({u,d});}}
+      if(falta.length){const t=SF.reuFecha(camp,falta[0].d);
+        ev.push({t,d:falta[0].d,pts:-G.reu,k:'reu',u:falta[0].u,txt:'Check-in da reunião: faltou '+falta.map(x=>nome(x.u)+' ('+SF.fmtDia(x.d)+')').join(', ')});}
+      else if(todos&&cont&&ult)ev.push({t:ult,d:SF.dia(ult),pts:G.reu,k:'reu',txt:'Todo mundo fez o check-in da reunião na semana'});}}
+  ev.sort((a,b)=>a.t-b.t);return {ev,pend};};
+/* placar do time na semana w = pontos de todas as pessoas + ganhos e perdas de grupo */
+SF.placarTime=(lista,time,camp,gx,w,T,GE)=>{T=T||SF.agora();time=time||{};const G=SF.grp(camp);GE=GE||SF.grupoEventos(lista,time,camp,gx,T);
+  const doTime=f=>time[f.u]&&SF.semana(f.t)===w;const soma=lista.reduce((s,f)=>s+(doTime(f)?(f.pts||0):0),0);
+  const ev=GE.ev.filter(e=>SF.semana(e.t)===w);const ganho=ev.reduce((s,e)=>s+(e.pts>0?e.pts:0),0),perda=ev.reduce((s,e)=>s+(e.pts<0?e.pts:0),0);
+  const total=soma+ganho+perda;const conta=G.on&&w>=SF.semana(SF.ini(G.ini)+12*3600e3);
+  const dias=[];const fim=SF.dia(Math.min(T,SF.fimSem(w)-1));
+  for(let d=w;d<=fim;d=SF.prox(d)){const pp=lista.reduce((s,f)=>s+(time[f.u]&&SF.dia(f.t)===d?(f.pts||0):0),0);const e=ev.filter(x=>SF.dia(x.t)===d);if(pp||e.length)dias.push({d,pp,ev:e,tot:pp+e.reduce((s,x)=>s+x.pts,0)});}
+  return {w,soma,ganho,perda,total,meta:G.meta,pv:G.pv,bateu:total>=G.meta,fechada:T>=SF.fimSem(w),conta,dias:dias.reverse(),ev};};
+/* conta do time: M$ das semanas fechadas com meta batida − usos registrados pelo gestor */
+SF.contaTime=(lista,time,camp,gx,T)=>{T=T||SF.agora();const G=SF.grp(camp);const ent=[];
+  if(G.on&&G.ini){const GE=SF.grupoEventos(lista,time,camp,gx,T);
+    for(let w=SF.semana(SF.ini(G.ini)+12*3600e3);SF.fimSem(w)<=T;w=SF.dia(SF.fimSem(w)+12*3600e3)){const P=SF.placarTime(lista,time,camp,gx,w,T,GE);if(P.bateu)ent.push({w,v:G.pv,pts:P.total});}}
+  const sai=Object.keys((gx&&gx.cx)||{}).map(id=>Object.assign({id},gx.cx[id])).sort((a,b)=>b.t-a.t);
+  const saldo=ent.reduce((s,x)=>s+x.v,0)-sai.reduce((s,x)=>s+(Number(x.v)||0),0);return {ent:ent.reverse(),sai,saldo};};
+SF.sinal=n=>(n>0?'+':n<0?'−':'')+SF.num(Math.abs(n));
+SF.extratoHtml=P=>{const cor=n=>n>0?'var(--ok)':n<0?'var(--bad)':'var(--muted)';
+  const L=(ic,tx,n)=>'<div style="display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:start;padding:6px 0;border-top:1px solid var(--line)"><span>'+ic+'</span><span style="min-width:0;overflow-wrap:anywhere">'+tx+'</span><b style="color:'+cor(n)+';white-space:nowrap">'+SF.sinal(n)+'</b></div>';
+  let h='<div style="display:grid;gap:2px;background:var(--card2);border-radius:14px;padding:10px 12px;margin:6px 0">'+'<b style="padding-bottom:4px">Semana '+SF.fmtSem(P.w)+(P.fechada?'':' (até agora)')+'</b>'+
+    L('👥','Pontos das pessoas',P.soma)+L('✅','Ganhos de grupo',P.ganho)+L('❌','Perdas de grupo',P.perda)+
+    '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0 0;border-top:2px solid var(--line);font-weight:900"><span>🤝 Placar do time</span><span style="white-space:nowrap">'+SF.num(P.total)+' / '+SF.num(P.meta)+'</span></div></div>';
+  if(!P.dias.length)return h+'<p class="sub">Nada nesta semana ainda.</p>';
+  for(const D of P.dias){h+='<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:900"><span>'+SF.fmtDia(D.d)+'</span><span style="color:'+cor(D.tot)+';white-space:nowrap">'+SF.sinal(D.tot)+'</span></div>'+
+    (D.pp?L('👥','Pontos das pessoas no dia',D.pp):'')+D.ev.map(e=>L(e.pts>0?'✅':e.k==='vis'?'🚶':'⏰',SF.esc(e.txt),e.pts)).join('')+'</div>';}
+  return h;};
 /* placar de um período: w = semana 'AAAA-MM-DD' (padrão), ou {dia:'AAAA-MM-DD'} ou {mes:'AAAA-MM'} */
 SF.quinzena=t=>{const d=SF.dia(t);return d.slice(0,7)+(Number(d.slice(8))<=15?'-1':'-2');};
 SF.nomeQuinz=q=>(q.endsWith('-1')?'1ª':'2ª')+' quinzena de '+SF.nomeMes(q.slice(0,7));
@@ -230,7 +294,7 @@ function fotoFalsa(txt,cor,w,h){const cv=document.createElement('canvas');cv.wid
   x.fillStyle='#fff';x.textAlign='center';x.font='bold '+Math.round(w/9)+'px sans-serif';x.fillText('📸',w/2,h*.42);
   x.font='bold '+Math.round(w/16)+'px sans-serif';txt.split('\n').forEach((l,i)=>x.fillText(l,w/2,h*.6+i*w/13));return cv.toDataURL('image/jpeg',.6);}
 async function semeiaDemo(S){if(await S.get(R+'/camp/demo'))return;
-  await S.set(R+'/camp/demo',{nome:'Empresa Exemplo',tit:'Champions Mendes · Empresa Exemplo',reu:{on:true,h:'08:00',tol:1,ab:30,dias:'12345',p:5,ini:SF.addSem(SF.semana(SF.agora()),-1),sem:''},premio:SF.PREMIO,ativo:true,t:Date.now()});
+  await S.set(R+'/camp/demo',{nome:'Empresa Exemplo',tit:'Champions Mendes · Empresa Exemplo',reu:{on:true,h:'08:00',tol:1,ab:30,dias:'12345',p:5,ini:SF.addSem(SF.semana(SF.agora()),-1),sem:''},grp:{on:true,ini:SF.addSem(SF.semana(SF.agora()),-1),meta:500,pv:500,reu:300,dias:2,vis:300},premio:SF.PREMIO,ativo:true,t:Date.now()});
   await S.set(R+'/tcod/demo','1234');await S.set(R+'/idx/1234','demo');await S.set(R+'/cod/demo','DEMO2026');
   const gente=[['Ana Paula','Vendas'],['Bruno','Vendas'],['Carla','Televendas'],['Diego','Promotor'],['Elaine','Assistente']];
   const clis=[['Loja do Zé','Loja'],['Atacadão Central','Atacado'],['Metalúrgica Forte','Indústria'],['Casa & Obra','Loja'],['Distribuidora Norte','Distribuidor'],['Mercadão Sul','Atacado']];
