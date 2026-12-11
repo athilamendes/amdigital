@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1112r"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1112t"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -180,7 +180,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1112r"></script>
+<script src="../comum.js?v=1112t"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -302,7 +302,7 @@ async function abaFotos(){pintaSem();const fech=SF.fechada(SEMV);$('fPend').clas
   $('fLista').innerHTML=L.length?L.map(f=>{const tp=SF.tipo(f);const pes=TIME[f.u]||{};
     return '<div class="ft '+(f.st||'')+'" data-id="'+f.id+'"><div class="im"><img alt=""><span class="tg '+(f.st==='nao'?'x':tp)+'">'+(f.st==='nao'?'recusada':f.pts+' pts')+'</span></div>'+
     '<div class="tx"><b>'+SF.esc(pes.n||'(saiu do time)')+'</b><span>'+(tp==='r'?'⏰ Print da reunião'+(f.late?' (fora do horário)':''):SF.esc(f.cli)+(f.cat?' · '+SF.esc(f.cat):''))+'</span><em>'+({r:'',c:'🤝 Com o cliente',e:'🏪 Na frente da empresa',n:'🆕 Cliente novo'+(f.as?' + '+SF.esc((TIME[f.as]||{}).n||'assistente'):''),x:'📍 Ponto extra'})[tp]+(f.pend&&f.st!=='nao'?' · ⏳ vale '+SF.PTS[tp]+' ao conferir':'')+(f.tg?' (corrigido)':'')+' · '+SF.quando(f.t)+'</em>'+
-    (f.rep&&f.st!=='nao'?'<em>Já pontuou neste cliente hoje: não soma</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>Sem localização</em>')+'</div>'+
+    (f.rep&&f.st!=='nao'?'<em>Já pontuou neste cliente hoje: não soma</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
     (fech?'':'<div class="bt">'+(f.st!=='ok'?'<button class="ok" data-a="ok">✅ Ok</button>':'')+(tp!=='c'&&tp!=='e'?'':'<button class="gh" data-a="tp">'+(tp==='c'?'Vale 5':'Vale 10')+'</button>')+(f.st==='nao'?'<button class="gh" data-a="volta">↩ Aceitar</button>':'<button class="bad" data-a="nao">✖ Recusar</button>')+'</div>')+'</div>';}).join(''):'<p class="sub">'+(SOPEND?'Nada para conferir. 👍':'Nenhuma foto nesta semana.')+'</p>';
   for(const f of L){const s=await mini(f.id);const im=$('fLista').querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
 $('fLista').onclick=async e=>{const card=e.target.closest('.ft');if(!card)return;const f=FOTOS.find(x=>x.id===card.dataset.id);if(!f)return;
@@ -345,6 +345,7 @@ async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/m
   $('qLista').innerHTML=L.length?L.map(q=>{const est=T<q.ini?'Agendada para '+SF.quando(q.ini):T<q.fim?'⚔️ No ar até '+SF.hora(q.fim):'Encerrada';const R0=SF.quizRank(q,RESP,TIME);
     return '<div style="grid-template-columns:48px 1fr;align-items:start">'+(SF.qzImgHtml(q,46)||'<span class="md">🧠</span>')+'<span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+q.Q.length+' perguntas · +'+(q.p||10)+' por acerto'+(q.e?' · −'+q.e+' por erro':'')+(q.ab?' · −'+q.ab+' para quem não jogar':'')+' · '+R0.length+' jogaram'+(T>=q.fim&&q.ab?' · '+Math.max(0,Object.keys(TIME).filter(u=>(TIME[u].t||0)<=q.fim).length-R0.length)+' punidos':'')+'</em>'+
       (R0.length?'<span style="display:grid;gap:4px">'+R0.slice(0,10).map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+x.ok+' certas · '+SF.fmtMs(x.ms)+' · '+(SF.ptsQuiz(q,x.ok)>=0?'+':'')+SF.ptsQuiz(q,x.ok)+' pts</em>').join('')+'</span>':'')+
+      '<span class="row" style="gap:6px">'+(T<q.ini?'':T<q.fim?'<button class="gh sm" data-px="'+q.id+'" data-m="15">⏰ +15 min</button><button class="gh sm" data-px="'+q.id+'" data-m="60">⏰ +1 hora</button>':'<button class="gh sm" data-rb="'+q.id+'" data-m="30">🔓 Reabrir 30 min</button><button class="gh sm" data-rb="'+q.id+'" data-m="120">🔓 Reabrir 2 horas</button>')+'</span>'+
       '<span class="row"><button class="sm" data-w="'+q.id+'">📲 Avisar no grupo</button><button class="gh sm" data-ed="'+q.id+'">✏️ Editar</button><button class="gh sm" data-x="'+q.id+'">Apagar</button></span>'+
       '<span class="qed" id="qed-'+q.id+'" hidden style="display:grid;gap:8px"><label>Nome da disputa<input data-k="tit" type="text" maxlength="40" value="'+SF.esc(q.tit)+'"></label>'+
       (T<q.fim?'<label>Dura (minutos, contando do início)<input data-k="dur" type="text" inputmode="numeric" value="'+Math.round((q.fim-q.ini)/6e4)+'"></label>':'')+
@@ -357,12 +358,17 @@ async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/m
   $('qLista').querySelectorAll('[data-if]').forEach(i=>i.onchange=async()=>{const f=i.files[0];i.value='';if(!f)return;try{EDI[i.dataset.if]=await leImgQz(f);pintaEd(i.dataset.if);}catch(e){toast('Não consegui usar essa imagem.');}});
   $('qLista').querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{EDI[b.dataset.il]=null;pintaEd(b.dataset.il);});
   $('qLista').querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{EDI[b.dataset.in]='-';pintaEd(b.dataset.in);});
+  const muda=async(id,fim,msg)=>{try{await SF.S.update(R+'/camp/'+C+'/qz/'+id,{fim});await carrega();abaQz();toast(msg);}catch(e){toast('Não salvou: '+erroTxt(e));}};
+  $('qLista').querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{const q=L.find(x=>x.id===b.dataset.px);const fim=Math.max(q.fim,SF.agora())+(+b.dataset.m)*6e4;muda(q.id,fim,'Prorrogada até '+SF.hora(fim)+'. Avise o grupo!');});
+  $('qLista').querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>duas(b,()=>{const q=L.find(x=>x.id===b.dataset.rb);const fim=SF.agora()+(+b.dataset.m)*6e4;muda(q.id,fim,'Reaberta até '+SF.hora(fim)+'. Pódio e punição só valem no novo fim.');},'Toque de novo para reabrir'));
   $('qLista').querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{$('qErr').textContent='';const q=L.find(x=>x.id===b.dataset.sv),box=$('qed-'+q.id),v=k=>{const i=box.querySelector('[data-k="'+k+'"]');return i?i.value.trim():null;};
     const tit=v('tit');if(!tit){toast('Dê um nome para a disputa.');return;}const o={tit};
     if(v('dur')!=null){const d=parseInt(v('dur'),10);if(!(d>=2&&d<=1440)){toast('Duração de 2 a 1440 minutos.');return;}const fim=q.ini+d*6e4;if(fim<=SF.agora()){toast('Com essa duração a disputa já teria acabado. Aumente os minutos.');return;}o.fim=fim;}
     if(v('p')!=null){o.p=Math.max(1,Math.min(100,parseInt(v('p'),10)||10));o.e=Math.max(0,Math.min(100,parseInt(v('e'),10)||0));o.ab=Math.max(0,Math.min(500,parseInt(v('ab'),10)||0));}
     if(q.id in EDI)o.img=EDI[q.id];
-    try{await SF.S.update(R+'/camp/'+C+'/qz/'+q.id,o);await carrega();abaQz();toast('Disputa atualizada!');}catch(e){$('qErr').textContent=erroTxt(e);}});
+    const bs=b.textContent;b.disabled=true;b.textContent='Salvando…';
+    try{await SF.S.update(R+'/camp/'+C+'/qz/'+q.id,o);const vt=await SF.S.get(R+'/camp/'+C+'/qz/'+q.id+'/tit');if(vt!==o.tit)throw new Error('o nome não foi gravado');await carrega();abaQz();toast('Disputa atualizada!');}
+    catch(e){b.disabled=false;b.textContent=bs;const m='Não salvou: '+erroTxt(e);toast(m);let er=box.querySelector('.err');if(!er){er=document.createElement('p');er.className='err';box.append(er);}er.textContent=m;}});
   $('qLista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/qz/'+b.dataset.x);await SF.S.remove(R+'/qr/'+C+'/'+b.dataset.x);await carrega();abaQz();}catch(e){$('qErr').textContent=erroTxt(e);}}));}
 let QIMG='';
 function imgEstado(img,m){return img==='-'?'Sem imagem.':img?'Imagem enviada por você.':m&&m!=='time'?'Logo da marca (padrão). Pode trocar por uma foto sua.':'Sem imagem. Envie uma se quiser.';}

@@ -57,6 +57,7 @@ SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({
   for(const f of L){f.pts=0;f.rep=false;f.bon=0;if(f.st==='nao')continue;const tp=SF.tipo(f);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
     if(tp==='r'){const R0=SF.reu(camp),d0=SF.dia(f.t),kk=f.u+'|'+d0+'|r';f.late=!(R0.on&&SF.ehDiaReu(camp,d0)&&f.t>=SF.reuAbre(camp,d0)&&f.t<SF.reuFecha(camp,d0));
       if(!f.late&&!ja[kk]){ja[kk]=1;f.pts=R0.p;}else f.rep=!f.late;continue;}
+    if(f.la==null||f.lo==null){f.semGps=true;continue;}
     if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=SF.PTS[tp];continue;}
     const d=tp==='c'?SF.desafioEm(camp,f.t):null;
     if(!ja[k]){ja[k]=1;f.pts=SF.PTS[tp]||0;}else f.rep=true;
@@ -192,9 +193,11 @@ SF.comprimir=(file,maxL,lim,q0)=>new Promise((ok,no)=>{
     if(out.length>lim){no(new Error('A foto ficou pesada demais. Tente de novo.'));return;}ok(out);};
   im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('Não consegui abrir a foto. Tente de novo.'));};
   im.src=url;});
-SF.local=()=>new Promise(ok=>{if(!navigator.geolocation){ok(null);return;}let feito=false;const fim=v=>{if(!feito){feito=true;ok(v);}};
-  setTimeout(()=>fim(null),7000);
-  navigator.geolocation.getCurrentPosition(p=>fim({la:+p.coords.latitude.toFixed(5),lo:+p.coords.longitude.toFixed(5),ac:Math.round(p.coords.accuracy||0)}),()=>fim(null),{enableHighAccuracy:true,timeout:6500,maximumAge:120000});});
+SF.geoErro=0; // 1 = negou a localização, 2 = sem sinal, 3 = demorou, 9 = celular sem GPS
+SF.local=()=>new Promise(ok=>{if(!navigator.geolocation){SF.geoErro=9;ok(null);return;}let feito=false;const fim=(v,e)=>{if(!feito){feito=true;SF.geoErro=v?0:(e||3);ok(v);}};
+  setTimeout(()=>fim(null,3),9000);
+  navigator.geolocation.getCurrentPosition(p=>fim({la:+p.coords.latitude.toFixed(5),lo:+p.coords.longitude.toFixed(5),ac:Math.round(p.coords.accuracy||0)}),e=>fim(null,(e&&e.code)||2),{enableHighAccuracy:true,timeout:8500,maximumAge:120000});});
+SF.GEO_AJUDA='<b>📍 A foto só vale com a localização liberada.</b><br><b>iPhone:</b> Ajustes › Privacidade e Segurança › Serviços de Localização (ligado) › Safari (ou Chrome) › <b>Durante o Uso</b>. Depois volte e atualize a página.<br><b>Android:</b> toque no cadeado ao lado do endereço › Permissões › <b>Localização › Permitir</b>. Confira também se a Localização do celular está ligada.';
 SF.mapa=f=>'https://www.google.com/maps?q='+f.la+','+f.lo;
 SF.titulo=c=>(c&&c.tit)||(SF.NOME+(c&&c.nome?' · '+c.nome:''));
 SF.premio=c=>(c&&c.premio)||SF.PREMIO;

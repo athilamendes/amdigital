@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1112r"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1112t"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -57,7 +57,8 @@ button:disabled{opacity:.5;cursor:default}
 .chips button.on{background:var(--signal);border-color:var(--signal);color:#fff}
 .foto{display:grid;place-items:center;gap:6px;border:3px solid var(--signal);border-radius:18px;padding:22px 16px;cursor:pointer;font-weight:900;color:#fff;background:var(--signal);font-size:21px;text-align:center;box-shadow:0 8px 24px rgba(251,106,3,.35);animation:pulsa 1.6s ease-in-out infinite}.foto.tem{background:transparent;color:var(--ink);animation:none;box-shadow:none;font-size:17px}
 @keyframes pulsa{50%{transform:scale(1.025)}}
-#form{scroll-margin-top:84px}.passos{margin:-4px 0 4px;font-weight:800;font-size:17px;color:var(--muted);line-height:1.5}.acao .tirar{margin-top:6px;background:var(--signal);color:#fff;border-radius:99px;padding:6px 12px;font-size:15.5px;font-weight:900}
+#form{scroll-margin-top:84px}.geo{margin:0;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.45;background:rgba(255,80,80,.14);border:2px solid #ff6b6b}.geo.ok{background:rgba(61,220,132,.14);border-color:var(--ok);font-weight:800}.geo button{margin-top:10px;width:100%}
+.passos{margin:-4px 0 4px;font-weight:800;font-size:17px;color:var(--muted);line-height:1.5}.acao .tirar{margin-top:6px;background:var(--signal);color:#fff;border-radius:99px;padding:6px 12px;font-size:15.5px;font-weight:900}
 .foto input{display:none}.foto .ic{font-size:44px;line-height:1}
 .foto img{max-width:100%;max-height:340px;border-radius:12px;display:block}
 .foto.tem{border-style:solid}
@@ -102,7 +103,7 @@ button:disabled{opacity:.5;cursor:default}
 .festa .pts{font-size:64px;font-weight:900;color:var(--signal);line-height:1}.festa .fr{font-size:22px;font-weight:900}.festa p{margin:0;color:var(--muted);font-weight:700}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .conf{position:fixed;top:-20px;font-size:26px;z-index:24;pointer-events:none;animation:cai linear forwards}@keyframes cai{to{transform:translateY(110vh) rotate(540deg)}}
-.qzl{display:grid;gap:8px}.qzl .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--card2)}
+.qzl{display:grid;gap:8px}.qzl .it{display:grid;gap:8px;padding:10px 12px;border-radius:14px;background:var(--card2)}.qzl .it .tp{display:flex;gap:10px;align-items:center}.qzl .it .tp b{flex:1;min-width:0;line-height:1.2}.qzl .it .bx{display:flex;gap:10px;align-items:center;justify-content:space-between}.qzl .it .bx em{flex:1;min-width:0;line-height:1.35}.qzl .it .bx button,.qzl .it .bx .feito{flex:none}
 .qzl .it.on{background:linear-gradient(135deg,rgba(229,0,126,.25),rgba(122,44,240,.25));border:2px solid var(--rosa)}
 .qzl b{display:block;font-size:18.5px}.qzl em{font-style:normal;color:var(--muted);font-size:15px}.qzl button{width:auto;padding:.6em 1em}
 #qz{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100%;height:100dvh;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);gap:12px;max-width:560px;margin:0 auto}
@@ -152,7 +153,7 @@ button:disabled{opacity:.5;cursor:default}
   <div class="box meta" id="meta"></div>
   <div class="box" id="reuBox" hidden></div>
   <div class="box" id="postar">
-    <h2>📸 Missão Selfie Premiada</h2><p class="passos">1️⃣ Toque no tipo de foto &nbsp; 2️⃣ Escreva o cliente &nbsp; 3️⃣ Tire a foto e envie</p>
+    <h2>📸 Missão Selfie Premiada</h2><p class="passos">1️⃣ Toque no tipo de foto &nbsp; 2️⃣ Tire a foto &nbsp; 3️⃣ Escreva o cliente e envie</p>
     <div class="acoes">
       <div class="acao" data-tp="e" role="button" tabindex="0"><span class="ic">🏪</span><span class="vl">SELFIE NA FRENTE DA EMPRESA VALE</span><span class="pt">5 pts</span><span class="tirar">📸 Tirar foto</span></div>
       <div class="acao c" data-tp="c" role="button" tabindex="0"><span class="ic">🤝</span><span class="vl">SELFIE COM O CLIENTE VALE</span><span class="pt">10 pts</span><small class="sub" style="font-size:13px">com o cliente ou o time dele</small><span class="tirar">📸 Tirar foto</span></div>
@@ -160,11 +161,14 @@ button:disabled{opacity:.5;cursor:default}
       <div class="acao" data-tp="x" role="button" tabindex="0"><span class="ic">📍</span><span class="vl">PONTO EXTRA VALE</span><span class="pt">50 pts</span><small class="sub" style="font-size:13px">promotor</small><span class="tirar">📸 Tirar foto</span></div>
     </div>
     <div id="form" hidden style="display:grid;gap:12px">
+      <label class="foto" id="fFoto"><input id="fArq" type="file" accept="image/*" capture="user"><span class="ic">📷</span><span id="fFotoTxt">Tirar a foto agora</span></label>
+      <p class="geo" id="fGeo" hidden></p>
+      <div id="fDados" hidden style="display:grid;gap:12px">
       <label>Nome do cliente<input id="fCli" type="text" maxlength="60" list="meusClis" placeholder="Ex.: Loja do Zé, Atacadão Central"><datalist id="meusClis"></datalist></label>
       <label id="fAsL" hidden>Assistente da marca (ganha 50 também)<select id="fAs" style="font:700 16px Montserrat,system-ui,sans-serif;padding:.7em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></select></label>
       <div><p class="sub" style="font-weight:800;margin-bottom:6px">Tipo de cliente</p><div class="chips" id="fCat"></div></div>
-      <label class="foto" id="fFoto"><input id="fArq" type="file" accept="image/*" capture="user"><span class="ic">📷</span><span id="fFotoTxt">Tirar a foto agora</span></label>
       <p class="aviso" id="fAviso" hidden></p>
+      </div>
       <button id="fEnviar" disabled>Enviar foto</button><p class="err" id="fErr"></p>
       <p class="sub" style="font-size:14.5px">Só vale foto tirada na hora, pela câmera. O gestor confere as fotos.</p>
     </div>
@@ -204,7 +208,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1112r"></script>
+<script src="comum.js?v=1112t"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -312,33 +316,38 @@ $('fCat').innerHTML=SF.CATS.map(c=>'<button type="button" data-c="'+c+'">'+c+'</
 $('fCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;CAT=b.dataset.c;$('fCat').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};
 document.querySelectorAll('.acao').forEach(a=>{const f=()=>{TP=a.dataset.tp;document.querySelectorAll('.acao').forEach(x=>x.classList.toggle('on',x===a));$('form').hidden=false;avisoRep();setTimeout(()=>{try{$('form').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);
   if($('fFotoTxt'))$('fFotoTxt').textContent=ARQ?'Tirar outra foto':({c:'Tirar a selfie com o cliente',e:'Tirar a selfie na frente da empresa',n:'Tirar a foto no cliente novo',x:'Tirar a foto do ponto extra'})[TP];
-  $('fAsL').hidden=TP!=='n';if(TP==='n'){const A=Object.keys(TIME).filter(u=>u!==UID&&SF.ehAssist(TIME[u]));$('fAs').innerHTML='<option value="">Escolha a assistente</option>'+A.map(u=>'<option value="'+u+'">'+SF.esc(TIME[u].n)+'</option>').join('')+'<option value="-">Nenhuma</option>';}setTimeout(()=>$('fCli').focus(),50);};a.onclick=f;a.onkeydown=e=>{if(e.key==='Enter')f();};});
+  $('fAsL').hidden=TP!=='n';if(TP==='n'){const A=Object.keys(TIME).filter(u=>u!==UID&&SF.ehAssist(TIME[u]));$('fAs').innerHTML='<option value="">Escolha a assistente</option>'+A.map(u=>'<option value="'+u+'">'+SF.esc(TIME[u].n)+'</option>').join('')+'<option value="-">Nenhuma</option>';}pedeGeo();};a.onclick=f;a.onkeydown=e=>{if(e.key==='Enter')f();};});
 const FARQ=$('fArq');
 FARQ.onchange=async()=>{const file=FARQ.files[0];$('fErr').textContent='';if(!file)return;
   const ck=await SF.checaFoto(file);if(!ck.ok){ARQ=null;$('fEnviar').disabled=true;$('fErr').textContent=ck.msg;FARQ.value='';return;}
   EX=ck.ex||{};ARQ=file;const u=URL.createObjectURL(file);$('fFoto').classList.add('tem');FARQ.remove();$('fFoto').innerHTML='';const im=new Image();im.src=u;$('fFoto').append(im);
   const sp=document.createElement('span');sp.textContent='Toque para tirar outra';$('fFoto').append(sp);$('fFoto').append(FARQ);
-  $('fEnviar').disabled=false;GEO=null;SF.local().then(g=>{GEO=g;});avisoRep();};
+  $('fDados').hidden=false;$('fEnviar').disabled=false;if(!GEO)pedeGeo();else pintaGeo();avisoRep();setTimeout(()=>{try{$('fDados').scrollIntoView({behavior:'smooth',block:'center'});$('fCli').focus();}catch(e){}},300);};
+let GEO_T=0;
+function pintaGeo(){const g=$('fGeo');if(GEO){g.className='geo ok';g.textContent='📍 Localização registrada.';g.hidden=!ARQ;return;}
+  if(GEO_T){g.className='geo';g.textContent='📍 Buscando a sua localização…';g.hidden=false;return;}
+  g.className='geo';g.innerHTML=SF.GEO_AJUDA+(SF.geoErro===1?'':'<br>Se estiver em lugar fechado, chegue perto da porta ou janela.')+'<button type="button" class="gh" id="fGeoDe">📍 Tentar de novo</button>';g.hidden=false;$('fGeoDe').onclick=pedeGeo;}
+function pedeGeo(){if(GEO_T)return;GEO_T=1;pintaGeo();SF.local().then(g=>{GEO_T=0;if(g)GEO=g;pintaGeo();});}
 function avisoRep(){const cli=SF.norm($('fCli').value);const hoje=SF.dia(SF.agora());
   if(TP==='n'){const jn=cli&&FOTOS.find(f=>SF.tipo(f)==='n'&&f.st!=='nao'&&SF.norm(f.cli)===cli);$('fAviso').hidden=!jn;if(jn)$('fAviso').textContent=jn.cli+' já foi registrado como cliente novo por '+((TIME[jn.u]||{}).n||'alguém do time')+'.';return;}
   const ja=cli&&TP&&!(TP==='c'&&SF.desafioEm(CAMP,SF.agora()))&&FOTOS.find(f=>f.u===UID&&f.st!=='nao'&&SF.norm(f.cli)===cli&&SF.dia(f.t)===hoje&&SF.tipo(f)===TP);
   $('fAviso').hidden=!ja;if(ja)$('fAviso').textContent='Você já pontuou com '+({c:'selfie com o cliente',e:'a fachada',x:'ponto extra'})[TP]+' em '+ja.cli+' hoje. Pode mandar a foto, mas ela não soma de novo.';}
 $('fCli').addEventListener('input',avisoRep);
-function limpaForm(){ARQ=null;TP=null;CAT='';$('fCli').value='';$('form').hidden=true;$('fAviso').hidden=true;$('fEnviar').disabled=true;
+function limpaForm(){ARQ=null;$('fDados').hidden=true;$('fGeo').hidden=true;TP=null;CAT='';$('fCli').value='';$('form').hidden=true;$('fAviso').hidden=true;$('fEnviar').disabled=true;
   document.querySelectorAll('.acao,#fCat button').forEach(x=>x.classList.remove('on'));
   FARQ.remove();$('fFoto').classList.remove('tem');$('fFoto').innerHTML='<span class="ic">📷</span><span id="fFotoTxt">Tirar a foto agora</span>';$('fFoto').prepend(FARQ);FARQ.value='';}
 $('fEnviar').onclick=async()=>{const cli=$('fCli').value.trim();$('fErr').textContent='';
   if(!TP){$('fErr').textContent='Escolha o tipo de foto.';return;}
   if(!cli){$('fErr').textContent='Escreva o nome do cliente.';$('fCli').focus();return;}
   if(!ARQ){$('fErr').textContent='Tire a foto.';return;}
+  if(!GEO){if(GEO_T){$('fErr').textContent='Aguarde: buscando a localização…';return;}$('fErr').textContent='A foto só vale com a localização liberada. Veja como liberar logo acima.';pedeGeo();return;}
   if(TP==='n'&&!$('fAs').value){$('fErr').textContent='Escolha a assistente da marca (ou Nenhuma).';return;}
   {const ck=await SF.checaFoto(ARQ);if(!ck.ok){$('fErr').textContent=ck.msg;return;}}
   const hoje=SF.dia(SF.agora());if(FOTOS.filter(f=>f.u===UID&&SF.dia(f.t)===hoje).length>=30){$('fErr').textContent='Limite de 30 fotos por dia.';return;}
   if(CAMP&&CAMP.ativo===false){$('fErr').textContent='O jogo está pausado.';return;}
   const b=$('fEnviar');b.disabled=true;b.textContent='Enviando…';
   try{const [img,mi]=await Promise.all([SF.comprimir(ARQ,960,200000,.72),SF.comprimir(ARQ,240,24000,.6)]);
-    if(GEO===null)GEO=await Promise.race([SF.local(),new Promise(r=>setTimeout(()=>r(null),2500))]);
-    const id=SF.S.chave();const f={u:UID,t:SF.S.ts(),tp:TP,cli:cli.slice(0,60)};if(CAT)f.cat=CAT;if(!GEO&&EX&&EX.la!=null)GEO={la:EX.la,lo:EX.lo,ac:-1};if(GEO){f.la=GEO.la;f.lo=GEO.lo;f.ac=GEO.ac;}if(EX&&EX.dia)f.ed=EX.dia;if(TP==='n'&&$('fAs').value&&$('fAs').value!=='-')f.as=$('fAs').value;
+    const id=SF.S.chave();const f={u:UID,t:SF.S.ts(),tp:TP,cli:cli.slice(0,60)};if(CAT)f.cat=CAT;f.la=GEO.la;f.lo=GEO.lo;f.ac=GEO.ac;if(EX&&EX.dia)f.ed=EX.dia;if(TP==='n'&&$('fAs').value&&$('fAs').value!=='-')f.as=$('fAs').value;
     await SF.S.update(SF.R,{['fotos/'+C+'/'+id]:f,['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});
     MINI[id]=mi;const tp=TP;limpaForm();await carrega();desenha();
     const nova=FOTOS.find(x=>x.id===id);festa(nova,tp);}
@@ -352,15 +361,15 @@ function festa(f,tp){const P=SF.placar(FOTOS,TIME,SF.semana(SF.agora()));const e
   try{navigator.vibrate&&navigator.vibrate([60,40,90]);}catch(e){}}
 $('feOk').onclick=()=>{$('festa').hidden=true;};
 /* ---------- disputas de quiz ---------- */
-const IMGQ=(q,t)=>SF.qzImgHtml(q,t||44)||'<span style="font-size:30px">🧠</span>';
+const IMGQ=(q,t)=>SF.qzImgHtml(q,t||44)||'<span style="font-size:26px">🧠</span>';
 const meuQ=q=>(RESP[q.id]||{})[UID]||null;
 function pintaQuiz(T){const L=SF.quizzes(CAMP);const ativos=L.filter(q=>T>=q.ini&&T<q.fim),fechados=L.filter(q=>T>=q.fim).slice(0,2);
   if(!ativos.length&&!fechados.length){$('qzBox').hidden=true;return;}$('qzBox').hidden=false;
   let h='<h2>🧠 Disputas do time</h2><div class="qzl">';
   for(const q of ativos){const r=meuQ(q);const R0=SF.quizRank(q,RESP,TIME);const eu=R0.find(x=>x.u===UID);
-    h+='<div class="it on">'+IMGQ(q)+'<span><b>⚔️ '+SF.esc(q.tit)+'</b><em>'+q.Q.length+' perguntas · até '+SF.hora(q.fim)+(q.e?' · erro −'+q.e:'')+(q.ab?' · não jogar −'+q.ab:'')+' · '+R0.length+' já jogaram'+(eu?' · você: '+eu.ok+' certas, '+eu.pos+'º':'')+'</em></span>'+(r&&r.fim?'<span style="font-weight:900;color:var(--ok)">✔ Feito</span>':'<button data-q="'+q.id+'">'+(r?'Continuar':'Jogar')+'</button>')+'</div>';}
+    h+='<div class="it on"><div class="tp">'+IMGQ(q,38)+'<b>⚔️ '+SF.esc(q.tit)+'</b></div><div class="bx"><em>'+q.Q.length+' perguntas · até '+SF.hora(q.fim)+(q.e?' · erro −'+q.e:'')+(q.ab?' · não jogar −'+q.ab:'')+' · '+R0.length+' já jogaram'+(eu?' · você: '+eu.ok+' certas, '+eu.pos+'º':'')+'</em>'+(r&&r.fim?'<span class="feito" style="font-weight:900;color:var(--ok)">✔ Feito</span>':'<button data-q="'+q.id+'">'+(r?'Continuar':'Jogar')+'</button>')+'</div></div>';}
   for(const q of fechados){const R0=SF.quizRank(q,RESP,TIME).filter(x=>x.ok>0).slice(0,3);
-    h+='<div class="it">'+IMGQ(q)+'<span><b>🏁 '+SF.esc(q.tit)+'</b><em>'+(R0.length?R0.map((x,i)=>['🥇','🥈','🥉'][i]+' '+SF.esc(x.n)+' ('+x.ok+')').join(' · '):'Ninguém pontuou')+'</em></span><span></span></div>';}
+    h+='<div class="it"><div class="tp">'+IMGQ(q,38)+'<b>🏁 '+SF.esc(q.tit)+'</b></div><div class="bx"><em>'+(R0.length?R0.map((x,i)=>['🥇','🥈','🥉'][i]+' '+SF.esc(x.n)+' ('+x.ok+')').join(' · '):'Ninguém pontuou')+'</em></div></div>';}
   $('qzBox').innerHTML=h+'</div>';$('qzBox').querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>jogaQuiz(b.dataset.q));}
 function popQuiz(T){const q=SF.quizNoAr(CAMP,T).find(q=>!(meuQ(q)&&meuQ(q).fim));if(!q)return false;const k='amd-qzpop-'+q.id;try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,1);}catch(e){}
   $('qzPopImg').innerHTML=SF.qzImgHtml(q,110)||'<div style="font-size:52px">🧠</div>';$('qzPopTx').textContent=q.tit+' · '+q.Q.length+' perguntas · até '+SF.hora(q.fim)+'. Acerto +'+(q.p||10)+(q.e?', erro −'+q.e:'')+'.'+(q.ab?' Quem não jogar perde '+q.ab+' pontos!':'')+' Quem acertar mais e mais rápido ganha!';$('qzPop').hidden=false;
