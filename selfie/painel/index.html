@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1112t"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1112u"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -155,7 +155,7 @@ button:disabled{opacity:.45;cursor:default}
       <div class="grid2"><label>🏆 Dia da divulgação do campeão<select id="cApuD" class="sel"><option value="0">Segunda</option><option value="1">Terça</option><option value="2">Quarta</option><option value="3">Quinta</option><option value="4">Sexta</option><option value="5">Sábado</option><option value="6">Domingo</option></select></label><label>Horário da divulgação<input id="cApuH" type="time" value="08:00"></label></div>
       <p class="sub" style="font-size:13px;margin-top:-4px">A semana conta de segunda a domingo 23h59. O campeão aparece sozinho no dia e hora escolhidos da semana seguinte. Até lá dá para conferir as fotos.</p>
       <div class="grid2"><label>Meta do time no mês (pontos de vendas + promotores)<input id="cMeta" type="text" inputmode="numeric"></label><label>Prêmio de cada assistente quando bate a meta<input id="cPass" type="text" maxlength="60"></label></div>
-      <label>Logo da empresa (aparece no topo do jogo; opcional)<input id="cLogo" type="file" accept="image/*"></label>
+      <span style="display:grid;gap:6px"><span style="font-weight:800">Logo da empresa (aparece no topo do jogo; opcional)</span><span class="row" style="align-items:center;gap:10px"><label class="btn gh sm" style="margin:0">📷 Escolher logo<input id="cLogo" type="file" accept="image/*" hidden></label><em class="sub" id="cLogoS" style="font-style:normal"></em></span></span>
       <div class="row"><button id="cSalva">Salvar</button><button class="gh" id="cTiraLogo">Tirar a logo</button></div><p class="err" id="cErr"></p>
       <div style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px">
         <h2>⏰ Missão Check-in da reunião</h2>
@@ -180,7 +180,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1112t"></script>
+<script src="../comum.js?v=1112u"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -339,12 +339,12 @@ $('rkCsv').onclick=()=>{const P=SF.placar(FOTOS,TIME,SEMV);const q=s=>'"'+String
 /* ---------- disputas de quiz ---------- */
 let MARCAS=null;
 async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/marcas.json')).json();}catch(e){MARCAS=[];}
-    $('qM').innerHTML='<option value="time">✍️ Perguntas do time (escrevo aqui)</option>'+MARCAS.filter(m=>m.n>=5).map(m=>'<option value="'+m.id+'">📦 Catálogo '+SF.esc(m.nome)+' ('+m.n+' produtos)</option>').join('');$('qM').value=MARCAS.length?MARCAS[0].id:'time';qmTroca();}
+    $('qM').innerHTML='<option value="time">✍️ Perguntas do time (escrevo aqui)</option>'+MARCAS.filter(m=>m.n>=5).map(m=>'<option value="'+m.id+'">📦 '+SF.esc(m.nome)+' ('+m.n+')</option>').join('');$('qM').value=MARCAS.length?MARCAS[0].id:'time';qmTroca();}
   if(!$('qDia').value)$('qDia').value=SF.dia(SF.agora());
   const L=SF.quizzes(CAMP),T=SF.agora();
   $('qLista').innerHTML=L.length?L.map(q=>{const est=T<q.ini?'Agendada para '+SF.quando(q.ini):T<q.fim?'⚔️ No ar até '+SF.hora(q.fim):'Encerrada';const R0=SF.quizRank(q,RESP,TIME);
-    return '<div style="grid-template-columns:48px 1fr;align-items:start">'+(SF.qzImgHtml(q,46)||'<span class="md">🧠</span>')+'<span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+q.Q.length+' perguntas · +'+(q.p||10)+' por acerto'+(q.e?' · −'+q.e+' por erro':'')+(q.ab?' · −'+q.ab+' para quem não jogar':'')+' · '+R0.length+' jogaram'+(T>=q.fim&&q.ab?' · '+Math.max(0,Object.keys(TIME).filter(u=>(TIME[u].t||0)<=q.fim).length-R0.length)+' punidos':'')+'</em>'+
-      (R0.length?'<span style="display:grid;gap:4px">'+R0.slice(0,10).map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+x.ok+' certas · '+SF.fmtMs(x.ms)+' · '+(SF.ptsQuiz(q,x.ok)>=0?'+':'')+SF.ptsQuiz(q,x.ok)+' pts</em>').join('')+'</span>':'')+
+    return '<div style="grid-template-columns:48px 1fr;align-items:start">'+(SF.qzImgHtml(q,46)||'<span class="md">🧠</span>')+'<span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+SF.pl(q.Q.length,'pergunta','perguntas')+' · +'+(q.p||10)+' por acerto'+(q.e?' · −'+q.e+' por erro':'')+(q.ab?' · −'+q.ab+' para quem não jogar':'')+' · '+(R0.length===1?'1 jogou':R0.length+' jogaram')+(T>=q.fim&&q.ab?' · '+Math.max(0,Object.keys(TIME).filter(u=>(TIME[u].t||0)<=q.fim).length-R0.length)+' punidos':'')+'</em>'+
+      (R0.length?'<span style="display:grid;gap:4px">'+R0.slice(0,10).map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+SF.pl(x.ok,'certa','certas')+' · '+SF.fmtMs(x.ms)+' · '+(SF.ptsQuiz(q,x.ok)>=0?'+':'')+SF.ptsQuiz(q,x.ok)+' pts</em>').join('')+'</span>':'')+
       '<span class="row" style="gap:6px">'+(T<q.ini?'':T<q.fim?'<button class="gh sm" data-px="'+q.id+'" data-m="15">⏰ +15 min</button><button class="gh sm" data-px="'+q.id+'" data-m="60">⏰ +1 hora</button>':'<button class="gh sm" data-rb="'+q.id+'" data-m="30">🔓 Reabrir 30 min</button><button class="gh sm" data-rb="'+q.id+'" data-m="120">🔓 Reabrir 2 horas</button>')+'</span>'+
       '<span class="row"><button class="sm" data-w="'+q.id+'">📲 Avisar no grupo</button><button class="gh sm" data-ed="'+q.id+'">✏️ Editar</button><button class="gh sm" data-x="'+q.id+'">Apagar</button></span>'+
       '<span class="qed" id="qed-'+q.id+'" hidden style="display:grid;gap:8px"><label>Nome da disputa<input data-k="tit" type="text" maxlength="40" value="'+SF.esc(q.tit)+'"></label>'+
@@ -363,11 +363,11 @@ async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/m
   $('qLista').querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>duas(b,()=>{const q=L.find(x=>x.id===b.dataset.rb);const fim=SF.agora()+(+b.dataset.m)*6e4;muda(q.id,fim,'Reaberta até '+SF.hora(fim)+'. Pódio e punição só valem no novo fim.');},'Toque de novo para reabrir'));
   $('qLista').querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{$('qErr').textContent='';const q=L.find(x=>x.id===b.dataset.sv),box=$('qed-'+q.id),v=k=>{const i=box.querySelector('[data-k="'+k+'"]');return i?i.value.trim():null;};
     const tit=v('tit');if(!tit){toast('Dê um nome para a disputa.');return;}const o={tit};
-    if(v('dur')!=null){const d=parseInt(v('dur'),10);if(!(d>=2&&d<=1440)){toast('Duração de 2 a 1440 minutos.');return;}const fim=q.ini+d*6e4;if(fim<=SF.agora()){toast('Com essa duração a disputa já teria acabado. Aumente os minutos.');return;}o.fim=fim;}
+    if(v('dur')!=null&&parseInt(v('dur'),10)!==Math.round((q.fim-q.ini)/6e4)){const d=parseInt(v('dur'),10);if(!(d>=2&&d<=1440)){toast('Duração de 2 a 1440 minutos.');return;}const fim=q.ini+d*6e4;if(fim<=SF.agora()){toast('Com essa duração a disputa já teria acabado. Aumente os minutos.');return;}o.fim=fim;}
     if(v('p')!=null){o.p=Math.max(1,Math.min(100,parseInt(v('p'),10)||10));o.e=Math.max(0,Math.min(100,parseInt(v('e'),10)||0));o.ab=Math.max(0,Math.min(500,parseInt(v('ab'),10)||0));}
     if(q.id in EDI)o.img=EDI[q.id];
     const bs=b.textContent;b.disabled=true;b.textContent='Salvando…';
-    try{await SF.S.update(R+'/camp/'+C+'/qz/'+q.id,o);const vt=await SF.S.get(R+'/camp/'+C+'/qz/'+q.id+'/tit');if(vt!==o.tit)throw new Error('o nome não foi gravado');await carrega();abaQz();toast('Disputa atualizada!');}
+    try{await SF.S.update(R+'/camp/'+C+'/qz/'+q.id,o);const vt=await SF.S.get(R+'/camp/'+C+'/qz/'+q.id+'/tit');if(vt!==o.tit)throw new Error('o nome não foi gravado');await carrega();abaQz();toast('✅ Salvo: '+o.tit);}
     catch(e){b.disabled=false;b.textContent=bs;const m='Não salvou: '+erroTxt(e);toast(m);let er=box.querySelector('.err');if(!er){er=document.createElement('p');er.className='err';box.append(er);}er.textContent=m;}});
   $('qLista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/qz/'+b.dataset.x);await SF.S.remove(R+'/qr/'+C+'/'+b.dataset.x);await carrega();abaQz();}catch(e){$('qErr').textContent=erroTxt(e);}}));}
 let QIMG='';
@@ -380,7 +380,7 @@ $('qImgX').onclick=()=>{QIMG=QIMG&&QIMG!=='-'&&$('qM').value!=='time'?'':'-';qIm
 function qmTroca(){if(QIMG==='-')QIMG='';qImgPinta();$('qTxtL').hidden=$('qM').value!=='time';$('qN').parentElement.hidden=$('qM').value==='time';}
 $('qM').onchange=qmTroca;
 $('qQuando').onchange=()=>{const d=$('qQuando').value==='data';$('qDiaL').hidden=!d;$('qHoraL').hidden=!d;};
-function avisaGrupo(q){const txt='⚔️ *DISPUTA NO AR!*\n\n🧠 *'+q.tit+'*\n'+q.Q.length+' perguntas · '+(q.p||10)+' pontos por acerto\n⏰ '+(SF.agora()<q.ini?'Começa '+SF.quando(q.ini)+' e vai':'Vale')+' até as '+SF.hora(q.fim)+'\n\nQuem acertar mais e mais rápido leva o pódio: 🥇 +20 🥈 +10 🥉 +5\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
+function avisaGrupo(q){const txt='⚔️ *DISPUTA NO AR!*\n\n🧠 *'+q.tit+'*\n'+SF.pl(q.Q.length,'pergunta','perguntas')+' · '+(q.p||10)+' pontos por acerto\n⏰ '+(SF.agora()<q.ini?'Começa '+SF.quando(q.ini)+' e vai':'Vale')+' até as '+SF.hora(q.fim)+'\n\nQuem acertar mais e mais rápido leva o pódio: 🥇 +20 🥈 +10 🥉 +5\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
   if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){const im=SF.qzImg(q);
     (async()=>{let files=null;try{if(im){const bl=await (await fetch(im.src)).blob();const f=new File([bl],'disputa.'+(bl.type.includes('png')?'png':'jpg'),{type:bl.type});if(navigator.canShare&&navigator.canShare({files:[f]}))files=[f];}}catch(e){}
       try{await navigator.share(files?{files,text:txt}:{text:txt});}catch(e){}})();}else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
@@ -420,7 +420,7 @@ $('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').ch
   try{await SF.S.set(R+'/camp/'+C+'/reu',R0);await carrega();abaCfg();toast('Check-in salvo!');}catch(e){$('rErr2').textContent='Não salvou: '+erroTxt(e);}};
 function abaCfg(){SF.usaCamp(CAMP);$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rTol').value=R0.tol;$('rP').value=R0.p;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);$('cMeta').value=SF.metaVal(CAMP);$('cPass').value=SF.premioAssist(CAMP);$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
   $('cPausa').textContent=CAMP.ativo===false?'▶️ Retomar o jogo':'⏸️ Pausar o jogo';$('cTrocaG').hidden=!MASTER;$('cExc').hidden=!MASTER;$('cErr').textContent='';}
-$('cLogo').onchange=async()=>{const f=$('cLogo').files[0];if(!f)return;try{LOGO=await SF.comprimir(f,480,200000,.85);toast('Logo pronta: toque em Salvar');}catch(e){$('cErr').textContent=e.message;}};
+$('cLogo').onchange=async()=>{const f=$('cLogo').files[0];if(!f)return;try{LOGO=await SF.comprimir(f,480,200000,.85);$('cLogoS').textContent='✅ Logo escolhida: toque em Salvar';toast('Logo pronta: toque em Salvar');}catch(e){$('cErr').textContent=e.message;}};
 $('cSalva').onclick=async()=>{const o={nome:$('cNome').value.trim()||CAMP.nome,tit:$('cTit2').value.trim()||SF.titulo(CAMP),premio:$('cPremio').value.trim()||SF.PREMIO,pass:$('cPass').value.trim()||SF.premioAssist(null)};const mt=parseInt($('cMeta').value,10);if(mt>0)o.meta=mt;{const hm=($('cApuH').value||'08:00').split(':');o.apu=(parseInt($('cApuD').value,10)||0)*1440+(parseInt(hm[0],10)||0)*60+(parseInt(hm[1],10)||0);}if(LOGO)o.logo=LOGO;
   try{await SF.S.update(R+'/camp/'+C,o);await carrega();$('cTit').textContent=SF.titulo(CAMP);desenhaCamps();abaCfg();toast('Salvo!');}catch(e){$('cErr').textContent='Não salvou: '+erroTxt(e);}};
 $('cTiraLogo').onclick=async()=>{try{await SF.S.remove(R+'/camp/'+C+'/logo');await carrega();abaCfg();toast('Logo removida');}catch(e){$('cErr').textContent=erroTxt(e);}};

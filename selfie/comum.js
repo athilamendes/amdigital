@@ -39,6 +39,7 @@ SF.txtApuraW=(w,T)=>{T=T||SF.agora();const a=SF.apura(w);return (SF.dia(a)===SF.
 SF.fechada=(w,T)=>(T||SF.agora())>=SF.apura(w);
 SF.addSem=(w,n)=>SF.semana(SF.ini(w)+n*7*864e5+12*3600e3);
 SF.fmtD=s=>{const [y,m,d]=s.split('-');return d+'/'+m;};
+SF.pl=(n,a,b)=>n+' '+(Math.abs(n)===1?a:b);
 SF.fmtSem=w=>SF.fmtD(w)+' a '+SF.fmtD(SF.dia(SF.fimSem(w)-1));
 SF.hora=t=>{const d=new Date(t-SPO);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());};
 const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -103,7 +104,8 @@ SF.rnd=seed=>{let s=seed>>>0||1;return ()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>
 SF.embaralha=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const duas=n=>SF.norm(n).split(' ').slice(0,2).join(' ');
 SF.geraQuiz=(marca,n,seed)=>{const r=SF.rnd(seed),P=marca.prods,idx=SF.embaralha(P.map((_,i)=>i),r).slice(0,Math.min(n,P.length));
-  return idx.map(k=>{const pool=SF.embaralha(P.map((_,i)=>i).filter(i=>i!==k&&duas(P[i][0])!==duas(P[k][0])),r);
+  return idx.map(k=>{const Pq=P[k][3];if(Array.isArray(Pq)&&Pq.length){const q=Pq[Math.floor(r()*Pq.length)];const o=SF.embaralha(q.o.slice(0,4),r);return {k,t:1,p:q.p,o,c:o.indexOf(q.o[0]),f:q.f||''};}
+    const pool=SF.embaralha(P.map((_,i)=>i).filter(i=>i!==k&&duas(P[i][0])!==duas(P[k][0])),r);
     const mesma=pool.filter(i=>P[i][1]===P[k][1]),outra=pool.filter(i=>P[i][1]!==P[k][1]);const o=[];
     for(const i of mesma.concat(outra)){if(o.length>=3)break;if(o.some(j=>duas(P[j][0])===duas(P[i][0])))continue;o.push(i);}
     const ops=SF.embaralha([k,...o],r);return {k,o:ops,c:ops.indexOf(k)};});};
