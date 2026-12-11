@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -199,7 +199,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113d"></script>
+<script src="comum.js?v=1113e"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -289,7 +289,7 @@ function pintaRegras(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),P=SF.PTS,F=SF.hora(S
     +bl('ruim',[it('⏰','<b>Alguém faltou ou atrasou</b> no check-in','Uma vez por dia com falta','−'+SF.num(G.rf)),
     it('🚗','<b>Sem visita</b> por '+G.dias+' dias úteis seguidos','Vendas e promotores. Conta por dia, até voltar a registrar','−'+SF.num(G.vis)+'/dia')])
     +'<p class="nota">Placar do time = pontos de todo mundo + ganhos − perdas do time. Férias, folga, atestado e feriado abonados pelo gestor não contam. O extrato mostra cada ganho e perda, com o nome de quem causou.</p>';}
-  h+='<h3>📸 Regras da foto</h3><ul><li>O <b>nome do cliente</b> é obrigatório. Data, hora e local entram sozinhos.</li><li>A foto é tirada <b>na hora</b>, pela câmera, com a <b>localização ligada</b>.</li><li>Envie em até <b>15 minutos</b>. Depois disso: FOTO FORA DO PRAZO.</li><li>O gestor confere: foto recusada não vale ponto.</li></ul>';
+  h+='<h3>📸 Regras da foto</h3><ul><li>O <b>nome do cliente</b> é obrigatório. Data, hora e local entram sozinhos.</li><li>A foto é tirada <b>na hora</b>, pela câmera, com a <b>localização ligada</b>.</li><li>Envie em até <b>15 minutos</b>. Depois disso: FOTO FORA DO PRAZO.</li><li>O gestor confere: foto recusada não vale ponto.</li><li>🔒 <b>Cada um no seu celular.</b> Foto de outra pessoa enviada do mesmo celular, ou do mesmo lugar em poucos minutos, fica ⏳ esperando o gestor conferir antes de valer.</li></ul>';
   h+='<h3>🏆 Campeão da semana</h3><ul><li>A semana vai de segunda a domingo.</li><li>O campeão sai sozinho <b>toda '+SF.esc(SF.txtApura())+'</b> (horário de Brasília).</li><li>Prêmio: <b>'+SF.esc(SF.premio(CAMP))+'</b>.</li><li>Empate: fica na frente quem chegou primeiro na pontuação.</li><li>Ranking do dia, da semana, da quinzena e do mês. Todo dia, ao abrir, você vê como o time foi ontem.</li></ul>';
   $('regrasCorpo').innerHTML=h;}
 function pintaMeta(T){const G=SF.grp(CAMP),b=$('meta');if(!G.on){b.hidden=true;return;}b.hidden=false;const hoje=SF.dia(T);
@@ -377,7 +377,7 @@ $('fEnviar').onclick=async()=>{const cli=$('fCli').value.trim();$('fErr').textCo
   if(CAMP&&CAMP.ativo===false){$('fErr').textContent='O jogo está pausado.';return;}
   const b=$('fEnviar');b.disabled=true;b.textContent='Enviando…';
   try{const [img,mi]=await Promise.all([SF.comprimir(ARQ,960,200000,.72),SF.comprimir(ARQ,240,24000,.6)]);
-    const id=SF.S.chave();const f={u:UID,t:SF.S.ts(),tp:TP,cli:cli.slice(0,60)};if(CAT)f.cat=CAT;f.la=GEO.la;f.lo=GEO.lo;f.ac=GEO.ac;if(EX&&EX.dia)f.ed=EX.dia;if(TP==='n'&&$('fAs').value&&$('fAs').value!=='-')f.as=$('fAs').value;
+    const id=SF.S.chave();const f={u:UID,t:SF.S.ts(),tp:TP,cli:cli.slice(0,60)};if(CAT)f.cat=CAT;f.la=GEO.la;f.lo=GEO.lo;f.ac=GEO.ac;if(EX&&EX.dia)f.ed=EX.dia;{const ap=SF.aparelho();if(ap)f.ap=ap;}if(TP==='n'&&$('fAs').value&&$('fAs').value!=='-')f.as=$('fAs').value;
     await SF.S.update(SF.R,{['fotos/'+C+'/'+id]:f,['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});
     MINI[id]=mi;const tp=TP;limpaForm();await carrega();desenha();
     const nova=FOTOS.find(x=>x.id===id);festa(nova,tp);}
@@ -448,7 +448,7 @@ async function enviaReu(inp){const file=inp.files[0];if(!file)return;$('rErr').t
   const d=SF.dia(SF.agora());if(SF.agora()>=SF.reuFecha(CAMP,d)){$('rErr').textContent='Passou do horário.';return;}
   $('rErr').textContent='Enviando…';
   try{const [img,mi]=await Promise.all([SF.comprimir(file,960,200000,.7),SF.comprimir(file,240,24000,.6)]);const id=SF.S.chave();
-    await SF.S.update(SF.R,{['fotos/'+C+'/'+id]:{u:UID,t:SF.S.ts(),tp:'r'},['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});MINI[id]=mi;
+    await SF.S.update(SF.R,{['fotos/'+C+'/'+id]:Object.assign({u:UID,t:SF.S.ts(),tp:'r'},SF.aparelho()?{ap:SF.aparelho()}:{}),['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});MINI[id]=mi;
     await carrega();desenha();const f=FOTOS.find(x=>x.id===id);
     if(f&&f.pts>0)festa(f,'r');else{toast('Chegou depois do horário: não valeu desta vez.',3500);}}
   catch(e){const el=$('rErr');if(el)el.textContent='Não deu para enviar: '+(e.message||e.code);}}

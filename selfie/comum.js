@@ -53,12 +53,23 @@ SF.falta=ms=>{if(ms<=0)return 'agora';const h=Math.floor(ms/3600e3),d=Math.floor
 SF.tipo=f=>f.tg||f.tp;
 SF.desafioEm=(camp,t)=>{const D=(camp&&camp.des)||{};for(const id in D){const d=D[id];if(d&&t>=d.ini&&t<d.fim)return Object.assign({id},d);}return null;};
 SF.desafios=camp=>Object.keys((camp&&camp.des)||{}).map(id=>Object.assign({id},camp.des[id])).sort((a,b)=>b.ini-a.ini);
+/* trava: foto de outra pessoa vinda do MESMO CELULAR no mesmo dia, ou do MESMO LUGAR (≤100 m) em poucos minutos (≤10), fica suspeita (⏳ até o gestor dar Ok). A primeira foto vale; as seguintes esperam. */
+SF.SUSP_MIN=10;SF.SUSP_M=100;
+SF.distM=(a,b)=>{const k=Math.PI/180,x=(b.lo-a.lo)*k*Math.cos((a.la+b.la)/2*k),y=(b.la-a.la)*k;return Math.round(Math.sqrt(x*x+y*y)*6371000);};
+SF.suspeitas=L=>{const porDia={};for(const f of L){delete f.susp;const d=SF.dia(f.t),A=porDia[d]||(porDia[d]=[]);
+    for(const g of A){if(g.u===f.u)continue;
+      if(f.ap&&g.ap&&f.ap===g.ap){f.susp={m:'ap',u:g.u};break;}
+      if(SF.tipo(f)!=='r'&&SF.tipo(g)!=='r'&&f.la!=null&&g.la!=null&&Math.abs(f.t-g.t)<=SF.SUSP_MIN*60e3){const m=SF.distM(f,g);if(m<=SF.SUSP_M){f.susp={m:'gps',u:g.u,d:m,min:Math.round(Math.abs(f.t-g.t)/60e3)};break;}}}
+    A.push(f);}return L;};
+SF.suspTxt=(f,time)=>{const s=f.susp;if(!s)return '';const n=((time||{})[s.u]||{}).n||'outra pessoa';return s.m==='ap'?'mesmo celular que '+n+' usou hoje':'mesmo lugar que '+n+' ('+s.d+' m, '+s.min+' min de diferença)';};
+SF.aparelho=()=>{try{let a=localStorage.getItem('amd-selfie-ap');if(!a||!/^[a-z0-9]{6,16}$/.test(a)){a=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-6);a=a.replace(/[^a-z0-9]/g,'').slice(0,16);localStorage.setItem('amd-selfie-ap',a);}return a;}catch(e){return '';}};
 SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({id},fotos[id])).sort((a,b)=>a.t-b.t);
-  const ja={};
-  for(const f of L){f.pts=0;f.rep=false;f.bon=0;if(f.st==='nao')continue;const tp=SF.tipo(f);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
+  const ja={};SF.suspeitas(L);
+  for(const f of L){f.pts=0;f.rep=false;f.bon=0;f.pend=false;f.reuOk=false;if(f.st==='nao')continue;const tp=SF.tipo(f);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
     if(tp==='r'){const R0=SF.reu(camp),d0=SF.dia(f.t),kk=f.u+'|'+d0+'|r';f.late=!(R0.on&&SF.ehDiaReu(camp,d0)&&f.t>=SF.reuAbre(camp,d0)&&f.t<SF.reuFecha(camp,d0));
-      if(!f.late&&!ja[kk]){ja[kk]=1;f.pts=R0.p;}else f.rep=!f.late;continue;}
+      if(!f.late&&!ja[kk]){ja[kk]=1;f.reuOk=true;if(f.susp&&f.st!=='ok')f.pend=true;else f.pts=R0.p;}else f.rep=!f.late;continue;}
     if(f.la==null||f.lo==null){f.semGps=true;continue;}
+    if(f.susp&&f.st!=='ok'){f.pend=true;continue;}
     if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=SF.PTS[tp];continue;}
     const d=tp==='c'?SF.desafioEm(camp,f.t):null;
     if(!ja[k]){ja[k]=1;f.pts=SF.PTS[tp]||0;}else f.rep=true;
@@ -73,7 +84,7 @@ SF.reuAbre=(c,d)=>SF.reuHora(c,d)-SF.reu(c).ab*6e4;
 SF.reuFecha=(c,d)=>SF.reuHora(c,d)+SF.reu(c).tol*6e4;
 /* faltas: em cada dia de reunião (desde o início do check-in e desde que a pessoa entrou), sem check-in no horário = -p */
 SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on||!R0.ini)return [];const out=[];
-  const ok={};fotos.forEach(f=>{if(SF.tipo(f)==='r'&&f.pts>0)ok[f.u+'|'+SF.dia(f.t)]=1;});
+  const ok={};fotos.forEach(f=>{if(SF.tipo(f)==='r'&&(f.pts>0||f.reuOk))ok[f.u+'|'+SF.dia(f.t)]=1;});
   const hoje=SF.dia(T);
   for(const u in (time||{})){if(!SF.fazReu(time[u]))continue;let d=R0.ini;const ent=SF.dia(time[u].t||0);if(ent>d)d=ent;
     for(let i=0;i<400&&d<=hoje;i++){if(SF.ehDiaReu(camp,d)&&T>=SF.reuFecha(camp,d)&&!ok[u+'|'+d]&&!(ent===d&&(time[u].t||0)>SF.reuAbre(camp,d)))
@@ -197,7 +208,7 @@ SF.grupoEventos=(lista,time,camp,gx,T)=>{T=T||SF.agora();time=time||{};const G=S
     if(d===hoje&&SF.diaUtil(camp,hoje)&&!SF.abonado(gx,u,hoje)&&!vis[u+'|'+hoje]&&st+1>=G.dias&&G.vis)pend.vis.push(u);}
   /* check-in da reunião: Vendas e Assistentes; cada dia em que alguém faltou/atrasou = −G.rf (1 vez por dia); semana inteira com todos no horário = +G.reu */
   const R0=SF.reu(camp);
-  if(R0.on&&(G.reu||G.rf)){const ok={};for(const f of lista){if(SF.tipo(f)==='r'&&f.pts>0)ok[f.u+'|'+SF.dia(f.t)]=1;}
+  if(R0.on&&(G.reu||G.rf)){const ok={};for(const f of lista){if(SF.tipo(f)==='r'&&(f.pts>0||f.reuOk))ok[f.u+'|'+SF.dia(f.t)]=1;}
     const ini=R0.ini&&R0.ini>G.ini?R0.ini:G.ini;
     for(let w=SF.semana(SF.ini(ini)+12*3600e3);w<=SF.semana(T);w=SF.dia(SF.fimSem(w)+12*3600e3)){
       const falta=[];let cont=0,todos=true,ult=0;

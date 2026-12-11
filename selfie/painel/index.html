@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -42,6 +42,7 @@ button:disabled{opacity:.45;cursor:default}
 .qr{background:#fff;border-radius:12px;padding:10px;justify-self:start}.qr canvas,.qr img{display:block;width:170px;height:170px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .ft{background:var(--card2);border-radius:14px;overflow:hidden;display:grid;border:2px solid transparent}
+.ft .tx em.susp{color:var(--bad);font-weight:800}
 .ft.nao{border-color:var(--bad);opacity:.75}.ft.ok{border-color:rgba(47,211,109,.6)}
 .ft .im{aspect-ratio:3/4;background:#000;cursor:zoom-in;position:relative}.ft .im img{width:100%;height:100%;object-fit:cover;display:block}
 .ft .im .tg{position:absolute;top:6px;right:6px;background:var(--signal);color:#fff;font-weight:900;font-size:13px;border-radius:99px;padding:.15em .6em}.ft .im .tg.c{background:var(--rosa)}.ft .im .tg.x{background:#555}
@@ -193,7 +194,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113d"></script>
+<script src="../comum.js?v=1113e"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -327,7 +328,7 @@ async function abaFotos(){pintaSem();const fech=SF.fechada(SEMV);$('fPend').clas
   $('fLista').innerHTML=L.length?L.map(f=>{const tp=SF.tipo(f);const pes=TIME[f.u]||{};
     return '<div class="ft '+(f.st||'')+'" data-id="'+f.id+'"><div class="im"><img alt=""><span class="tg '+(f.st==='nao'?'x':tp)+'">'+(f.st==='nao'?'recusada':f.pts+' pts')+'</span></div>'+
     '<div class="tx"><b>'+SF.esc(pes.n||'(saiu do time)')+'</b><span>'+(tp==='r'?'⏰ Print da reunião'+(f.late?' (fora do horário)':''):SF.esc(f.cli)+(f.cat?' · '+SF.esc(f.cat):''))+'</span><em>'+({r:'',c:'🤝 Com o cliente',e:'🏪 Na frente da empresa',n:'🆕 Cliente novo'+(f.as?' + '+SF.esc((TIME[f.as]||{}).n||'assistente'):''),x:'📍 Ponto extra'})[tp]+(f.pend&&f.st!=='nao'?' · ⏳ vale '+SF.PTS[tp]+' ao conferir':'')+(f.tg?' (corrigido)':'')+' · '+SF.quando(f.t)+'</em>'+
-    (f.rep&&f.st!=='nao'?'<em>Já pontuou neste cliente hoje: não soma</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
+    (f.susp&&f.st!=='nao'?'<em class="susp">'+(f.st==='ok'?'✅ Liberada: ':'⚠️ Suspeita: ')+SF.esc(SF.suspTxt(f,TIME))+(f.st==='ok'?'':'. Só vale depois do seu Ok.')+'</em>':'')+(f.rep&&f.st!=='nao'?'<em>Já pontuou neste cliente hoje: não soma</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
     (fech?'':'<div class="bt">'+(f.st!=='ok'?'<button class="ok" data-a="ok">✅ Ok</button>':'')+(tp!=='c'&&tp!=='e'?'':'<button class="gh" data-a="tp">'+(tp==='c'?'Vale 5':'Vale 10')+'</button>')+(f.st==='nao'?'<button class="gh" data-a="volta">↩ Aceitar</button>':'<button class="bad" data-a="nao">✖ Recusar</button>')+'</div>')+'</div>';}).join(''):'<p class="sub">'+(SOPEND?'Nada para conferir. 👍':'Nenhuma foto nesta semana.')+'</p>';
   for(const f of L){const s=await mini(f.id);const im=$('fLista').querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
 $('fLista').onclick=async e=>{const card=e.target.closest('.ft');if(!card)return;const f=FOTOS.find(x=>x.id===card.dataset.id);if(!f)return;
@@ -340,7 +341,7 @@ $('fLista').onclick=async e=>{const card=e.target.closest('.ft');if(!card)return
     else if(a==='volta')await SF.S.update(p,{st:'ok'});
     else if(a==='tp'){const novo=SF.tipo(f)==='c'?'e':'c';await SF.S.update(p,{tg:novo===f.tp?null:novo,st:'ok'});}
     await carrega();abaFotos();}catch(err){toast('Erro: '+erroTxt(err));}};
-$('fTudoOk').onclick=function(){duas(this,async()=>{const L=daSemana(SEMV).filter(f=>!f.st);const up={};L.forEach(f=>{up['fotos/'+C+'/'+f.id+'/st']='ok';});
+$('fTudoOk').onclick=function(){duas(this,async()=>{const L=daSemana(SEMV).filter(f=>!f.st&&!f.susp);const up={};L.forEach(f=>{up['fotos/'+C+'/'+f.id+'/st']='ok';});
   try{await SF.S.update(R,up);await carrega();abaFotos();toast(L.length+' foto(s) conferidas');}catch(e){toast('Erro: '+erroTxt(e));}},'Toque de novo: marcar '+daSemana(SEMV).filter(f=>!f.st).length+' como ok');};
 async function zoom(f){$('zImg').src=MINI[f.id]||'';$('zTxt').textContent=((TIME[f.u]||{}).n||'')+' · '+(f.cli||'Print da reunião')+' · '+SF.quando(f.t);$('zoom').hidden=false;
   try{const big=await SF.S.get(R+'/img/'+C+'/'+f.id);if(big&&!$('zoom').hidden)$('zImg').src=big;else if(!big)$('zTxt').textContent+=' (foto antiga já apagada para liberar espaço)';}catch(e){}}
