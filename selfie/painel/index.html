@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -185,6 +185,10 @@ button:disabled{opacity:.45;cursor:default}
         <div class="row"><button class="gh" id="cPausa"></button><button class="gh" id="cTrocaT">🎲 Trocar código do time</button><button class="gh" id="cTrocaG" hidden>🎲 Trocar código do gestor</button></div>
         <p class="sub">Trocar o código do time: todos precisam entrar de novo com o código novo (pontos e fotos continuam).</p>
       </div>
+      <div id="zBox" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px"><p style="margin:0;font-weight:900">🧹 Começar do zero <span class="sub">(só o dono vê)</span></p>
+        <p class="sub">Apaga <b>todas as fotos, pontos, check-ins, disputas, respostas, desafios, campeões, abonos e a conta do time</b>. Fica: o time, o código, a logo, as configurações e os catálogos. O check-in volta a contar a partir do próximo dia útil.</p>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="zPes" style="width:22px;height:22px"> Apagar também as pessoas do time (todos entram de novo com o código e criam login)</label>
+        <div class="row"><input id="zTxt" type="text" placeholder="Escreva ZERAR" style="max-width:180px"><button class="bad" id="zBtn">🧹 Zerar tudo</button></div><p class="err" id="zErr"></p></div>
       <div id="cExc" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px"><p class="sub">Excluir este time e todas as fotos. Escreva EXCLUIR para confirmar.</p>
         <div class="row"><input id="cExcTxt" type="text" style="max-width:180px"><button class="bad" id="cExcBtn">Excluir</button></div></div>
     </div>
@@ -195,7 +199,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113f"></script>
+<script src="../comum.js?v=1113g"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -501,7 +505,7 @@ $('rDias').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
 $('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').checked,h:$('rH').value||'08:00',tol:Math.max(0,Math.min(30,parseInt($('rTol').value,10)||0)),ab:30,dias:RD,p:Math.max(1,Math.min(100,parseInt($('rP').value,10)||5)),pf:Math.max(0,Math.min(100,parseInt($('rPf').value,10)||0)),ini:$('rIni').value||SF.dia(SF.agora()),sem:$('rSem').value.replace(/[^0-9,\- ]/g,'').slice(0,400)};
   try{await SF.S.set(R+'/camp/'+C+'/reu',R0);await carrega();abaCfg();toast('Check-in salvo!');}catch(e){$('rErr2').textContent='Não salvou: '+erroTxt(e);}};
 function abaCfg(){SF.usaCamp(CAMP);$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rTol').value=R0.tol;$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
-  $('cPausa').textContent=CAMP.ativo===false?'▶️ Retomar o jogo':'⏸️ Pausar o jogo';$('cTrocaG').hidden=!MASTER;$('cExc').hidden=!MASTER;$('cErr').textContent='';}
+  $('cPausa').textContent=CAMP.ativo===false?'▶️ Retomar o jogo':'⏸️ Pausar o jogo';$('cTrocaG').hidden=!MASTER;$('cExc').hidden=!MASTER;$('zBox').hidden=!MASTER;$('cErr').textContent='';}
 $('cLogo').onchange=async()=>{const f=$('cLogo').files[0];if(!f)return;try{LOGO=await SF.comprimir(f,480,200000,.85);$('cLogoS').textContent='✅ Logo escolhida: toque em Salvar';toast('Logo pronta: toque em Salvar');}catch(e){$('cErr').textContent=e.message;}};
 $('cSalva').onclick=async()=>{const o={nome:$('cNome').value.trim()||CAMP.nome,tit:$('cTit2').value.trim()||SF.titulo(CAMP),premio:$('cPremio').value.trim()||SF.PREMIO};{const hm=($('cApuH').value||'08:00').split(':');o.apu=(parseInt($('cApuD').value,10)||0)*1440+(parseInt(hm[0],10)||0)*60+(parseInt(hm[1],10)||0);}if(LOGO)o.logo=LOGO;
   try{await SF.S.update(R+'/camp/'+C,o);await carrega();$('cTit').textContent=SF.titulo(CAMP);desenhaCamps();abaCfg();toast('Salvo!');}catch(e){$('cErr').textContent='Não salvou: '+erroTxt(e);}};
@@ -510,6 +514,19 @@ $('cPausa').onclick=async()=>{try{await SF.S.update(R+'/camp/'+C,{ativo:CAMP.ati
 $('cTrocaT').onclick=function(){duas(this,async()=>{try{let n;for(let i=0;i<30;i++){n=rnd4();if(n!==TCOD&&!(await SF.S.get(R+'/idx/'+n)))break;}
   await SF.S.set(R+'/idx/'+n,C);await SF.S.set(R+'/tcod/'+C,n);if(TCOD)await SF.S.remove(R+'/idx/'+TCOD);TCOD=n;toast('Código novo do time: '+n);abaCfg();}catch(e){$('cErr').textContent=erroTxt(e);}});};
 $('cTrocaG').onclick=function(){duas(this,async()=>{try{GCOD=novoG();await SF.S.set(R+'/cod/'+C,GCOD);toast('Código novo do gestor: '+fmtCod(GCOD));}catch(e){$('cErr').textContent=erroTxt(e);}});};
+$('zBtn').onclick=async()=>{const b=$('zBtn');if(!MASTER)return;$('zErr').textContent='';if($('zTxt').value.trim().toUpperCase()!=='ZERAR'){$('zErr').textContent='Escreva ZERAR para confirmar.';return;}
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Toque de novo: apaga tudo';setTimeout(()=>{delete b.dataset.sure;b.textContent='🧹 Zerar tudo';},4000);return;}
+  b.disabled=true;b.textContent='Apagando…';const pes=$('zPes').checked;
+  try{const fo=await SF.S.get(R+'/fotos/'+C)||{};const ps=[];Object.keys(fo).forEach(id=>{ps.push('fotos/'+C+'/'+id,'img/'+C+'/'+id,'mini/'+C+'/'+id);});
+    if(pes)Object.keys(TALL||{}).forEach(u=>ps.push('time/'+C+'/'+u));
+    for(let i=0;i<ps.length;i+=300){const up={};ps.slice(i,i+300).forEach(k=>{up[k]=null;});await SF.S.update(R,up);}
+    for(const k of ['qr/'+C,'gx/'+C,'camp/'+C+'/qz','camp/'+C+'/des'].concat(pes?['rz/'+C]:[]))await SF.S.remove(R+'/'+k).catch(e=>{if(!/permission/i.test(e.code||e.message||''))throw e;});
+let d=SF.dia(SF.agora()+864e5);for(let i=0;i<10&&!SF.diaUtil(CAMP,d);i++)d=SF.dia(SF.ini(d)+864e5+12*3600e3);
+    if(CAMP.reu)await SF.S.set(R+'/camp/'+C+'/reu/ini',d);
+    if(CAMP.grp&&CAMP.grp.ini<d)await SF.S.set(R+'/camp/'+C+'/grp/ini',d);
+    Object.keys(MINI).forEach(k=>delete MINI[k]);$('zTxt').value='';$('zPes').checked=false;await carrega();abaCfg();toast('🧹 Tudo zerado! O jogo começa do zero agora.');}
+  catch(e){$('zErr').textContent='Parou no meio: '+erroTxt(e)+'. Toque de novo para terminar.';}
+  b.disabled=false;b.textContent='🧹 Zerar tudo';delete b.dataset.sure;};
 $('cExcBtn').onclick=async()=>{if($('cExcTxt').value.trim().toUpperCase()!=='EXCLUIR'){$('cErr').textContent='Escreva EXCLUIR para confirmar.';return;}
   try{for(const k of ['img','mini','fotos','time','adm','tcod','cod','camp'])await SF.S.remove(R+'/'+k+'/'+C);if(TCOD)await SF.S.remove(R+'/idx/'+TCOD);C=null;toast('Time excluído');await abre();}catch(e){$('cErr').textContent=erroTxt(e);}};
 
