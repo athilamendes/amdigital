@@ -103,6 +103,11 @@ SF.geraQuiz=(marca,n,seed)=>{const r=SF.rnd(seed),P=marca.prods,idx=SF.embaralha
 /* perguntas do time escritas no painel: blocos separados por linha em branco; 1ª linha = pergunta; a certa começa com * */
 SF.lePerguntas=txt=>{const B=String(txt||'').split(/\n\s*\n/).map(b=>b.split('\n').map(s=>s.trim()).filter(Boolean)).filter(b=>b.length>=3);
   return B.map(b=>{const p=b[0],ops=b.slice(1,5);const c=ops.findIndex(o=>o.startsWith('*'));return {p,o:ops.map(o=>o.replace(/^\*\s*/,'')),c};}).filter(q=>q.c>=0&&q.o.length>=2);};
+/* imagem da disputa: upload (q.img), "-" = sem imagem, senão logo da marca escolhida */
+SF.LOGO_ESCURO={nh:1};
+SF.qzImg=q=>{if(!q)return null;if(q.img==='-')return null;if(q.img)return {src:q.img,foto:1};if(q.m&&q.m!=='time')return {src:SF.BASE+'quiz/logo/'+q.m+'.png',dark:!!SF.LOGO_ESCURO[q.m]};return null;};
+SF.qzImgHtml=(q,tam)=>{const i=SF.qzImg(q);if(!i)return '';tam=tam||44;
+  return '<span class="qzimg" style="flex:none;display:inline-grid;place-items:center;width:'+tam+'px;height:'+tam+'px;border-radius:'+Math.round(tam/4)+'px;overflow:hidden;background:'+(i.foto?'#0000':i.dark?'#241c19':'#fff')+';border:1px solid rgba(128,128,128,.25)"><img src="'+SF.esc(i.src)+'" alt="" style="width:100%;height:100%;object-fit:'+(i.foto?'cover':'contain')+';'+(i.foto?'':'padding:'+Math.round(tam/9)+'px;box-sizing:border-box')+'"></span>';};
 SF.marcaCache={};
 SF.marca=async id=>{if(SF.marcaCache[id])return SF.marcaCache[id];const base=(document.currentScript&&document.currentScript.src)||'';
   const r=await fetch(SF.BASE+'quiz/'+id+'.json');const j=await r.json();SF.marcaCache[id]=j;return j;};

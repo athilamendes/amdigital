@@ -25,7 +25,7 @@ input:focus{outline:none;border-color:var(--signal)}
 button,.btn{font:900 15px Montserrat,system-ui,sans-serif;border:0;border-radius:12px;padding:.75em 1em;cursor:pointer;background:var(--signal);color:#fff;text-decoration:none;display:inline-block;text-align:center}
 button.gh,.btn.gh{background:transparent;border:2px solid var(--line);color:var(--ink)}
 button.ok{background:var(--ok);color:#03250f}button.bad{background:var(--bad);color:#2a0003}
-button.sm{padding:.45em .7em;font-size:13px}
+button.sm,label.btn.sm{padding:.45em .7em;font-size:13px}
 button:disabled{opacity:.45;cursor:default}
 .err{color:var(--bad);font-weight:800;margin:0;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -129,6 +129,7 @@ button:disabled{opacity:.45;cursor:default}
       <p class="sub">Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.</p>
       <label>Nome da disputa<input id="qTit" type="text" maxlength="40" placeholder="Ex.: Quem conhece a 3M?"></label>
       <div class="grid2"><label>Perguntas de<select id="qM" class="sel"></select></label><label>Quantas perguntas<select id="qN" class="sel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
+      <div class="qimgc"><span style="display:block;font-weight:800;margin:4px 0 6px">Imagem da disputa</span><span class="row" style="align-items:center;gap:10px"><span id="qImgV"></span><span style="display:grid;gap:6px;flex:1;min-width:0"><em class="sub" id="qImgS" style="font-style:normal;font-size:13px"></em><span class="row" style="gap:6px"><label class="btn gh sm" style="margin:0">📷 Enviar imagem<input id="qImgF" type="file" accept="image/*" hidden></label><button class="gh sm" id="qImgX">Sem imagem</button></span></span></span></div>
       <label id="qTxtL" hidden>Perguntas do time (processos, produtos, políticas). Uma pergunta por bloco, com linha em branco entre elas. Primeira linha = pergunta; depois 2 a 4 respostas; a certa começa com *.
         <textarea id="qTxt" rows="9" class="sel" placeholder="Qual o prazo para lançar um pedido de cliente novo?&#10;*24 horas&#10;48 horas&#10;Uma semana&#10;&#10;Quem aprova desconto acima de 5%?&#10;O vendedor&#10;*O gerente&#10;A assistente"></textarea></label>
       <div class="grid2 nums2"><label>✅ Ganha por acerto<input id="qP" type="text" inputmode="numeric" value="10"></label><label>❌ Perde por erro<input id="qE" type="text" inputmode="numeric" value="0"></label>
@@ -337,26 +338,41 @@ async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/m
   if(!$('qDia').value)$('qDia').value=SF.dia(SF.agora());
   const L=SF.quizzes(CAMP),T=SF.agora();
   $('qLista').innerHTML=L.length?L.map(q=>{const est=T<q.ini?'Agendada para '+SF.quando(q.ini):T<q.fim?'⚔️ No ar até '+SF.hora(q.fim):'Encerrada';const R0=SF.quizRank(q,RESP,TIME);
-    return '<div style="grid-template-columns:38px 1fr;align-items:start"><span class="md">🧠</span><span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+q.Q.length+' perguntas · +'+(q.p||10)+' por acerto'+(q.e?' · −'+q.e+' por erro':'')+(q.ab?' · −'+q.ab+' para quem não jogar':'')+' · '+R0.length+' jogaram'+(T>=q.fim&&q.ab?' · '+Math.max(0,Object.keys(TIME).filter(u=>(TIME[u].t||0)<=q.fim).length-R0.length)+' punidos':'')+'</em>'+
+    return '<div style="grid-template-columns:48px 1fr;align-items:start">'+(SF.qzImgHtml(q,46)||'<span class="md">🧠</span>')+'<span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+q.Q.length+' perguntas · +'+(q.p||10)+' por acerto'+(q.e?' · −'+q.e+' por erro':'')+(q.ab?' · −'+q.ab+' para quem não jogar':'')+' · '+R0.length+' jogaram'+(T>=q.fim&&q.ab?' · '+Math.max(0,Object.keys(TIME).filter(u=>(TIME[u].t||0)<=q.fim).length-R0.length)+' punidos':'')+'</em>'+
       (R0.length?'<span style="display:grid;gap:4px">'+R0.slice(0,10).map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+x.ok+' certas · '+SF.fmtMs(x.ms)+' · '+(SF.ptsQuiz(q,x.ok)>=0?'+':'')+SF.ptsQuiz(q,x.ok)+' pts</em>').join('')+'</span>':'')+
       '<span class="row"><button class="sm" data-w="'+q.id+'">📲 Avisar no grupo</button><button class="gh sm" data-ed="'+q.id+'">✏️ Editar</button><button class="gh sm" data-x="'+q.id+'">Apagar</button></span>'+
       '<span class="qed" id="qed-'+q.id+'" hidden style="display:grid;gap:8px"><label>Nome da disputa<input data-k="tit" type="text" maxlength="40" value="'+SF.esc(q.tit)+'"></label>'+
       (T<q.fim?'<label>Dura (minutos, contando do início)<input data-k="dur" type="text" inputmode="numeric" value="'+Math.round((q.fim-q.ini)/6e4)+'"></label>':'')+
       (R0.length?'<em>Os pontos não mudam porque já tem gente que jogou.</em>':'<span style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><label>✅ Acerto<input data-k="p" type="text" inputmode="numeric" value="'+(q.p||10)+'"></label><label>❌ Erro<input data-k="e" type="text" inputmode="numeric" value="'+(q.e||0)+'"></label><label>🚫 Não jogar<input data-k="ab" type="text" inputmode="numeric" value="'+(q.ab||0)+'"></label></span>')+
+      '<span class="row" style="align-items:center;gap:8px"><span data-iv="'+q.id+'">'+(SF.qzImgHtml(q,48)||'<span style="font-size:30px">🧠</span>')+'</span><label class="btn gh sm" style="margin:0">📷 Trocar imagem<input data-if="'+q.id+'" type="file" accept="image/*" hidden></label>'+(q.m!=='time'?'<button class="gh sm" data-il="'+q.id+'">Logo da marca</button>':'')+'<button class="gh sm" data-in="'+q.id+'">Sem imagem</button></span>'+
       '<span class="row"><button class="sm" data-sv="'+q.id+'">Salvar</button><button class="gh sm" data-ed="'+q.id+'">Cancelar</button></span></span></span></div>';}).join(''):'<p class="sub">Nenhuma disputa ainda.</p>';
   $('qLista').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>avisaGrupo(L.find(q=>q.id===b.dataset.w)));
   $('qLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const e=$('qed-'+b.dataset.ed);e.hidden=!e.hidden;if(!e.hidden)e.querySelector('input').focus();});
+  const EDI={},pintaEd=id=>{const q=L.find(x=>x.id===id);$('qLista').querySelector('[data-iv="'+id+'"]').innerHTML=SF.qzImgHtml(Object.assign({},q,{img:EDI[id]}),48)||'<span style="font-size:30px">🧠</span>';};
+  $('qLista').querySelectorAll('[data-if]').forEach(i=>i.onchange=async()=>{const f=i.files[0];i.value='';if(!f)return;try{EDI[i.dataset.if]=await leImgQz(f);pintaEd(i.dataset.if);}catch(e){toast('Não consegui usar essa imagem.');}});
+  $('qLista').querySelectorAll('[data-il]').forEach(b=>b.onclick=()=>{EDI[b.dataset.il]=null;pintaEd(b.dataset.il);});
+  $('qLista').querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{EDI[b.dataset.in]='-';pintaEd(b.dataset.in);});
   $('qLista').querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{$('qErr').textContent='';const q=L.find(x=>x.id===b.dataset.sv),box=$('qed-'+q.id),v=k=>{const i=box.querySelector('[data-k="'+k+'"]');return i?i.value.trim():null;};
     const tit=v('tit');if(!tit){toast('Dê um nome para a disputa.');return;}const o={tit};
     if(v('dur')!=null){const d=parseInt(v('dur'),10);if(!(d>=2&&d<=1440)){toast('Duração de 2 a 1440 minutos.');return;}const fim=q.ini+d*6e4;if(fim<=SF.agora()){toast('Com essa duração a disputa já teria acabado. Aumente os minutos.');return;}o.fim=fim;}
     if(v('p')!=null){o.p=Math.max(1,Math.min(100,parseInt(v('p'),10)||10));o.e=Math.max(0,Math.min(100,parseInt(v('e'),10)||0));o.ab=Math.max(0,Math.min(500,parseInt(v('ab'),10)||0));}
+    if(q.id in EDI)o.img=EDI[q.id];
     try{await SF.S.update(R+'/camp/'+C+'/qz/'+q.id,o);await carrega();abaQz();toast('Disputa atualizada!');}catch(e){$('qErr').textContent=erroTxt(e);}});
   $('qLista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/qz/'+b.dataset.x);await SF.S.remove(R+'/qr/'+C+'/'+b.dataset.x);await carrega();abaQz();}catch(e){$('qErr').textContent=erroTxt(e);}}));}
-function qmTroca(){$('qTxtL').hidden=$('qM').value!=='time';$('qN').parentElement.hidden=$('qM').value==='time';}
+let QIMG='';
+function imgEstado(img,m){return img==='-'?'Sem imagem.':img?'Imagem enviada por você.':m&&m!=='time'?'Logo da marca (padrão). Pode trocar por uma foto sua.':'Sem imagem. Envie uma se quiser.';}
+function qImgPinta(){const q={img:QIMG,m:$('qM').value};$('qImgV').innerHTML=SF.qzImgHtml(q,64)||'<span style="font-size:40px">🧠</span>';$('qImgS').textContent=imgEstado(QIMG,q.m);
+  $('qImgX').textContent=QIMG&&QIMG!=='-'&&q.m!=='time'?'Voltar à logo':'Sem imagem';$('qImgX').hidden=QIMG==='-'||(!QIMG&&q.m==='time');}
+async function leImgQz(f){return SF.comprimir(f,480,70000,.82);}
+$('qImgF').onchange=async()=>{const f=$('qImgF').files[0];$('qImgF').value='';if(!f)return;try{QIMG=await leImgQz(f);qImgPinta();}catch(e){$('qErr').textContent='Não consegui usar essa imagem: '+(e.message||e);}};
+$('qImgX').onclick=()=>{QIMG=QIMG&&QIMG!=='-'&&$('qM').value!=='time'?'':'-';qImgPinta();};
+function qmTroca(){if(QIMG==='-')QIMG='';qImgPinta();$('qTxtL').hidden=$('qM').value!=='time';$('qN').parentElement.hidden=$('qM').value==='time';}
 $('qM').onchange=qmTroca;
 $('qQuando').onchange=()=>{const d=$('qQuando').value==='data';$('qDiaL').hidden=!d;$('qHoraL').hidden=!d;};
 function avisaGrupo(q){const txt='⚔️ *DISPUTA NO AR!*\n\n🧠 *'+q.tit+'*\n'+q.Q.length+' perguntas · '+(q.p||10)+' pontos por acerto\n⏰ '+(SF.agora()<q.ini?'Começa '+SF.quando(q.ini)+' e vai':'Vale')+' até as '+SF.hora(q.fim)+'\n\nQuem acertar mais e mais rápido leva o pódio: 🥇 +20 🥈 +10 🥉 +5\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
-  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent))navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
+  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){const im=SF.qzImg(q);
+    (async()=>{let files=null;try{if(im){const bl=await (await fetch(im.src)).blob();const f=new File([bl],'disputa.'+(bl.type.includes('png')?'png':'jpg'),{type:bl.type});if(navigator.canShare&&navigator.canShare({files:[f]}))files=[f];}}catch(e){}
+      try{await navigator.share(files?{files,text:txt}:{text:txt});}catch(e){}})();}else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
 $('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value.trim(),m=$('qM').value,p=parseInt($('qP').value,10)||10,dur=parseInt($('qDur').value,10)||30,qe=Math.max(0,Math.min(100,parseInt($('qE').value,10)||0)),qab=Math.max(0,Math.min(500,parseInt($('qAb').value,10)||0));
   if(!tit){$('qErr').textContent='Dê um nome para a disputa.';return;}if(dur<2||dur>1440){$('qErr').textContent='Duração de 2 a 1440 minutos.';return;}
   let ini=SF.agora();if($('qQuando').value==='data'){ini=Date.parse($('qDia').value+'T'+($('qHora').value||'09:00')+':00-03:00');if(!(ini>SF.agora()-60000)){$('qErr').textContent='Escolha um dia e hora que ainda não passou.';return;}}
@@ -366,7 +382,7 @@ $('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value
     else{const mk=await SF.marca(m);Qs=SF.geraQuiz(mk,parseInt($('qN').value,10)||10,seed);}}
   catch(e){$('qErr').textContent='Não consegui montar as perguntas: '+(e.message||e);return;}
   const qs=JSON.stringify(Qs);if(qs.length>30000){$('qErr').textContent='Perguntas demais: divida em duas disputas.';return;}
-  try{const id=SF.S.chave();await SF.S.set(R+'/camp/'+C+'/qz/'+id,Object.assign({tit,m,n:Qs.length,p:Math.max(1,Math.min(100,p)),ini,fim,qs},qe?{e:qe}:{},qab?{ab:qab}:{}));$('qTit').value='';await carrega();abaQz();toast((SF.agora()>=ini?'Disputa no ar!':'Disputa agendada!')+' Toque em 📲 Avisar no grupo.');
+  try{const id=SF.S.chave();await SF.S.set(R+'/camp/'+C+'/qz/'+id,Object.assign({tit,m,n:Qs.length,p:Math.max(1,Math.min(100,p)),ini,fim,qs},qe?{e:qe}:{},qab?{ab:qab}:{},QIMG?{img:QIMG}:{}));$('qTit').value='';QIMG='';qImgPinta();await carrega();abaQz();toast((SF.agora()>=ini?'Disputa no ar!':'Disputa agendada!')+' Toque em 📲 Avisar no grupo.');
     const b=$('qLista').querySelector('[data-w="'+id+'"]');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});b.style.outline='3px solid var(--ok)';}}
   catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}};
 function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('dDia').value=SF.dia(T);
