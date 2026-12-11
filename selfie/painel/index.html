@@ -30,7 +30,9 @@ button:disabled{opacity:.45;cursor:default}
 .err{color:var(--bad);font-weight:800;margin:0;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .clis{display:flex;gap:8px;flex-wrap:wrap}.clis button{background:var(--card2);color:var(--ink);border:2px solid var(--line)}.clis button.on{border-color:var(--signal)}
-.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{flex:none;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:14px}.tabs button.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
+#tabs{scroll-margin-top:80px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.tabs button{background:var(--card2);color:var(--ink);border:1px solid var(--line);font-size:13px;padding:.6em .3em;display:grid;justify-items:center;gap:2px;line-height:1.15}.tabs button i{font-style:normal;font-size:20px}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.atalhos button{display:grid;gap:4px;justify-items:center;padding:14px 8px;font-size:15px;background:linear-gradient(135deg,var(--roxo),var(--rosa))}.atalhos button i{font-style:normal;font-size:28px}.atalhos button.b2{background:linear-gradient(135deg,var(--signal),#ffb300)}.tabs button.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
 .cod{font-size:40px;font-weight:900;letter-spacing:.2em;color:var(--signal);line-height:1}
 .link{font:700 13.5px ui-monospace,monospace;word-break:break-all;background:var(--card2);padding:8px 10px;border-radius:10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
@@ -91,9 +93,10 @@ button:disabled{opacity:.45;cursor:default}
 
   <div id="camp" hidden style="display:grid;gap:14px">
     <h1 id="cTit"></h1>
-    <div class="tabs" id="tabs"><button data-t="resumo" class="on">📋 Resumo</button><button data-t="fotos">📸 Conferir fotos</button><button data-t="rank">🏆 Ranking</button><button data-t="qz">🧠 Disputas</button><button data-t="des">⚡ Desafios</button><button data-t="hall">👑 Campeões</button><button data-t="time">👥 Time</button><button data-t="cfg">⚙️ Configurar</button></div>
+    <div class="tabs" id="tabs"><button data-t="resumo" class="on"><i>📋</i>Resumo</button><button data-t="fotos"><i>📸</i>Fotos</button><button data-t="qz"><i>🧠</i>Disputas</button><button data-t="des"><i>⚡</i>Bônus</button><button data-t="rank"><i>🏆</i>Ranking</button><button data-t="hall"><i>👑</i>Campeões</button><button data-t="time"><i>👥</i>Time</button><button data-t="cfg"><i>⚙️</i>Configurar</button></div>
 
     <div class="box" id="t-resumo">
+      <div class="atalhos"><button data-ir="qz"><i>🧠</i>Lançar disputa de quiz</button><button class="b2" data-ir="des"><i>⚡</i>Agendar desafio com bônus</button></div>
       <div class="stat"><div><b id="sFotos">0</b><small>fotos na semana</small></div><div><b id="sGente">0</b><small>pessoas postando</small></div><div><b id="sPend">0</b><small>a conferir</small></div></div>
       <div id="rBanner"></div>
       <div class="grid2">
@@ -130,7 +133,7 @@ button:disabled{opacity:.45;cursor:default}
       <div class="row"><label>Pontos por acerto<input id="qP" type="text" inputmode="numeric" value="10" style="width:90px"></label><label>Começa<select id="qQuando" class="sel"><option value="agora">Agora</option><option value="data">Em um dia e hora</option></select></label><label id="qDiaL" hidden>Dia<input id="qDia" type="date"></label><label id="qHoraL" hidden>Hora<input id="qHora" type="time" value="09:00"></label><label>Dura (minutos)<input id="qDur" type="text" inputmode="numeric" value="30" style="width:90px"></label></div>
       <div class="row"><button id="qCriar">Lançar disputa</button></div><p class="err" id="qErr"></p>
       <div class="rk" id="qLista"></div></div>
-    <div class="box" id="t-des" hidden><h2>⚡ Desafios com bônus</h2>
+    <div class="box" id="t-des" hidden><h2>⚡ Desafios com bônus nas selfies</h2>
       <p class="sub">Aparecem sozinhos no jogo do time no dia e hora marcados (surpresa: ninguém vê antes). Durante o desafio, toda selfie com o cliente conta, mesmo no mesmo cliente, e ganha o bônus.</p>
       <div class="grid2"><label>Nome do desafio<input id="dTit" type="text" maxlength="40" placeholder="Ex.: Sexta do Time Completo"></label><label>Bônus por foto (pontos)<input id="dB" type="text" inputmode="numeric" value="5"></label></div>
       <div class="row"><label>Dia<input id="dDia" type="date"></label><label>Começa<input id="dIni" type="time" value="08:00"></label><label>Termina<input id="dFim" type="time" value="18:00"></label></div>
@@ -263,6 +266,7 @@ function aba(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.cla
   for(const x of ['resumo','fotos','rank','qz','des','hall','time','cfg'])$('t-'+x).hidden=x!==t;
   ({resumo:abaResumo,fotos:abaFotos,rank:abaRank,qz:abaQz,des:abaDes,hall:abaHall,time:abaTime,cfg:abaCfg})[t]();}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t);};
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{aba(b.dataset.ir);$('tabs').scrollIntoView({behavior:'smooth'});});
 document.querySelectorAll('.sem button').forEach(b=>b.onclick=()=>{const n=SF.addSem(SEMV,+b.dataset.s);if(SF.ini(n)>SF.agora())return;SEMV=n;aba(TAB);});
 function pintaSem(){document.querySelectorAll('.semTxt').forEach(e=>{e.textContent='Semana '+SF.fmtSem(SEMV)+(SEMV===SF.semana(SF.agora())?' (atual)':'');});}
 const daSemana=w=>FOTOS.filter(f=>!f.virtual&&SF.semana(f.t)===w);
