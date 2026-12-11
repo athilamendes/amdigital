@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1112x"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113b"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -163,18 +163,18 @@ button:disabled{opacity:.45;cursor:default}
       <div class="row"><button id="cSalva">Salvar</button><button class="gh" id="cTiraLogo">Tirar a logo</button></div><p class="err" id="cErr"></p>
       <div style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px">
         <h2>🤝 Metas de grupo</h2>
-        <p class="sub">Contam só no placar do time (não mexem nos pontos de cada pessoa nem no campeão). Placar do time = pontos de todo mundo na semana + ganhos − perdas de grupo.</p>
+        <p class="sub">Contam só no placar do time (não mexem nos pontos de cada pessoa nem no campeão). Placar do time = pontos de todo mundo na semana + ganhos − perdas de grupo. Prêmio do mês: o placar do time somar a meta do mês.</p>
         <label class="row" style="font-weight:800"><input id="gOn" type="checkbox" style="width:22px;height:22px"> Ligar as metas de grupo</label>
-        <div class="grid2 nums2"><label>Começa a valer em<input id="gIni" type="date"></label><label>Meta do time na semana (pontos)<input id="gMeta" type="text" inputmode="numeric"></label>
-        <label>Vai para a conta do time (M$)<input id="gPv" type="text" inputmode="decimal"></label><label>Check-in da semana (+/− pontos)<input id="gReu" type="text" inputmode="numeric"></label>
+        <div class="grid2 nums2"><label style="grid-column:1/-1">Começa a valer em<input id="gIni" type="date"></label><label hidden>Meta do time na semana (pontos)<input id="gMeta" type="text" inputmode="numeric"></label><label>Meta do time no mês (pontos)<input id="gMm" type="text" inputmode="numeric"></label>
+        <label>Prêmio do mês na conta (M$)<input id="gPv" type="text" inputmode="decimal"></label><label>Semana com todos no check-in (+)<input id="gReu" type="text" inputmode="numeric"></label><label>Dia com falta no check-in (−)<input id="gRf" type="text" inputmode="numeric"></label>
         <label>Dias úteis sem visita para perder<input id="gDias" type="text" inputmode="numeric"></label><label>Perda por dia sem visita (pontos)<input id="gVis" type="text" inputmode="numeric"></label></div>
         <p class="sub" style="font-size:14px">Visitas: vendas e promotores. Check-in: vendas e assistentes (usa o horário da Missão Check-in abaixo). Dia útil = segunda a sexta, menos os feriados abaixo. Férias, folga e atestado: abone na aba Time.</p>
         <div class="row"><button id="gSalva">Salvar metas de grupo</button></div><p class="err" id="gErr"></p>
         <hr style="border:0;border-top:1px solid var(--line);width:100%">
         <h2>⏰ Missão Check-in da reunião</h2>
-        <p class="sub">Postou o print da reunião até o horário + tolerância: ganha os pontos. Não postou: perde os pontos sozinho (a partir do dia de início).</p>
+        <p class="sub">Postou o print da reunião até o horário + tolerância: ganha os pontos. Não postou ou atrasou: perde os pontos sozinho (a partir do dia de início).</p>
         <label class="row" style="font-weight:800"><input id="rOn" type="checkbox" style="width:22px;height:22px"> Ligar o check-in</label>
-        <div class="grid2 nums2"><label>Hora da reunião<input id="rH" type="time"></label><label>Tolerância (min)<input id="rTol" type="text" inputmode="numeric"></label><label>Pontos (+/−)<input id="rP" type="text" inputmode="numeric"></label><label>Começa a valer em<input id="rIni" type="date"></label></div>
+        <div class="grid2 nums2"><label>Hora da reunião<input id="rH" type="time"></label><label>Tolerância (min)<input id="rTol" type="text" inputmode="numeric"></label><label>Ganha no horário (+)<input id="rP" type="text" inputmode="numeric"></label><label>Perde sem check-in (−)<input id="rPf" type="text" inputmode="numeric"></label><label style="grid-column:1/-1">Começa a valer em<input id="rIni" type="date"></label></div>
         <div><p class="sub" style="font-weight:800">Dias com reunião</p><div class="row" id="rDias"></div></div>
         <label>Feriados e dias sem reunião (também não contam nas visitas), separados por vírgula<input id="rSem" type="text" placeholder="2026-12-25, 2027-01-01"></label>
         <div class="row"><button id="rSalva">Salvar check-in</button></div><p class="err" id="rErr2"></p>
@@ -193,7 +193,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1112x"></script>
+<script src="../comum.js?v=1113b"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -290,7 +290,7 @@ document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{aba(b.dataset.i
 document.querySelectorAll('.sem button').forEach(b=>b.onclick=()=>{const n=SF.addSem(SEMV,+b.dataset.s);if(SF.ini(n)>SF.agora())return;SEMV=n;aba(TAB);});
 function pintaSem(){document.querySelectorAll('.semTxt').forEach(e=>{e.textContent='Semana '+SF.fmtSem(SEMV)+(SEMV===SF.semana(SF.agora())?' (atual)':'');});}
 const daSemana=w=>FOTOS.filter(f=>!f.virtual&&SF.semana(f.t)===w);
-function convite(){return '📸 *'+SF.titulo(CAMP)+'*\n\nFoto no cliente vale ponto!\n🏪 Selfie na frente da empresa do cliente: *5 pontos*\n🤝 Selfie com o cliente ou o time dele: *10 pontos*\n⚡ Fique de olho nos desafios com bônus!\n\n🏆 Campeão da semana ganha *'+SF.premio(CAMP)+'*. Apuração toda '+SF.txtApura()+'.'+(SF.grp(CAMP).on?'\n🤝 Meta do time: '+SF.num(SF.grp(CAMP).meta)+' pontos na semana = '+SF.moeda(SF.grp(CAMP).pv)+' na conta do time.':'')+'\n\nEntre aqui: '+linkTime()+'\nCódigo do time: *'+TCOD+'*\n\n@eitahlive';}
+function convite(){return '📸 *'+SF.titulo(CAMP)+'*\n\nFoto no cliente vale ponto!\n🏪 Selfie na frente da empresa do cliente: *5 pontos*\n🤝 Selfie com o cliente ou o time dele: *10 pontos*\n⚡ Fique de olho nos desafios com bônus!\n\n🏆 Campeão da semana ganha *'+SF.premio(CAMP)+'*. Apuração toda '+SF.txtApura()+'.'+(SF.grp(CAMP).on?'\n🤝 Meta do time:  '+SF.num(SF.grp(CAMP).mm)+' pontos no mês = '+SF.moeda(SF.grp(CAMP).pv)+' na conta do time.':'')+'\n\nEntre aqui: '+linkTime()+'\nCódigo do time: *'+TCOD+'*\n\n@eitahlive';}
 function bannerCamp(w){const T=SF.agora();if(!SF.fechada(w,T))return '<div class="campeao espera"><small>Semana '+SF.fmtSem(w)+'</small><b>'+(T<SF.fimSem(w)?'Em andamento':'Apuração '+SF.txtApuraW(w,T))+'</b><span>O campeão sai sozinho na '+SF.txtApura()+'. Até lá dá para conferir as fotos.</span></div>';
   const P=SF.placar(FOTOS,TIME,w).filter(x=>x.pts>0);if(!P.length)return '<div class="campeao espera"><small>Semana '+SF.fmtSem(w)+'</small><b>Sem fotos nesta semana</b></div>';
   return '<div class="campeao"><small>🏆 Campeão da semana '+SF.fmtSem(w)+'</small><b>'+SF.esc(P[0].n)+'</b><span>'+P[0].pts+' pontos · prêmio: '+SF.esc(SF.premio(CAMP))+'</span></div>';}
@@ -427,9 +427,10 @@ function abaTime(){pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(
 let GX={},EXWP=null;
 function pintaGrpResumo(){const el=$('rGrp');if(!el)return;const G=SF.grp(CAMP),T=SF.agora();if(!G.on){el.innerHTML='<p class="sub">🤝 Metas de grupo desligadas (Configurar).</p>';return;}
   if(SF.dia(T)<G.ini){el.innerHTML='<p class="sub" style="margin-bottom:10px">🤝 Metas de grupo começam '+SF.fmtDia(G.ini)+' (mude em Configurar).</p>';return;}
-  const GE=SF.grupoEventos(FOTOS,TIME,CAMP,GX,T),w=SF.semana(T),P=SF.placarTime(FOTOS,TIME,CAMP,GX,w,T,GE),CT=SF.contaTime(FOTOS,TIME,CAMP,GX,T);const nm=L=>L.map(u=>SF.esc((TIME[u]||{}).n||'')).join(', ');
-  el.innerHTML='<div style="display:grid;gap:8px;margin-bottom:12px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><b>🤝 Placar do time na semana</b><b style="white-space:nowrap">'+SF.num(P.total)+' / '+SF.num(P.meta)+'</b></div><div style="height:12px;background:var(--card2);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(0,Math.min(100,P.total/P.meta*100))+'%;background:linear-gradient(90deg,var(--roxo),var(--rosa),var(--signal))"></i></div>'+
-    '<p class="sub">'+(P.bateu?'🎉 Meta do time batida: '+SF.moeda(P.pv)+' vão para a conta quando a semana fechar.':'Faltam '+SF.num(P.meta-P.total)+' pontos para '+SF.moeda(P.pv)+' na conta do time.')+'</p>'+
+  const GE=SF.grupoEventos(FOTOS,TIME,CAMP,GX,T),w=SF.semana(T),P=SF.placarTime(FOTOS,TIME,CAMP,GX,w,T,GE),CT=SF.contaTime(FOTOS,TIME,CAMP,GX,T),M=SF.mesTime(FOTOS,TIME,CAMP,GX,SF.mes(T),T,GE);const nm=L=>L.map(u=>SF.esc((TIME[u]||{}).n||'')).join(', ');
+  el.innerHTML='<div style="display:grid;gap:8px;margin-bottom:12px">'+(P.meta>0?'<div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><b>🤝 Placar do time na semana</b><b style="white-space:nowrap">'+SF.num(P.total)+' / '+SF.num(P.meta)+'</b></div><div style="height:12px;background:var(--card2);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(0,Math.min(100,P.total/P.meta*100))+'%;background:linear-gradient(90deg,var(--roxo),var(--rosa),var(--signal))"></i></div>'+
+    '<p class="sub">'+(P.bateu?'🎉 Semana batida.':'Faltam '+SF.num(P.meta-P.total)+' pontos para bater a semana.')+'</p>':'')+
+    '<div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><b>🤝 Placar do time em '+SF.nomeMes(M.m)+'</b><b style="white-space:nowrap">'+SF.num(M.total)+' / '+SF.num(M.mm)+'</b></div><div style="height:12px;background:var(--card2);border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(0,Math.min(100,M.total/M.mm*100))+'%;background:linear-gradient(90deg,var(--roxo),var(--rosa),var(--signal))"></i></div><p class="sub">'+(M.ganhou?'🎉 Prêmio do mês garantido: '+SF.moeda(M.pv)+' na conta quando o mês fechar.':SF.txtMes(M))+'</p>'+
     (GE.pend.vis.length?'<p class="sub" style="color:var(--bad);font-weight:800">🚶 Sem visita hoje (o time perde '+SF.num(SF.grp(CAMP).vis)+' cada se não registrarem): '+nm(GE.pend.vis)+'</p>':'')+
     (GE.pend.reu.length&&T<GE.pend.reuAte?'<p class="sub" style="color:var(--bad);font-weight:800">⏰ Check-in de hoje até '+SF.hora(GE.pend.reuAte)+', faltam: '+nm(GE.pend.reu)+'</p>':'')+
     '<div class="row" style="justify-content:space-between;align-items:center"><span>💰 Conta do time: <b>'+SF.moeda(CT.saldo)+'</b></span><button class="gh sm" id="gExB">📒 Extrato</button></div><div id="gEx" hidden></div></div>';
@@ -437,15 +438,15 @@ function pintaGrpResumo(){const el=$('rGrp');if(!el)return;const G=SF.grp(CAMP),
 function pintaExP(){const G=SF.grp(CAMP),T=SF.agora(),w0=SF.semana(SF.ini(G.ini)+12*3600e3),wA=SF.semana(T);if(!EXWP)EXWP=wA;if(EXWP<w0)EXWP=w0;if(EXWP>wA)EXWP=wA;
   $('gEx').innerHTML='<div style="display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:8px"><button class="gh sm" id="gExA"'+(EXWP<=w0?' disabled':'')+'>‹</button><b>'+SF.fmtSem(EXWP)+'</b><button class="gh sm" id="gExP"'+(EXWP>=wA?' disabled':'')+'>›</button></div>'+SF.extratoHtml(SF.placarTime(FOTOS,TIME,CAMP,GX,EXWP,T));
   $('gExA').onclick=()=>{EXWP=SF.addSem(EXWP,-1);pintaExP();};$('gExP').onclick=()=>{EXWP=SF.addSem(EXWP,1);pintaExP();};}
-function pintaGrpCfg(){const G=SF.grp(CAMP);$('gOn').checked=G.on;$('gIni').value=G.ini;$('gMeta').value=G.meta;$('gPv').value=String(G.pv).replace('.',',');$('gReu').value=G.reu;$('gDias').value=G.dias;$('gVis').value=G.vis;$('gErr').textContent='';}
+function pintaGrpCfg(){const G=SF.grp(CAMP);$('gOn').checked=G.on;$('gIni').value=G.ini;$('gMeta').value=(CAMP.grp&&CAMP.grp.meta)||500;$('gMm').value=G.mm;$('gPv').value=String(G.pv).replace('.',',');$('gReu').value=G.reu;$('gRf').value=G.rf;$('gDias').value=G.dias;$('gVis').value=G.vis;$('gErr').textContent='';}
 $('gSalva').onclick=async()=>{const n=(id,a,b,d)=>{const v=parseFloat(String($(id).value).replace(/\./g,'').replace(',','.'));return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d;};
-  const o={on:$('gOn').checked,ini:$('gIni').value||SF.GRP_DEF.ini,meta:Math.round(n('gMeta',1,1000000,500)),pv:Math.round(n('gPv',0,1000000,500)*100)/100,reu:Math.round(n('gReu',0,10000,300)),dias:Math.round(n('gDias',1,10,2)),vis:Math.round(n('gVis',0,10000,300))};
+  const o={on:$('gOn').checked,ini:$('gIni').value||SF.GRP_DEF.ini,meta:Math.max(1,Math.round(n('gMeta',1,1000000,500))),mm:Math.round(n('gMm',1,10000000,2000)),pv:Math.round(n('gPv',0,1000000,500)*100)/100,reu:Math.round(n('gReu',0,10000,300)),rf:Math.round(n('gRf',0,10000,100)),dias:Math.round(n('gDias',1,10,2)),vis:Math.round(n('gVis',0,10000,300))};
   try{await SF.S.set(R+'/camp/'+C+'/grp',o);await carrega();pintaGrpCfg();toast('✅ Metas de grupo salvas');}catch(e){$('gErr').textContent='Não salvou: '+erroTxt(e);}};
 function pintaConta(){const T=SF.agora(),G=SF.grp(CAMP),CT=SF.contaTime(FOTOS,TIME,CAMP,GX,T);
-  $('hConta').innerHTML='<p style="font-size:26px;font-weight:900;margin:4px 0">'+SF.moeda(CT.saldo)+'</p><p class="sub">Entra '+SF.moeda(G.pv)+' em cada semana fechada com o placar do time em '+SF.num(G.meta)+' pontos ou mais. Registre aqui o que o time usar.</p>'+
-    '<div class="rk">'+CT.ent.map(x=>'<div><span class="md">🎯</span><span><b>Semana '+SF.fmtSem(x.w)+'</b><em>Placar do time: '+SF.num(x.pts)+'</em></span><strong style="color:var(--ok)">+'+SF.moeda(x.v)+'</strong></div>').join('')+
+  $('hConta').innerHTML='<p style="font-size:26px;font-weight:900;margin:4px 0">'+SF.moeda(CT.saldo)+'</p><p class="sub">Entra '+SF.moeda(G.pv)+' uma vez por mês fechado em que o placar do time somou '+SF.num(G.mm)+' pontos ou mais. Registre aqui o que o time usar.</p>'+
+    '<div class="rk">'+CT.ent.map(x=>'<div><span class="md">🎯</span><span><b>'+SF.nomeMes(x.m).replace(/^./,c=>c.toUpperCase())+'</b><em>'+(x.como==='semanas'?'Bateu todas as '+x.nW+' semanas':'Somou '+SF.num(x.pts)+' no mês')+'</em></span><strong style="color:var(--ok)">+'+SF.moeda(x.v)+'</strong></div>').join('')+
     CT.sai.map(x=>'<div><span class="md">🛒</span><span><b>'+SF.esc(x.d||'Uso')+'</b><em>'+SF.quando(x.t)+' · <button class="gh sm" data-cx="'+x.id+'" style="padding:.2em .6em">Apagar</button></em></span><strong style="color:var(--bad)">−'+SF.moeda(x.v)+'</strong></div>').join('')+'</div>'+
-    (CT.ent.length||CT.sai.length?'':'<p class="sub">Nenhuma semana com a meta batida ainda.</p>')+
+    (CT.ent.length||CT.sai.length?'':'<p class="sub">Nenhum mês com o prêmio ainda.</p>')+
     '<div class="grid2 nums2" style="margin-top:10px"><label>Valor usado (M$)<input id="xV" type="text" inputmode="decimal"></label><label>Para quê<input id="xD" type="text" maxlength="80" placeholder="Ex.: café da manhã do time"></label></div><div class="row"><button id="xSalva">Registrar uso</button></div><p class="err" id="xErr"></p>';
   $('hConta').querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/gx/'+C+'/cx/'+b.dataset.cx);await carrega();pintaConta();}catch(e){toast('Erro: '+erroTxt(e));}}));
   $('xSalva').onclick=async()=>{const v=parseFloat(String($('xV').value).replace(/\./g,'').replace(',','.'));const d=$('xD').value.trim();if(!(v>0)){$('xErr').textContent='Escreva o valor.';return;}if(!d){$('xErr').textContent='Escreva para quê.';return;}if(v>CT.saldo+0.001){$('xErr').textContent='O saldo da conta ('+SF.moeda(CT.saldo)+') não cobre esse valor.';return;}
@@ -463,9 +464,9 @@ let LOGO;
 const DN=['seg','ter','qua','qui','sex','sáb','dom'];let RD='12345';
 function pintaDias(){$('rDias').innerHTML=DN.map((n,i)=>'<button type="button" class="sm '+(RD.includes(String(i+1))?'':'gh')+'" data-d="'+(i+1)+'">'+n+'</button>').join('');}
 $('rDias').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;RD=RD.includes(d)?RD.replace(d,''):[...RD+d].sort().join('');pintaDias();};
-$('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').checked,h:$('rH').value||'08:00',tol:Math.max(0,Math.min(30,parseInt($('rTol').value,10)||0)),ab:30,dias:RD,p:Math.max(1,Math.min(100,parseInt($('rP').value,10)||5)),ini:$('rIni').value||SF.dia(SF.agora()),sem:$('rSem').value.replace(/[^0-9,\- ]/g,'').slice(0,400)};
+$('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').checked,h:$('rH').value||'08:00',tol:Math.max(0,Math.min(30,parseInt($('rTol').value,10)||0)),ab:30,dias:RD,p:Math.max(1,Math.min(100,parseInt($('rP').value,10)||5)),pf:Math.max(0,Math.min(100,parseInt($('rPf').value,10)||0)),ini:$('rIni').value||SF.dia(SF.agora()),sem:$('rSem').value.replace(/[^0-9,\- ]/g,'').slice(0,400)};
   try{await SF.S.set(R+'/camp/'+C+'/reu',R0);await carrega();abaCfg();toast('Check-in salvo!');}catch(e){$('rErr2').textContent='Não salvou: '+erroTxt(e);}};
-function abaCfg(){SF.usaCamp(CAMP);$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rTol').value=R0.tol;$('rP').value=R0.p;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
+function abaCfg(){SF.usaCamp(CAMP);$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rTol').value=R0.tol;$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
   $('cPausa').textContent=CAMP.ativo===false?'▶️ Retomar o jogo':'⏸️ Pausar o jogo';$('cTrocaG').hidden=!MASTER;$('cExc').hidden=!MASTER;$('cErr').textContent='';}
 $('cLogo').onchange=async()=>{const f=$('cLogo').files[0];if(!f)return;try{LOGO=await SF.comprimir(f,480,200000,.85);$('cLogoS').textContent='✅ Logo escolhida: toque em Salvar';toast('Logo pronta: toque em Salvar');}catch(e){$('cErr').textContent=e.message;}};
 $('cSalva').onclick=async()=>{const o={nome:$('cNome').value.trim()||CAMP.nome,tit:$('cTit2').value.trim()||SF.titulo(CAMP),premio:$('cPremio').value.trim()||SF.PREMIO};{const hm=($('cApuH').value||'08:00').split(':');o.apu=(parseInt($('cApuD').value,10)||0)*1440+(parseInt(hm[0],10)||0)*60+(parseInt(hm[1],10)||0);}if(LOGO)o.logo=LOGO;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1112x"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113b"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -192,7 +192,7 @@ button:disabled{opacity:.5;cursor:default}
       <li>O nome do cliente é obrigatório em toda foto. Data, hora e local entram sozinhos.</li>
       <li>A foto tem que ser tirada na hora, pela câmera do celular, e enviada <b>em até 15 minutos</b>. Depois disso: FOTO FORA DO PRAZO. O gestor confere: foto recusada não vale ponto.</li>
       <li>A semana vai de segunda a domingo. O campeão sai sozinho <b>toda <span id="rApu">segunda às 8h</span></b> (horário de Brasília). Ninguém precisa apertar nada.</li>
-      <li id="regraReu" hidden>⏰ <b>Check-in da reunião</b> (vendas e assistentes): entrou na reunião das <span class="rH">8h</span>, tire o print da tela e poste até <span class="rF">08:01</span>: <b>+<span class="rP">5</span> pontos</b>. Não postou até <span class="rF">08:01</span>: <b>perde <span class="rP">5</span> pontos</b> automaticamente.</li>
+      <li id="regraReu" hidden>⏰ <b>Check-in da reunião</b> (vendas e assistentes): entrou na reunião das <span class="rH">8h</span>, tire o print da tela e poste até <span class="rF">08:01</span>: <b>+<span class="rP">5</span> pontos</b>. Não postou até <span class="rF">08:01</span>: <b>perde <span class="rPf">10</span> pontos</b> automaticamente (atraso também conta como falta).</li>
       <li>Ranking do dia, da semana, da quinzena e do mês. Todo dia, ao abrir, você vê como o time foi ontem.</li>
       <li>Empate: fica na frente quem chegou primeiro na pontuação.</li>
       <li>Prêmio do campeão da semana: <b id="premioRegra">100 MENDESCOIN</b>.</li>
@@ -209,7 +209,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1112x"></script>
+<script src="comum.js?v=1113b"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -227,7 +227,7 @@ const lido=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(
 
 function pintaCamp(){if(!CAMP)return;SF.usaCamp(CAMP);try{$('rApu').textContent=SF.txtApura();}catch(e){}const t=SF.titulo(CAMP);document.title=t;
   const m=t.match(/^(.*?)\s*[·\-–]\s*(.+)$/);$('tit').innerHTML=m?SF.esc(m[1])+'<span>'+SF.esc(m[2])+'</span>':SF.esc(t);
-  const R0=SF.reu(CAMP);$('regraReu').hidden=!R0.on;document.querySelectorAll('.rH').forEach(e=>e.textContent=R0.h.replace(':00','h'));document.querySelectorAll('.rF').forEach(e=>e.textContent=SF.hora(SF.reuFecha(CAMP,SF.dia(SF.agora()))));document.querySelectorAll('.rP').forEach(e=>e.textContent=R0.p);
+  const R0=SF.reu(CAMP);$('regraReu').hidden=!R0.on;document.querySelectorAll('.rH').forEach(e=>e.textContent=R0.h.replace(':00','h'));document.querySelectorAll('.rF').forEach(e=>e.textContent=SF.hora(SF.reuFecha(CAMP,SF.dia(SF.agora()))));document.querySelectorAll('.rP').forEach(e=>e.textContent=R0.p);document.querySelectorAll('.rPf').forEach(e=>e.textContent=R0.pf);
   $('premioTxt').textContent=SF.premio(CAMP);$('premioRegra').textContent=SF.premio(CAMP);pintaGrpRegra();
   if(CAMP.logo&&CAMP.logo!==LOGO_ANT){LOGO_ANT=CAMP.logo;SF.logoTime(CAMP.logo).then(L=>{const al=SF.esc(CAMP.nome||'');const dois=c=>'<img class="lgc" src="'+L.claro+'" alt="'+al+'"><img class="lge" src="'+L.escuro+'" alt="'+al+'">';
     $('lg').innerHTML='<img class="lgE" src="../marca/eitah-live-games.svg" alt="EITAH Live Games">'+dois();$('lg').classList.add('cli');$('heroLogo').innerHTML=dois();$('heroLogo').hidden=false;$('heroCam').hidden=true;
@@ -279,16 +279,18 @@ function desenha(){const T=SF.agora(),w=SF.semana(T);
   banner(T,w);pintaMeta(T);pintaDesafio(T);pintaReu(T);pintaQuiz(T);aba(TAB);
   const clis=[...new Set(FOTOS.filter(f=>f.u===UID).map(f=>f.cli))].slice(-40);$('meusClis').innerHTML=clis.map(c=>'<option value="'+SF.esc(c)+'">').join('');}
 function pintaGrpRegra(){const G=SF.grp(CAMP),el=$('grpRegra');el.hidden=!G.on;if(!G.on)return;
-  el.innerHTML='🤝 <b>Metas de grupo</b> (a partir de '+SF.fmtD(G.ini)+'; contam só no placar do time, não mexem nos seus pontos nem no campeão):<br>• <b>Placar do time</b> = pontos de todo mundo na semana + ganhos − perdas de grupo. Bateu <b>'+SF.num(G.meta)+' pontos na semana</b>: <b>'+SF.moeda(G.pv)+'</b> vão para a conta do time.<br>• <b>Visitas</b> (vendas e promotores): ficar '+G.dias+' dias úteis seguidos sem registrar visita = o time perde <b>'+SF.num(G.vis)+' pontos por dia</b>, até voltar a registrar.<br>• <b>Check-in da reunião</b> (vendas e assistentes): todos no horário a semana inteira = time ganha <b>'+SF.num(G.reu)+'</b>. Faltou alguém = time perde <b>'+SF.num(G.reu)+'</b> (uma vez na semana).<br>• Férias, folga, atestado e feriado abonados pelo gestor não contam. O extrato mostra cada ganho e perda, com o nome de quem causou.';}
+  el.innerHTML='🤝 <b>Metas de grupo</b> (a partir de '+SF.fmtD(G.ini)+'; contam só no placar do time, não mexem nos seus pontos nem no campeão):<br>• <b>Placar do time</b> = pontos de todo mundo + ganhos − perdas de grupo. <b>Prêmio do mês: '+SF.moeda(G.pv)+'</b> na conta do time se o placar do time somar <b>'+SF.num(G.mm)+' pontos no mês</b>.<br>• <b>Visitas</b> (vendas e promotores): ficar '+G.dias+' dias úteis seguidos sem registrar visita = o time perde <b>'+SF.num(G.vis)+' pontos por dia</b>, até voltar a registrar.<br>• <b>Check-in da reunião</b> (vendas e assistentes): cada dia em que alguém faltar ou atrasar, o time perde <b>'+SF.num(G.rf)+'</b> (uma vez por dia). Todos no horário a semana inteira = time ganha <b>'+SF.num(G.reu)+'</b>.<br>• Férias, folga, atestado e feriado abonados pelo gestor não contam. O extrato mostra cada ganho e perda, com o nome de quem causou.';}
 function pintaMeta(T){const G=SF.grp(CAMP),b=$('meta');if(!G.on){b.hidden=true;return;}b.hidden=false;const hoje=SF.dia(T);
-  if(hoje<G.ini){b.innerHTML='<h2>🤝 Metas de grupo</h2><p class="sub">Começam '+SF.fmtDia(G.ini)+'. O time joga junto: '+SF.num(G.meta)+' pontos na semana colocam <b>'+SF.moeda(G.pv)+'</b> na conta do time. Veja as regras na aba Regras.</p>';return;}
-  const GE=SF.grupoEventos(FOTOS,TIME,CAMP,GX,T),w=SF.semana(T),P=SF.placarTime(FOTOS,TIME,CAMP,GX,w,T,GE),pc=Math.max(0,Math.min(100,Math.round(P.total/P.meta*100))),CT=SF.contaTime(FOTOS,TIME,CAMP,GX,T);
+  if(hoje<G.ini){b.innerHTML='<h2>🤝 Metas de grupo</h2><p class="sub">Começam '+SF.fmtDia(G.ini)+'. O time joga junto: '+SF.num(G.mm)+' pontos no mês colocam <b>'+SF.moeda(G.pv)+'</b> na conta do time. Veja as regras na aba Regras.</p>';return;}
+  const GE=SF.grupoEventos(FOTOS,TIME,CAMP,GX,T),w=SF.semana(T),P=SF.placarTime(FOTOS,TIME,CAMP,GX,w,T,GE),pc=Math.max(0,Math.min(100,Math.round(P.total/P.meta*100))),CT=SF.contaTime(FOTOS,TIME,CAMP,GX,T),M=SF.mesTime(FOTOS,TIME,CAMP,GX,SF.mes(T),T,GE),pm=Math.max(0,Math.min(100,Math.round(M.total/M.mm*100)));
   const nomes=L=>L.map(u=>SF.esc((TIME[u]||{}).n||'')).join(', ');let al='';
   if(GE.pend.vis.includes(UID))al+='<div class="alerta">⚠️ <b>Registre uma visita hoje!</b> Você está sem visita há '+(G.dias-1)+' dia'+(G.dias-1>1?'s':'')+' útil'+(G.dias-1>1?'s':'')+'. Sem visita hoje, o time perde '+SF.num(G.vis)+' pontos.</div>';
   const outros=GE.pend.vis.filter(u=>u!==UID);if(outros.length)al+='<div class="alerta">🚶 <b>Hoje:</b> '+nomes(outros)+(outros.length>1?' ainda não registraram':' ainda não registrou')+' visita. Sem visita hoje, o time perde '+SF.num(G.vis)+' por pessoa.</div>';
-  if(GE.pend.reu.length&&T<GE.pend.reuAte)al+='<div class="alerta">⏰ <b>Check-in de hoje até '+SF.hora(GE.pend.reuAte)+':</b> falta'+(GE.pend.reu.length>1?'m ':' ')+nomes(GE.pend.reu)+'. Se faltar alguém, o time perde '+SF.num(G.reu)+' na semana.</div>';
-  b.innerHTML='<div class="n"><span>🤝 Placar do time na semana</span><span><b>'+SF.num(P.total)+'</b> / '+SF.num(P.meta)+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>'+
-    '<p class="sub">'+(P.bateu?'🎉 <b>META DO TIME BATIDA!</b> '+SF.moeda(G.pv)+' vão para a conta do time quando a semana fechar.':'Faltam <b>'+SF.num(P.meta-P.total)+'</b> pontos. Batendo '+SF.num(P.meta)+' na semana, <b>'+SF.moeda(G.pv)+'</b> vão para a conta do time.')+'</p>'+al+
+  if(GE.pend.reu.length&&T<GE.pend.reuAte)al+='<div class="alerta">⏰ <b>Check-in de hoje até '+SF.hora(GE.pend.reuAte)+':</b> falta'+(GE.pend.reu.length>1?'m ':' ')+nomes(GE.pend.reu)+'. Se faltar alguém, o time perde '+SF.num(G.rf)+' hoje.</div>';
+  b.innerHTML=(P.meta>0?'<div class="n"><span>🤝 Placar do time na semana</span><span><b>'+SF.num(P.total)+'</b> / '+SF.num(P.meta)+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>'+
+    '<p class="sub">'+(P.bateu?'🎉 <b>Semana batida!</b>':'Faltam <b>'+SF.num(P.meta-P.total)+'</b> pontos para bater a semana.')+'</p>':'')+
+    '<div class="n"><span>🤝 Placar do time em '+SF.nomeMes(M.m)+'</span><span><b>'+SF.num(M.total)+'</b> / '+SF.num(M.mm)+'</span></div><div class="bar"><i style="width:'+pm+'%"></i></div>'+
+    '<p class="sub">'+(M.ganhou?'🎉 <b>PRÊMIO DO MÊS GARANTIDO:</b> '+SF.moeda(M.pv)+' na conta do time quando o mês fechar.':SF.txtMes(M))+'</p>'+(P.meta>0?'':'<p class="sub">Nesta semana: <b>'+SF.sinal(P.total)+'</b> pontos do time.</p>')+al+
     '<div class="ctl"><span>💰 Conta do time: <b>'+SF.moeda(CT.saldo)+'</b></span><button class="gh" id="exBtn" type="button">📒 Extrato</button></div><div id="exBox" hidden></div>';
   $('exBtn').onclick=()=>{const x=$('exBox');x.hidden=!x.hidden;EXO=!x.hidden;if(!x.hidden){EXW=w;pintaExtrato(T);}};if(EXO){$('exBox').hidden=false;pintaExtrato(T);}}
 function pintaExtrato(T){const G=SF.grp(CAMP),w0=SF.semana(SF.ini(G.ini)+12*3600e3),wA=SF.semana(T);if(!EXW)EXW=wA;if(EXW<w0)EXW=w0;if(EXW>wA)EXW=wA;
@@ -423,10 +425,10 @@ function pintaReu(T){const R0=SF.reu(CAMP),b=$('reuBox');if(!SF.fazReu(EU)||!R0.
   const falta=FOTOS.find(f=>f.tp==='f'&&f.u===UID&&SF.dia(f.t)===d);let h='<h2>⏰ Missão Check-in da reunião</h2>';
   if(!SF.ehDiaReu(CAMP,d))h+='<p class="sub">Hoje não tem reunião. Próximo check-in no próximo dia de reunião, às '+R0.h+'.</p>';
   else if(meu)h+='<p class="sub" style="color:var(--ok);font-weight:900">✅ Check-in feito às '+SF.hora(meu.t)+'. +'+meu.pts+' pontos!</p>';
-  else if(T<ab)h+='<p class="sub">A reunião é às <b>'+R0.h+'</b>. O botão abre às '+SF.hora(ab)+'. Poste o print até <b>'+SF.hora(fe)+'</b> e ganhe +'+R0.p+'. Sem print, perde '+R0.p+'.</p>';
+  else if(T<ab)h+='<p class="sub">A reunião é às <b>'+R0.h+'</b>. O botão abre às '+SF.hora(ab)+'. Poste o print até <b>'+SF.hora(fe)+'</b> e ganhe +'+R0.p+'. Sem print ou atrasado, perde '+R0.pf+'.</p>';
   else if(T<fe)h+='<p class="sub">Entrou na reunião? Tire o print da tela e poste <b>agora</b>: vale até '+SF.hora(fe)+'.</p><label class="foto" style="border-color:var(--ok)"><input id="rArq" type="file" accept="image/*"><span class="ic">📲</span><span>Postar o print da reunião (+'+R0.p+')</span></label><p class="err" id="rErr"></p>';
   else if(!falta)h+='<p class="sub">Seu primeiro check-in é na próxima reunião, às <b>'+R0.h+'</b>. Poste o print até '+SF.hora(fe)+' e ganhe +'+R0.p+'.</p>';
-  else h+='<p class="sub" style="color:var(--bad);font-weight:900">❌ Hoje não teve check-in até '+SF.hora(fe)+': '+(falta?falta.pts:-R0.p)+' pontos. Amanhã você recupera!</p>';
+  else h+='<p class="sub" style="color:var(--bad);font-weight:900">❌ Hoje não teve check-in até '+SF.hora(fe)+': '+(falta?falta.pts:-R0.pf)+' pontos. Amanhã você recupera!</p>';
   b.innerHTML=h;const inp=$('rArq');if(inp)inp.onchange=()=>enviaReu(inp);}
 async function enviaReu(inp){const file=inp.files[0];if(!file)return;$('rErr').textContent='';
   if(!SF.ehDaHora(file)){$('rErr').textContent='Esse print não é de agora. Tire o print da reunião agora.';inp.value='';return;}
@@ -445,11 +447,11 @@ function popOntem(T){const hoje=SF.dia(T);const K=KEY+'-pop';let v='';try{v=loca
   const P=SF.placar(FOTOS,TIME,{dia:ont});if(!P.length)return;
   const ante=SF.dia(SF.ini(ont)-12*3600e3);const tot=P.reduce((s,p)=>s+p.pts,0),totA=SF.placar(FOTOS,TIME,{dia:ante}).reduce((s,p)=>s+p.pts,0);
   const nf=FOTOS.filter(f=>SF.dia(f.t)===ont&&!f.virtual&&SF.tipo(f)!=='r'&&f.st!=='nao').length,nr=FOTOS.filter(f=>SF.dia(f.t)===ont&&SF.tipo(f)==='r'&&f.pts>0).length;
-  const G=SF.grp(CAMP),PT=G.on&&SF.dia(T)>=G.ini?SF.placarTime(FOTOS,TIME,CAMP,GX,SF.semana(T),T):null;const eu=P.find(p=>p.u===UID);
+  const G=SF.grp(CAMP),PT=G.on&&SF.dia(T)>=G.ini?SF.mesTime(FOTOS,TIME,CAMP,GX,SF.mes(T),T):null;const eu=P.find(p=>p.u===UID);
   $('onTit').textContent='Como o time foi '+(ont===SF.dia(SF.ini(hoje)-12*3600e3)?'ontem':'em '+SF.fmtD(ont));
   $('onCorpo').innerHTML='<div class="score"><div><small>Pontos do time</small><b>'+tot+'</b>'+(totA?'<em style="display:block;font-style:normal;font-weight:800;color:'+(tot>=totA?'var(--ok)':'var(--bad)')+'">'+(tot>=totA?'▲ ':'▼ ')+Math.abs(tot-totA)+' vs. dia anterior</em>':'')+'</div><div><small>Fotos · check-ins</small><b>'+nf+'<em> · '+nr+'</em></b></div></div>'+
     '<div class="rk">'+P.slice(0,3).map(linhaRk).join('')+'</div>'+(eu&&eu.pos>3?'<div class="rk">'+linhaRk(eu)+'</div>':'')+
-    (PT?'<div class="meta"><div class="n"><span>🤝 Placar do time na semana</span><span><b>'+SF.num(PT.total)+'</b> / '+SF.num(PT.meta)+'</span></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,PT.total/PT.meta*100))+'%"></i></div></div>':'');
+    (PT?'<div class="meta"><div class="n"><span>🤝 Placar do time no mês</span><span><b>'+SF.num(PT.total)+'</b> / '+SF.num(PT.mm)+'</span></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,PT.total/PT.mm*100))+'%"></i></div></div>':'');
   $('ontem').hidden=false;}
 $('onOk').onclick=()=>{$('ontem').hidden=true;};
 $('sair').onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent='Toque de novo para sair';setTimeout(()=>{delete this.dataset.s;this.textContent='Sair e entrar como outra pessoa';},3000);return;}
