@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1112m"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -180,7 +180,7 @@ button:disabled{opacity:.5;cursor:default}
       <li>⚡ <b>Desafios com bônus</b> aparecem aqui sozinhos, em dias e horários surpresa. Durante o desafio, <b>toda</b> selfie com o cliente conta e ganha bônus extra, mesmo no mesmo cliente.</li>
       <li>O nome do cliente é obrigatório em toda foto. Data, hora e local entram sozinhos.</li>
       <li>A foto tem que ser tirada na hora, pela câmera do celular, e enviada <b>em até 15 minutos</b>. Depois disso: FOTO FORA DO PRAZO. O gestor confere: foto recusada não vale ponto.</li>
-      <li>A semana vai de segunda a domingo. O campeão sai sozinho <b>toda segunda às 8h</b> (horário de Brasília). Ninguém precisa apertar nada.</li>
+      <li>A semana vai de segunda a domingo. O campeão sai sozinho <b>toda <span id="rApu">segunda às 8h</span></b> (horário de Brasília). Ninguém precisa apertar nada.</li>
       <li id="regraReu" hidden>⏰ <b>Check-in da reunião</b>: entrou na reunião das <span class="rH">8h</span>, tire o print da tela e poste até <span class="rF">08:01</span>: <b>+<span class="rP">5</span> pontos</b>. Não postou até <span class="rF">08:01</span>: <b>perde <span class="rP">5</span> pontos</b> automaticamente.</li>
       <li>Ranking do dia, da semana, da quinzena e do mês. Todo dia, ao abrir, você vê como o time foi ontem.</li>
       <li>Empate: fica na frente quem chegou primeiro na pontuação.</li>
@@ -198,7 +198,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js"></script>
+<script src="comum.js?v=1112m"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -214,7 +214,7 @@ function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!=
 const guarda=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
 const lido=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}};
 
-function pintaCamp(){if(!CAMP)return;const t=SF.titulo(CAMP);document.title=t;
+function pintaCamp(){if(!CAMP)return;SF.usaCamp(CAMP);try{$('rApu').textContent=SF.txtApura();}catch(e){}const t=SF.titulo(CAMP);document.title=t;
   const m=t.match(/^(.*?)\s*[·\-–]\s*(.+)$/);$('tit').innerHTML=m?SF.esc(m[1])+'<span>'+SF.esc(m[2])+'</span>':SF.esc(t);
   const R0=SF.reu(CAMP);$('regraReu').hidden=!R0.on;document.querySelectorAll('.rH').forEach(e=>e.textContent=R0.h.replace(':00','h'));document.querySelectorAll('.rF').forEach(e=>e.textContent=SF.hora(SF.reuFecha(CAMP,SF.dia(SF.agora()))));document.querySelectorAll('.rP').forEach(e=>e.textContent=R0.p);
   $('premioTxt').textContent=SF.premio(CAMP);$('premioRegra').textContent=SF.premio(CAMP);$('metaRegra').textContent=SF.num(SF.metaVal(CAMP));$('passRegra').textContent=SF.premioAssist(CAMP);
@@ -222,7 +222,7 @@ function pintaCamp(){if(!CAMP)return;const t=SF.titulo(CAMP);document.title=t;
 
 async function inicia(){
   if(DEMO){$('demo').hidden=false;C='demo';}
-  try{await SF.inicia({demo:DEMO});}catch(e){$('carregando').innerHTML='<p class="err">Sem internet. Conecte e atualize a página.</p>';return;}
+  SF.checaVersao();try{await SF.inicia({demo:DEMO});}catch(e){$('carregando').innerHTML='<p class="err">Sem internet. Conecte e atualize a página.</p>';return;}
   const k=(location.hash.match(/k=(\d{4})/)||[])[1];if(k)$('eCod').value=k;
   const eu=lido();if(eu){$('eNome').value=eu.n||'';$('eFun').value=eu.l||'';pintaFun();if(!C)C=eu.c;}
   if(C){try{CAMP=await SF.S.get(SF.R+'/camp/'+C);}catch(e){}pintaCamp();}
@@ -270,7 +270,7 @@ function pintaMeta(T){const m=SF.mes(T),meta=SF.metaVal(CAMP),v=SF.metaMes(FOTOS
 function pintaDesafio(T){const d=SF.desafioEm(CAMP,T);
   $('desafio').innerHTML=d?'<div class="desafio"><small>⚡ DESAFIO COM BÔNUS NO AR</small><b>'+SF.esc(d.tit||'Desafio relâmpago')+'</b><span>Até as '+SF.hora(d.fim)+', <b>toda</b> selfie com o cliente ganha <b>+'+d.b+' pontos</b>, mesmo no mesmo cliente. Junte o time do cliente e tire várias!</span></div>':'';}
 function banner(T,w){const wp=SF.addSem(w,-1);let h='';
-  if(!SF.fechada(wp,T)){h='<div class="campeao espera"><small>Semana '+SF.fmtSem(wp)+'</small><b>Apuração hoje às 8h</b><span>O campeão aparece aqui sozinho.</span></div>';}
+  if(!SF.fechada(wp,T)){h='<div class="campeao espera"><small>Semana '+SF.fmtSem(wp)+'</small><b>Apuração '+SF.txtApuraW(wp,T)+'</b><span>O campeão aparece aqui sozinho.</span></div>';}
   else{const P=SF.placar(FOTOS,TIME,wp).filter(x=>x.pts>0);if(P.length){const c=P[0];h='<div class="campeao"><small>🏆 Campeão da semana '+SF.fmtSem(wp)+'</small><b>'+SF.esc(c.n)+'</b><span>'+c.pts+' pontos · ganhou '+SF.esc(SF.premio(CAMP))+'</span>'+(c.u===UID?'<span>👏 Parabéns, é você!</span>':'')+'</div>';}}
   $('banner').innerHTML=h;}
 function aba(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -281,7 +281,8 @@ function linhaRk(p){return '<div class="p'+p.pos+(p.u===UID?' eu':'')+'"><span c
 let PER='dia';
 function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:w;const P=SF.placar(FOTOS,TIME,per);
   const tit=PER==='dia'?'Ranking de hoje':PER==='mes'?'Ranking de '+SF.nomeMes(SF.mes(T)):PER==='q'?'Ranking da '+SF.nomeQuinz(SF.quinzena(T)):'Ranking da semana '+SF.fmtSem(w)+' (vale o prêmio)';
-  $('t-rank').innerHTML='<div class="seg" id="per">'+[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div><h2>'+tit+'</h2>'+(P.length?'<div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>');
+  $('t-rank').innerHTML='<div class="seg" id="per">'+[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div><h2>'+tit+'</h2>'+(P.length?'<div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
+  $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
 async function abaMural(){const w=SF.semana(SF.agora());const L=FOTOS.filter(f=>SF.semana(f.t)===w&&f.st!=='nao'&&!f.virtual&&SF.tipo(f)!=='r').sort((a,b)=>b.t-a.t).slice(0,60);
@@ -291,7 +292,7 @@ async function abaMinhas(){const L=FOTOS.filter(f=>f.u===UID).sort((a,b)=>b.t-a.
   el.innerHTML='<h2>Meus pontos</h2>'+(L.length?'<div class="lista">'+L.map(f=>f.tp==='qa'?'<div><span style="font-size:30px;width:44px;text-align:center">🚫</span><span><b>Não jogou a disputa: '+SF.esc(f.qz)+'</b><em>'+SF.quando(f.t)+'</em></span><b class="v nao">'+f.pts+'</b></div>':f.tp==='q'||f.tp==='qb'?'<div><span style="font-size:30px;width:44px;text-align:center">'+(f.tp==='q'?'🧠':['🥇','🥈','🥉'][f.pos-1])+'</span><span><b>'+(f.tp==='q'?'Disputa: ':'Pódio: ')+SF.esc(f.qz)+'</b><em>'+SF.quando(f.t)+'</em></span><b class="v'+(f.pts<0?' nao':'')+'">'+(f.pts>0?'+':'')+f.pts+'</b></div>':f.tp==='a'?'<div><span style="font-size:30px;width:44px;text-align:center">🆕</span><span><b>Cliente novo: '+SF.esc(f.cli)+'</b><em>Com '+SF.esc((TIME[f.de]||{}).n||'o vendedor')+' · '+SF.quando(f.t)+'</em></span><b class="v">+'+f.pts+'</b></div>':f.virtual?'<div><span style="font-size:30px;width:44px;text-align:center">❌</span><span><b>Sem check-in da reunião</b><em>'+SF.quando(f.t)+'</em></span><b class="v nao">'+f.pts+'</b></div>':'<div data-id="'+f.id+'"><img alt=""><span><b>'+SF.esc(SF.tipo(f)==='r'?'⏰ Check-in da reunião':f.cli)+'</b><em>'+SF.TIPO[SF.tipo(f)]+' · '+SF.quando(f.t)+'</em>'+(f.pend&&f.st!=='nao'?'<em>⏳ Vale '+SF.PTS[SF.tipo(f)]+' depois que o gestor conferir</em>':f.late?'<em>Fora do horário: não vale</em>':f.st==='nao'?'<em>Recusada pelo gestor</em>':f.rep?'<em>Já pontuou neste cliente hoje</em>':f.bon?'<em>⚡ +'+f.bon+' de bônus do desafio</em>':'')+'</span><b class="v '+(f.st==='nao'?'nao':'')+'">'+(f.pts?'+'+f.pts:'0')+'</b></div>').join('')+'</div>':'<p class="sub">Você ainda não postou foto.</p>');
   for(const f of L.filter(x=>!x.virtual)){const s=await mini(f.id);const im=el.querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
 function abaHall(){const H=SF.campeoes(FOTOS,TIME);
-  $('t-hall').innerHTML='<h2>Campeões</h2>'+(H.length?'<div class="rk">'+H.map(h=>'<div class="p1'+(h.c.u===UID?' eu':'')+'"><span class="md">👑</span><span><b>'+SF.esc(h.c.n)+'</b><em>Semana '+SF.fmtSem(h.w)+' · '+SF.esc(SF.premio(CAMP))+'</em></span><strong>'+h.c.pts+'</strong></div>').join('')+'</div>':'<p class="sub">O primeiro campeão sai na segunda às 8h.</p>');}
+  $('t-hall').innerHTML='<h2>Campeões</h2>'+(H.length?'<div class="rk">'+H.map(h=>'<div class="p1'+(h.c.u===UID?' eu':'')+'"><span class="md">👑</span><span><b>'+SF.esc(h.c.n)+'</b><em>Semana '+SF.fmtSem(h.w)+' · '+SF.esc(SF.premio(CAMP))+'</em></span><strong>'+h.c.pts+'</strong></div>').join('')+'</div>':'<p class="sub">O primeiro campeão sai na '+SF.txtApura()+'.</p>');}
 document.addEventListener('click',async e=>{const fg=e.target.closest('.mural figure,.lista div[data-id]');if(!fg)return;const f=FOTOS.find(x=>x.id===fg.dataset.id);if(!f)return;
   $('zImg').src=MINI[f.id]||'';$('zTxt').textContent=((TIME[f.u]||{}).n||'')+' · '+(f.cli||'Check-in da reunião')+' · '+SF.quando(f.t);$('zoom').hidden=false;
   try{const big=await SF.S.get(SF.R+'/img/'+C+'/'+f.id);if(big&&!$('zoom').hidden)$('zImg').src=big;}catch(err){}});

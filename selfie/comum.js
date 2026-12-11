@@ -29,7 +29,13 @@ SF.dia=t=>iso(new Date(t-SPO));
 SF.semana=t=>{const d=new Date(t-SPO);const back=(d.getUTCDay()+6)%7;return iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-back)));};
 SF.ini=w=>Date.parse(w+'T00:00:00-03:00');
 SF.fimSem=w=>SF.ini(w)+7*864e5;               // segunda seguinte, 00h
-SF.apura=w=>SF.fimSem(w)+SF.HORA_APURA*3600e3; // segunda seguinte, 8h
+SF.APU=480; // minutos depois do fim da semana (segunda 00h): 480 = segunda às 8h. Configurável em camp.apu
+SF.usaCamp=camp=>{const v=camp&&Number(camp.apu);SF.APU=Number.isFinite(v)&&v>=0&&v<7*1440?v:480;};
+SF.apura=w=>SF.fimSem(w)+SF.APU*6e4;
+SF.DIA_APU=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
+SF.horaTxt=m=>{const h=Math.floor(m/60)%24,mi=m%60;return h+'h'+(mi?String(mi).padStart(2,'0'):'');};
+SF.txtApura=()=>SF.DIA_APU[Math.floor(SF.APU/1440)]+' às '+SF.horaTxt(SF.APU%1440);
+SF.txtApuraW=(w,T)=>{T=T||SF.agora();const a=SF.apura(w);return (SF.dia(a)===SF.dia(T)?'hoje':SF.DIA_APU[Math.floor(SF.APU/1440)])+' às '+SF.horaTxt(SF.APU%1440);};
 SF.fechada=(w,T)=>(T||SF.agora())>=SF.apura(w);
 SF.addSem=(w,n)=>SF.semana(SF.ini(w)+n*7*864e5+12*3600e3);
 SF.fmtD=s=>{const [y,m,d]=s.split('-');return d+'/'+m;};
@@ -113,7 +119,7 @@ SF.marca=async id=>{if(SF.marcaCache[id])return SF.marcaCache[id];const base=(do
   const r=await fetch(SF.BASE+'quiz/'+id+'.json');const j=await r.json();SF.marcaCache[id]=j;return j;};
 
 /* tudo que conta ponto: fotos + faltas do check-in */
-SF.tudo=(fotosObj,time,camp,T,resp)=>{const L=SF.calcula(fotosObj,camp);
+SF.tudo=(fotosObj,time,camp,T,resp)=>{SF.usaCamp(camp);const L=SF.calcula(fotosObj,camp);
   const A=L.filter(f=>SF.tipo(f)==='n'&&f.pts>0&&f.as&&f.as!==f.u).map(f=>({id:'as-'+f.id,u:f.as,t:f.t,tp:'a',pts:SF.PTS.n,cli:f.cli,de:f.u,virtual:true}));
   return L.concat(A,SF.faltas(L,time,camp,T),SF.quizItens(camp,resp,time,T)).sort((a,b)=>a.t-b.t);};
 SF.mes=t=>SF.dia(t).slice(0,7);
@@ -259,3 +265,49 @@ SF.tema=()=>{const r=document.documentElement;let c=false;try{c=localStorage.get
 window.SF=SF;
 })();
 
+
+/* ---------- card do ranking (imagem 1080x1350 para o WhatsApp) ---------- */
+SF.carregaImg=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});
+SF.cardRanking=async({P,titulo,periodo,final,premio,atual})=>{
+  try{await Promise.all(['900 80px Montserrat','800 40px Montserrat','600 30px Montserrat'].map(f=>document.fonts.load(f)));}catch(e){}
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const F=(w,s)=>w+' '+s+'px Montserrat, system-ui, sans-serif';
+  x.fillStyle='#181311';x.fillRect(0,0,W,H);
+  const glow=(cx,cy,r,c)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);};
+  glow(540,520,640,'rgba(122,44,240,.42)');glow(1040,40,420,'rgba(251,106,3,.30)');glow(40,1320,460,'rgba(229,0,94,.28)');
+  x.strokeStyle='rgba(255,255,255,.045)';x.lineWidth=2;for(let i=0;i<=W;i+=72){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}for(let j=0;j<=H;j+=72){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();};
+  const corta=(t,max)=>{if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…';};
+  x.textAlign='center';x.textBaseline='alphabetic';
+  const logo=await SF.carregaImg(SF.BASE+'../marca/eitah-live-games.svg');if(logo){const lw=300,lh=lw*logo.height/logo.width;x.drawImage(logo,(W-lw)/2,52,lw,lh);}
+  // selo
+  const selo=final?'🏆 RESULTADO FINAL':'⏱ PARCIAL';x.font=F(900,34);const sw=x.measureText(selo).width+80;rr((W-sw)/2,196,sw,66,33);x.fillStyle=final?'#ffc400':'#fa285c';x.fill();
+  x.fillStyle=final?'#181311':'#fff';x.fillText(selo,W/2,241);
+  x.font=F(900,82);x.fillStyle='#fff';x.fillText(corta(titulo,W-100),W/2,352);
+  x.font=F(800,40);x.fillStyle='#FB6A03';x.fillText(corta(periodo,W-120),W/2,412);
+  // linhas
+  const L=P.filter(p=>p.pts!==0).slice(0,8),top=456,rowH=Math.min(132,Math.floor(700/Math.max(L.length,1)));
+  if(!L.length){x.font=F(800,44);x.fillStyle='#fff';x.fillText('Ninguém pontuou ainda.',W/2,640);x.font=F(600,32);x.fillStyle='#cdbfe0';x.fillText('Bora pra cima, time! 🚀',W/2,700);}
+  const MED=['#ffc400','#d5d8e8','#e09a5b'];
+  L.forEach((p,i)=>{const y=top+i*rowH,h=rowH-14;rr(80,y,W-160,h,26);x.fillStyle=i===0?'rgba(255,196,0,.16)':'rgba(255,255,255,.07)';x.fill();if(i===0){x.strokeStyle='#ffc400';x.lineWidth=3;x.stroke();}
+    const cy=y+h/2,r=Math.min(30,h/2-8);x.beginPath();x.arc(80+28+r,cy,r,0,7);x.fillStyle=MED[i]||'rgba(255,255,255,.18)';x.fill();
+    x.textAlign='center';x.fillStyle=i<3?'#181311':'#fff';x.font=F(900,Math.round(r*0.95));x.fillText(p.pos+'º',80+28+r,cy+r*0.34);
+    x.textAlign='left';const nx=80+28+2*r+24;x.fillStyle='#fff';x.font=F(800,Math.round(h*0.36));x.fillText(corta(p.n,560),nx,cy+(p.l?-2:h*0.12));
+    if(p.l){x.font=F(600,Math.round(h*0.24));x.fillStyle='#b9aca5';x.fillText(corta(p.l,520),nx,cy+h*0.32);}
+    x.textAlign='right';x.font=F(900,Math.round(h*0.44));x.fillStyle=p.pts<0?'#ff8a8d':'#FB6A03';x.fillText(String(p.pts),W-110,cy+h*0.16);x.font=F(700,22);x.fillStyle='#b9aca5';x.fillText('pts',W-110,cy+h*0.40);});
+  x.textAlign='center';let y2=top+Math.max(L.length,1)*rowH+(L.length?20:140);
+  const resto=P.filter(p=>p.pts!==0).length-L.length;if(resto>0){x.font=F(600,28);x.fillStyle='#b9aca5';x.fillText('+ '+resto+' no ranking',W/2,y2);y2+=48;}
+  if(premio){x.font=F(800,32);x.fillStyle='#fff';x.fillText(corta((final?'🏆 Levou ':'🏆 Campeão da semana leva ')+premio,W-120),W/2,Math.min(y2+10,1190));}
+  x.font=F(600,24);x.fillStyle='#b9aca5';x.fillText(atual,W/2,1238);
+  x.font=F(900,40);x.fillStyle='#fff';x.fillText('@eitahlive',W/2,1300);
+  return new Promise(ok=>cv.toBlob(b=>ok(b),'image/png'));};
+SF.compartilhaImg=async(blob,nome,txt)=>{const f=new File([blob],nome,{type:'image/png'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[f],text:txt});return 'share';}catch(e){if(e&&e.name==='AbortError')return 'cancel';}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();a.remove();
+  try{await navigator.clipboard.writeText(txt);}catch(e){}return 'download';};
+SF.periodoTxt=(PER,T,w)=>PER==='dia'?'Hoje, '+SF.fmtD(SF.dia(T)):PER==='mes'?'Mês de '+SF.nomeMes(SF.mes(T)):PER==='q'?SF.nomeQuinz(SF.quinzena(T)).replace(/^./,c=>c.toUpperCase()):'Semana '+SF.fmtSem(w);
+SF.geraCard=async({P,camp,PER,w,link})=>{const T=SF.agora(),final=PER==='sem'&&SF.fechada(w,T),periodo=SF.periodoTxt(PER,T,w);
+  const blob=await SF.cardRanking({P,titulo:SF.titulo(camp).split(' · ')[0],periodo,final,premio:PER==='sem'?SF.premio(camp):'',atual:(final?'Apurado em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?SF.apura(w):T)});
+  const txt=(final?'🏆 *Resultado final*':'⏱ *Ranking parcial*')+' · *'+SF.titulo(camp)+'*\n'+periodo+'\n\n'+P.filter(p=>p.pts!==0).slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+p.pts+' pts').join('\n')+(final?'\n\nParabéns, campeões! 👏':'\n\nAinda dá tempo de virar o jogo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
+  return SF.compartilhaImg(blob,'ranking-'+(PER==='sem'?w:PER)+'.png',txt);};
+/* página velha guardada no celular: confere a versão e recarrega sozinha */
+SF.checaVersao=()=>{try{const v=document.querySelector('meta[name="sf-v"]');if(!v)return;fetch(location.pathname+'?sfv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/name="sf-v" content="([^"]+)"/);if(m&&m[1]!==v.content){const k='sf-rl-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload();}}}).catch(()=>{});}catch(e){}};
