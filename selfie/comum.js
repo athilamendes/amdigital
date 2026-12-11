@@ -75,7 +75,7 @@ SF.reuFecha=(c,d)=>SF.reuHora(c,d)+SF.reu(c).tol*6e4;
 SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on||!R0.ini)return [];const out=[];
   const ok={};fotos.forEach(f=>{if(SF.tipo(f)==='r'&&f.pts>0)ok[f.u+'|'+SF.dia(f.t)]=1;});
   const hoje=SF.dia(T);
-  for(const u in (time||{})){let d=R0.ini;const ent=SF.dia(time[u].t||0);if(ent>d)d=ent;
+  for(const u in (time||{})){if(!SF.fazReu(time[u]))continue;let d=R0.ini;const ent=SF.dia(time[u].t||0);if(ent>d)d=ent;
     for(let i=0;i<400&&d<=hoje;i++){if(SF.ehDiaReu(camp,d)&&T>=SF.reuFecha(camp,d)&&!ok[u+'|'+d]&&!(ent===d&&(time[u].t||0)>SF.reuAbre(camp,d)))
         out.push({id:'falta-'+u+'-'+d,u,t:SF.reuFecha(camp,d),tp:'f',pts:-R0.p,virtual:true});
       d=SF.dia(SF.ini(d)+36*3600e3);}}
@@ -170,7 +170,9 @@ SF.GRP_DEF={on:true,ini:'2026-12-14',vis:300,dias:2,reu:300,meta:500,pv:500};
 SF.grp=c=>{const g=Object.assign({},SF.GRP_DEF,(c&&c.grp)||{});['vis','dias','reu','meta','pv'].forEach(k=>{g[k]=Number(g[k]);if(!Number.isFinite(g[k]))g[k]=SF.GRP_DEF[k];});return g;};
 SF.moeda=v=>'M$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 SF.papel=p=>{const l=SF.norm(p&&p.l);return /televend/.test(l)?'tv':/vend/.test(l)?'v':/promot/.test(l)?'p':/assist/.test(l)?'a':'o';};
-SF.GRP_VIS={v:1,p:1};SF.GRP_REU={v:1,tv:1,a:1};
+SF.GRP_VIS={v:1,p:1};SF.GRP_REU={v:1,a:1};
+/* check-in da reunião (individual e de grupo): só Vendas e Assistentes. Promotor, gerência e outros não fazem */
+SF.fazReu=p=>!!SF.GRP_REU[SF.papel(p)];
 SF.feriados=c=>String(SF.reu(c).sem||'').split(',').map(s=>s.trim()).filter(Boolean);
 SF.diaSem=d=>new Date(SF.ini(d)+12*3600e3).getUTCDay();
 SF.diaUtil=(c,d)=>{const n=SF.diaSem(d);return n>=1&&n<=5&&!SF.feriados(c).includes(d);};
@@ -189,7 +191,7 @@ SF.grupoEventos=(lista,time,camp,gx,T)=>{T=T||SF.agora();time=time||{};const G=S
       if(vis[u+'|'+d]){st=0;continue;}st++;
       if(st>=G.dias&&G.vis)ev.push({t:SF.ini(SF.prox(d))-1,d,pts:-G.vis,k:'vis',u,txt:nome(u)+' ficou '+st+' dias úteis sem registrar visita'});}
     if(d===hoje&&SF.diaUtil(camp,hoje)&&!SF.abonado(gx,u,hoje)&&!vis[u+'|'+hoje]&&st+1>=G.dias&&G.vis)pend.vis.push(u);}
-  /* check-in da reunião: Vendas, Televendas e Assistentes; fecha 1 vez por semana: todos no horário = +G.reu; faltou alguém = −G.reu (uma vez) */
+  /* check-in da reunião: Vendas e Assistentes; fecha 1 vez por semana: todos no horário = +G.reu; faltou alguém = −G.reu (uma vez) */
   const R0=SF.reu(camp);
   if(R0.on&&G.reu){const ok={};for(const f of lista){if(SF.tipo(f)==='r'&&f.pts>0)ok[f.u+'|'+SF.dia(f.t)]=1;}
     const ini=R0.ini&&R0.ini>G.ini?R0.ini:G.ini;
@@ -296,7 +298,7 @@ function fotoFalsa(txt,cor,w,h){const cv=document.createElement('canvas');cv.wid
 async function semeiaDemo(S){if(await S.get(R+'/camp/demo'))return;
   await S.set(R+'/camp/demo',{nome:'Empresa Exemplo',tit:'Champions Mendes · Empresa Exemplo',reu:{on:true,h:'08:00',tol:1,ab:30,dias:'12345',p:5,ini:SF.addSem(SF.semana(SF.agora()),-1),sem:''},grp:{on:true,ini:SF.addSem(SF.semana(SF.agora()),-1),meta:500,pv:500,reu:300,dias:2,vis:300},premio:SF.PREMIO,ativo:true,t:Date.now()});
   await S.set(R+'/tcod/demo','1234');await S.set(R+'/idx/1234','demo');await S.set(R+'/cod/demo','DEMO2026');
-  const gente=[['Ana Paula','Vendas'],['Bruno','Vendas'],['Carla','Televendas'],['Diego','Promotor'],['Elaine','Assistente']];
+  const gente=[['Ana Paula','Vendas'],['Bruno','Vendas'],['Carla','Vendas'],['Diego','Promotor'],['Elaine','Assistente']];
   const clis=[['Loja do Zé','Loja'],['Atacadão Central','Atacado'],['Metalúrgica Forte','Indústria'],['Casa & Obra','Loja'],['Distribuidora Norte','Distribuidor'],['Mercadão Sul','Atacado']];
   const cores=['#7a2cf0','#fb6a03','#e5007e','#139a4c','#1565c0'];
   const T=SF.agora(),w=SF.semana(T),wp=SF.addSem(w,-1);
