@@ -1,0 +1,214 @@
+/* Selfie Premiada (EITAH Live Games): base comum do jogo do time e do painel.
+   Selfie na frente da empresa do cliente = 5 pontos. Selfie com o cliente (ou o time do cliente) = 10 pontos.
+   Semana de segunda 00h a domingo 23h59 (horário de São Paulo). Campeão sai sozinho na segunda às 8h.
+   Modo demonstração (?demo=1): tudo fica só no aparelho. */
+(function(){
+'use strict';
+const FB_CFG={apiKey:"AIzaSyD49KlB2KADnbM-1ZGErwHPo90vhnMT6fc",authDomain:"amdigital-ranking.firebaseapp.com",databaseURL:"https://amdigital-ranking-default-rtdb.firebaseio.com",
+  projectId:"amdigital-ranking",storageBucket:"amdigital-ranking.firebasestorage.app",messagingSenderId:"310400905922",appId:"1:310400905922:web:481adc832514ce78c8815b"};
+const FB_VER='10.12.2';
+const R='selfie';
+const SF={R,demo:false,PTS:{e:5,c:10,r:5,n:50,x:50},HORA_APURA:8,PREMIO:'100 MENDESCOIN'};
+SF.TIPO={e:'Selfie na frente da empresa',c:'Selfie com o cliente',n:'Cliente novo',x:'Ponto extra',r:'Check-in da reunião',f:'Faltou o check-in',a:'Cliente novo (assistente)'};
+SF.NOME='Champions Mendes';
+SF.APROVA={n:1,x:1}; // só contam depois que o gestor confere
+SF.CATS=['Loja','Indústria','Atacado','Distribuidor','Obra','Outro'];
+
+SF.esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+SF.num=n=>Number(n||0).toLocaleString('pt-BR');
+SF.slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'time';
+SF.norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const pad=n=>String(n).padStart(2,'0');
+
+/* ---------- horário de São Paulo (UTC-3, sem horário de verão) ---------- */
+const SPO=3*3600e3;
+SF.offset=0; // demonstração: avança dias
+SF.agora=()=>Date.now()+SF.offset*864e5;
+const iso=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+SF.dia=t=>iso(new Date(t-SPO));
+SF.semana=t=>{const d=new Date(t-SPO);const back=(d.getUTCDay()+6)%7;return iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-back)));};
+SF.ini=w=>Date.parse(w+'T00:00:00-03:00');
+SF.fimSem=w=>SF.ini(w)+7*864e5;               // segunda seguinte, 00h
+SF.apura=w=>SF.fimSem(w)+SF.HORA_APURA*3600e3; // segunda seguinte, 8h
+SF.fechada=(w,T)=>(T||SF.agora())>=SF.apura(w);
+SF.addSem=(w,n)=>SF.semana(SF.ini(w)+n*7*864e5+12*3600e3);
+SF.fmtD=s=>{const [y,m,d]=s.split('-');return d+'/'+m;};
+SF.fmtSem=w=>SF.fmtD(w)+' a '+SF.fmtD(SF.dia(SF.fimSem(w)-1));
+SF.hora=t=>{const d=new Date(t-SPO);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());};
+const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
+SF.quando=t=>{const d=new Date(t-SPO);return SEM[d.getUTCDay()]+' '+SF.fmtD(SF.dia(t))+' '+SF.hora(t);};
+SF.falta=ms=>{if(ms<=0)return 'agora';const h=Math.floor(ms/3600e3),d=Math.floor(h/24);if(d>=1)return d+'d '+(h%24)+'h';const m=Math.floor(ms/6e4)%60;return h+'h '+pad(m)+'min';};
+
+/* ---------- pontos ----------
+   Cada foto vale pelo tipo (tg = tipo corrigido pelo gestor). Recusada (st='nao') vale 0.
+   Por pessoa, por cliente, por dia: a fachada vale 1 vez (5) e a selfie com o cliente vale 1 vez (10), mesmo com várias fotos.
+   Desafio com bônus (camp.des): durante o horário do desafio, toda selfie com o cliente conta e ganha +b, mesmo repetida. */
+SF.tipo=f=>f.tg||f.tp;
+SF.desafioEm=(camp,t)=>{const D=(camp&&camp.des)||{};for(const id in D){const d=D[id];if(d&&t>=d.ini&&t<d.fim)return Object.assign({id},d);}return null;};
+SF.desafios=camp=>Object.keys((camp&&camp.des)||{}).map(id=>Object.assign({id},camp.des[id])).sort((a,b)=>b.ini-a.ini);
+SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({id},fotos[id])).sort((a,b)=>a.t-b.t);
+  const ja={};
+  for(const f of L){f.pts=0;f.rep=false;f.bon=0;if(f.st==='nao')continue;const tp=SF.tipo(f);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
+    if(tp==='r'){const R0=SF.reu(camp),d0=SF.dia(f.t),kk=f.u+'|'+d0+'|r';f.late=!(R0.on&&SF.ehDiaReu(camp,d0)&&f.t>=SF.reuAbre(camp,d0)&&f.t<SF.reuFecha(camp,d0));
+      if(!f.late&&!ja[kk]){ja[kk]=1;f.pts=R0.p;}else f.rep=!f.late;continue;}
+    if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=SF.PTS[tp];continue;}
+    const d=tp==='c'?SF.desafioEm(camp,f.t):null;
+    if(!ja[k]){ja[k]=1;f.pts=SF.PTS[tp]||0;}else f.rep=true;
+    if(d){f.bon=Number(d.b)||0;f.pts+=f.bon;f.rep=false;}}
+  return L;};
+/* ---------- check-in da reunião diária (print da tela até o horário + tolerância) ---------- */
+SF.reu=c=>Object.assign({on:false,h:'08:00',tol:1,ab:30,dias:'12345',p:5,ini:'',sem:''},(c&&c.reu)||{});
+SF.ehDiaReu=(c,d)=>{const R0=SF.reu(c);const n=Math.round((SF.ini(d)-SF.ini(SF.semana(SF.ini(d)+12*3600e3)))/864e5)+1;
+  return R0.dias.includes(String(n))&&!String(R0.sem||'').split(',').map(s=>s.trim()).includes(d);};
+SF.reuHora=(c,d)=>Date.parse(d+'T'+SF.reu(c).h+':00-03:00');
+SF.reuAbre=(c,d)=>SF.reuHora(c,d)-SF.reu(c).ab*6e4;
+SF.reuFecha=(c,d)=>SF.reuHora(c,d)+SF.reu(c).tol*6e4;
+/* faltas: em cada dia de reunião (desde o início do check-in e desde que a pessoa entrou), sem check-in no horário = -p */
+SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on||!R0.ini)return [];const out=[];
+  const ok={};fotos.forEach(f=>{if(SF.tipo(f)==='r'&&f.pts>0)ok[f.u+'|'+SF.dia(f.t)]=1;});
+  const hoje=SF.dia(T);
+  for(const u in (time||{})){let d=R0.ini;const ent=SF.dia(time[u].t||0);if(ent>d)d=ent;
+    for(let i=0;i<400&&d<=hoje;i++){if(SF.ehDiaReu(camp,d)&&T>=SF.reuFecha(camp,d)&&!ok[u+'|'+d]&&!(ent===d&&(time[u].t||0)>SF.reuAbre(camp,d)))
+        out.push({id:'falta-'+u+'-'+d,u,t:SF.reuFecha(camp,d),tp:'f',pts:-R0.p,virtual:true});
+      d=SF.dia(SF.ini(d)+36*3600e3);}}
+  return out;};
+/* tudo que conta ponto: fotos + faltas do check-in */
+SF.tudo=(fotosObj,time,camp,T)=>{const L=SF.calcula(fotosObj,camp);
+  const A=L.filter(f=>SF.tipo(f)==='n'&&f.pts>0&&f.as&&f.as!==f.u).map(f=>({id:'as-'+f.id,u:f.as,t:f.t,tp:'a',pts:SF.PTS.n,cli:f.cli,de:f.u,virtual:true}));
+  return L.concat(A,SF.faltas(L,time,camp,T)).sort((a,b)=>a.t-b.t);};
+SF.mes=t=>SF.dia(t).slice(0,7);
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+SF.nomeMes=m=>MESES[Number(m.slice(5,7))-1]+(m.slice(0,4)!==SF.mes(SF.agora()).slice(0,4)?' de '+m.slice(0,4):'');
+SF.ehAssist=p=>/assist/i.test(SF.norm(p&&p.l));
+SF.metaVal=c=>Number(c&&c.meta)||1000;
+SF.premioAssist=c=>(c&&c.pass)||'100,00 MENDESCOIN';
+/* meta do time no mês: soma dos pontos de vendas e promotores (assistentes não contam) */
+SF.metaMes=(lista,time,m)=>lista.reduce((s,f)=>s+(SF.mes(f.t)===m&&!SF.ehAssist((time||{})[f.u])?f.pts:0),0);
+SF.metasBatidas=(lista,time,camp)=>{const ms=[...new Set(lista.map(f=>SF.mes(f.t)))].filter(m=>m<SF.mes(SF.agora())).sort().reverse();
+  return ms.map(m=>({m,pts:SF.metaMes(lista,time,m)})).filter(x=>x.pts>=SF.metaVal(camp));};
+SF.FRASES=['Mandou bem! Cliente visitado é cliente lembrado. 💪','Isso é presença! O time agradece. 🙌','Foto no cliente, ponto no bolso! 📸','Visita registrada. Bora para a próxima! 🚀',
+  'Quem é visto, é lembrado. Parabéns! ⭐','Relacionamento é tudo. Continue assim! 🤝','Mais uma! O ranking sentiu essa. 🔥','Que visita! Você está fazendo a diferença. 👏'];
+SF.FRASES_C=['Selfie com o cliente vale o dobro: você é fera! 🤝🔥','Cliente do lado, pontos em dobro! 🏆','Isso é parceria de verdade. Parabéns! 💥'];
+SF.frase=tp=>{const L=tp==='c'?SF.FRASES_C.concat(SF.FRASES):SF.FRASES;return L[Math.floor(Math.random()*L.length)];};
+
+/* ---------- metadados da foto (EXIF): data/hora em que foi tirada e GPS, quando o celular grava ---------- */
+SF.exif=async file=>{try{const buf=await file.slice(0,262144).arrayBuffer();const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return null;
+  let o=2;while(o+4<v.byteLength){const m=v.getUint16(o);if((m&0xFF00)!==0xFF00)break;const len=v.getUint16(o+2);
+    if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const T=o+10;const le=v.getUint16(T)===0x4949;const u16=x=>v.getUint16(x,le),u32=x=>v.getUint32(x,le);
+      const ifd=(off,cb)=>{const p=T+off;const n=u16(p);for(let i=0;i<n;i++){const e=p+2+i*12;cb(u16(e),u16(e+2),u32(e+4),e+8);}};
+      const str=(vo,c)=>{let s='';for(let i=0;i<c-1;i++)s+=String.fromCharCode(v.getUint8(T+vo+i));return s;};
+      const rat=(vo,c)=>{const r=[];for(let i=0;i<c;i++){const a=u32(T+vo+i*8),b=u32(T+vo+i*8+4);r.push(b?a/b:0);}return r;};
+      const out={};let exifP=0,gpsP=0;
+      ifd(u32(T+4),(tag,ty,c,vp)=>{if(tag===0x8769)exifP=u32(vp);if(tag===0x8825)gpsP=u32(vp);if(tag===0x0132&&!out.dt)out.dt=str(u32(vp),c);});
+      if(exifP)ifd(exifP,(tag,ty,c,vp)=>{if(tag===0x9003||(tag===0x9004&&!out.dto))out.dto=str(u32(vp),c);});
+      if(gpsP){const g={};ifd(gpsP,(tag,ty,c,vp)=>{if(tag===1||tag===3)g[tag]=String.fromCharCode(v.getUint8(vp));if(tag===2||tag===4)g[tag]=rat(u32(vp),3);});
+        if(g[2]&&g[4]){const dms=a=>a[0]+a[1]/60+a[2]/3600;out.la=+(dms(g[2])*(g[1]==='S'?-1:1)).toFixed(5);out.lo=+(dms(g[4])*(g[3]==='W'?-1:1)).toFixed(5);if(!out.la&&!out.lo){delete out.la;delete out.lo;}}}
+      const d=(out.dto||out.dt||'').match(/^(\d{4}):(\d{2}):(\d{2})(?: (\d{2}):(\d{2}):(\d{2}))?/);if(d){out.dia=d[1]+'-'+d[2]+'-'+d[3];if(d[4])out.ts=new Date(+d[1],d[2]-1,+d[3],+d[4],+d[5],+d[6]).getTime();}
+      return out;}
+    o+=2+len;}
+  return {};}catch(e){return null;}};
+/* a foto é de hoje? (pelos metadados; sem metadados, pela data do arquivo) */
+SF.checaFoto=async file=>{const ex=await SF.exif(file);const hoje=SF.dia(SF.agora());const d=new Date();const hojeLocal=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(ex&&ex.dia&&ex.dia!==hoje&&ex.dia!==hojeLocal)return {ok:false,msg:'FOTO FORA DO PRAZO para envio! Essa foto é de '+SF.fmtD(ex.dia)+'. Só vale foto de hoje, tirada na hora.',ex};
+  if(ex&&ex.ts&&Date.now()-ex.ts>SF.MAX_IDADE)return {ok:false,msg:SF.FORA,ex};
+  if(!SF.ehDaHora(file))return {ok:false,msg:SF.FORA,ex};
+  return {ok:true,ex};};
+
+/* placar de um período: w = semana 'AAAA-MM-DD' (padrão), ou {dia:'AAAA-MM-DD'} ou {mes:'AAAA-MM'} */
+SF.quinzena=t=>{const d=SF.dia(t);return d.slice(0,7)+(Number(d.slice(8))<=15?'-1':'-2');};
+SF.nomeQuinz=q=>(q.endsWith('-1')?'1ª':'2ª')+' quinzena de '+SF.nomeMes(q.slice(0,7));
+SF.noPeriodo=(t,w)=>typeof w==='string'?SF.semana(t)===w:w.dia?SF.dia(t)===w.dia:w.q?SF.quinzena(t)===w.q:SF.mes(t)===w.mes;
+SF.placar=(lista,time,w)=>{time=time||{};const P={};
+  for(const f of lista){if(!SF.noPeriodo(f.t,w))continue;const p=P[f.u]||(P[f.u]={u:f.u,pts:0,fotos:0,com:0,bon:0,reu:0,falta:0,novo:0,extra:0,ult:0});
+    if(f.tp==='f'){p.pts+=f.pts;p.falta++;continue;}
+    if(f.tp==='a'){p.pts+=f.pts;p.novo++;p.ult=Math.max(p.ult,f.t);continue;}
+    if(f.pts>0){p.pts+=f.pts;const ty=SF.tipo(f);if(ty==='r')p.reu++;else if(ty==='n')p.novo++;else if(ty==='x')p.extra++;else{p.fotos++;if(SF.tipo(f)==='c')p.com++;}p.bon+=f.bon||0;p.ult=Math.max(p.ult,f.t);}}
+  const L=Object.values(P).filter(p=>p.pts!==0&&time[p.u]).map(p=>Object.assign(p,{n:time[p.u].n,l:time[p.u].l||''}));
+  L.sort((a,b)=>b.pts-a.pts||(a.ult||9e15)-(b.ult||9e15)||String(a.n).localeCompare(b.n));
+  let pos=0,prev=null;L.forEach((x,i)=>{if(x.pts!==prev){pos=i+1;prev=x.pts;}x.pos=pos;});
+  return L;};
+SF.descr=p=>[p.novo?'🆕 '+p.novo+' cliente'+(p.novo>1?'s':'')+' novo'+(p.novo>1?'s':''):'',p.extra?'📍 '+p.extra+' ponto'+(p.extra>1?'s':'')+' extra':'',p.fotos?p.fotos+' foto'+(p.fotos>1?'s':''):'',p.com?p.com+' com cliente':'',p.reu?'⏰ '+p.reu+' check-in':'',p.falta?'❌ '+p.falta+' falta':''].filter(Boolean).join(' · ');
+/* campeões das semanas já apuradas (a mais nova primeiro). Empate: quem chegou primeiro na pontuação. */
+SF.campeoes=(lista,time,T)=>{T=T||SF.agora();const ws=[...new Set(lista.map(f=>SF.semana(f.t)))].filter(w=>SF.fechada(w,T)).sort().reverse();
+  return ws.map(w=>{const p=SF.placar(lista,time,w).filter(x=>x.pts>0);return p.length?{w,c:p[0],seg:p[1]||null}:null;}).filter(Boolean);};
+
+/* ---------- foto: só da câmera, na hora ---------- */
+SF.MAX_IDADE=15*60e3; // foto tirada há mais de 15 min não pode mais ser enviada
+SF.FORA='FOTO FORA DO PRAZO para envio! Só vale foto tirada nos últimos 15 minutos.';
+SF.ehDaHora=file=>!file.lastModified||Math.abs(Date.now()-file.lastModified)<SF.MAX_IDADE;
+SF.comprimir=(file,maxL,lim,q0)=>new Promise((ok,no)=>{
+  const url=URL.createObjectURL(file);const im=new Image();
+  im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,maxL/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+    URL.revokeObjectURL(url);let q=q0||.7,out=cv.toDataURL('image/jpeg',q);while(out.length>lim&&q>.2){q-=.08;out=cv.toDataURL('image/jpeg',q);}
+    if(out.length>lim){no(new Error('A foto ficou pesada demais. Tente de novo.'));return;}ok(out);};
+  im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('Não consegui abrir a foto. Tente de novo.'));};
+  im.src=url;});
+SF.local=()=>new Promise(ok=>{if(!navigator.geolocation){ok(null);return;}let feito=false;const fim=v=>{if(!feito){feito=true;ok(v);}};
+  setTimeout(()=>fim(null),7000);
+  navigator.geolocation.getCurrentPosition(p=>fim({la:+p.coords.latitude.toFixed(5),lo:+p.coords.longitude.toFixed(5),ac:Math.round(p.coords.accuracy||0)}),()=>fim(null),{enableHighAccuracy:true,timeout:6500,maximumAge:120000});});
+SF.mapa=f=>'https://www.google.com/maps?q='+f.la+','+f.lo;
+SF.titulo=c=>(c&&c.tit)||(SF.NOME+(c&&c.nome?' · '+c.nome:''));
+SF.premio=c=>(c&&c.premio)||SF.PREMIO;
+
+/* ---------- Firebase ou demonstração ---------- */
+function js(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Sem internet'));document.head.appendChild(s);});}
+async function carregaFirebase(){if(window.firebase&&firebase.database)return;
+  const b='https://www.gstatic.com/firebasejs/'+FB_VER+'/';await js(b+'firebase-app-compat.js');await Promise.all([js(b+'firebase-auth-compat.js'),js(b+'firebase-database-compat.js')]);}
+function fbStore(){const db=firebase.database();return {
+  get:p=>db.ref(p).once('value').then(s=>s.val()),
+  update:(p,o)=>db.ref(p).update(o),
+  set:(p,v)=>db.ref(p).set(v),
+  remove:p=>db.ref(p).remove(),
+  chave:()=>db.ref().push().key,
+  ts:()=>firebase.database.ServerValue.TIMESTAMP};}
+const DKEY='amd-selfie-demo';
+function demoStore(){let tree;try{tree=JSON.parse(localStorage.getItem(DKEY)||'null');}catch(e){}if(!tree)tree={};
+  const save=()=>{try{localStorage.setItem(DKEY,JSON.stringify(tree));}catch(e){console.warn('demo: sem espaço',e);}};
+  const parts=p=>String(p).split('/').filter(Boolean);
+  const get=p=>{let o=tree;for(const k of parts(p)){if(o==null||typeof o!=='object')return null;o=o[k];}return o===undefined?null:JSON.parse(JSON.stringify(o));};
+  const set=(p,v)=>{const ks=parts(p);let o=tree;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]];}
+    if(v===null||v===undefined)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=JSON.parse(JSON.stringify(v));};
+  let n=0;
+  return {get:async p=>get(p),update:async(p,o)=>{const fx=v=>v&&typeof v==='object'?(v.__ts?SF.agora():Object.fromEntries(Object.entries(v).map(([a,b])=>[a,fx(b)]))):v;for(const k in o)set(p+'/'+k,fx(o[k]));save();},set:async(p,v)=>{set(p,v);save();},remove:async p=>{set(p,null);save();},
+    chave:()=>'d'+Date.now().toString(36)+(n++),ts:()=>({__ts:1}),reset:()=>{tree={};save();}};}
+function fotoFalsa(txt,cor,w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,cor);g.addColorStop(1,'#181311');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='#fff';x.textAlign='center';x.font='bold '+Math.round(w/9)+'px sans-serif';x.fillText('📸',w/2,h*.42);
+  x.font='bold '+Math.round(w/16)+'px sans-serif';txt.split('\n').forEach((l,i)=>x.fillText(l,w/2,h*.6+i*w/13));return cv.toDataURL('image/jpeg',.6);}
+async function semeiaDemo(S){if(await S.get(R+'/camp/demo'))return;
+  await S.set(R+'/camp/demo',{nome:'Empresa Exemplo',tit:'Champions Mendes · Empresa Exemplo',reu:{on:true,h:'08:00',tol:1,ab:30,dias:'12345',p:5,ini:SF.addSem(SF.semana(SF.agora()),-1),sem:''},premio:SF.PREMIO,ativo:true,t:Date.now()});
+  await S.set(R+'/tcod/demo','1234');await S.set(R+'/idx/1234','demo');await S.set(R+'/cod/demo','DEMO2026');
+  const gente=[['Ana Paula','Vendas'],['Bruno','Vendas'],['Carla','Televendas'],['Diego','Promotor'],['Elaine','Assistente']];
+  const clis=[['Loja do Zé','Loja'],['Atacadão Central','Atacado'],['Metalúrgica Forte','Indústria'],['Casa & Obra','Loja'],['Distribuidora Norte','Distribuidor'],['Mercadão Sul','Atacado']];
+  const cores=['#7a2cf0','#fb6a03','#e5007e','#139a4c','#1565c0'];
+  const T=SF.agora(),w=SF.semana(T),wp=SF.addSem(w,-1);
+  const plano=[[wp,[[0,'c'],[0,'e'],[1,'c'],[1,'c'],[2,'e'],[3,'c'],[4,'e'],[4,'e'],[1,'e']]],[w,[[0,'c'],[1,'e'],[2,'c'],[3,'e'],[0,'e'],[4,'c']]]];
+  for(let i=0;i<gente.length;i++)await S.set(R+'/time/demo/ex'+i,{n:gente[i][0]+' (exemplo)',l:gente[i][1],k:'1234',t:Date.now()});
+  let k=0;for(const [sem,lista] of plano){for(const [p,tp] of lista){const c=clis[k%clis.length];
+      const t=Math.min(T-3600e3,SF.ini(sem)+(9+k%8)*3600e3+Math.floor(k/2)*864e5*0.9);const id='ex'+(k++);
+      await S.set(R+'/fotos/demo/'+id,{u:'ex'+p,t,tp,cli:c[0],cat:c[1],la:-3.73+k/1000,lo:-38.52+k/1000,ac:12});
+      const txt=(tp==='c'?'Com o cliente\n':'Na frente da\n')+c[0];
+      await S.set(R+'/mini/demo/'+id,fotoFalsa(txt,cores[p],180,240));await S.set(R+'/img/demo/'+id,fotoFalsa(txt,cores[p],540,720));}}
+  const hoje=SF.dia(T);for(let k2=0;k2<10;k2++){const d=SF.dia(T-k2*864e5);if(!SF.ehDiaReu({reu:{dias:'12345'}},d))continue;
+    for(let i=0;i<gente.length;i++){if((i+k2)%3===0)continue;const t=SF.reuHora({reu:{h:'08:00'}},d)-(5-i)*60e3;if(t>T)continue;const id='rx'+k2+'-'+i;
+      await S.set(R+'/fotos/demo/'+id,{u:'ex'+i,t,tp:'r'});await S.set(R+'/mini/demo/'+id,fotoFalsa('Print da\nreunião',cores[i],180,240));}}
+  await S.set(R+'/fotos/demo/nv1',{u:'ex1',t:T-5*3600e3,tp:'n',cli:'Ferragens Nova Era',cat:'Loja',as:'ex4',st:'ok'});await S.set(R+'/mini/demo/nv1',fotoFalsa('Cliente novo\nNova Era',cores[1],180,240));
+  await S.set(R+'/fotos/demo/px1',{u:'ex3',t:T-4*3600e3,tp:'x',cli:'Mercadão Sul',cat:'Atacado'});await S.set(R+'/mini/demo/px1',fotoFalsa('Ponto extra\nMercadão Sul',cores[3],180,240));}
+
+SF.inicia=async(opt)=>{SF.demo=!!opt.demo;
+  if(SF.demo){SF.S=demoStore();try{SF.offset=Number(localStorage.getItem(DKEY+'-dias')||0);}catch(e){}await semeiaDemo(SF.S);return SF.S;}
+  await carregaFirebase();if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+  const q=new URLSearchParams(location.search);if(q.get('db'))firebase.database().useEmulator('127.0.0.1',9000);
+  SF.auth=firebase.auth();if(q.get('db'))SF.auth.useEmulator('http://127.0.0.1:9099');SF.S=fbStore();return SF.S;};
+SF.avancaDia=n=>{SF.offset+=n;try{localStorage.setItem(DKEY+'-dias',String(SF.offset));}catch(e){}};
+SF.zeraDemo=()=>{try{localStorage.removeItem(DKEY);localStorage.removeItem(DKEY+'-dias');localStorage.removeItem('amd-selfie-eu-demo');}catch(e){}};
+SF.entrarAnonimo=()=>{if(SF.demo)return Promise.resolve('voce');
+  return new Promise((ok,no)=>{const off=SF.auth.onAuthStateChanged(u=>{off();if(u)ok(u.uid);else SF.auth.signInAnonymously().then(r=>ok(r.user.uid)).catch(no);});});};
+
+/* tema claro/escuro (igual em todas as telas EITAH Live Games) */
+SF.tema=()=>{const r=document.documentElement;let c=false;try{c=localStorage.getItem('eitah-tema')==='claro';}catch(e){}
+  if(c)r.setAttribute('data-tema','claro');else r.removeAttribute('data-tema');
+  const b=document.getElementById('tema');if(b){b.textContent=c?'🌙 Escuro':'☀️ Claro';b.onclick=()=>{try{localStorage.setItem('eitah-tema',c?'escuro':'claro');}catch(e){}SF.tema();};}};
+window.SF=SF;
+})();

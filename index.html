@@ -970,7 +970,7 @@ function presenca(nome){const t0=Date.now();const b={t:SV};if(nome)b.n=nome;
 /* ---------- portal: qual jogo está aberto ---------- */
 function A(){return window.AMD||{};}
 function jogoAberto(){const m=/[#&]jogo=([^&]+)/.exec(location.hash);if(!m)return null;const s=decodeURIComponent(m[1]),a=A();if(!a.slug)return null;
-  for(const b of [...(a.BRAND||[]),...(a.EXT||[])])if(a.slug(b.name)===s||b.id===s)return{tipo:'ext',id:b.id,slug:a.slug(b.name),nome:b.name,jogos:b.games||null,marca:(a.BRAND||[]).some(x=>x.id===b.id)};
+  for(const b of [...(a.BRAND||[]),...(a.EXT||[])])if(a.slug(b.name)===s||b.id===s)return{tipo:'ext',id:b.id,slug:a.slug(b.name),nome:b.name,jogos:b.games||null,marca:(a.BRAND||[]).some(x=>x.id===b.id),norec:!!b.norec};
   for(const id in (a.GAMES||{})){const g=a.GAMES[id];if(a.slug(g.name)===s||id===s)return{tipo:'quick',id,slug:a.slug(g.name),nome:g.name,norec:!!g.norec};}return null;}
 function noJogo(){const st=$('stage'),bv=$('brandv');return (st&&!st.hidden)||(bv&&!bv.hidden);}
 function base(){try{if(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname))return location.origin+location.pathname.replace(/[^/]*$/,'');
@@ -1351,7 +1351,7 @@ window.AMDSala={abreSozinho,codigo:()=>S.code||linkCod,pid:()=>ME,sala:()=>S.roo
 
 /*amd-sala-fim*/</script>
 
-<script>window.AMD_SRC={"bs": "jogos/bs.html", "pf": "jogos/pf.html", "cm": "jogos/cm.html", "rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "mz": "jogos/mz.html", "df": "jogos/df.html", "sancho": "jogos/sancho.html", "cl": "jogos/cl.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html", "vento": "jogos/vento.html", "jessica": "jogos/jessica.html", "luana": "jogos/luana.html", "bia": "jogos/bia.html", "marina": "jogos/marina.html", "octogono": "jogos/octogono.html", "manopla": "jogos/manopla.html", "campmma": "jogos/campmma.html", "pesagem": "jogos/pesagem.html", "samurai": "jogos/samurai.html", "tomate": "jogos/tomate.html", "pixel": "jogos/pixel.html"};</script>
+<script>window.AMD_SRC={"bs": "jogos/bs.html", "pf": "jogos/pf.html", "cm": "jogos/cm.html", "rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "mz": "jogos/mz.html", "df": "jogos/df.html", "sancho": "jogos/sancho.html", "cl": "jogos/cl.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html", "vento": "jogos/vento.html", "jessica": "jogos/jessica.html", "luana": "jogos/luana.html", "bia": "jogos/bia.html", "marina": "jogos/marina.html", "octogono": "jogos/octogono.html", "manopla": "jogos/manopla.html", "campmma": "jogos/campmma.html", "pesagem": "jogos/pesagem.html", "samurai": "jogos/samurai.html", "tomate": "jogos/tomate.html", "pixel": "jogos/pixel.html", "selfie": "selfie/index.html"};</script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1382,6 +1382,7 @@ function rankZerar(box,g,again){const b=box.querySelector('.zr');if(!b)return;le
 /* ---------- ícones dos jogos rápidos ---------- */
 const S='stroke="#ffc933" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"';
 const ICON={
+  selfie:`<svg viewBox="0 0 32 32"><g ${S}><rect x="3" y="9" width="26" height="18" rx="3"/><path d="M11 9l2-4h6l2 4"/><circle cx="16" cy="18" r="5"/><path d="M24 13h1"/></g></svg>`,
   reflexo:`<svg viewBox="0 0 32 32"><path ${S} d="M18 3 7 18h8l-2 11 12-16h-8z"/></svg>`,
   numeros:`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="4" width="10" height="10" rx="2"/><rect x="18" y="4" width="10" height="10" rx="2"/><rect x="4" y="18" width="10" height="10" rx="2"/><rect x="18" y="18" width="10" height="10" rx="2"/></g><text x="9" y="12.5" font-size="8" font-weight="900" text-anchor="middle" fill="#ffc933" font-family="Inter,sans-serif">1</text><text x="23" y="26.5" font-size="8" font-weight="900" text-anchor="middle" fill="#ffc933" font-family="Inter,sans-serif">2</text></svg>`,
   cor:`<svg viewBox="0 0 32 32"><circle cx="11" cy="12" r="7" fill="#ff5a5f"/><circle cx="21" cy="12" r="7" fill="#4da3ff" opacity=".9"/><circle cx="16" cy="21" r="7" fill="#ffc933" opacity=".9"/></svg>`,
@@ -1663,7 +1664,7 @@ const EXT=[{id:'acerte',name:'Acerte o Tempo',desc:'Será que você acerta o tem
  {id:'octogono',name:'Arthur no Octógono',desc:'Luta no octógono da Liga Octo: você e o adversário escolhem o golpe ao mesmo tempo. Carreira com 5 rivais, 2 no mesmo celular ou luta online com amigo pelo convite. Vale o Cinturão!',tags:['3 rounds','Luta'],ico:'octogono',added:'2026-12-03'},
  {id:'manopla',name:'Arthur na Manopla',desc:'Treino de manopla: o treinador grita o combo, as manoplas acendem e você bate na ordem e no ritmo. Esquive quando ele girar a manopla!',tags:['60 s','Ritmo'],ico:'manopla',added:'2026-12-03'},
  {id:'campmma',name:'Arthur no Camp',desc:'8 semanas para preparar o Arthur para a luta: boxe, wrestling, jiu-jitsu, muay thai, cardio ou descanso. Leia o relatório do rival e vença na noite da luta.',tags:['8 semanas','Estratégia'],ico:'campmma',added:'2026-12-03'},
- {id:'pixel',name:'Revela o Produto',desc:'A foto do produto aparece pixelada e vai ficando nítida. Descubra qual é o produto entre A, B, C e D antes de todo mundo! Produtos de 12 marcas.',tags:['10 fotos','Atenção'],ico:'pixel',added:'2026-12-11'},
+ {id:'selfie',name:'Champions Mendes',desc:'O jogo interno do time: Selfie Premiada no cliente, check-in da reunião, cliente novo e ponto extra valem pontos. Ranking do dia, da semana e do mês. Entra com o código do time.',tags:['Time','Fotos','Ranking'],ico:'selfie',norec:1,added:'2026-12-11'},{id:'pixel',name:'Revela o Produto',desc:'A foto do produto aparece pixelada e vai ficando nítida. Descubra qual é o produto entre A, B, C e D antes de todo mundo! Produtos de 12 marcas.',tags:['10 fotos','Atenção'],ico:'pixel',added:'2026-12-11'},
  {id:'pesagem',name:'Arthur na Pesagem',desc:'Bata o peso da categoria do jeito certo, sem secar demais, e vença a encarada no palco sem piscar.',tags:['5 dias','Estratégia'],ico:'pesagem',added:'2026-12-03'}];
 ICON.caca=`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="4" width="24" height="24" rx="3"/><path d="M9 10h14M9 16h14M9 22h8"/><circle cx="22" cy="22" r="4"/><path d="m25 25 3 3"/></g></svg>`;
 ICON.samurai=`<svg viewBox="0 0 32 32"><g ${S}><path d="M6 26 24 8"/><path d="M24 8l3-3"/><path d="M9 20l3 3"/><circle cx="22" cy="22" r="5"/><path d="M18 24l8-4"/></g></svg>`;
