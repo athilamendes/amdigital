@@ -108,6 +108,8 @@ SF.geraQuiz=(marca,n,seed)=>{const r=SF.rnd(seed),P=marca.prods,idx=SF.embaralha
     const pool=SF.embaralha(P.map((_,i)=>i).filter(i=>i!==k&&duas(P[i][0])!==duas(P[k][0])),r);
     const mesma=pool.filter(i=>P[i][1]===P[k][1]),outra=pool.filter(i=>P[i][1]!==P[k][1]);const o=[];
     for(const i of mesma.concat(outra)){if(o.length>=3)break;if(o.some(j=>duas(P[j][0])===duas(P[i][0])))continue;o.push(i);}
+    /* marca com nomes parecidos (ex.: todos começam com "WD-40 ..."): completa com os outros produtos para sempre ter 4 opções */
+    if(o.length<3){const nm=i=>SF.norm(P[i][0]);for(const i of SF.embaralha(P.map((_,i)=>i).filter(i=>i!==k),r)){if(o.length>=3)break;if(o.includes(i)||nm(i)===nm(k)||o.some(j=>nm(j)===nm(i)))continue;o.push(i);}}
     const ops=SF.embaralha([k,...o],r);return {k,o:ops,c:ops.indexOf(k)};});};
 /* perguntas do time escritas no painel: blocos separados por linha em branco; 1ª linha = pergunta; a certa começa com * */
 SF.lePerguntas=txt=>{const B=String(txt||'').split(/\n\s*\n/).map(b=>b.split('\n').map(s=>s.trim()).filter(Boolean)).filter(b=>b.length>=3);
