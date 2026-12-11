@@ -1036,6 +1036,18 @@ html.amdsala-vs #stage.jogando{padding-top:calc(max(10px,env(safe-area-inset-top
 html.amdsala-vs #stage:not(.jogando){padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 96px)!important}
 html.amdsala-vs .brandv iframe{top:calc(96px + env(safe-area-inset-top,0px))!important;height:calc(100% - 96px - env(safe-area-inset-top,0px))!important}
 #amdsala .bx.re{animation:none}
+#amdsala.rvc{padding:0;background:rgba(10,7,6,.94)}
+#amdsala.rvc .bx{width:min(100% - 20px,560px);min-height:calc(100svh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));box-sizing:border-box;align-content:space-between;padding:22px 16px 16px;gap:14px;border:3px solid #fb6a03;animation:amdsrv .9s ease-in-out infinite alternate}
+#amdsala.rvc .rv1{font-size:15px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#fb6a03}
+#amdsala.rvc .rv2{font-size:clamp(28px,8.5vw,42px);font-weight:900;line-height:1.1;color:#ffc933}
+#amdsala.rvc .rv3{font-size:18px;font-weight:700;color:#e9e1dc;line-height:1.3}#amdsala.rvc .rv3 b{color:#fffdfb}#amdsala.rvc .rv3 small{display:block;font-size:14px;color:#c2b5ad;margin-top:4px}
+#amdsala.rvc .rvok{flex:1;min-height:42svh;border:0;border-radius:24px;background:#25d366;color:#06331a;font:900 clamp(34px,11vw,56px)/1.05 Montserrat,Inter,sans-serif;box-shadow:0 8px 0 #149447;cursor:pointer;display:grid;place-content:center;gap:8px;animation:amdsrvb 1s ease-in-out infinite}
+#amdsala.rvc .rvok span{font-size:.9em}#amdsala.rvc .rvok small{font-size:14px;font-weight:700;opacity:.85}
+#amdsala.rvc .rvok:active{transform:translateY(5px);box-shadow:none}
+#amdsala.rvc .rvno{background:transparent;border:2px solid rgba(255,255,255,.2);color:#c2b5ad;font:700 15px Montserrat,Inter,sans-serif;padding:.6em 1em;border-radius:12px;cursor:pointer}
+html[data-tema=claro] #amdsala.rvc .rv2{color:#b84d00}html[data-tema=claro] #amdsala.rvc .rv3{color:#3b302a}html[data-tema=claro] #amdsala.rvc .rv3 b{color:#1e1714}
+@keyframes amdsrv{from{box-shadow:0 0 0 0 rgba(251,106,3,.0),0 14px 50px rgba(0,0,0,.55)}to{box-shadow:0 0 0 10px rgba(251,106,3,.35),0 14px 50px rgba(0,0,0,.55)}}
+@keyframes amdsrvb{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 #amdsala .stp{display:flex;justify-content:flex-start;gap:1px;margin:-4px 26px 0 -6px;flex-wrap:nowrap;overflow:hidden}
 #amdsala .stp span{display:flex;align-items:center;gap:3px;font:800 10.5px/1 Montserrat,Inter,sans-serif;color:#8c7f78;padding:4px 5px;border-radius:999px;white-space:nowrap}
 #amdsala .stp i{font-style:normal;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#3d302a;color:#c2b5ad;font-size:10.5px}
@@ -1069,9 +1081,9 @@ function poeCss(){if($('amdsala-css'))return;const s=document.createElement('sty
 function caixa(html,fechavel){poeCss();let w=$('amdsala');if(!w){w=document.createElement('div');w.id='amdsala';
     ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
     document.body.append(w);}
-  const re=!w.hidden&&!!w.innerHTML;w.hidden=false;w.innerHTML=`<div class="bx${re?' re':''}">${fechavel!==false?'<button class="x" type="button" aria-label="Fechar">×</button>':''}${html}</div>`;
+  const re=!w.hidden&&!!w.innerHTML&&!w.classList.contains('rvc');w.classList.remove('rvc');w.hidden=false;w.innerHTML=`<div class="bx${re?' re':''}">${fechavel!==false?'<button class="x" type="button" aria-label="Fechar">×</button>':''}${html}</div>`;
   const x=w.querySelector('.x');if(x)x.onclick=()=>{esconde();};pilula();return w.querySelector('.bx');}
-function esconde(){const w=$('amdsala');if(w){w.hidden=true;w.innerHTML='';}S.vi=null;pilula();}
+function esconde(){const w=$('amdsala');if(w){w.hidden=true;w.innerHTML='';w.classList.remove('rvc');}S.vi=null;pilula();}
 function aberta(){const w=$('amdsala');return w&&!w.hidden;}
 function toast(m){try{const t=document.createElement('div');t.className='toast';t.textContent=m;t.style.zIndex=2147483200;document.body.append(t);setTimeout(()=>t.remove(),2400);}catch(e){}}
 /* ---------- jogadores e placar ---------- */
@@ -1191,11 +1203,21 @@ async function revanche(bt){const r=S.room;bt.disabled=true;bt.textContent='Pedi
 /* o outro pediu revanche: aparece na tela, em qualquer momento */
 function vePedidoRevanche(){const r=S.room;if(!r||!r.rev||r.rev===S.meuRev||S.revVisto===r.rev||!jogadores().some(j=>j.id===ME))return;
   S.revVisto=r.rev;const quem=(jogadores().find(j=>j.id!==ME)||{}).n||'O outro jogador';const rev=r.rev;
-  try{navigator.vibrate&&navigator.vibrate([120,80,120]);}catch(e){}
-  S.vi='revanche';const b=caixa(`<div class="tt">⚔️ Revanche!</div><div class="jg">${nomeJogo()}</div><div class="win">${esc(quem)} quer jogar de novo contra você!</div>
-    <p>Aceite e a partida começa sozinha para os dois, com a contagem 3, 2, 1.</p>
-    <button class="ok" type="button" data-s>✅ Aceitar revanche</button><button class="gh" type="button" data-n>Agora não</button>`);
-  b.querySelector('[data-s]').onclick=()=>entra(rev,true);b.querySelector('[data-n]').onclick=()=>{S.vi='sala';S.ultimo=null;desenha();};}
+  alerta();
+  S.vi='revanche';const b=caixa(`<div class="rv1">⚔️ Revanche!</div><div class="rv2">Você foi convidado para uma revanche</div>
+    <div class="rv3"><b>${esc(quem)}</b> quer jogar de novo contra você<small>${nomeJogo()}</small></div>
+    <button class="rvok" type="button" data-s><span>✅</span>ACEITAR<br>REVANCHE<small>a contagem 3, 2, 1 começa sozinha</small></button>
+    <button class="rvno" type="button" data-n>Agora não</button>`,false);
+  $('amdsala').classList.add('rvc');
+  b.querySelector('[data-s]').onclick=()=>{paraAlerta();entra(rev,true);};b.querySelector('[data-n]').onclick=()=>{paraAlerta();S.vi='sala';S.ultimo=null;desenha();};}
+/* aviso: vibra (Android) e toca um som (iPhone não deixa vibrar pelo navegador) */
+let AC=null;function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}if(AC&&AC.state==='suspended')AC.resume();}catch(e){}return AC;}
+['pointerdown','touchend','keydown'].forEach(t=>addEventListener(t,()=>ac(),{capture:true,passive:true}));
+function bip(f,t0,d){const c=ac();if(!c)return;try{const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,c.currentTime+t0);
+  g.gain.exponentialRampToValueAtTime(0.25,c.currentTime+t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+0.05);}catch(e){}}
+function toque(){bip(660,0,.14);bip(880,.18,.14);bip(1100,.36,.22);try{navigator.vibrate&&navigator.vibrate([400,150,400,150,600]);}catch(e){}}
+function alerta(){paraAlerta();let n=0;toque();S.alIv=setInterval(()=>{if(++n>=4||S.vi!=='revanche'){paraAlerta();return;}toque();},2500);}
+function paraAlerta(){clearInterval(S.alIv);S.alIv=0;try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}}
 /* ---------- começar a partida ---------- */
 function comeca(){if(S.jogando||S.feito)return;S.jogando=true;S.t0=agora();const sd=+S.room.sd||1;const g=jogoAberto();
   ss.set('amd-sala',{code:S.code,jogando:1});
