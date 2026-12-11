@@ -1225,6 +1225,7 @@ function alerta(){paraAlerta();let n=0;toque();S.alIv=setInterval(()=>{if(++n>=4
 function paraAlerta(){clearInterval(S.alIv);S.alIv=0;try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}}
 /* ---------- começar a partida ---------- */
 function comeca(){if(S.jogando||S.feito)return;S.jogando=true;S.t0=agora();const sd=+S.room.sd||1;const g=jogoAberto();
+  try{const rk=$('amdrk');if(rk)rk.remove();}catch(e){} /* fecha a janela de ranking de uma partida anterior */
   ss.set('amd-sala',{code:S.code,jogando:1});
   if(g&&g.tipo==='quick'){esconde();if(A().jogar)A().jogar();else toast('Toque em Começar');}
   else{semeia(window,sd);semeiaQuadros(document,sd,0);clearInterval(S.qiv);S.qiv=setInterval(()=>{if(S.jogando&&!S.feito)semeiaQuadros(document,sd,0);},400);
@@ -1236,7 +1237,10 @@ function nt(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLo
 function achaBt(doc,teste,nv){try{for(const b of doc.querySelectorAll('button,[role=button],a.mode,.mode')){if(visEl(b)&&teste(b))return b;}
     if(nv<4)for(const f of doc.querySelectorAll('iframe')){try{if(!visEl(f))continue;const d=f.contentDocument;if(d&&d.body){const x=achaBt(d,teste,nv+1);if(x)return x;}}catch(_){}}}catch(_){}return null;}
 function quadroRaiz(){const bv=$('brandv');if(bv&&!bv.hidden)return bv;return null;}
-async function abreSozinho(jj){const raiz=quadroRaiz();if(!raiz)return false;const espera=ms=>new Promise(r=>setTimeout(r,ms));const docs=()=>{const D=[];raiz.querySelectorAll('iframe').forEach(f=>{try{if(f.contentDocument)D.push(f.contentDocument);}catch(_){}});return D;};
+async function abreSozinho(jj){const raiz=quadroRaiz();if(!raiz)return false;const espera=ms=>new Promise(r=>setTimeout(r,ms));
+  /* o jogo pode estar parado no resultado de uma partida anterior: recarrega do zero (tela inicial) antes de abrir */
+  const fr=raiz.querySelector('iframe');if(fr){await new Promise(res=>{let ok=false;const f=()=>{if(ok)return;ok=true;res();};fr.addEventListener('load',f,{once:true});try{fr.contentWindow.location.reload();}catch(_){f();}setTimeout(f,7000);});
+    try{semeiaQuadros(document,+S.room.sd||1,0);}catch(_){}await espera(500);}const docs=()=>{const D=[];raiz.querySelectorAll('iframe').forEach(f=>{try{if(f.contentDocument)D.push(f.contentDocument);}catch(_){}});return D;};
   const acha=teste=>{for(const d of docs()){const b=achaBt(d,teste,1);if(b)return b;}return null;};
   if(jj){const alvo=nt(jj);let b=null;for(let i=0;i<10&&!b;i++){b=acha(x=>{const t=nt((x.querySelector('b')||x).textContent);return t&&(t===alvo||t.endsWith(alvo)||(t.includes(alvo)&&t.length<alvo.length+12));});if(!b)await espera(300);}
     if(!b)return false;try{b.click();}catch(_){return false;}await espera(1200);}
