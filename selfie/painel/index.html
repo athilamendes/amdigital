@@ -36,7 +36,7 @@ button:disabled{opacity:.45;cursor:default}
 .atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.atalhos button{display:grid;gap:4px;justify-items:center;padding:14px 8px;font-size:15px;background:linear-gradient(135deg,var(--roxo),var(--rosa))}.atalhos button i{font-style:normal;font-size:28px}.atalhos button.b2{background:linear-gradient(135deg,var(--signal),#ffb300)}.tabs button.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
 .cod{font-size:40px;font-weight:900;letter-spacing:.2em;color:var(--signal);line-height:1}
 .link{font:700 13.5px ui-monospace,monospace;word-break:break-all;background:var(--card2);padding:8px 10px;border-radius:10px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid2{grid-template-columns:1fr}.grid2.nums2{grid-template-columns:1fr 1fr}}.grid2 label{min-width:0}.grid2 input,.grid2 select{min-width:0}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat div{background:var(--card2);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:28px;font-weight:900;color:var(--signal)}.stat small{color:var(--muted);font-weight:800;font-size:12px}
 .qr{background:#fff;border-radius:12px;padding:10px;justify-self:start}.qr canvas,.qr img{display:block;width:170px;height:170px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
@@ -131,7 +131,10 @@ button:disabled{opacity:.45;cursor:default}
       <div class="grid2"><label>Perguntas de<select id="qM" class="sel"></select></label><label>Quantas perguntas<select id="qN" class="sel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
       <label id="qTxtL" hidden>Perguntas do time (processos, produtos, políticas). Uma pergunta por bloco, com linha em branco entre elas. Primeira linha = pergunta; depois 2 a 4 respostas; a certa começa com *.
         <textarea id="qTxt" rows="9" class="sel" placeholder="Qual o prazo para lançar um pedido de cliente novo?&#10;*24 horas&#10;48 horas&#10;Uma semana&#10;&#10;Quem aprova desconto acima de 5%?&#10;O vendedor&#10;*O gerente&#10;A assistente"></textarea></label>
-      <div class="row"><label>Pontos por acerto<input id="qP" type="text" inputmode="numeric" value="10" style="width:90px"></label><label>Começa<select id="qQuando" class="sel"><option value="agora">Agora</option><option value="data">Em um dia e hora</option></select></label><label id="qDiaL" hidden>Dia<input id="qDia" type="date"></label><label id="qHoraL" hidden>Hora<input id="qHora" type="time" value="09:00"></label><label>Dura (minutos)<input id="qDur" type="text" inputmode="numeric" value="30" style="width:90px"></label></div>
+      <div class="grid2 nums2"><label>✅ Ganha por acerto<input id="qP" type="text" inputmode="numeric" value="10"></label><label>❌ Perde por erro<input id="qE" type="text" inputmode="numeric" value="0"></label>
+        <label>🚫 Perde quem não jogar<input id="qAb" type="text" inputmode="numeric" value="0"></label><label>⏱ Dura (minutos)<input id="qDur" type="text" inputmode="numeric" value="30"></label></div>
+      <p class="sub" style="font-size:13px">Use 0 para desligar o "perde por erro" ou a punição de quem não jogar. Pergunta sem resposta no tempo conta como erro. A punição de quem não jogar entra quando a disputa fecha.</p>
+      <div class="grid2 nums2"><label>Começa<select id="qQuando" class="sel"><option value="agora">Agora</option><option value="data">Em um dia e hora</option></select></label><span></span><label id="qDiaL" hidden>Dia<input id="qDia" type="date"></label><label id="qHoraL" hidden>Hora<input id="qHora" type="time" value="09:00"></label></div>
       <div class="row"><button id="qCriar">Lançar disputa</button></div><p class="err" id="qErr"></p>
       <div class="rk" id="qLista"></div></div>
     <div class="box" id="t-des" hidden><h2>⚡ Desafios com bônus nas selfies</h2>
@@ -334,8 +337,8 @@ async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/m
   if(!$('qDia').value)$('qDia').value=SF.dia(SF.agora());
   const L=SF.quizzes(CAMP),T=SF.agora();
   $('qLista').innerHTML=L.length?L.map(q=>{const est=T<q.ini?'Agendada para '+SF.quando(q.ini):T<q.fim?'⚔️ No ar até '+SF.hora(q.fim):'Encerrada';const R0=SF.quizRank(q,RESP,TIME);
-    return '<div style="grid-template-columns:38px 1fr;align-items:start"><span class="md">🧠</span><span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+q.Q.length+' perguntas · '+(q.p||10)+' pts por acerto · '+R0.length+' jogaram</em>'+
-      (R0.length?'<span style="display:grid;gap:4px">'+R0.slice(0,10).map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+x.ok+' certas · '+SF.fmtMs(x.ms)+'</em>').join('')+'</span>':'')+
+    return '<div style="grid-template-columns:38px 1fr;align-items:start"><span class="md">🧠</span><span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+q.Q.length+' perguntas · +'+(q.p||10)+' por acerto'+(q.e?' · −'+q.e+' por erro':'')+(q.ab?' · −'+q.ab+' para quem não jogar':'')+' · '+R0.length+' jogaram'+(T>=q.fim&&q.ab?' · '+Math.max(0,Object.keys(TIME).filter(u=>(TIME[u].t||0)<=q.fim).length-R0.length)+' punidos':'')+'</em>'+
+      (R0.length?'<span style="display:grid;gap:4px">'+R0.slice(0,10).map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+x.ok+' certas · '+SF.fmtMs(x.ms)+' · '+(SF.ptsQuiz(q,x.ok)>=0?'+':'')+SF.ptsQuiz(q,x.ok)+' pts</em>').join('')+'</span>':'')+
       '<span class="row"><button class="sm" data-w="'+q.id+'">📲 Avisar no grupo</button><button class="gh sm" data-x="'+q.id+'">Apagar</button></span></span></div>';}).join(''):'<p class="sub">Nenhuma disputa ainda.</p>';
   $('qLista').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>avisaGrupo(L.find(q=>q.id===b.dataset.w)));
   $('qLista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/qz/'+b.dataset.x);await SF.S.remove(R+'/qr/'+C+'/'+b.dataset.x);await carrega();abaQz();}catch(e){$('qErr').textContent=erroTxt(e);}}));}
@@ -344,7 +347,7 @@ $('qM').onchange=qmTroca;
 $('qQuando').onchange=()=>{const d=$('qQuando').value==='data';$('qDiaL').hidden=!d;$('qHoraL').hidden=!d;};
 function avisaGrupo(q){const txt='⚔️ *DISPUTA NO AR!*\n\n🧠 *'+q.tit+'*\n'+q.Q.length+' perguntas · '+(q.p||10)+' pontos por acerto\n⏰ '+(SF.agora()<q.ini?'Começa '+SF.quando(q.ini)+' e vai':'Vale')+' até as '+SF.hora(q.fim)+'\n\nQuem acertar mais e mais rápido leva o pódio: 🥇 +20 🥈 +10 🥉 +5\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
   if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent))navigator.share({text:txt}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
-$('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value.trim(),m=$('qM').value,p=parseInt($('qP').value,10)||10,dur=parseInt($('qDur').value,10)||30;
+$('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value.trim(),m=$('qM').value,p=parseInt($('qP').value,10)||10,dur=parseInt($('qDur').value,10)||30,qe=Math.max(0,Math.min(100,parseInt($('qE').value,10)||0)),qab=Math.max(0,Math.min(500,parseInt($('qAb').value,10)||0));
   if(!tit){$('qErr').textContent='Dê um nome para a disputa.';return;}if(dur<2||dur>1440){$('qErr').textContent='Duração de 2 a 1440 minutos.';return;}
   let ini=SF.agora();if($('qQuando').value==='data'){ini=Date.parse($('qDia').value+'T'+($('qHora').value||'09:00')+':00-03:00');if(!(ini>SF.agora()-60000)){$('qErr').textContent='Escolha um dia e hora que ainda não passou.';return;}}
   const fim=ini+dur*6e4;const seed=Math.floor(Math.random()*2e9)+1;let Qs;
@@ -353,7 +356,7 @@ $('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value
     else{const mk=await SF.marca(m);Qs=SF.geraQuiz(mk,parseInt($('qN').value,10)||10,seed);}}
   catch(e){$('qErr').textContent='Não consegui montar as perguntas: '+(e.message||e);return;}
   const qs=JSON.stringify(Qs);if(qs.length>30000){$('qErr').textContent='Perguntas demais: divida em duas disputas.';return;}
-  try{const id=SF.S.chave();await SF.S.set(R+'/camp/'+C+'/qz/'+id,{tit,m,n:Qs.length,p:Math.max(1,Math.min(100,p)),ini,fim,qs});$('qTit').value='';await carrega();abaQz();toast((SF.agora()>=ini?'Disputa no ar!':'Disputa agendada!')+' Toque em 📲 Avisar no grupo.');
+  try{const id=SF.S.chave();await SF.S.set(R+'/camp/'+C+'/qz/'+id,Object.assign({tit,m,n:Qs.length,p:Math.max(1,Math.min(100,p)),ini,fim,qs},qe?{e:qe}:{},qab?{ab:qab}:{}));$('qTit').value='';await carrega();abaQz();toast((SF.agora()>=ini?'Disputa no ar!':'Disputa agendada!')+' Toque em 📲 Avisar no grupo.');
     const b=$('qLista').querySelector('[data-w="'+id+'"]');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});b.style.outline='3px solid var(--ok)';}}
   catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}};
 function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('dDia').value=SF.dia(T);
