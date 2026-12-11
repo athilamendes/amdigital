@@ -1124,13 +1124,13 @@ function telaCriar(){const g=jogoAberto();if(!g)return;const nome=ls.get('amd-sa
     <ol class="cm"><li>Você manda o convite pelo <b>WhatsApp</b>.</li><li>A pessoa toca no link e digita o nome.</li><li>Aparece <b>3, 2, 1</b> nos dois celulares e vocês jogam <b>ao mesmo tempo</b>. Ganha quem fizer o melhor resultado.</li></ol>
     <input name="n" maxlength="20" autocomplete="off" placeholder="Seu nome" value="${esc(nome)}">
     ${g.jogos&&g.jogos.length?`<label class="mu" style="text-align:left">Qual jogo?<select name="jj" aria-label="Qual jogo">${g.jogos.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`:''}
-    <div class="er"></div><button class="wa" type="button">📲 Mandar convite no WhatsApp</button>`);
+    <div class="er"></div><button class="wa" type="button">📲 Mandar convite no WhatsApp</button>${celular()?'<p class="mu">Escolha o <b>WhatsApp</b> na lista e a pessoa. Depois de enviar, você volta sozinho para esta tela.</p>':''}`);
   const n=b.querySelector('[name=n]'),er=b.querySelector('.er');
   if(!nome)setTimeout(()=>{try{if(matchMedia('(pointer:fine)').matches)n.focus();}catch(e){}},300);
   b.querySelector('.wa').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome primeiro.';n.focus();return;}ls.set('amd-sala-nome',nm);
     const jjE=b.querySelector('[name=jj]'),jj=jjE?jjE.value:null;const bt=e.currentTarget;bt.disabled=true;bt.textContent='Abrindo o WhatsApp…';
     /* o código nasce aqui mesmo: o WhatsApp abre no mesmo toque (o iPhone bloqueia abrir depois de esperar a internet) */
-    const code=novoCodigo();abreLink('https://wa.me/?text='+encodeURIComponent(textoConvite(code,{g:g.slug,j:g.nome,jj,h:ME,p:{[ME]:{n:nm}}})));
+    const code=novoCodigo();enviaConvite(textoConvite(code,{g:g.slug,j:g.nome,jj,h:ME,p:{[ME]:{n:nm}}}));
     try{await criar({g,nome:nm,ate:null,jj,code});S.novo=1;S.mandou1=1;telaSala();}
     catch(x){bt.disabled=false;bt.textContent='📲 Mandar convite no WhatsApp';er.textContent=navigator.onLine===false?'Sem internet. O desafio precisa de internet. O convite que abriu no WhatsApp não vai funcionar: conecte e toque de novo.':'Não deu para criar o desafio agora ('+(typeof x==='number'?'erro '+x:'sem resposta')+'). Não mande o convite que abriu: toque de novo em instantes.';}};}
 function abreLink(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);}
@@ -1143,7 +1143,12 @@ function textoConvite(code,rr){const r=rr||S.room||{};const eu=((r.p&&r.p[ME])||
   const hh=ms=>{const d=new Date(ms);return d.getHours()+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):'');};
   if(r.ate)return `⚔️ *${eu} te desafiou!*\n\n🎮 ${r.j}${r.jj?' · '+r.jj:''}\n⏰ Vale até as ${hh(r.ate)}${diaTxt(r.ate)==='amanhã'?' de amanhã':''}\n\nToque no link e bora ver quem ganha 👇\n${linkSala(code,r.g)}\n\n_EITAH Live Games_`;
   return `⚔️ *${eu} te desafiou no jogo ${r.j}${r.jj?' · '+r.jj:''}!*\n\nÉ você contra ${eu}, agora, cada um no seu celular:\n1️⃣ Toque no link\n2️⃣ Digite seu nome\n3️⃣ Quando aparecer 3, 2, 1, jogue! Ganha quem fizer o melhor resultado.\n\n👉 ${linkSala(code,r.g)}\n\n_EITAH Live Games_`;}
-function mandaWhats(code){abreLink('https://wa.me/?text='+encodeURIComponent(textoConvite(code)));}
+function mandaWhats(code){enviaConvite(textoConvite(code));}
+/* no celular usa a janela de compartilhar do sistema: escolhe o WhatsApp, envia e volta sozinho para o jogo
+   (abrir o app do WhatsApp direto deixa a pessoa presa lá). No computador abre o WhatsApp Web. */
+function celular(){try{return !!navigator.share&&matchMedia('(pointer:coarse)').matches;}catch(e){return false;}}
+function enviaConvite(t){if(celular()){try{navigator.share({text:t}).catch(e=>{if(!(e&&e.name==='AbortError'))abreLink('https://wa.me/?text='+encodeURIComponent(t));});return;}catch(e){}}
+  abreLink('https://wa.me/?text='+encodeURIComponent(t));}
 function convida(code,abreWhats){if(abreWhats)mandaWhats(code);telaSala();}
 /* sala: espera, contagem, valendo, placar */
 function telaSala(){S.vi='sala';desenha();}
@@ -1168,11 +1173,11 @@ function desenha(){if(S.vi!=='sala'||!S.room)return;const r=S.room;const L=jogad
   else if(r.ini){h=passos(3)+cab+`<p class="big">⏰ A partida já começou!</p><p><b>${on}</b> já está jogando. Toque abaixo e comece a sua agora.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="jg">▶️ Começar minha partida</button>`;}
   else if(!o&&S.meuRev===S.code){h=passos(2)+cab+`<p class="big">⏳ Esperando ${esc(S.revContra||'o outro')} aceitar a revanche</p><p>Apareceu um aviso na tela de ${esc(S.revContra||'quem jogou com você')}. Quando aceitar, a contagem começa sozinha.</p>`+
       `<button class="wa" type="button" data-a="wa">📲 Chamar no WhatsApp</button><div class="rw"><button class="gh" type="button" data-a="sai">Cancelar revanche</button></div>`;}
-  else if(!o){h=passos(2)+cab+`<p class="big">⏳ Esperando alguém aceitar</p><ol class="cm"><li>Mande o convite no WhatsApp${S.mandou1?' (já abriu uma vez)':''}.</li><li><b>Volte para esta tela e deixe aberta.</b></li><li>Quando a pessoa aceitar, a partida começa sozinha.</li></ol>`+
+  else if(!o){h=passos(2)+cab+`<p class="big">⏳ Esperando alguém aceitar</p><ol class="cm"><li>${S.mandou1?'Convite enviado. Se não chegou, toque em Mandar de novo.':'Mande o convite no WhatsApp.'}</li><li><b>Deixe esta tela aberta</b>${celular()?'':' (se foi para o WhatsApp, volte para cá)'}.</li><li>Quando a pessoa aceitar, a partida começa sozinha.</li></ol>`+
       `<button class="wa" type="button" data-a="wa">📲 ${S.mandou1?'Mandar o convite de novo':'Mandar convite no WhatsApp'}</button><div class="rw"><button class="gh" type="button" data-a="cp">Copiar convite</button><button class="gh" type="button" data-a="sai">Cancelar desafio</button></div>`;}
   else if(!online(o)){h=passos(2)+cab+`<p class="big">⏳ Esperando ${on} voltar</p><p><b>${on}</b> ${r.h===ME?'aceitou, mas ':''}não está com o jogo aberto agora (deve estar no WhatsApp). Assim que voltar para esta tela, <b>a contagem começa sozinha</b>.</p>`+
       `<button class="wa" type="button" data-a="av">📲 Avisar ${on} no WhatsApp</button><div class="rw"><button class="gh" type="button" data-a="sai">Cancelar desafio</button></div>`;}
-  else{h=passos(2)+cab+`<p class="big">✅ ${on} está aqui!</p><p>A contagem vai começar…</p>`;}
+  else{h=passos(2)+cab+`<p class="big">✅ ${on} está aqui!</p><p>A contagem vai começar…</p>`;if(S.chegou!==S.code+o.id){S.chegou=S.code+o.id;try{toque();}catch(e){}}}
   const b=caixa(h);
   b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>acao(x.dataset.a,x));}
 /* salas antigas (até um horário) ou com mais de 2 pessoas: tela de antes */
