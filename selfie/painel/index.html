@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1112u"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1112v"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -22,6 +22,7 @@ h1{margin:6px 0 0;font-size:26px;font-weight:900}h2{font-size:18px;margin:0;font
 label{display:grid;gap:5px;font-weight:800;font-size:14px}
 input[type=text],input[type=date],input[type=time],.sel{font:700 16px Montserrat,system-ui,sans-serif;padding:.65em .8em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 input:focus{outline:none;border-color:var(--signal)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;box-sizing:border-box;display:block;max-width:100%;min-width:0;min-height:3.1em;text-align:left}input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
 button,.btn{font:900 15px Montserrat,system-ui,sans-serif;border:0;border-radius:12px;padding:.75em 1em;cursor:pointer;background:var(--signal);color:#fff;text-decoration:none;display:inline-block;text-align:center}
 button.gh,.btn.gh{background:transparent;border:2px solid var(--line);color:var(--ink)}
 button.ok{background:var(--ok);color:#03250f}button.bad{background:var(--bad);color:#2a0003}
@@ -135,13 +136,13 @@ button:disabled{opacity:.45;cursor:default}
       <div class="grid2 nums2"><label>✅ Ganha por acerto<input id="qP" type="text" inputmode="numeric" value="10"></label><label>❌ Perde por erro<input id="qE" type="text" inputmode="numeric" value="0"></label>
         <label>🚫 Perde quem não jogar<input id="qAb" type="text" inputmode="numeric" value="0"></label><label>⏱ Dura (minutos)<input id="qDur" type="text" inputmode="numeric" value="30"></label></div>
       <p class="sub" style="font-size:13px">Use 0 para desligar o "perde por erro" ou a punição de quem não jogar. Pergunta sem resposta no tempo conta como erro. A punição de quem não jogar entra quando a disputa fecha.</p>
-      <div class="grid2 nums2"><label>Começa<select id="qQuando" class="sel"><option value="agora">Agora</option><option value="data">Em um dia e hora</option></select></label><span></span><label id="qDiaL" hidden>Dia<input id="qDia" type="date"></label><label id="qHoraL" hidden>Hora<input id="qHora" type="time" value="09:00"></label></div>
+      <div class="grid2 nums2"><label style="grid-column:1/-1">Começa<select id="qQuando" class="sel"><option value="agora">Agora</option><option value="data">Em um dia e hora</option></select></label><label id="qDiaL" hidden>Dia<input id="qDia" type="date"></label><label id="qHoraL" hidden>Hora<input id="qHora" type="time" value="09:00"></label></div>
       <div class="row"><button id="qCriar">Lançar disputa</button></div><p class="err" id="qErr"></p>
       <div class="rk" id="qLista"></div></div>
     <div class="box" id="t-des" hidden><h2>⚡ Desafios com bônus nas selfies</h2>
       <p class="sub">Aparecem sozinhos no jogo do time no dia e hora marcados (surpresa: ninguém vê antes). Durante o desafio, toda selfie com o cliente conta, mesmo no mesmo cliente, e ganha o bônus.</p>
       <div class="grid2"><label>Nome do desafio<input id="dTit" type="text" maxlength="40" placeholder="Ex.: Sexta do Time Completo"></label><label>Bônus por foto (pontos)<input id="dB" type="text" inputmode="numeric" value="5"></label></div>
-      <div class="row"><label>Dia<input id="dDia" type="date"></label><label>Começa<input id="dIni" type="time" value="08:00"></label><label>Termina<input id="dFim" type="time" value="18:00"></label></div>
+      <div class="grid2 nums2"><label style="grid-column:1/-1">Dia<input id="dDia" type="date"></label><label>Começa<input id="dIni" type="time" value="08:00"></label><label>Termina<input id="dFim" type="time" value="18:00"></label></div>
       <div class="row"><button id="dCriar">Agendar desafio</button></div><p class="err" id="dErr"></p>
       <div class="rk" id="dLista"></div></div>
     <div class="box" id="t-hall" hidden><h2>Campeões da semana</h2><div class="rk" id="hLista"></div><h2>🎯 Metas do mês batidas</h2><div class="rk" id="hMetas"></div></div>
@@ -161,7 +162,7 @@ button:disabled{opacity:.45;cursor:default}
         <h2>⏰ Missão Check-in da reunião</h2>
         <p class="sub">Postou o print da reunião até o horário + tolerância: ganha os pontos. Não postou: perde os pontos sozinho (a partir do dia de início).</p>
         <label class="row" style="font-weight:800"><input id="rOn" type="checkbox" style="width:22px;height:22px"> Ligar o check-in</label>
-        <div class="row"><label>Hora da reunião<input id="rH" type="time"></label><label>Tolerância (min)<input id="rTol" type="text" inputmode="numeric" style="width:90px"></label><label>Pontos (+/−)<input id="rP" type="text" inputmode="numeric" style="width:90px"></label><label>Começa a valer em<input id="rIni" type="date"></label></div>
+        <div class="grid2 nums2"><label>Hora da reunião<input id="rH" type="time"></label><label>Tolerância (min)<input id="rTol" type="text" inputmode="numeric"></label><label>Pontos (+/−)<input id="rP" type="text" inputmode="numeric"></label><label>Começa a valer em<input id="rIni" type="date"></label></div>
         <div><p class="sub" style="font-weight:800">Dias com reunião</p><div class="row" id="rDias"></div></div>
         <label>Dias sem reunião (feriados), separados por vírgula<input id="rSem" type="text" placeholder="2026-12-25, 2027-01-01"></label>
         <div class="row"><button id="rSalva">Salvar check-in</button></div><p class="err" id="rErr2"></p>
@@ -180,7 +181,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1112u"></script>
+<script src="../comum.js?v=1112v"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
