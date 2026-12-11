@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1112p"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1112q"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -117,7 +117,7 @@ button:disabled{opacity:.5;cursor:default}
 #qz .ops button b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;flex:none;color:#fff}
 #qz .ops button.cert{background:var(--ok);color:#03250f;border-color:var(--ok)}#qz .ops button.err{background:var(--bad);color:#2a0003;border-color:var(--bad)}
 #qz .fim{display:grid;gap:12px;text-align:center;align-content:center}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px;background:var(--card2);border-radius:14px}.seg button{min-width:0;padding:.6em .1em;font-size:clamp(12px,3.45vw,15.5px);background:transparent;color:var(--ink);border:0;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seg button.on{background:var(--signal);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px;background:var(--card2);border-radius:14px} .seg button{-webkit-appearance:none;appearance:none;margin:0;width:100%;box-sizing:border-box;min-width:0;padding:.6em .1em;font-size:clamp(12px,3.45vw,15.5px);background:transparent;color:var(--ink);border:0;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seg button.on{background:var(--signal);color:#fff}
 .rodape{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 .rodape img{height:38px;display:block}.rodape span{font-weight:900;font-size:17px;color:var(--signal)}
 </style></head>
@@ -204,7 +204,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1112p"></script>
+<script src="comum.js?v=1112q"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -322,7 +322,7 @@ FARQ.onchange=async()=>{const file=FARQ.files[0];$('fErr').textContent='';if(!fi
 function avisoRep(){const cli=SF.norm($('fCli').value);const hoje=SF.dia(SF.agora());
   if(TP==='n'){const jn=cli&&FOTOS.find(f=>SF.tipo(f)==='n'&&f.st!=='nao'&&SF.norm(f.cli)===cli);$('fAviso').hidden=!jn;if(jn)$('fAviso').textContent=jn.cli+' já foi registrado como cliente novo por '+((TIME[jn.u]||{}).n||'alguém do time')+'.';return;}
   const ja=cli&&TP&&!(TP==='c'&&SF.desafioEm(CAMP,SF.agora()))&&FOTOS.find(f=>f.u===UID&&f.st!=='nao'&&SF.norm(f.cli)===cli&&SF.dia(f.t)===hoje&&SF.tipo(f)===TP);
-  $('fAviso').hidden=!ja;if(ja)$('fAviso').textContent='Você já pontuou com '+(TP==='c'?'selfie com o cliente':'a fachada')+' em '+ja.cli+' hoje. Pode mandar a foto, mas ela não soma de novo.';}
+  $('fAviso').hidden=!ja;if(ja)$('fAviso').textContent='Você já pontuou com '+({c:'selfie com o cliente',e:'a fachada',x:'ponto extra'})[TP]+' em '+ja.cli+' hoje. Pode mandar a foto, mas ela não soma de novo.';}
 $('fCli').addEventListener('input',avisoRep);
 function limpaForm(){ARQ=null;TP=null;CAT='';$('fCli').value='';$('form').hidden=true;$('fAviso').hidden=true;$('fEnviar').disabled=true;
   document.querySelectorAll('.acao,#fCat button').forEach(x=>x.classList.remove('on'));
@@ -347,7 +347,7 @@ $('fEnviar').onclick=async()=>{const cli=$('fCli').value.trim();$('fErr').textCo
 
 function festa(f,tp){const P=SF.placar(FOTOS,TIME,SF.semana(SF.agora()));const eu=P.find(p=>p.u===UID);
   $('fePts').textContent=f&&f.pts?'+'+f.pts:f&&f.pend?'⏳ +'+SF.PTS[tp]:'📸';$('feFr').textContent=f&&f.pend?'Foto enviada! Vale '+SF.PTS[tp]+' pontos assim que o gestor conferir. 🚀':tp==='r'?'Pontual é quem faz a diferença! ⏰💪':f&&f.pts?SF.frase(tp):'Foto guardada no mural!';
-  $('feTx').textContent=(f&&!f.pts?'Esse cliente já pontuou hoje com esse tipo de foto. ':'')+(f&&f.bon?'⚡ Bônus do desafio: +'+f.bon+'. ':'')+(eu?'Você tem '+eu.pts+' pontos e está em '+eu.pos+'º lugar na semana.':'');
+  $('feTx').textContent=(f&&!f.pts&&f.rep?(tp==='n'?'Esse cliente já foi registrado como cliente novo. ':'Esse cliente já pontuou hoje com esse tipo de foto. '):'')+(f&&f.bon?'⚡ Bônus do desafio: +'+f.bon+'. ':'')+(eu?'Você tem '+eu.pts+' pontos e está em '+eu.pos+'º lugar na semana.':'');
   $('festa').hidden=false;if(f&&f.pts)for(let i=0;i<26;i++){const s=document.createElement('div');s.className='conf';s.textContent=['🎉','⭐','📸','✨','🏆'][i%5];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.6+Math.random()*1.6)+'s';document.body.append(s);setTimeout(()=>s.remove(),3400);}
   try{navigator.vibrate&&navigator.vibrate([60,40,90]);}catch(e){}}
 $('feOk').onclick=()=>{$('festa').hidden=true;};
@@ -428,8 +428,8 @@ function popOntem(T){const hoje=SF.dia(T);const K=KEY+'-pop';let v='';try{v=loca
   $('ontem').hidden=false;}
 $('onOk').onclick=()=>{$('ontem').hidden=true;};
 $('sair').onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent='Toque de novo para sair';setTimeout(()=>{delete this.dataset.s;this.textContent='Sair e entrar como outra pessoa';},3000);return;}
-  try{localStorage.removeItem(KEY);}catch(e){}const vai=()=>{location.href=location.pathname+(DEMO?'?demo=1':(C?'?c='+encodeURIComponent(C):''));};
-  if(!DEMO&&SF.auth){SF.auth.signOut().then(vai,vai);}else vai();};
+  try{localStorage.removeItem(KEY);}catch(e){}const vai=()=>{const q=new URLSearchParams(location.search);if(C&&!q.get('c')&&!DEMO)q.set('c',C);location.href=location.pathname+(q.toString()?'?'+q.toString():'');};
+  if(DEMO){try{localStorage.removeItem('amd-selfie-demo-uid');}catch(e){}vai();}else if(SF.auth){SF.auth.signOut().then(vai,vai);}else vai();};
 if(DEMO){$('dMais').onclick=()=>{SF.avancaDia(1);location.reload();};$('dSem').onclick=()=>{SF.avancaDia(7);location.reload();};$('dZera').onclick=()=>{SF.zeraDemo();location.reload();};}
 setInterval(()=>{if(!$('app').hidden)$('relogio').textContent='⏱ A semana fecha domingo 23h59 · faltam '+SF.falta(SF.fimSem(SF.semana(SF.agora()))-SF.agora());},30000);
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!$('app').hidden&&$('form').hidden){try{await carrega();desenha();}catch(e){}}});

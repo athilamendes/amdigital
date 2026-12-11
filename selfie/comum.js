@@ -60,7 +60,7 @@ SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({
     if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=SF.PTS[tp];continue;}
     const d=tp==='c'?SF.desafioEm(camp,f.t):null;
     if(!ja[k]){ja[k]=1;f.pts=SF.PTS[tp]||0;}else f.rep=true;
-    if(d){f.bon=Number(d.b)||0;f.pts+=f.bon;f.rep=false;}}
+    if(d){f.bon=Number(d.b)||0;f.pts=(SF.PTS[tp]||0)+f.bon;f.rep=false;}}
   return L;};
 /* ---------- check-in da reunião diária (print da tela até o horário + tolerância) ---------- */
 SF.reu=c=>Object.assign({on:false,h:'08:00',tol:1,ab:30,dias:'12345',p:5,ini:'',sem:''},(c&&c.reu)||{});
@@ -254,8 +254,8 @@ SF.inicia=async(opt)=>{SF.demo=!!opt.demo;
   const q=new URLSearchParams(location.search);if(q.get('db'))firebase.database().useEmulator('127.0.0.1',9000);
   SF.auth=firebase.auth();if(q.get('db'))SF.auth.useEmulator('http://127.0.0.1:9099');SF.S=fbStore();return SF.S;};
 SF.avancaDia=n=>{SF.offset+=n;try{localStorage.setItem(DKEY+'-dias',String(SF.offset));}catch(e){}};
-SF.zeraDemo=()=>{try{localStorage.removeItem(DKEY);localStorage.removeItem(DKEY+'-dias');localStorage.removeItem('amd-selfie-eu-demo');}catch(e){}};
-SF.entrarAnonimo=()=>{if(SF.demo)return Promise.resolve('voce');
+SF.zeraDemo=()=>{try{localStorage.removeItem(DKEY);localStorage.removeItem(DKEY+'-dias');localStorage.removeItem('amd-selfie-eu-demo');localStorage.removeItem('amd-selfie-demo-uid');}catch(e){}};
+SF.entrarAnonimo=()=>{if(SF.demo){let id='voce';try{id=localStorage.getItem('amd-selfie-demo-uid')||'';if(!id){id='voce'+Date.now().toString(36);localStorage.setItem('amd-selfie-demo-uid',id);}}catch(e){id='voce';}return Promise.resolve(id);}
   return new Promise((ok,no)=>{const off=SF.auth.onAuthStateChanged(u=>{off();if(u)ok(u.uid);else SF.auth.signInAnonymously().then(r=>ok(r.user.uid)).catch(no);});});};
 
 /* tema claro/escuro (igual em todas as telas EITAH Live Games) */
@@ -310,7 +310,15 @@ SF.geraCard=async({P,camp,PER,w,link})=>{const T=SF.agora(),final=PER==='sem'&&S
   const txt=(final?'🏆 *Resultado final*':'⏱ *Ranking parcial*')+' · *'+SF.titulo(camp)+'*\n'+periodo+'\n\n'+P.filter(p=>p.pts!==0).slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+p.pts+' pts').join('\n')+(final?'\n\nParabéns, campeões! 👏':'\n\nAinda dá tempo de virar o jogo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
   return SF.compartilhaImg(blob,'ranking-'+(PER==='sem'?w:PER)+'.png',txt);};
 /* página velha guardada no celular: confere a versão e recarrega sozinha */
-SF.checaVersao=()=>{try{const v=document.querySelector('meta[name="sf-v"]');if(!v)return;fetch(location.pathname+'?sfv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/name="sf-v" content="([^"]+)"/);if(m&&m[1]!==v.content){const k='sf-rl-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload();}}}).catch(()=>{});}catch(e){}};
+SF.checaVersao=()=>{const v=document.querySelector('meta[name="sf-v"]');if(!v)return;
+  const busca=()=>fetch(location.pathname+'?sfv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/name="sf-v" content="([^"]+)"/);return m&&m[1]!==v.content?m[1]:null;}).catch(()=>null);
+  busca().then(nv=>{if(!nv)return;const k='sf-rl-'+nv;try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload();}}catch(e){}});
+  /* página aberta há muito tempo: confere de tempos em tempos e mostra o aviso para atualizar */
+  const aviso=()=>{if(document.getElementById('sfNova'))return;const d=document.createElement('button');d.id='sfNova';d.type='button';d.textContent='🔄 Tem versão nova. Toque aqui para atualizar';
+    d.style.cssText='position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99;padding:14px;border:0;border-radius:14px;background:#7a2cf0;color:#fff;font:900 16px Montserrat,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    d.onclick=()=>location.reload();document.body.appendChild(d);};
+  const confere=()=>busca().then(nv=>{if(nv)aviso();});
+  setInterval(confere,5*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')confere();});};
 /* logo enviada com muita borda branca: corta a sobra para a logo aparecer grande */
 SF.aparaLogo=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
