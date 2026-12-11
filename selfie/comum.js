@@ -311,3 +311,9 @@ SF.geraCard=async({P,camp,PER,w,link})=>{const T=SF.agora(),final=PER==='sem'&&S
   return SF.compartilhaImg(blob,'ranking-'+(PER==='sem'?w:PER)+'.png',txt);};
 /* página velha guardada no celular: confere a versão e recarrega sozinha */
 SF.checaVersao=()=>{try{const v=document.querySelector('meta[name="sf-v"]');if(!v)return;fetch(location.pathname+'?sfv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/name="sf-v" content="([^"]+)"/);if(m&&m[1]!==v.content){const k='sf-rl-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload();}}}).catch(()=>{});}catch(e){}};
+/* logo enviada com muita borda branca: corta a sobra para a logo aparecer grande */
+SF.aparaLogo=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const k=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let i=0;i<w;i++){const p=(y*w+i)*4;if(d[p+3]>24&&(d[p]<235||d[p+1]<235||d[p+2]<235)){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  if(x1<0){ok(src);return;}const pad=Math.round(Math.max(x1-x0,y1-y0)*.06);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
+  if((x1-x0)*(y1-y0)>w*h*.9){ok(src);return;}const c2=document.createElement('canvas');c2.width=x1-x0+1;c2.height=y1-y0+1;const x2=c2.getContext('2d');x2.fillStyle='#fff';x2.fillRect(0,0,c2.width,c2.height);x2.drawImage(cv,x0,y0,c2.width,c2.height,0,0,c2.width,c2.height);ok(c2.toDataURL('image/png'));}catch(e){ok(src);}};im.onerror=()=>ok(src);im.src=src;});
