@@ -1154,6 +1154,8 @@ function desenha(){if(S.vi!=='sala'||!S.room)return;const r=S.room;const L=jogad
     const w=$('amdsala'),cd=aberta()&&w.querySelector('.cd');if(cd){if(cd.textContent!==String(s))cd.textContent=s;}else caixa(h,false);return;}
   else if(r.ini&&S.jogando){h=passos(3)+cab+`<p class="big">🎮 Você está jogando!</p><p>Termine a sua partida. O placar de <b>${on}</b> fica no topo da tela e o resultado aparece aqui no fim.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="fx">Voltar para o jogo</button>`;}
   else if(r.ini){h=passos(3)+cab+`<p class="big">⏰ A partida já começou!</p><p><b>${on}</b> já está jogando. Toque abaixo e comece a sua agora.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="jg">▶️ Começar minha partida</button>`;}
+  else if(!o&&S.meuRev===S.code){h=passos(2)+cab+`<p class="big">⏳ Esperando ${esc(S.revContra||'o outro')} aceitar a revanche</p><p>Apareceu um aviso na tela de ${esc(S.revContra||'quem jogou com você')}. Quando aceitar, a contagem começa sozinha.</p>`+
+      `<button class="wa" type="button" data-a="wa">📲 Chamar no WhatsApp</button><div class="rw"><button class="gh" type="button" data-a="sai">Cancelar revanche</button></div>`;}
   else if(!o){h=passos(2)+cab+`<p class="big">⏳ Esperando alguém aceitar</p><ol class="cm"><li>Mande o convite no WhatsApp${S.mandou1?' (já abriu uma vez)':''}.</li><li><b>Volte para esta tela e deixe aberta.</b></li><li>Quando a pessoa aceitar, a partida começa sozinha.</li></ol>`+
       `<button class="wa" type="button" data-a="wa">📲 ${S.mandou1?'Mandar o convite de novo':'Mandar convite no WhatsApp'}</button><div class="rw"><button class="gh" type="button" data-a="cp">Copiar convite</button><button class="gh" type="button" data-a="sai">Cancelar desafio</button></div>`;}
   else if(!online(o)){h=passos(2)+cab+`<p class="big">⏳ Esperando ${on} voltar</p><p><b>${on}</b> ${r.h===ME?'aceitou, mas ':''}não está com o jogo aberto agora (deve estar no WhatsApp). Assim que voltar para esta tela, <b>a contagem começa sozinha</b>.</p>`+
@@ -1179,13 +1181,21 @@ function acao(a,bt){const c=S.code;
   else if(a==='jg'){S.liberado=true;comeca();}
   else if(a==='nv')revanche(bt);
   else if(a==='rv')entra(S.room.rev,true);}
-async function revanche(bt){const r=S.room;bt.disabled=true;bt.textContent='Criando revanche…';const g={slug:r.g,nome:r.j};const nome=(jogadores().find(j=>j.id===ME)||{}).n||ls.get('amd-sala-nome','');
+async function revanche(bt){const r=S.room;bt.disabled=true;bt.textContent='Pedindo revanche…';const contra=(jogadores().find(j=>j.id!==ME)||{}).n||'';const g={slug:r.g,nome:r.j};const nome=(jogadores().find(j=>j.id===ME)||{}).n||ls.get('amd-sala-nome','');
   const velho=S.code;let novo=null;
   for(let i=0;i<4&&!novo;i++){const code=novoCodigo();const room={g:r.g,j:r.j,h:ME,sd:(Math.random()*4294967295)>>>0,t:SV,p:{[ME]:{n:nome,t:SV}}};if(r.jj)room.jj=r.jj;
     if(r.ate){room.ate=Math.max(Date.now()+3600e3,r.ate);}try{await api(code,'PUT',room);novo=code;}catch(e){}}
   if(!novo){bt.disabled=false;bt.textContent='⚔️ Revanche';toast('Sem conexão. Tente de novo.');return;}
-  let rev=novo;try{await api(`${velho}/rev`,'PUT',novo);}catch(e){const v=await api(`${velho}/rev`).catch(()=>null);if(v)rev=v;}
+  let rev=novo;try{await api(`${velho}/rev`,'PUT',novo);S.meuRev=novo;S.revContra=contra;}catch(e){const v=await api(`${velho}/rev`).catch(()=>null);if(v)rev=v;}
   entra(rev,true);}
+/* o outro pediu revanche: aparece na tela, em qualquer momento */
+function vePedidoRevanche(){const r=S.room;if(!r||!r.rev||r.rev===S.meuRev||S.revVisto===r.rev||!jogadores().some(j=>j.id===ME))return;
+  S.revVisto=r.rev;const quem=(jogadores().find(j=>j.id!==ME)||{}).n||'O outro jogador';const rev=r.rev;
+  try{navigator.vibrate&&navigator.vibrate([120,80,120]);}catch(e){}
+  S.vi='revanche';const b=caixa(`<div class="tt">⚔️ Revanche!</div><div class="jg">${nomeJogo()}</div><div class="win">${esc(quem)} quer jogar de novo contra você!</div>
+    <p>Aceite e a partida começa sozinha para os dois, com a contagem 3, 2, 1.</p>
+    <button class="ok" type="button" data-s>✅ Aceitar revanche</button><button class="gh" type="button" data-n>Agora não</button>`);
+  b.querySelector('[data-s]').onclick=()=>entra(rev,true);b.querySelector('[data-n]').onclick=()=>{S.vi='sala';S.ultimo=null;desenha();};}
 /* ---------- começar a partida ---------- */
 function comeca(){if(S.jogando||S.feito)return;S.jogando=true;S.t0=agora();const sd=+S.room.sd||1;const g=jogoAberto();
   ss.set('amd-sala',{code:S.code,jogando:1});
@@ -1248,7 +1258,7 @@ function mandaVivo(){const r=S.room;if(!S.code||!r||!S.jogando||S.feito||!r.ini|
 /* atualiza o placar ao vivo na janela e na barra, sem redesenhar tudo */
 function vivoMudou(){try{document.querySelectorAll('#amdsala [data-vivo]').forEach(e=>{const j=jogadores().find(x=>x.id===e.dataset.vivo);const t=aoVivo(j);if(e.textContent!==t)e.textContent=t;});
   const o=outro();if(o&&fez(o)&&S.jogando&&!S.feito&&S.avisou!==S.code+o.id){S.avisou=S.code+o.id;toast(`${o.n} terminou: ${o.x||o.s}. Agora é com você!`);}}catch(e){}pilula();}
-function mudou(){if(S.vi==='sala')desenha();vivoMudou();}
+function mudou(){vePedidoRevanche();if(S.vi==='sala')desenha();vivoMudou();}
 function vsModo(on){try{document.documentElement.classList.toggle('amdsala-vs',!!on);}catch(e){}}
 function pilula(){let p=$('amdsala-pill');if(!S.code||!S.room||!noJogo()||aberta()){if(p)p.hidden=true;vsModo(false);return;}
   if(!p){poeCss();p=document.createElement('button');p.id='amdsala-pill';p.type='button';p.onclick=()=>{S.ultimo=null;telaSala();};document.body.append(p);}
