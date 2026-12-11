@@ -317,3 +317,12 @@ SF.aparaLogo=src=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const
   let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let i=0;i<w;i++){const p=(y*w+i)*4;if(d[p+3]>24&&(d[p]<235||d[p+1]<235||d[p+2]<235)){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}}
   if(x1<0){ok(src);return;}const pad=Math.round(Math.max(x1-x0,y1-y0)*.06);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
   if((x1-x0)*(y1-y0)>w*h*.9){ok(src);return;}const c2=document.createElement('canvas');c2.width=x1-x0+1;c2.height=y1-y0+1;const x2=c2.getContext('2d');x2.fillStyle='#fff';x2.fillRect(0,0,c2.width,c2.height);x2.drawImage(cv,x0,y0,c2.width,c2.height,0,0,c2.width,c2.height);ok(c2.toDataURL('image/png'));}catch(e){ok(src);}};im.onerror=()=>ok(src);im.src=src;});
+/* logo do time sem fundo: tira o branco (fica transparente) e faz uma versão clara para o tema escuro */
+SF.logoTime=src=>SF.aparaLogo(src).then(s2=>new Promise(ok=>{const im=new Image();im.onload=()=>{try{const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0);
+  const D=x.getImageData(0,0,w,h),d=D.data;let esc=0,tot=0;
+  for(let p=0;p<d.length;p+=4){const r=d[p],g=d[p+1],b=d[p+2],mn=Math.min(r,g,b);
+    if(mn>200){const a=Math.max(0,Math.min(1,(255-mn)/55));d[p+3]=Math.round(d[p+3]*a);}
+    if(d[p+3]>60){tot++;const mx=Math.max(r,g,b);if(mx<90&&mx-mn<40)esc++;}}
+  x.putImageData(D,0,0);const claro=cv.toDataURL('image/png');
+  const E=x.getImageData(0,0,w,h),e=E.data;for(let p=0;p<e.length;p+=4){const r=e[p],g=e[p+1],b=e[p+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<45&&mx<170){const v=255-mx*0.35;e[p]=e[p+1]=e[p+2]=v;}}
+  x.putImageData(E,0,0);ok({claro,escuro:tot&&esc/tot>0.15?cv.toDataURL('image/png'):claro});}catch(err){ok({claro:s2,escuro:s2});}};im.onerror=()=>ok({claro:s2,escuro:s2});im.src=s2;}));
