@@ -135,6 +135,27 @@ SF.marca=async id=>{if(SF.marcaCache[id])return SF.marcaCache[id];const base=(do
   const r=await fetch(SF.BASE+'quiz/'+id+'.json');const j=await r.json();SF.marcaCache[id]=j;return j;};
 
 /* tudo que conta ponto: fotos + faltas do check-in */
+/* LOGIN: nome + 4 números = conta Firebase e-mail/senha (mesma conta em qualquer celular). e-mail sintético por time; gestor "zera" criando versão nova (rz) */
+SF.slug=n=>SF.norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+SF.emailLogin=(c,lg,v)=>('cm-'+c+'-'+lg+(v?'.'+v:'')+'@champions-mendes.app').toLowerCase();
+SF.senhaLogin=(c,pin)=>'cm'+pin+'#'+c;
+SF.loginNome=async(c,n,pin)=>{const lg=SF.slug(n);if(!lg)throw {code:'nome'};
+  let rz=null;try{rz=await SF.S.get(SF.R+'/rz/'+c+'/'+lg);}catch(e){}
+  const v=rz&&rz.n||0,email=SF.emailLogin(c,lg,v),pass=SF.senhaLogin(c,pin),u0=SF.auth.currentUser;
+  if(u0&&u0.isAnonymous){try{await u0.linkWithCredential(firebase.auth.EmailAuthProvider.credential(email,pass));return {uid:u0.uid,lg,novo:true,de:rz&&rz.u||null,dl:rz&&rz.l||'',ant:null};}
+    catch(e){if(!/email-already-in-use|credential-already-in-use/.test(e.code||''))throw e;}}
+  let ant=null;if(u0&&u0.isAnonymous){try{const t=await SF.S.get(SF.R+'/time/'+c+'/'+u0.uid);if(t){await SF.S.update(SF.R+'/time/'+c+'/'+u0.uid,{pj:lg});ant=u0.uid;}}catch(e){}}
+  try{const r=await SF.auth.signInWithEmailAndPassword(email,pass);return {uid:r.user.uid,lg,novo:false,ant};}
+  catch(e){if(/wrong-password|invalid-credential|invalid-login|user-not-found/.test(e.code||''))throw {code:'nome-em-uso'};throw e;}};
+/* junta entradas: j = "esta entrada foi juntada em X" (gestor ou a própria pessoa ao entrar); de = conta nova depois de zerar os números */
+SF.junta=(time,fotos,resp)=>{const T0=time||{},al={};
+  for(const u in T0){const p=T0[u]||{};if(p.j&&p.j!==u)al[u]=p.j;if(p.de&&p.de!==u)al[p.de]=u;}
+  const fim=u=>{let k=0;while(al[u]&&k++<10)u=al[u];return u;};for(const u in al)al[u]=fim(u);
+  const tm={};for(const u in T0)if(!al[u])tm[u]=T0[u];
+  if(!Object.keys(al).length)return {time:tm,fotos:fotos||{},resp:resp||{},alias:al};
+  const fo={};for(const id in (fotos||{})){const f=fotos[id];fo[id]=(al[f.u]||(f.as&&al[f.as]))?Object.assign({},f,al[f.u]?{u:al[f.u]}:{},f.as&&al[f.as]?{as:al[f.as]}:{}):f;}
+  const rs={};for(const q in (resp||{})){rs[q]={};const R0=resp[q]||{};for(const u in R0){const t=al[u]||u;if(!rs[q][t]||(R0[u].st||0)<(rs[q][t].st||0))rs[q][t]=R0[u];}}
+  return {time:tm,fotos:fo,resp:rs,alias:al};};
 SF.tudo=(fotosObj,time,camp,T,resp)=>{SF.usaCamp(camp);const L=SF.calcula(fotosObj,camp);
   const A=L.filter(f=>SF.tipo(f)==='n'&&f.pts>0&&f.as&&f.as!==f.u).map(f=>({id:'as-'+f.id,u:f.as,t:f.t,tp:'a',pts:SF.PTS.n,cli:f.cli,de:f.u,virtual:true}));
   return L.concat(A,SF.faltas(L,time,camp,T),SF.quizItens(camp,resp,time,T)).sort((a,b)=>a.t-b.t);};

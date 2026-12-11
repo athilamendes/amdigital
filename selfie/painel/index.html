@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -42,6 +42,7 @@ button:disabled{opacity:.45;cursor:default}
 .qr{background:#fff;border-radius:12px;padding:10px;justify-self:start}.qr canvas,.qr img{display:block;width:170px;height:170px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .ft{background:var(--card2);border-radius:14px;overflow:hidden;display:grid;border:2px solid transparent}
+.dupl{background:color-mix(in srgb,var(--bad) 12%,transparent);border:2px solid var(--bad)!important}
 .ft .tx em.susp{color:var(--bad);font-weight:800}
 .ft.nao{border-color:var(--bad);opacity:.75}.ft.ok{border-color:rgba(47,211,109,.6)}
 .ft .im{aspect-ratio:3/4;background:#000;cursor:zoom-in;position:relative}.ft .im img{width:100%;height:100%;object-fit:cover;display:block}
@@ -194,7 +195,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113e"></script>
+<script src="../comum.js?v=1113f"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -278,7 +279,8 @@ $('nCriar').onclick=async()=>{const nome=$('nNome').value.trim();$('nErr').textC
 /* ---------- um time ---------- */
 let RESP={};
 async function carrega(){const [c,time,fotos,resp,gx]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null)]);
-  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TIME=time||{};RESP=resp||{};FOTOS=SF.tudo(fotos,TIME,CAMP,undefined,RESP);}
+  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);}
+let TALL={},ALIAS={};
 async function abreCamp(id){C=id;desenhaCamps();$('camp').hidden=false;
   try{await carrega();TCOD=await SF.S.get(R+'/tcod/'+C)||'';GCOD=MASTER?(await SF.S.get(R+'/cod/'+C)||''):'';}catch(e){toast('Erro: '+erroTxt(e));return;}
   if(!SEMV)SEMV=SF.semana(SF.agora());
@@ -439,9 +441,22 @@ $('dCriar').onclick=async()=>{$('dErr').textContent='';const tit=$('dTit').value
 function abaHall(){pintaConta();
   const H=SF.campeoes(FOTOS,TIME);$('hLista').innerHTML=H.length?H.map(h=>'<div class="p1"><span class="md">👑</span><span><b>'+SF.esc(h.c.n)+'</b><em>Semana '+SF.fmtSem(h.w)+' · '+SF.esc(SF.premio(CAMP))+(h.seg?' · 2º '+SF.esc(h.seg.n)+' ('+h.seg.pts+')':'')+'</em></span><strong>'+h.c.pts+'</strong></div>').join(''):'<p class="sub">O primeiro campeão sai na '+SF.txtApura()+'.</p>';}
 function abaTime(){pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(TIME[a].n).localeCompare(TIME[b].n));
-  $('tLista').innerHTML=ids.length?ids.map(u=>{const n=FOTOS.filter(f=>f.u===u&&!f.virtual&&SF.tipo(f)!=='r').length;return '<div><span class="md">👤</span><span><b>'+SF.esc(TIME[u].n)+'</b><em>'+SF.esc(TIME[u].l||'')+' · '+n+' foto(s)'+(TIME[u].k!==TCOD?' · precisa entrar com o código novo':'')+'</em></span><button class="gh sm" data-u="'+u+'">Remover</button></div>';}).join(''):'<p class="sub">Ninguém entrou ainda. Mande o link do time.</p>';
-  $('tLista').querySelectorAll('button').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/time/'+C+'/'+b.dataset.u);await carrega();abaTime();}catch(e){toast('Erro: '+erroTxt(e));}}));}
-
+  const nf=u=>FOTOS.filter(f=>f.u===u&&!f.virtual&&SF.tipo(f)!=='r').length;
+  const grupos={};ids.forEach(u=>{const k=SF.norm(TIME[u].n);(grupos[k]=grupos[k]||[]).push(u);});
+  const dup=Object.values(grupos).filter(g=>g.length>1);
+  let h=dup.map(g=>{const m=g.slice().sort((a,b)=>(TIME[b].lg?1:0)-(TIME[a].lg?1:0)||nf(b)-nf(a))[0];
+    return '<div class="dupl"><span class="md">⚠️</span><span><b>'+SF.esc(TIME[m].n)+' aparece '+g.length+' vezes</b><em>Mesma pessoa entrando de novo? Junte numa só: pontos e fotos somam na conta '+(TIME[m].lg?'com login':'com mais fotos')+'.</em></span><button class="sm" data-junta="'+g.join(',')+'" data-m="'+m+'">🔗 Juntar numa só</button></div>';}).join('');
+  h+=ids.length?ids.map(u=>{const p=TIME[u];return '<div><span class="md">👤</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l||'')+' · '+nf(u)+' foto(s)'+(p.k!==TCOD?' · precisa entrar com o código novo':'')+' · '+(p.lg?'🔑 tem login':'sem login ainda (cria ao abrir o jogo)')+'</em></span>'+(p.lg?'<button class="gh sm" data-rz="'+u+'">🔑 Zerar 4 números</button>':'')+'<button class="gh sm" data-u="'+u+'">Remover</button></div>';}).join(''):'<p class="sub">Ninguém entrou ainda. Mande o link do time.</p>';
+  const jun=Object.keys(ALIAS).filter(u=>TALL[u]);
+  if(jun.length)h+='<p class="sub" style="margin-top:12px;font-weight:800">🔗 Entradas juntadas</p>'+jun.map(u=>'<div><span class="md">🔗</span><span><b>'+SF.esc(TALL[u].n)+'</b><em>'+(TALL[u].j?'juntada em ':'conta antiga de ')+SF.esc((TIME[ALIAS[u]]||TALL[ALIAS[u]]||{}).n||'?')+'</em></span>'+(TALL[u].j?'<button class="gh sm" data-sep="'+u+'">Separar</button>':'')+'</div>').join('');
+  $('tLista').innerHTML=h;
+  $('tLista').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/time/'+C+'/'+b.dataset.u);await carrega();abaTime();}catch(e){toast('Erro: '+erroTxt(e));}}));
+  $('tLista').querySelectorAll('[data-junta]').forEach(b=>b.onclick=()=>duas(b,async()=>{const m=b.dataset.m,up={};b.dataset.junta.split(',').filter(u=>u!==m).forEach(u=>{up['time/'+C+'/'+u+'/j']=m;});
+    try{await SF.S.update(R,up);await carrega();abaTime();toast('🔗 Juntado! Agora é uma pessoa só no ranking.');}catch(e){toast('Erro: '+erroTxt(e));}}));
+  $('tLista').querySelectorAll('[data-sep]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/time/'+C+'/'+b.dataset.sep+'/j');await carrega();abaTime();}catch(e){toast('Erro: '+erroTxt(e));}}));
+  $('tLista').querySelectorAll('[data-rz]').forEach(b=>b.onclick=()=>duas(b,async()=>{const u=b.dataset.rz,lg=TIME[u].lg;
+    try{const at=await SF.S.get(R+'/rz/'+C+'/'+lg).catch(()=>null);await SF.S.set(R+'/rz/'+C+'/'+lg,Object.assign({n:((at&&at.n)||0)+1,u},TIME[u].l?{l:String(TIME[u].l).slice(0,40)}:{}));
+      toast('🔑 Zerado! '+TIME[u].n+' entra com o mesmo nome e cria 4 números novos. Os pontos continuam.',5000);}catch(e){toast('Erro: '+erroTxt(e));}}));}
 /* ---------- metas de grupo ---------- */
 let GX={},EXWP=null;
 function pintaGrpResumo(){const el=$('rGrp');if(!el)return;const G=SF.grp(CAMP),T=SF.agora();if(!G.on){el.innerHTML='<p class="sub">🤝 Metas de grupo desligadas (Configurar).</p>';return;}
