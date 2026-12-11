@@ -12,7 +12,7 @@ const SF={R,demo:false,BASE:(function(){try{return document.currentScript.src.re
 SF.TIPO={e:'Selfie na frente da empresa',c:'Selfie com o cliente',n:'Cliente novo',x:'Ponto extra',r:'Check-in da reunião',f:'Faltou o check-in',a:'Cliente novo (assistente)'};
 SF.NOME='Champions Mendes';
 SF.APROVA={n:1,x:1}; // só contam depois que o gestor confere
-SF.CATS=['Loja','Indústria','Atacado','Distribuidor','Obra','Outro'];
+SF.CATS=['Home Center','Tinteiro','MRO','Atacado','Varejo','Outro'];
 
 SF.esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 SF.num=n=>Number(n||0).toLocaleString('pt-BR');

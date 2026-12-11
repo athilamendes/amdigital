@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1112q"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1112r"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -48,7 +48,7 @@ button:disabled{opacity:.5;cursor:default}
 .acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acao{display:grid;gap:4px;justify-items:center;text-align:center;padding:16px 8px;border-radius:18px;border:2px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font-weight:800;font-size:16px}
 .acao .ic{font-size:40px;line-height:1}
-.acao .pt{font-size:26px;font-weight:900;color:var(--signal);line-height:1}
+.acao .vl{font-size:14px;font-weight:900;letter-spacing:.02em;line-height:1.2}.acao .pt{font-size:26px;font-weight:900;color:var(--signal);line-height:1}
 .acao.c{border-color:var(--rosa);background:linear-gradient(160deg,rgba(229,0,126,.22),rgba(122,44,240,.22))}
 .acao.c .pt{color:#ff4fb0}
 .acao.on{outline:3px solid var(--signal);outline-offset:2px}
@@ -154,10 +154,10 @@ button:disabled{opacity:.5;cursor:default}
   <div class="box" id="postar">
     <h2>📸 Missão Selfie Premiada</h2><p class="passos">1️⃣ Toque no tipo de foto &nbsp; 2️⃣ Escreva o cliente &nbsp; 3️⃣ Tire a foto e envie</p>
     <div class="acoes">
-      <div class="acao" data-tp="e" role="button" tabindex="0"><span class="ic">🏪</span><span class="pt">5 pts</span>Selfie na frente da empresa<span class="tirar">📸 Tirar foto</span></div>
-      <div class="acao c" data-tp="c" role="button" tabindex="0"><span class="ic">🤝</span><span class="pt">10 pts</span>Selfie com o cliente ou o time dele<span class="tirar">📸 Tirar foto</span></div>
-      <div class="acao" data-tp="n" role="button" tabindex="0"><span class="ic">🆕</span><span class="pt">50 pts</span>Cliente novo<small class="sub" style="font-size:13px">vendedor + assistente da marca</small><span class="tirar">📸 Tirar foto</span></div>
-      <div class="acao" data-tp="x" role="button" tabindex="0"><span class="ic">📍</span><span class="pt">50 pts</span>Ponto extra<small class="sub" style="font-size:13px">promotor</small><span class="tirar">📸 Tirar foto</span></div>
+      <div class="acao" data-tp="e" role="button" tabindex="0"><span class="ic">🏪</span><span class="vl">SELFIE NA FRENTE DA EMPRESA VALE</span><span class="pt">5 pts</span><span class="tirar">📸 Tirar foto</span></div>
+      <div class="acao c" data-tp="c" role="button" tabindex="0"><span class="ic">🤝</span><span class="vl">SELFIE COM O CLIENTE VALE</span><span class="pt">10 pts</span><small class="sub" style="font-size:13px">com o cliente ou o time dele</small><span class="tirar">📸 Tirar foto</span></div>
+      <div class="acao" data-tp="n" role="button" tabindex="0"><span class="ic">🆕</span><span class="vl">CLIENTE NOVO VALE</span><span class="pt">50 pts</span><small class="sub" style="font-size:13px">vendedor + assistente da marca</small><span class="tirar">📸 Tirar foto</span></div>
+      <div class="acao" data-tp="x" role="button" tabindex="0"><span class="ic">📍</span><span class="vl">PONTO EXTRA VALE</span><span class="pt">50 pts</span><small class="sub" style="font-size:13px">promotor</small><span class="tirar">📸 Tirar foto</span></div>
     </div>
     <div id="form" hidden style="display:grid;gap:12px">
       <label>Nome do cliente<input id="fCli" type="text" maxlength="60" list="meusClis" placeholder="Ex.: Loja do Zé, Atacadão Central"><datalist id="meusClis"></datalist></label>
@@ -204,7 +204,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1112q"></script>
+<script src="comum.js?v=1112r"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
