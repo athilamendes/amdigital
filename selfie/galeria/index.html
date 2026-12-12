@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta name="sf-v" content="1113h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fotos do time · Champions Mendes</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#181311">
+<link rel="icon" href="../../marca/eitah-live-games-icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#181311;--card:#241c19;--card2:#2e2420;--line:rgba(255,255,255,.14);--ink:#fff;--muted:#c2b5ad;--signal:#fb6a03;--ok:#2fd36d;--bad:#ff6b70;color-scheme:dark}
+html[data-tema=claro]{--bg:#f6f1ee;--card:#fff;--card2:#f1e9e4;--line:rgba(0,0,0,.12);--ink:#1e1714;--muted:#5f534c;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15.5px/1.4 Montserrat,system-ui,sans-serif;padding:0 14px 92px}
+main{max-width:1100px;margin:0 auto;display:grid;gap:14px}
+.topo{position:sticky;top:0;z-index:5;margin:0 -14px;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 8px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topo img{height:38px}.topo button{width:auto;padding:7px 11px;font-size:13px;background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+h1{margin:6px 0 0;font-size:24px;font-weight:900}.sub{color:var(--muted);margin:0;font-size:14px}
+.box{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px;border:1px solid var(--line)}
+button,.btn{font:900 15px Montserrat,system-ui,sans-serif;border:0;border-radius:12px;padding:.7em 1em;cursor:pointer;background:var(--signal);color:#fff;text-decoration:none;display:inline-block;text-align:center}
+button.gh{background:transparent;border:2px solid var(--line);color:var(--ink)}button.on{background:var(--signal);border-color:var(--signal);color:#fff}button.sm,.btn.sm{padding:.45em .7em;font-size:13px}
+button:disabled{opacity:.45}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+figure{margin:0;background:var(--card2);border-radius:14px;overflow:hidden;display:grid}
+figure img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#000}
+figcaption{padding:9px 11px;display:grid;gap:3px;font-size:13.5px}figcaption b{font-size:15px}
+figcaption .btn{margin-top:6px}
+.err{color:var(--bad);font-weight:800}
+.rodape{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 8px)}
+.rodape img{height:30px}.rodape span{font-weight:900;color:var(--signal)}
+</style></head>
+<body>
+<header class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><button id="tema" type="button">☀️ Claro</button></header>
+<main>
+  <div><h1 id="tit">📸 Fotos do time</h1><p class="sub" id="info">Carregando…</p></div>
+  <div class="box" id="ctl" hidden>
+    <div class="row" id="per"><button class="gh sm" data-p="1">Hoje</button><button class="gh sm" data-p="2">Ontem e hoje</button><button class="gh sm" data-p="7">7 dias</button><button class="gh sm" data-p="30">30 dias</button></div>
+    <div class="row" id="tps"><button class="gh sm" data-t="todas">Todas</button><button class="gh sm" data-t="c">🤝 Com o cliente</button><button class="gh sm" data-t="e">🏪 Fachada</button><button class="gh sm" data-t="n">🆕 Cliente novo</button></div>
+    <div class="row"><button id="zip">⬇️ Baixar todas (.zip)</button><span class="sub" id="zInfo"></span></div>
+    <p class="sub">Fotos de visita aceitas ou ainda não conferidas (as recusadas pelo gestor e os prints da reunião não aparecem). Cada foto tem o seu botão de baixar.</p>
+  </div>
+  <p class="err" id="err"></p>
+  <div class="grade" id="grade"></div>
+</main>
+<footer class="rodape"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><span>@eitahlive</span></footer>
+<script src="../comum.js?v=1113h"></script>
+<script>
+const $=id=>document.getElementById(id);SF.tema();
+const Q=new URLSearchParams(location.search),DEMO=Q.get('demo')==='1',C=DEMO?'demo':(Q.get('c')||''),K=(location.hash.match(/k=([A-Za-z0-9]+)/)||[])[1]||'';
+let TIME={},L=[],PER=Number(localStorage.getItem('sf-gal-per')||7),TPF='todas';const IMG={};
+const TIPO={c:'🤝 Com o cliente',e:'🏪 Fachada',n:'🆕 Cliente novo',x:'📍 Ponto extra'};
+const nomeArq=f=>SF.dia(f.t)+'_'+SF.hora(f.t).replace(':','h')+'_'+(SF.slug((TIME[f.u]||{}).n)||'pessoa')+'_'+(SF.slug(f.cli)||'cliente')+'_'+f.id.slice(-4)+'.jpg';
+async function inicia(){
+  if(!DEMO&&(!C||!K)){$('info').textContent='Link incompleto. Peça o link de novo ao dono do painel.';return;}
+  try{await SF.inicia({demo:DEMO});if(!DEMO){const uid=await SF.entrarAnonimo();await SF.S.set(SF.R+'/gal/'+C+'/'+uid,K);}
+    const [camp,time,fotos]=await Promise.all([SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C)]);
+    const J=SF.junta(time,fotos,{});TIME=J.time;Object.assign(TIME,time||{});
+    $('tit').textContent='📸 Fotos do time · '+((camp&&camp.nome)||'Champions Mendes');document.title=$('tit').textContent;
+    L=Object.keys(J.fotos||{}).map(id=>Object.assign({id},J.fotos[id])).filter(f=>SF.tipo(f)!=='r'&&f.st!=='nao').sort((a,b)=>b.t-a.t);
+    $('ctl').hidden=false;pinta();}
+  catch(e){$('info').textContent='';$('err').textContent=/permission/i.test(e.code||e.message||'')?'Este link não vale mais (o dono trocou o link). Peça o link novo.':'Não consegui abrir: '+(e.message||e.code);}}
+function lista(){const lim=SF.dia(SF.agora()-(PER-1)*864e5);return L.filter(f=>SF.dia(f.t)>=lim&&(TPF==='todas'||SF.tipo(f)===TPF));}
+function pinta(){document.querySelectorAll('#per button').forEach(b=>b.classList.toggle('on',Number(b.dataset.p)===PER));document.querySelectorAll('#tps button').forEach(b=>b.classList.toggle('on',b.dataset.t===TPF));
+  const V=lista();$('info').textContent=V.length+' foto(s) · as mais novas primeiro';
+  $('grade').innerHTML=V.map(f=>'<figure data-id="'+f.id+'"><img alt="'+SF.esc(TIPO[SF.tipo(f)]+' · '+((TIME[f.u]||{}).n||'')+' · '+(f.cli||''))+'"><figcaption><b>'+SF.esc((TIME[f.u]||{}).n||'(saiu do time)')+'</b><span>'+SF.esc(f.cli||'')+(f.cat?' · '+SF.esc(f.cat):'')+'</span><span>'+TIPO[SF.tipo(f)]+' · '+SF.quando(f.t)+(f.st==='ok'?' · ✅ conferida':'')+'</span><a class="btn sm gh" style="border:2px solid var(--line);background:transparent;color:var(--ink)" data-b="'+f.id+'">⬇️ Baixar esta foto</a></figcaption></figure>').join('')||'<p class="sub">Nenhuma foto neste período.</p>';
+  carregaImgs(V);}
+async function img(id){if(IMG[id]!==undefined)return IMG[id];try{IMG[id]=await SF.S.get(SF.R+'/img/'+C+'/'+id)||'';}catch(e){IMG[id]='';}return IMG[id];}
+async function carregaImgs(V){const fila=V.slice();const vai=async()=>{while(fila.length){const f=fila.shift();const s=await img(f.id);const fig=$('grade').querySelector('[data-id="'+f.id+'"]');if(!fig)continue;
+    if(s){fig.querySelector('img').src=s;const a=fig.querySelector('[data-b]');a.href=s;a.download=nomeArq(f);}}};await Promise.all([vai(),vai(),vai(),vai()]);}
+$('per').onclick=e=>{const b=e.target.closest('button');if(!b)return;PER=Number(b.dataset.p);try{localStorage.setItem('sf-gal-per',PER);}catch(x){}pinta();};
+$('tps').onclick=e=>{const b=e.target.closest('button');if(!b)return;TPF=b.dataset.t;pinta();};
+/* zip simples (sem compressão: as fotos já são JPEG) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=t[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};})();
+function zip(arqs){const partes=[],cent=[];let off=0;const te=new TextEncoder();
+  for(const a of arqs){const nm=te.encode(a.nome),crc=CRC(a.d),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,a.d.length,true);h.setUint32(22,a.d.length,true);h.setUint16(26,nm.length,true);
+    partes.push(h.buffer,nm,a.d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,a.d.length,true);c.setUint32(24,a.d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cent.push(c.buffer,nm);off+=30+nm.length+a.d.length;}
+  const tam=cent.reduce((s,x)=>s+(x.byteLength||x.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,arqs.length,true);e.setUint16(10,arqs.length,true);e.setUint32(12,tam,true);e.setUint32(16,off,true);
+  return new Blob(partes.concat(cent,[e.buffer]),{type:'application/zip'});}
+const bytes=du=>{const b=atob(du.split(',')[1]||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+$('zip').onclick=async()=>{const V=lista();if(!V.length)return;const b=$('zip');b.disabled=true;const arqs=[];
+  for(let i=0;i<V.length;i++){$('zInfo').textContent='Juntando '+(i+1)+' de '+V.length+'…';const s=await img(V[i].id);if(s)arqs.push({nome:nomeArq(V[i]),d:bytes(s)});}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip(arqs));a.download='fotos-time-'+SF.dia(SF.agora())+'.zip';document.body.append(a);a.click();a.remove();
+  $('zInfo').textContent='✅ '+arqs.length+' fotos no arquivo .zip';b.disabled=false;};
+inicia();
+</script>
+</body></html>

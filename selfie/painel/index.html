@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -116,6 +116,10 @@ button:disabled{opacity:.45;cursor:default}
     </div>
 
     <div class="box" id="t-fotos" hidden>
+      <div id="galBox" hidden style="border:2px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:8px"><b>📤 Link de todas as fotos (para a IA do Instagram)</b>
+        <p class="sub">Só você vê. Quem tiver o link vê e baixa as fotos de visita (sem os prints da reunião e sem as recusadas), com nome, cliente e horário. Não mande no grupo do time. Se o link vazar, toque em Trocar link: o antigo para de funcionar.</p>
+        <p class="sub" id="galLink" style="word-break:break-all;font-weight:700"></p>
+        <div class="row"><button class="sm" id="galGera">🔗 Criar o link</button><button class="sm" id="galCopia" hidden>Copiar link</button><a class="btn gh sm" id="galAbre" target="_blank" rel="noopener" hidden>Abrir</a><button class="gh sm" id="galTroca" hidden>🎲 Trocar link</button></div></div>
       <div class="sem"><button class="gh sm" data-s="-1">‹</button><b class="semTxt"></b><button class="gh sm" data-s="1">›</button></div>
       <div class="row"><button class="gh sm on" id="fPend">Só a conferir</button><button class="gh sm" id="fTodas">Todas</button><button class="ok sm" id="fTudoOk">✅ Marcar todas como conferidas</button></div>
       <p class="sub" id="fInfo"></p>
@@ -199,7 +203,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113g"></script>
+<script src="../comum.js?v=1113h"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -285,7 +289,7 @@ let RESP={};
 async function carrega(){const [c,time,fotos,resp,gx]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null)]);
   GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);}
 let TALL={},ALIAS={};
-async function abreCamp(id){C=id;desenhaCamps();$('camp').hidden=false;
+async function abreCamp(id){C=id;GALK=null;desenhaCamps();$('camp').hidden=false;
   try{await carrega();TCOD=await SF.S.get(R+'/tcod/'+C)||'';GCOD=MASTER?(await SF.S.get(R+'/cod/'+C)||''):'';}catch(e){toast('Erro: '+erroTxt(e));return;}
   if(!SEMV)SEMV=SF.semana(SF.agora());
   $('cTit').textContent=SF.titulo(CAMP);aba(TAB);limpaAntigas();}
@@ -327,7 +331,16 @@ $('rCopia').onclick=()=>copia(convite(),'Convite copiado!');$('gCopia').onclick=
 /* ---------- conferir fotos ---------- */
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
 $('fPend').onclick=()=>{SOPEND=true;abaFotos();};$('fTodas').onclick=()=>{SOPEND=false;abaFotos();};
-async function abaFotos(){pintaSem();const fech=SF.fechada(SEMV);$('fPend').classList.toggle('on',SOPEND);$('fTodas').classList.toggle('on',!SOPEND);
+let GALK=null;
+const linkGal=()=>GALK?location.origin+location.pathname.replace(/painel\/.*$/,'galeria/')+'?c='+encodeURIComponent(C)+'#k='+GALK:'';
+async function pintaGal(){$('galBox').hidden=!MASTER;if(!MASTER)return;if(GALK===null){try{GALK=DEMO?(localStorage.getItem('sf-galk-demo')||''):(await SF.S.get(R+'/galk/'+C)||'');}catch(e){GALK='';}}
+  const l=linkGal();$('galLink').textContent=l||'Ainda não tem link.';$('galGera').hidden=!!l;$('galCopia').hidden=$('galAbre').hidden=$('galTroca').hidden=!l;if(l)$('galAbre').href=DEMO?l.replace('?c=demo','?demo=1'):l;}
+async function novaGal(){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(24));const k=Array.from(r,x=>a[x%a.length]).join('');
+  if(DEMO)localStorage.setItem('sf-galk-demo',k);else await SF.S.set(R+'/galk/'+C,k);GALK=k;pintaGal();}
+$('galGera').onclick=async()=>{try{await novaGal();toast('🔗 Link criado!');}catch(e){toast('Erro: '+erroTxt(e));}};
+$('galTroca').onclick=function(){duas(this,async()=>{try{await novaGal();toast('🎲 Link trocado. O antigo não abre mais.');}catch(e){toast('Erro: '+erroTxt(e));}});};
+$('galCopia').onclick=()=>copia(linkGal(),'Link das fotos copiado!');
+async function abaFotos(){pintaGal();pintaSem();const fech=SF.fechada(SEMV);$('fPend').classList.toggle('on',SOPEND);$('fTodas').classList.toggle('on',!SOPEND);
   const todas=daSemana(SEMV).sort((a,b)=>b.t-a.t);const L=SOPEND?todas.filter(f=>!f.st):todas;
   $('fInfo').textContent=(fech?'🔒 Semana apurada: as fotos ficam só para ver. ':'Confira até '+SF.txtApuraW(SEMV)+'. ')+todas.length+' foto(s), '+todas.filter(f=>!f.st).length+' a conferir.';
   $('fTudoOk').hidden=fech||!todas.some(f=>!f.st);
