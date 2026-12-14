@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113j"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113k"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -59,7 +59,7 @@ button:disabled{opacity:.5;cursor:default}
 @keyframes pulsa{50%{transform:scale(1.025)}}
 #form{scroll-margin-top:84px}.geo{margin:0;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.45;background:rgba(255,80,80,.14);border:2px solid #ff6b6b}.geo.ok{background:rgba(61,220,132,.14);border-color:var(--ok);font-weight:800}.geo button{margin-top:10px;width:100%}
 .passos{margin:-4px 0 4px;font-weight:800;font-size:17px;color:var(--muted);line-height:1.5}.acao .tirar{white-space:nowrap;margin-top:6px;background:var(--signal);color:#fff;border-radius:99px;padding:6px 10px;font-size:clamp(13px,3.7vw,15.5px);font-weight:900}
-.foto input{display:none}.foto .ic{font-size:44px;line-height:1}
+.foto input,.foto2 input{display:none}.foto2{display:flex;gap:8px;align-items:center;justify-content:center;border:2px dashed var(--line,#5a4a44);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}.camAv{background:#fff4d6;color:#4a3300;border:2px solid #f5b400;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;margin:0}.foto .ic{font-size:44px;line-height:1}
 .foto img{max-width:100%;max-height:340px;border-radius:12px;display:block}
 .foto.tem{border-style:solid}
 .aviso{background:rgba(251,106,3,.14);border:1px solid rgba(251,106,3,.5);border-radius:12px;padding:10px 12px;font-size:15.5px;font-weight:700}
@@ -174,6 +174,8 @@ button:disabled{opacity:.5;cursor:default}
     </div>
     <div id="form" hidden style="display:grid;gap:12px">
       <label class="foto" id="fFoto"><input id="fArq" type="file" accept="image/*" capture="user"><span class="ic">📷</span><span id="fFotoTxt">Tirar a foto agora</span></label>
+      <p class="camAv" id="camAv" hidden></p>
+      <label class="foto2" id="fFoto2"><input id="fArq2" type="file" accept="image/*">🖼️ <span>A câmera fechou o jogo? Tire pela câmera do celular e <b>escolha a foto aqui</b> (até 15 min)</span></label>
       <p class="geo" id="fGeo" hidden></p>
       <div id="fDados" hidden style="display:grid;gap:12px">
       <label>Nome do cliente<input id="fCli" type="text" maxlength="60" list="meusClis" placeholder="Ex.: Loja do Zé, Atacadão Central"><datalist id="meusClis"></datalist></label>
@@ -212,7 +214,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113j"></script>
+<script src="comum.js?v=1113k"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -300,7 +302,7 @@ async function abre(){mostra('carregando');
   if(!CAMP)CAMP=await SF.S.get(SF.R+'/camp/'+C);pintaCamp();
   $('postar').hidden=CAMP&&CAMP.ativo===false;
   try{const cu=SF.auth&&SF.auth.currentUser,pre='cm-'+String(C).toLowerCase()+'-';if(!DEMO&&cu&&!cu.isAnonymous&&EU&&!EU.lg&&cu.email&&cu.email.startsWith(pre)){const lg=cu.email.slice(pre.length).split('@')[0].replace(/\.\d+$/,'');if(/^[a-z0-9-]{1,40}$/.test(lg))SF.S.update(SF.R+'/time/'+C+'/'+UID,{lg}).then(()=>{EU.lg=lg;},()=>{});}}catch(e){}
-  mostra('app');desenha();aoLiga();if(pedeLogin())return;{const T=SF.agora();if(!popQuiz(T)){popOntem(T);if($('ontem').hidden)popSobre();}}}
+  mostra('app');desenha();aoLiga();const cv=camVolta();if(pedeLogin())return;if(cv)return;{const T=SF.agora();if(!popQuiz(T)){popOntem(T);if($('ontem').hidden)popSobre();}}}
 
 /* ---------- telas ---------- */
 /* ===== QUIZ AO VIVO (jogador) ===== */
@@ -436,11 +438,22 @@ document.querySelectorAll('.acao').forEach(a=>{const f=()=>{TP=a.dataset.tp;docu
   if($('fFotoTxt'))$('fFotoTxt').textContent=ARQ?'Tirar outra foto':({c:'Tirar a selfie com o cliente',e:'Tirar a selfie na frente da empresa',n:'Tirar a foto no cliente novo',x:'Tirar a foto do ponto extra'})[TP];
   $('fAsL').hidden=TP!=='n';if(TP==='n'){const A=Object.keys(TIME).filter(u=>u!==UID&&SF.ehAssist(TIME[u]));$('fAs').innerHTML='<option value="">Escolha a assistente</option>'+A.map(u=>'<option value="'+u+'">'+SF.esc(TIME[u].n)+'</option>').join('')+'<option value="-">Nenhuma</option>';}pedeGeo();};a.onclick=f;a.onkeydown=e=>{if(e.key==='Enter')f();};});
 const FARQ=$('fArq');
-FARQ.onchange=async()=>{const file=FARQ.files[0];$('fErr').textContent='';if(!file)return;
+const FARQ2=$('fArq2'),CAMK='amd-selfie-cam';
+FARQ.addEventListener('click',()=>{try{localStorage.setItem(CAMK,JSON.stringify({t:Date.now(),tp:TP}));}catch(e){}});
+function camLimpa(){try{localStorage.removeItem(CAMK);}catch(e){}}
+/* celular com pouca memória: o Android fecha o navegador enquanto a câmera está aberta e a página recarrega sem a foto */
+function camVolta(){let k=null;try{k=JSON.parse(localStorage.getItem(CAMK)||'null');}catch(e){}camLimpa();
+  if(!k||!k.t||Date.now()-k.t>15*60000)return false;
+  const a=k.tp&&document.querySelector('.acao[data-tp="'+k.tp+'"]');if(a)a.click();
+  $('camAv').innerHTML='📵 <b>O seu celular fechou o jogo quando abriu a câmera</b> (falta de memória), e a foto se perdeu. Faça assim:<br>1. Feche os outros apps e as abas do navegador que não usa.<br>2. Tire a foto pela <b>câmera normal do celular</b>.<br>3. Toque em <b>🖼️ escolha a foto aqui</b>, logo abaixo (vale até 15 minutos).';$('camAv').hidden=false;
+  setTimeout(()=>{try{$('camAv').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},400);return true;}
+FARQ2.onchange=()=>{const f=FARQ2.files[0];FARQ2.value='';usaFoto(f);};
+FARQ.onchange=()=>usaFoto(FARQ.files[0]);
+async function usaFoto(file){camLimpa();$('camAv').hidden=true;$('fErr').textContent='';if(!file)return;
   const ck=await SF.checaFoto(file);if(!ck.ok){ARQ=null;$('fEnviar').disabled=true;$('fErr').textContent=ck.msg;FARQ.value='';return;}
   EX=ck.ex||{};ARQ=file;const u=URL.createObjectURL(file);$('fFoto').classList.add('tem');FARQ.remove();$('fFoto').innerHTML='';const im=new Image();im.src=u;$('fFoto').append(im);
   const sp=document.createElement('span');sp.textContent='Toque para tirar outra';$('fFoto').append(sp);$('fFoto').append(FARQ);
-  $('fDados').hidden=false;$('fEnviar').disabled=false;if(!GEO)pedeGeo();else pintaGeo();avisoRep();setTimeout(()=>{try{$('fDados').scrollIntoView({behavior:'smooth',block:'center'});$('fCli').focus();}catch(e){}},300);};
+  $('fDados').hidden=false;$('fEnviar').disabled=false;if(!GEO)pedeGeo();else pintaGeo();avisoRep();setTimeout(()=>{try{$('fDados').scrollIntoView({behavior:'smooth',block:'center'});$('fCli').focus();}catch(e){}},300);}
 let GEO_T=0;
 function pintaGeo(){const g=$('fGeo');if(GEO){g.className='geo ok';g.textContent='📍 Localização registrada.';g.hidden=!ARQ;return;}
   if(GEO_T){g.className='geo';g.textContent='📍 Buscando a sua localização…';g.hidden=false;return;}
