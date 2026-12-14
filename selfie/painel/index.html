@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113m"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113n"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -117,7 +117,7 @@ button:disabled{opacity:.45;cursor:default}
 
     <div class="box" id="t-fotos" hidden>
       <div id="edBox" style="border:2px solid var(--signal);border-radius:14px;padding:12px;display:grid;gap:8px;margin-bottom:12px"><b>✨ Fotos editadas para o time baixar</b>
-        <p class="sub">Cole o link da galeria onde ficam as fotos já editadas (a do Muse, por exemplo). O time vê o botão <b>✨ Fotos editadas do time</b> no jogo, na tela inicial e no Mural, e baixa direto de lá.</p>
+        <p class="sub">Cole o link do <b>script das fotos editadas</b> (começa com https://script.google.com/macros/...): as fotos da pasta do Muse aparecem <b>dentro do jogo</b>, em Feed e Stories, e o time salva no celular sem sair. O time vê o botão <b>✨ Fotos editadas do time</b> na tela inicial e no Mural. Se colar outro link qualquer, o botão abre esse link.</p>
         <input id="edUrl" type="text" inputmode="url" maxlength="500" placeholder="https://...">
         <div class="row"><button class="sm" id="edSalva">💾 Salvar link</button><a class="btn gh sm" id="edAbre" target="_blank" rel="noopener" hidden>Abrir</a><button class="gh sm" id="edTira" hidden>Tirar do jogo</button></div><p class="err" id="edErr"></p></div>
       <div id="galBox" hidden style="border:2px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:8px"><b>📤 Link de todas as fotos (para a IA do Instagram)</b>
@@ -223,7 +223,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113m"></script>
+<script src="../comum.js?v=1113n"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);

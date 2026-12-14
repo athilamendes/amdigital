@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113m"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113n"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -77,6 +77,21 @@ button:disabled{opacity:.5;cursor:default}
 .campeao b{font-size:28px;font-weight:900;line-height:1.1}
 .campeao span{font-weight:800;font-size:16px}
 .campeao.espera{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.edG{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;padding:0 14px 90px;-webkit-overflow-scrolling:touch}
+.edG>*{max-width:900px;margin-left:auto;margin-right:auto}.edTop button,.edV>button,.edVb button,.edTabs button{width:auto;flex:none}.edTabs button{width:100%}.edTop button{min-width:48px}
+.edTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px;background:var(--bg)}.edTop b{font-size:20px}
+.edTop button,.edV>button{border:1px solid var(--line,#5a4a44);background:var(--card,#241c19);color:var(--ink);border-radius:12px;font-weight:900;font-size:16px;padding:.5em .8em;cursor:pointer}
+.edG .edSub{margin:0 auto 10px}.edTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;position:sticky;top:58px;z-index:2;background:var(--bg);padding-bottom:6px}
+.edTabs button{border:2px solid var(--line,#5a4a44);background:transparent;color:var(--ink);border-radius:14px;padding:.7em .4em;font-weight:900;font-size:15px;cursor:pointer}.edTabs button small{opacity:.75;font-weight:700}
+.edTabs button.on{background:var(--signal);border-color:var(--signal);color:#fff}
+.edGr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:900px;margin:0 auto}@media(min-width:700px){.edGr{grid-template-columns:repeat(4,1fr)}.edGr.st{grid-template-columns:repeat(5,1fr)}}
+.edGr figure{margin:0;background:var(--card,#241c19);border-radius:14px;overflow:hidden;cursor:pointer;display:grid}
+.edGr img{width:100%;display:block;object-fit:cover;background:#000}.edGr.fd img{aspect-ratio:4/5}.edGr.st img{aspect-ratio:9/16}
+.edGr figcaption{padding:7px 9px;font-size:13px;font-weight:700;line-height:1.25;display:grid;gap:2px}.edGr figcaption small{font-weight:600;opacity:.7}
+.edV{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;color:#fff}
+.edV>button{position:absolute;top:14px;left:14px;background:#222;color:#fff}.edV img{max-width:100%;max-height:70vh;max-height:70dvh;border-radius:12px;object-fit:contain;-webkit-touch-callout:default}
+.edV p{margin:0;font-weight:700;text-align:center}.edVb button{border:0;background:var(--signal);color:#fff;font-weight:900;font-size:18px;border-radius:14px;padding:.8em 1.6em;cursor:pointer}.edVb button:disabled{opacity:.6}
+button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:left}
 .edBtn{display:flex;gap:12px;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#7a2bf0,#fa285c);border-radius:16px;padding:14px 16px;font-weight:900;font-size:18px;margin:0 0 12px;box-shadow:0 8px 24px rgba(122,43,240,.35)}.edBtn small{display:block;font-weight:700;font-size:13px;opacity:.9}.edBtn i{font-style:normal;font-size:30px}
 .mural{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mural figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:var(--card2);aspect-ratio:3/4;cursor:pointer}
@@ -208,6 +223,11 @@ button:disabled{opacity:.5;cursor:default}
   <label style="text-align:left"><span id="sbQ"></span><input id="sbIn" type="text" maxlength="40" autocomplete="off"></label>
   <p class="sub" style="margin:0;font-size:13.5px">Responda para continuar. A resposta vira pergunta no quiz do time ("quem é?").</p>
   <button id="sbOk1">Responder</button><button class="gh sm" id="sbNao" hidden>Não tenho</button><p class="err" id="sbErr2"></p></div></div>
+<div id="edG" class="edG" hidden><div class="edTop"><b>✨ Fotos editadas do time</b><button type="button" id="edX" aria-label="Fechar">✕</button></div>
+  <p class="sub edSub">Prontas para postar. Toque numa foto para ampliar e salvar no celular.</p>
+  <div class="edTabs"><button type="button" id="edTf" class="on">Feed 4:5</button><button type="button" id="edTs">Stories 9:16</button></div>
+  <div id="edGr" class="edGr"></div>
+  <div id="edV" class="edV" hidden><button type="button" id="edVx" aria-label="Voltar">‹ Voltar</button><img id="edVi" alt=""><p id="edVt"></p><div class="edVb"><button type="button" id="edVs">⬇️ Salvar foto</button></div><p class="sub" style="text-align:center;margin:0">No iPhone: escolha "Salvar imagem". Também dá para tocar e segurar na foto.</p></div></div>
 <div class="festa" id="lgPop" hidden><div><div style="font-size:46px">🔑</div><div class="fr">Crie o seu login</div><p style="margin:0 0 6px">Agora cada pessoa entra com <b>nome + 4 números</b>. Assim você abre a sua conta em qualquer celular, e ninguém entra no seu lugar.</p>
   <label style="text-align:left">Seu nome<input id="lgNome" type="text" maxlength="30" autocomplete="username"></label>
   <label style="text-align:left">Crie 4 números<input class="cod" id="lgPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
@@ -216,7 +236,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113m"></script>
+<script src="comum.js?v=1113n"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -420,7 +440,37 @@ function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
-function edBtn(){const u=CAMP&&CAMP.ed;return u&&/^https:\/\//.test(u)?'<a class="edBtn" href="'+SF.esc(u)+'" target="_blank" rel="noopener"><i>✨</i><span>Fotos editadas do time<small>Ver e baixar as fotos prontas para postar</small></span></a>':'';}
+const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//;
+function edBtn(){const u=CAMP&&CAMP.ed;if(!u||!/^https:\/\//.test(u))return '';const tx='<i>✨</i><span>Fotos editadas do time<small>Ver e baixar as fotos prontas para postar</small></span>';
+  return ED_SCRIPT.test(u)?'<button type="button" class="edBtn" data-edg="1">'+tx+'</button>':'<a class="edBtn" href="'+SF.esc(u)+'" target="_blank" rel="noopener">'+tx+'</a>';}
+/* ---------- fotos editadas (pasta do Drive do Muse, lida por um Apps Script) dentro do jogo ---------- */
+let EDL=null,EDK='f',EDI=-1;const EDC='amd-ed-lista';
+const edImg=(id,w)=>'https://lh3.googleusercontent.com/d/'+id+'=w'+w;
+const edAlt=id=>'https://drive.google.com/thumbnail?id='+id+'&sz=w800';
+function edNome(n){let t=String(n||'').replace(/\.[a-z0-9]+$/i,'').replace(/^\d{4}-\d{2}-\d{2}_(feed|story)_/i,'').replace(/[-_]+/g,' ').trim();return t?t.charAt(0).toUpperCase()+t.slice(1):'Foto';}
+function edDia(n,t){const m=String(n||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]:SF.fmtD?SF.fmtD(SF.dia(t)):'';}
+async function edAbre(){$('edG').hidden=false;document.body.style.overflow='hidden';try{history.pushState({edg:1},'');}catch(e){}
+  if(!EDL){try{EDL=JSON.parse(localStorage.getItem(EDC)||'null');}catch(e){}}edPinta(!EDL);
+  try{const r=await fetch(CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'v='+Date.now());const j=await r.json();if(!j||!Array.isArray(j.fotos))throw 0;EDL=j.fotos;try{localStorage.setItem(EDC,JSON.stringify(EDL));}catch(e){}edPinta(false);}
+  catch(e){if(!EDL)$('edGr').innerHTML='<p class="sub" style="grid-column:1/-1;text-align:center">Não consegui carregar as fotos agora. Confira a internet e tente de novo.</p>';}}
+function edFecha(){$('edG').hidden=true;$('edV').hidden=true;document.body.style.overflow='';}
+function edPinta(carregando){const L=(EDL||[]).filter(f=>f.k===EDK),nf=(EDL||[]).filter(f=>f.k==='f').length,ns=(EDL||[]).filter(f=>f.k==='s').length;
+  $('edTf').innerHTML='Feed 4:5 <small>'+nf+'</small>';$('edTs').innerHTML='Stories 9:16 <small>'+ns+'</small>';$('edTf').classList.toggle('on',EDK==='f');$('edTs').classList.toggle('on',EDK==='s');
+  $('edGr').className='edGr '+(EDK==='s'?'st':'fd');
+  $('edGr').innerHTML=carregando?'<p class="sub" style="grid-column:1/-1;text-align:center">Carregando as fotos…</p>':L.length?L.map((f,i)=>'<figure data-i="'+i+'"><img loading="lazy" alt="" src="'+edImg(f.id,500)+'" onerror="if(!this.dataset.e){this.dataset.e=1;this.src=\''+edAlt(f.id)+'\'}"><figcaption>'+SF.esc(edNome(f.n))+'<small>'+SF.esc(edDia(f.n,f.t))+'</small></figcaption></figure>').join(''):'<p class="sub" style="grid-column:1/-1;text-align:center">Nenhuma foto aqui ainda.</p>';}
+function edVer(i){const L=(EDL||[]).filter(f=>f.k===EDK);const f=L[i];if(!f)return;EDI=i;$('edVi').src=edImg(f.id,1600);$('edVi').onerror=function(){if(!this.dataset.e){this.dataset.e=1;this.src=edAlt(f.id).replace('w800','w1600');}};delete $('edVi').dataset.e;
+  $('edVt').textContent=edNome(f.n)+' · '+edDia(f.n,f.t);$('edV').hidden=false;$('edVs').disabled=false;$('edVs').textContent='⬇️ Salvar foto';}
+async function edSalva(){const L=(EDL||[]).filter(f=>f.k===EDK);const f=L[EDI];if(!f)return;const b=$('edVs');b.disabled=true;b.textContent='Preparando…';
+  try{const r=await fetch(CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'id='+encodeURIComponent(f.id));const j=await r.json();if(!j||!j.ok)throw 0;
+    const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
+    const nome=(j.n||'foto.jpg').normalize('NFD').replace(/[̀-ͯ]/g,'');const file=new File([u8],nome,{type:j.m||'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){try{await navigator.share({files:[file]});}catch(e){}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('⬇️ Foto baixada');}}
+  catch(e){toast('Não deu para baixar agora. Toque e segure na foto e escolha Salvar imagem.',4500);}
+  b.disabled=false;b.textContent='⬇️ Salvar foto';}
+document.addEventListener('click',e=>{if(e.target.closest('[data-edg]')){e.preventDefault();edAbre();return;}const fg=e.target.closest('#edGr figure');if(fg)edVer(+fg.dataset.i);});
+$('edX').onclick=()=>{try{history.back();}catch(e){edFecha();}};$('edVx').onclick=()=>{try{history.back();}catch(e){$('edV').hidden=true;}};$('edVs').onclick=edSalva;$('edTf').onclick=()=>{EDK='f';edPinta(false);$('edG').scrollTop=0;};$('edTs').onclick=()=>{EDK='s';edPinta(false);$('edG').scrollTop=0;};
+window.addEventListener('popstate',()=>{if(!$('edV').hidden){$('edV').hidden=true;try{history.pushState({edg:1},'');}catch(e){}return;}if(!$('edG').hidden)edFecha();});
 async function abaMural(){const w=SF.semana(SF.agora());const L=FOTOS.filter(f=>SF.semana(f.t)===w&&f.st!=='nao'&&!f.virtual&&SF.tipo(f)!=='r').sort((a,b)=>b.t-a.t).slice(0,60);
   const el=$('t-mural');el.innerHTML=edBtn()+'<h2>Mural da semana</h2>'+(L.length?'<div class="mural">'+L.map(f=>'<figure data-id="'+f.id+'"><img alt=""><span class="tg '+SF.tipo(f)+'">'+(f.pend?'⏳':f.pts||SF.PTS[SF.tipo(f)])+'</span><figcaption>'+SF.esc((TIME[f.u]||{}).n||'')+'<br>'+SF.esc(f.cli)+'</figcaption></figure>').join('')+'</div>':'<p class="sub">As fotos do time aparecem aqui.</p>');
   for(const f of L){const s=await mini(f.id);const im=el.querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
