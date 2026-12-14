@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -137,6 +137,7 @@ button:disabled{opacity:.45;cursor:default}
       <label>Nome da disputa<input id="qTit" type="text" maxlength="40" placeholder="Ex.: Quem conhece a 3M?"></label>
       <div class="grid2"><label>Perguntas de<select id="qM" class="sel"></select></label><label>Quantas perguntas<select id="qN" class="sel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
       <div class="qimgc"><span style="display:block;font-weight:800;margin:4px 0 6px">Imagem da disputa</span><span class="row" style="align-items:center;gap:10px"><span id="qImgV"></span><span style="display:grid;gap:6px;flex:1;min-width:0"><em class="sub" id="qImgS" style="font-style:normal;font-size:13px"></em><span class="row" style="gap:6px"><label class="btn gh sm" style="margin:0">📷 Enviar imagem<input id="qImgF" type="file" accept="image/*" hidden></label><button class="gh sm" id="qImgX">Sem imagem</button></span></span></span></div>
+      <p class="sub" id="qqInfo" hidden></p>
       <label id="qTxtL" hidden>Perguntas do time (processos, produtos, políticas). Uma pergunta por bloco, com linha em branco entre elas. Primeira linha = pergunta; depois 2 a 4 respostas; a certa começa com *.
         <textarea id="qTxt" rows="9" class="sel" placeholder="Qual o prazo para lançar um pedido de cliente novo?&#10;*24 horas&#10;48 horas&#10;Uma semana&#10;&#10;Quem aprova desconto acima de 5%?&#10;O vendedor&#10;*O gerente&#10;A assistente"></textarea></label>
       <div class="grid2 nums2"><label>✅ Ganha por acerto<input id="qP" type="text" inputmode="numeric" value="10"></label><label>❌ Perde por erro<input id="qE" type="text" inputmode="numeric" value="0"></label>
@@ -203,7 +204,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113h"></script>
+<script src="../comum.js?v=1113i"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -384,7 +385,7 @@ $('rkCsv').onclick=()=>{const P=SF.placar(FOTOS,TIME,SEMV);const q=s=>'"'+String
 /* ---------- disputas de quiz ---------- */
 let MARCAS=null;
 async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/marcas.json')).json();}catch(e){MARCAS=[];}
-    $('qM').innerHTML='<option value="time">✍️ Perguntas do time (escrevo aqui)</option>'+MARCAS.filter(m=>m.n>=5).map(m=>'<option value="'+m.id+'">📦 '+SF.esc(m.nome)+' ('+m.n+')</option>').join('');$('qM').value=MARCAS.length?MARCAS[0].id:'time';qmTroca();}
+    $('qM').innerHTML='<option value="qq">🎉 Quem é quem? (respostas do time)</option><option value="time">✍️ Perguntas do time (escrevo aqui)</option>'+MARCAS.filter(m=>m.n>=5).map(m=>'<option value="'+m.id+'">📦 '+SF.esc(m.nome)+' ('+m.n+')</option>').join('');$('qM').value=MARCAS.length?MARCAS[0].id:'time';qmTroca();}
   if(!$('qDia').value)$('qDia').value=SF.dia(SF.agora());
   const L=SF.quizzes(CAMP),T=SF.agora();
   $('qLista').innerHTML=L.length?L.map(q=>{const est=T<q.ini?'Agendada para '+SF.quando(q.ini):T<q.fim?'⚔️ No ar até '+SF.hora(q.fim):'Encerrada';const R0=SF.quizRank(q,RESP,TIME);
@@ -417,12 +418,15 @@ async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/m
   $('qLista').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/qz/'+b.dataset.x);await SF.S.remove(R+'/qr/'+C+'/'+b.dataset.x);await carrega();abaQz();}catch(e){$('qErr').textContent=erroTxt(e);}}));}
 let QIMG='';
 function imgEstado(img,m){return img==='-'?'Sem imagem.':img?'Imagem enviada por você.':m&&m!=='time'?'Logo da marca (padrão). Pode trocar por uma foto sua.':'Sem imagem. Envie uma se quiser.';}
-function qImgPinta(){const q={img:QIMG,m:$('qM').value};$('qImgV').innerHTML=SF.qzImgHtml(q,64)||'<span style="font-size:40px">🧠</span>';$('qImgS').textContent=imgEstado(QIMG,q.m);
+const mQ=()=>$('qM').value==='qq'?'time':$('qM').value;
+function qImgPinta(){const q={img:QIMG,m:mQ()};$('qImgV').innerHTML=SF.qzImgHtml(q,64)||'<span style="font-size:40px">🧠</span>';$('qImgS').textContent=imgEstado(QIMG,q.m);
   $('qImgX').textContent=QIMG&&QIMG!=='-'&&q.m!=='time'?'Voltar à logo':'Sem imagem';$('qImgX').hidden=QIMG==='-'||(!QIMG&&q.m==='time');}
 async function leImgQz(f){return SF.comprimir(f,480,70000,.82);}
 $('qImgF').onchange=async()=>{const f=$('qImgF').files[0];$('qImgF').value='';if(!f)return;try{QIMG=await leImgQz(f);qImgPinta();}catch(e){$('qErr').textContent='Não consegui usar essa imagem: '+(e.message||e);}};
-$('qImgX').onclick=()=>{QIMG=QIMG&&QIMG!=='-'&&$('qM').value!=='time'?'':'-';qImgPinta();};
-function qmTroca(){if(QIMG==='-')QIMG='';qImgPinta();$('qTxtL').hidden=$('qM').value!=='time';$('qN').parentElement.hidden=$('qM').value==='time';}
+$('qImgX').onclick=()=>{QIMG=QIMG&&QIMG!=='-'&&mQ()!=='time'?'':'-';qImgPinta();};
+function qmTroca(){if(QIMG==='-')QIMG='';qImgPinta();const m=$('qM').value;$('qTxtL').hidden=m!=='time'&&m!=='qq';$('qN').parentElement.hidden=m==='time';
+  const ids=Object.keys(TIME||{}),r=ids.filter(u=>SF.sobreN(TIME[u])>=1);$('qqInfo').hidden=m!=='qq';
+  $('qqInfo').innerHTML='🎉 <b>'+r.length+' de '+ids.length+'</b> pessoas já responderam sobre si (no jogo, quadro "Quem é quem?"). O quiz sorteia as respostas e pergunta "quem é?", com os nomes do time como opções. Suas perguntas abaixo (opcional) entram junto.'+(ids.length-r.length?'<br>Falta: '+SF.esc(ids.filter(u=>SF.sobreN(TIME[u])<1).map(u=>TIME[u].n).join(', ')):'');}
 $('qM').onchange=qmTroca;
 $('qQuando').onchange=()=>{const d=$('qQuando').value==='data';$('qDiaL').hidden=!d;$('qHoraL').hidden=!d;};
 function avisaGrupo(q,btn){const txt='⚔️ *DISPUTA NO AR!*\n\n🧠 *'+q.tit+'*\n'+SF.pl(q.Q.length,'pergunta','perguntas')+' · '+(q.p||10)+' pontos por acerto\n⏰ '+(SF.agora()<q.ini?'Começa '+SF.quando(q.ini)+' e vai':'Vale')+' até as '+SF.hora(q.fim)+'\n\nQuem acertar mais e mais rápido leva o pódio: 🥇 +20 🥈 +10 🥉 +5\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
@@ -434,12 +438,15 @@ $('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value
   if(!tit){$('qErr').textContent='Dê um nome para a disputa.';return;}if(dur<2||dur>1440){$('qErr').textContent='Duração de 2 a 1440 minutos.';return;}
   let ini=SF.agora();if($('qQuando').value==='data'){ini=Date.parse($('qDia').value+'T'+($('qHora').value||'09:00')+':00-03:00');if(!(ini>SF.agora()-60000)){$('qErr').textContent='Escolha um dia e hora que ainda não passou.';return;}}
   const fim=ini+dur*6e4;const seed=Math.floor(Math.random()*2e9)+1;let Qs;
-  try{if(m==='time'){const P=SF.lePerguntas($('qTxt').value);if(P.length<1){$('qErr').textContent='Escreva pelo menos 1 pergunta, com a resposta certa marcada com *.';return;}
+  try{if(m==='qq'){const r=SF.rnd(seed),P=SF.lePerguntas($('qTxt').value).map(x=>{const ord=SF.embaralha(x.o.map((_,i)=>i),r);return {p:x.p,o:ord.map(i=>x.o[i]),c:ord.indexOf(x.c)};});
+      const A=SF.quemEQuem(TIME,parseInt($('qN').value,10)||10,seed);if(!A.length&&!P.length){$('qErr').textContent='Ninguém respondeu o "Quem é quem?" ainda. Peça ao time para responder no jogo (ou escreva perguntas suas).';return;}
+      Qs=SF.embaralha(A.concat(P),r);}
+    else if(m==='time'){const P=SF.lePerguntas($('qTxt').value);if(P.length<1){$('qErr').textContent='Escreva pelo menos 1 pergunta, com a resposta certa marcada com *.';return;}
       const r=SF.rnd(seed);Qs=P.map(x=>{const ord=SF.embaralha(x.o.map((_,i)=>i),r);return {p:x.p,o:ord.map(i=>x.o[i]),c:ord.indexOf(x.c)};});}
     else{const mk=await SF.marca(m);Qs=SF.geraQuiz(mk,parseInt($('qN').value,10)||10,seed);}}
   catch(e){$('qErr').textContent='Não consegui montar as perguntas: '+(e.message||e);return;}
   const qs=JSON.stringify(Qs);if(qs.length>30000){$('qErr').textContent='Perguntas demais: divida em duas disputas.';return;}
-  try{const id=SF.S.chave();await SF.S.set(R+'/camp/'+C+'/qz/'+id,Object.assign({tit,m,n:Qs.length,p:Math.max(1,Math.min(100,p)),ini,fim,qs},qe?{e:qe}:{},qab?{ab:qab}:{},QIMG?{img:QIMG}:{}));$('qTit').value='';QIMG='';qImgPinta();await carrega();abaQz();toast((SF.agora()>=ini?'Disputa no ar!':'Disputa agendada!')+' Toque em 📲 Avisar no grupo.');
+  try{const id=SF.S.chave();await SF.S.set(R+'/camp/'+C+'/qz/'+id,Object.assign({tit,m:m==='qq'?'time':m,n:Qs.length,p:Math.max(1,Math.min(100,p)),ini,fim,qs},qe?{e:qe}:{},qab?{ab:qab}:{},QIMG?{img:QIMG}:{}));$('qTit').value='';QIMG='';qImgPinta();await carrega();abaQz();toast((SF.agora()>=ini?'Disputa no ar!':'Disputa agendada!')+' Toque em 📲 Avisar no grupo.');
     const b=$('qLista').querySelector('[data-w="'+id+'"]');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});b.style.outline='3px solid var(--ok)';}}
   catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}};
 function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('dDia').value=SF.dia(T);

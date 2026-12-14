@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -88,6 +88,7 @@ button:disabled{opacity:.5;cursor:default}
 .lista em{display:block;font-style:normal;color:var(--muted);font-size:14.5px}
 .lista b.v{font-size:18.5px}.lista b.nao{color:var(--bad)}
 .vrg{margin-top:10px;width:100%}
+.sobre label{font-size:15px}.sobre .ok2{color:var(--ok);font-weight:800}
 .regras h3{margin:18px 0 8px;font-size:19px}.regras h3.mais{color:var(--ok)}.regras h3.menos{color:var(--bad)}
 .regras .rg{display:grid;gap:7px}.regras .rg>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:16px;line-height:1.3}
 .regras .rg>div>span{flex:1;min-width:0}.regras .rg small{display:block;opacity:.72;font-size:13.5px;margin-top:2px}
@@ -161,6 +162,7 @@ button:disabled{opacity:.5;cursor:default}
 
   <div class="box" id="qzBox" hidden></div>
   <div class="box meta" id="meta"></div>
+  <div class="box sobre" id="sobreBox" hidden></div>
   <div class="box" id="reuBox" hidden></div>
   <div class="box" id="postar">
     <h2>📸 Missão Selfie Premiada</h2><p class="passos">1️⃣ Toque no tipo de foto &nbsp; 2️⃣ Tire a foto &nbsp; 3️⃣ Escreva o cliente e envie</p>
@@ -197,6 +199,10 @@ button:disabled{opacity:.5;cursor:default}
 <footer class="rodape"><img src="../marca/eitah-live-games.svg" alt="EITAH Live Games"><span>@eitahlive</span></footer>
 <div class="festa" id="qzPop" hidden><div><div id="qzPopImg"></div><div class="fr">⚔️ DISPUTA NO AR!</div><p id="qzPopTx"></p><button id="qzPopIr">Jogar agora</button><button class="gh" id="qzPopDep">Depois</button></div></div>
 <div id="qz" hidden></div>
+<div class="festa" id="sbPop" hidden><div><div style="font-size:46px">🎉</div><div class="fr">Quem é quem?</div><p class="sub" id="sbN" style="margin:0"></p>
+  <label style="text-align:left"><span id="sbQ"></span><input id="sbIn" type="text" maxlength="40" autocomplete="off"></label>
+  <p class="sub" style="margin:0;font-size:13.5px">Responda para continuar. A resposta vira pergunta no quiz do time ("quem é?").</p>
+  <button id="sbOk1">Responder</button><button class="gh sm" id="sbNao" hidden>Não tenho</button><p class="err" id="sbErr2"></p></div></div>
 <div class="festa" id="lgPop" hidden><div><div style="font-size:46px">🔑</div><div class="fr">Crie o seu login</div><p style="margin:0 0 6px">Agora cada pessoa entra com <b>nome + 4 números</b>. Assim você abre a sua conta em qualquer celular, e ninguém entra no seu lugar.</p>
   <label style="text-align:left">Seu nome<input id="lgNome" type="text" maxlength="30" autocomplete="username"></label>
   <label style="text-align:left">Crie 4 números<input class="cod" id="lgPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
@@ -205,7 +211,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113h"></script>
+<script src="comum.js?v=1113i"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -293,10 +299,26 @@ async function abre(){mostra('carregando');
   if(!CAMP)CAMP=await SF.S.get(SF.R+'/camp/'+C);pintaCamp();
   $('postar').hidden=CAMP&&CAMP.ativo===false;
   try{const cu=SF.auth&&SF.auth.currentUser,pre='cm-'+String(C).toLowerCase()+'-';if(!DEMO&&cu&&!cu.isAnonymous&&EU&&!EU.lg&&cu.email&&cu.email.startsWith(pre)){const lg=cu.email.slice(pre.length).split('@')[0].replace(/\.\d+$/,'');if(/^[a-z0-9-]{1,40}$/.test(lg))SF.S.update(SF.R+'/time/'+C+'/'+UID,{lg}).then(()=>{EU.lg=lg;},()=>{});}}catch(e){}
-  mostra('app');desenha();if(pedeLogin())return;{const T=SF.agora();if(!popQuiz(T))popOntem(T);}}
+  mostra('app');desenha();if(pedeLogin())return;{const T=SF.agora();if(!popQuiz(T)){popOntem(T);if($('ontem').hidden)popSobre();}}}
 
 /* ---------- telas ---------- */
-function desenha(){const T=SF.agora(),w=SF.semana(T);
+function pintaSobre(aberto){const b=$('sobreBox');if(!EU){b.hidden=true;return;}b.hidden=false;const eu=EU.eu||{},n=SF.sobreN(EU);
+  if(!aberto){b.innerHTML='<h2>🎉 Quem é quem?</h2><p class="sub">'+(n?'<span class="ok2">✅ '+n+' de '+SF.SOBRE.length+' respondidas.</span> ':'')+'Suas respostas viram perguntas no quiz do time (no jantar e nos dias especiais): será que o pessoal acerta que é você? Todo dia aparecem 1 ou 2 perguntas.</p><button class="gh sm" type="button" id="sbEd">'+(n?'✏️ Ver e editar minhas respostas':'✍️ Responder agora')+'</button>';$('sbEd').onclick=()=>pintaSobre(true);return;}
+  b.innerHTML='<h2>🎉 Quem é quem? Conte sobre você</h2><p class="sub">Escreva curto. Pode deixar em branco o que não quiser contar. As respostas viram perguntas no quiz do time.</p>'+
+    SF.SOBRE.map(([k,t])=>'<label>'+t+'<input type="text" maxlength="40" data-k="'+k+'" value="'+SF.esc(eu[k]&&eu[k]!=='-'?eu[k]:'')+'"></label>').join('')+'<button type="button" id="sbOk">Salvar minhas respostas</button><p class="err" id="sbErr"></p>';
+  $('sbOk').onclick=async()=>{const o={};b.querySelectorAll('[data-k]').forEach(i=>{const v=i.value.trim().slice(0,40);o[i.dataset.k]=v||(eu[i.dataset.k]?'-':null);});Object.keys(o).forEach(k=>{if(o[k]===null)delete o[k];});
+    const bt=$('sbOk');bt.disabled=true;bt.textContent='Salvando…';try{await SF.S.set(SF.R+'/time/'+C+'/'+UID+'/eu',o);EU.eu=o;toast('🎉 Respostas salvas!',2500);pintaSobre(false);}catch(e){$('sbErr').textContent='Não salvou: '+(e.message||e.code);bt.disabled=false;bt.textContent='Salvar minhas respostas';}};}
+/* 1 ou 2 perguntas por dia, ao abrir o jogo */
+const SB_DIA=2;
+function sbConta(){const h=SF.dia(SF.agora());let v={};try{v=JSON.parse(localStorage.getItem(KEY+'-sb')||'{}');}catch(e){}return v.d===h?v.n:0;}
+function sbMais(){const h=SF.dia(SF.agora());try{localStorage.setItem(KEY+'-sb',JSON.stringify({d:h,n:sbConta()+1}));}catch(e){}}
+function popSobre(){if(!EU||sbConta()>=SB_DIA)return false;const f=SF.sobreFalta(EU);if(!f.length)return false;const [k,t]=f[0];
+  $('sbQ').textContent=t;$('sbIn').value='';$('sbIn').dataset.k=k;$('sbNao').hidden=k!=='filho';$('sbErr2').textContent='';$('sbN').textContent='Pergunta do dia · '+(SF.SOBRE.length-f.length+1)+' de '+SF.SOBRE.length;$('sbPop').hidden=false;setTimeout(()=>{try{$('sbIn').focus();}catch(e){}},200);return true;}
+async function sbGrava(v){const k=$('sbIn').dataset.k;try{await SF.S.set(SF.R+'/time/'+C+'/'+UID+'/eu/'+k,v);EU.eu=Object.assign({},EU.eu||{},{[k]:v});}catch(e){toast('Não salvou: '+(e.message||e.code));return;}
+  sbMais();$('sbPop').hidden=true;pintaSobre(false);if(v!=='-')toast('🎉 Anotado! Vai virar pergunta no quiz do time.',2500);setTimeout(popSobre,400);}
+$('sbOk1').onclick=()=>{const v=$('sbIn').value.trim().slice(0,40);if(v.length<2){$('sbErr2').textContent='Escreva a sua resposta para continuar.';$('sbIn').focus();return;}sbGrava(v);};
+$('sbNao').onclick=()=>sbGrava('-');
+function desenha(){const T=SF.agora(),w=SF.semana(T);if(!$('sobreBox').querySelector('#sbOk'))pintaSobre(false);
   const P=SF.placar(FOTOS,TIME,w);const eu=P.find(p=>p.u===UID);
   $('mPts').textContent=eu?eu.pts:0;$('mPos').innerHTML=eu?eu.pos+'º<em> de '+P.length+'</em>':'–';
   $('relogio').textContent='⏱ A semana fecha domingo 23h59 · faltam '+SF.falta(SF.fimSem(w)-T);
@@ -500,7 +522,7 @@ function popOntem(T){const hoje=SF.dia(T);const K=KEY+'-pop';let v='';try{v=loca
     '<div class="rk">'+P.slice(0,3).map(linhaRk).join('')+'</div>'+(eu&&eu.pos>3?'<div class="rk">'+linhaRk(eu)+'</div>':'')+
     (PT?'<div class="meta"><div class="n"><span>🤝 Placar do time no mês</span><span><b>'+SF.num(PT.total)+'</b> / '+SF.num(PT.mm)+'</span></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,PT.total/PT.mm*100))+'%"></i></div></div>':'');
   $('ontem').hidden=false;}
-$('onOk').onclick=()=>{$('ontem').hidden=true;};
+$('onOk').onclick=()=>{$('ontem').hidden=true;setTimeout(popSobre,300);};
 $('sair').onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent='Toque de novo para sair';setTimeout(()=>{delete this.dataset.s;this.textContent='Sair e entrar como outra pessoa';},3000);return;}
   try{localStorage.removeItem(KEY);}catch(e){}const vai=()=>{const q=new URLSearchParams(location.search);if(C&&!q.get('c')&&!DEMO)q.set('c',C);location.href=location.pathname+(q.toString()?'?'+q.toString():'');};
   if(DEMO){try{localStorage.removeItem('amd-selfie-demo-uid');}catch(e){}vai();}else if(SF.auth){SF.auth.signOut().then(vai,vai);}else vai();};

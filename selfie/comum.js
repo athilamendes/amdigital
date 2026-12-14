@@ -123,6 +123,23 @@ SF.geraQuiz=(marca,n,seed)=>{const r=SF.rnd(seed),P=marca.prods,idx=SF.embaralha
     if(o.length<3){const nm=i=>SF.norm(P[i][0]);for(const i of SF.embaralha(P.map((_,i)=>i).filter(i=>i!==k),r)){if(o.length>=3)break;if(o.includes(i)||nm(i)===nm(k)||o.some(j=>nm(j)===nm(i)))continue;o.push(i);}}
     const ops=SF.embaralha([k,...o],r);return {k,o:ops,c:ops.indexOf(k)};});};
 /* perguntas do time escritas no painel: blocos separados por linha em branco; 1ª linha = pergunta; a certa começa com * */
+/* QUEM É QUEM: cada pessoa responde sobre si (time/<c>/<uid>/eu) e o quiz pergunta "quem é?" com os nomes do time como opções */
+SF.SOBRE=[['cidade','🏙️ Em que cidade você nasceu?',a=>'Quem nasceu em '+a+'?'],['filho','👶 Nome de um filho, filha ou pet',a=>'Quem tem um filho, filha ou pet chamado '+a+'?'],
+  ['comida','🍽️ Sua comida favorita',a=>'De quem é a comida favorita: '+a+'?'],['apelido','😄 Um apelido seu (de infância ou de casa)',a=>'Quem tinha o apelido "'+a+'"?'],
+  ['time','⚽ Seu time do coração',a=>'Quem torce para o '+a+'?'],['viagem','✈️ Um lugar que você sonha conhecer',a=>'Quem sonha em conhecer '+a+'?'],
+  ['hobby','🎸 Uma mania ou hobby seu',a=>'De quem é esta mania ou hobby: '+a+'?'],['emprego','💼 O seu primeiro emprego',a=>'Quem teve como primeiro emprego: '+a+'?'],
+  ['musica','🎵 Cantor, banda ou música favorita',a=>'De quem é o som favorito: '+a+'?'],['filme','🎬 Filme ou série favorita',a=>'Quem ama o filme ou série "'+a+'"?']];
+SF.SEM_RESP=/^(nao tenho|nao tem|nenhum|nenhuma|nao|nao sei|nada|nao possuo|sem|ninguem|-)$/;
+SF.SOBRE_RE=/^(cidade|filho|comida|apelido|time|viagem|hobby|emprego|musica|filme)$/;
+SF.sobreN=p=>Object.values((p&&p.eu)||{}).filter(v=>{v=String(v||'').trim();return v&&v!=='-';}).length;
+SF.sobreFalta=p=>SF.SOBRE.filter(([k])=>!((p&&p.eu)||{})[k]);
+SF.quemEQuem=(time,n,seed)=>{const r=SF.rnd(seed),ids=Object.keys(time||{}),pool=[];
+  ids.forEach(u=>{const eu=(time[u]||{}).eu||{};SF.SOBRE.forEach(([k,,f])=>{const a=String(eu[k]||'').trim();if(a.length>=2&&!SF.SEM_RESP.test(SF.norm(a)))pool.push({u,k,a,f});});});
+  const out=[];for(const x of SF.embaralha(pool,r)){if(out.length>=n)break;
+    const outros=SF.embaralha(ids.filter(v=>v!==x.u&&SF.norm(((time[v]||{}).eu||{})[x.k])!==SF.norm(x.a)&&SF.norm(time[v].n)!==SF.norm(time[x.u].n)),r);
+    const nomes=[time[x.u].n];for(const v of outros){if(nomes.length>=4)break;if(!nomes.some(m=>SF.norm(m)===SF.norm(time[v].n)))nomes.push(time[v].n);}
+    if(nomes.length<2)continue;const ord=SF.embaralha(nomes.map((_,i)=>i),r);out.push({p:x.f(x.a),o:ord.map(i=>nomes[i]),c:ord.indexOf(0)});}
+  return out;};
 SF.lePerguntas=txt=>{const B=String(txt||'').split(/\n\s*\n/).map(b=>b.split('\n').map(s=>s.trim()).filter(Boolean)).filter(b=>b.length>=3);
   return B.map(b=>{const p=b[0],ops=b.slice(1,5);const c=ops.findIndex(o=>o.startsWith('*'));return {p,o:ops.map(o=>o.replace(/^\*\s*/,'')),c};}).filter(q=>q.c>=0&&q.o.length>=2);};
 /* imagem da disputa: upload (q.img), "-" = sem imagem, senão logo da marca escolhida */
