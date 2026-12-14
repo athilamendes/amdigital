@@ -140,6 +140,55 @@ SF.quemEQuem=(time,n,seed)=>{const r=SF.rnd(seed),ids=Object.keys(time||{}),pool
     const nomes=[time[x.u].n];for(const v of outros){if(nomes.length>=4)break;if(!nomes.some(m=>SF.norm(m)===SF.norm(time[v].n)))nomes.push(time[v].n);}
     if(nomes.length<2)continue;const ord=SF.embaralha(nomes.map((_,i)=>i),r);out.push({p:x.f(x.a),o:ord.map(i=>nomes[i]),c:ord.indexOf(0)});}
   return out;};
+/* ===== QUIZ AO VIVO (todos juntos): ao/<c> {tit,n,d,pr,qs sem gabarito,st{i,k,f},t{i:hora servidor},cs{i:certa}}; ar/<c>/<i>/<uid> {a,t}; gabarito em aok/<c> (só gestor) ===== */
+SF.srvOff=0;SF.srvAgora=()=>Date.now()+SF.srvOff;
+SF.AO_TIT='Quiz Premiado de Natal · Garanta seu PERU!';
+SF.AO_PR={p1:600,p2:400,p3:200,rl:'5,10,15,20',rv:100,rap:200,seq:200};
+SF.aoPr=ao=>{let p={};try{p=JSON.parse((ao&&ao.pr)||'{}');}catch(e){}return Object.assign({},SF.AO_PR,p);};
+SF.aoPts=(ok,dt,d)=>ok?Math.round(500+500*Math.max(0,1-dt/(d*1000))):0;
+SF.aoCalc=(ao,ar,time)=>{const d=Number(ao&&ao.d)||20,cs=(ao&&ao.cs)||{},T0=(ao&&ao.t)||{},P={};time=time||{};
+  const pega=u=>P[u]||(P[u]={u,n:(time[u]||{}).n||'?',pts:0,ac:0,tt:0,seq:0,s:0,ult:0});
+  Object.keys((ar&&ar.lobby)||{}).forEach(pega);
+  const idx=Object.keys(cs).map(Number).sort((a,b)=>a-b);
+  for(const i of idx){const R0=(ar&&ar[i])||{};Object.values(P).forEach(p=>{p.ult=0;});
+    for(const u in R0){const p=pega(u),a=R0[u],dt=Math.max(0,(a.t||0)-(T0[i]||0)),ok=Number(a.a)===Number(cs[i]);const v=SF.aoPts(ok,dt,d);p.pts+=v;p.ult=v;if(ok){p.ac++;p.tt+=dt;p.s++;p.seq=Math.max(p.seq,p.s);}else p.s=0;}
+    Object.values(P).forEach(p=>{if(!R0[p.u])p.s=0;});}
+  const L=Object.values(P).sort((a,b)=>b.pts-a.pts||a.tt-b.tt);L.forEach((p,i)=>{p.pos=i+1;});return L;};
+SF.aoPremios=(ao,ar,time)=>{const pr=SF.aoPr(ao),L=SF.aoCalc(ao,ar,time),cs=(ao&&ao.cs)||{},T0=(ao&&ao.t)||{},out=[],n=Number(ao&&ao.n)||0;
+  [[pr.p1,'🥇 1º lugar'],[pr.p2,'🥈 2º lugar'],[pr.p3,'🥉 3º lugar']].forEach(([v,t],i)=>{const p=L.filter(x=>x.pts>0)[i];if(p&&v>0)out.push({t,u:p.u,n:p.n,v:Number(v)});});
+  String(pr.rl||'').split(/[^0-9]+/).filter(Boolean).map(Number).forEach(q=>{const i=q-1;if(cs[i]===undefined||!pr.rv)return;const R0=(ar&&ar[i])||{};let m=null;
+    for(const u in R0){const a=R0[u];if(Number(a.a)!==Number(cs[i]))continue;const dt=(a.t||0)-(T0[i]||0);if(!m||dt<m.dt)m={u,dt};}
+    if(m)out.push({t:'⚡ Relâmpago da pergunta '+q,u:m.u,n:(time[m.u]||{}).n||'?',v:Number(pr.rv),x:(m.dt/1000).toFixed(1).replace('.',',')+' s'});});
+  const minAc=Math.max(2,Math.ceil(Object.keys(cs).length/3));const R=L.filter(p=>p.ac>=minAc).sort((a,b)=>a.tt/a.ac-b.tt/b.ac)[0];
+  if(R&&pr.rap>0)out.push({t:'🚀 Mais rápido da noite',u:R.u,n:R.n,v:Number(pr.rap),x:'média '+(R.tt/R.ac/1000).toFixed(1).replace('.',',')+' s'});
+  const S=L.filter(p=>p.seq>=2).sort((a,b)=>b.seq-a.seq||a.tt-b.tt)[0];if(S&&pr.seq>0)out.push({t:'🔥 Maior sequência de acertos',u:S.u,n:S.n,v:Number(pr.seq),x:S.seq+' seguidas'});
+  return out;};
+SF.AO_COR=['#e5007e','#7a2cf0','#fb6a03','#14a06b'],SF.AO_IC=['🎄','⭐','🔔','🎁'];
+SF.aoCss=()=>{if(document.getElementById('aoCss'))return;const st=document.createElement('style');st.id='aoCss';st.textContent=`
+.aoT{position:fixed;inset:0;z-index:45;background:radial-gradient(ellipse at 50% 30%,#3a1660 0%,#181311 62%);color:#fff;display:flex;flex-direction:column;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.aoT .aoTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.aoT .aoTop img{height:34px}.aoT .aoTop b{font-weight:900;font-size:clamp(14px,2.4vw,22px);text-align:center;flex:1}
+.aoT .aoMid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,22px);max-width:1100px;width:100%;margin:0 auto;padding:10px 0}
+.aoT h1{font-size:clamp(26px,5vw,64px);line-height:1.1;margin:0;text-align:center;font-weight:900}.aoT h2{font-size:clamp(20px,3.4vw,40px);margin:0;text-align:center;font-weight:900}
+.aoT .aoQ{font-size:clamp(22px,4vw,48px);font-weight:900;text-align:center;line-height:1.15}
+.aoT .aoSub{text-align:center;color:#d9cfc9;font-weight:700;font-size:clamp(14px,2vw,22px)}
+.aoT .aoOps{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.4vw,16px)}
+.aoT .aoOp{border:0;border-radius:18px;padding:clamp(14px,2.4vh,28px) 14px;font:900 clamp(17px,2.6vw,32px) Montserrat,system-ui,sans-serif;color:#fff;display:flex;align-items:center;gap:10px;text-align:left;min-height:clamp(70px,12vh,140px);cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.aoT .aoOp i{font-style:normal;font-size:1.3em}.aoT .aoOp.off{opacity:.28}.aoT .aoOp.cert{outline:5px solid #fff;transform:scale(1.02)}.aoT .aoOp em{margin-left:auto;font-style:normal;font-size:.8em;background:rgba(0,0,0,.25);padding:2px 10px;border-radius:99px}
+.aoT .aoTimer{font:900 clamp(40px,8vw,96px) Montserrat,system-ui,sans-serif;text-align:center;color:#ffd166;line-height:1}
+.aoT .aoPl{display:grid;gap:8px}.aoT .aoPl div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.09);border-radius:14px;padding:10px 14px;font-weight:800;font-size:clamp(16px,2.2vw,26px)}
+.aoT .aoPl div.eu{outline:3px solid #fb6a03}.aoT .aoPl b{margin-left:auto;color:#ffd166}.aoT .aoPl small{color:#2fd36d;font-weight:900}
+.aoT .aoPr{display:grid;gap:8px}.aoT .aoPr div{display:flex;justify-content:space-between;gap:10px;background:rgba(255,196,0,.14);border:2px solid rgba(255,196,0,.5);border-radius:14px;padding:10px 14px;font-weight:800;font-size:clamp(15px,2vw,24px)}.aoT .aoPr b{color:#ffd166;white-space:nowrap}
+.aoT .aoBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.aoT .aoBtns button{font:900 clamp(15px,2vw,22px) Montserrat,system-ui,sans-serif;border:0;border-radius:14px;padding:.75em 1.2em;background:#fb6a03;color:#fff;cursor:pointer}.aoT .aoBtns button.gh{background:transparent;border:2px solid rgba(255,255,255,.4)}
+.aoT .aoChips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.aoT .aoChips span{background:rgba(255,255,255,.12);border-radius:99px;padding:6px 14px;font-weight:800;font-size:clamp(14px,1.8vw,22px)}
+.aoT .aoPod{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2vw,24px)}.aoT .aoPod div{text-align:center;display:grid;gap:6px;opacity:0;transform:translateY(30px);transition:all .8s}.aoT .aoPod div.vem{opacity:1;transform:none}
+.aoT .aoPod i{font-style:normal;font-size:clamp(36px,6vw,80px)}.aoT .aoPod b{font-size:clamp(16px,2.6vw,32px)}.aoT .aoPod span{background:linear-gradient(#ffd166,#fb6a03);border-radius:14px 14px 0 0;width:clamp(80px,16vw,200px);display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font:900 clamp(20px,3vw,40px) Montserrat;color:#181311}
+.aoT .aoBar{height:12px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}.aoT .aoBar i{display:block;height:100%;background:linear-gradient(90deg,#7a2cf0,#e5007e,#fb6a03);transition:width .9s linear}
+.aoT .aoRod{text-align:center;font-weight:900;color:#fb6a03;font-size:15px}
+.aoT .neve{position:fixed;top:-20px;pointer-events:none;animation:aoNeve linear forwards;font-size:22px;z-index:46}@keyframes aoNeve{to{transform:translateY(110vh) rotate(360deg)}}
+@media (max-width:560px){.aoT .aoOps{grid-template-columns:1fr}}`;document.head.appendChild(st);};
+SF.aoPlHtml=(L,max,eu,ult)=>'<div class="aoPl">'+L.slice(0,max||5).map(p=>'<div class="'+(p.u===eu?'eu':'')+'"><span>'+p.pos+'º</span><span>'+SF.esc(p.n)+'</span>'+(ult&&p.ult?'<small>+'+p.ult+'</small>':'')+'<b>'+SF.num(p.pts)+'</b></div>').join('')+'</div>';
+SF.aoPrHtml=L=>L.length?'<div class="aoPr">'+L.map(x=>'<div><span>'+x.t+(x.n?': <span style="color:#fff">'+SF.esc(x.n)+'</span>':'')+(x.x?' <small style="color:#d9cfc9">('+x.x+')</small>':'')+'</span><b>M$ '+SF.num(x.v)+'</b></div>').join('')+'</div>':'';
+SF.aoNeve=()=>{for(let i=0;i<30;i++){const d=document.createElement('div');d.className='neve';d.textContent=['❄️','🎉','⭐','🎄','🦃'][i%5];d.style.left=Math.random()*100+'vw';d.style.animationDuration=(2+Math.random()*2.5)+'s';document.body.append(d);setTimeout(()=>d.remove(),5000);}};
 SF.lePerguntas=txt=>{const B=String(txt||'').split(/\n\s*\n/).map(b=>b.split('\n').map(s=>s.trim()).filter(Boolean)).filter(b=>b.length>=3);
   return B.map(b=>{const p=b[0],ops=b.slice(1,5);const c=ops.findIndex(o=>o.startsWith('*'));return {p,o:ops.map(o=>o.replace(/^\*\s*/,'')),c};}).filter(q=>q.c>=0&&q.o.length>=2);};
 /* imagem da disputa: upload (q.img), "-" = sem imagem, senão logo da marca escolhida */
@@ -342,7 +391,7 @@ SF.premio=c=>(c&&c.premio)||SF.PREMIO;
 function js(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Sem internet'));document.head.appendChild(s);});}
 async function carregaFirebase(){if(window.firebase&&firebase.database)return;
   const b='https://www.gstatic.com/firebasejs/'+FB_VER+'/';await js(b+'firebase-app-compat.js');await Promise.all([js(b+'firebase-auth-compat.js'),js(b+'firebase-database-compat.js')]);}
-function fbStore(){const db=firebase.database();return {
+function fbStore(){const db=firebase.database();try{db.ref('.info/serverTimeOffset').on('value',x=>{SF.srvOff=Number(x.val())||0;});}catch(e){}return {
   get:p=>db.ref(p).once('value').then(s=>s.val()),
   update:(p,o)=>db.ref(p).update(o),
   set:(p,v)=>db.ref(p).set(v),

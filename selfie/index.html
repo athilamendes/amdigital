@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113j"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -199,6 +199,7 @@ button:disabled{opacity:.5;cursor:default}
 <footer class="rodape"><img src="../marca/eitah-live-games.svg" alt="EITAH Live Games"><span>@eitahlive</span></footer>
 <div class="festa" id="qzPop" hidden><div><div id="qzPopImg"></div><div class="fr">⚔️ DISPUTA NO AR!</div><p id="qzPopTx"></p><button id="qzPopIr">Jogar agora</button><button class="gh" id="qzPopDep">Depois</button></div></div>
 <div id="qz" hidden></div>
+<div class="aoT" id="aoP" hidden><div class="aoTop"><img src="../marca/eitah-live-games.svg" alt="EITAH Live Games"><b id="aoPtit"></b><span style="width:34px"></span></div><div class="aoMid" id="aoPc"></div><div class="aoBtns" id="aoPb"></div><div class="aoRod">@eitahlive</div></div>
 <div class="festa" id="sbPop" hidden><div><div style="font-size:46px">🎉</div><div class="fr">Quem é quem?</div><p class="sub" id="sbN" style="margin:0"></p>
   <label style="text-align:left"><span id="sbQ"></span><input id="sbIn" type="text" maxlength="40" autocomplete="off"></label>
   <p class="sub" style="margin:0;font-size:13.5px">Responda para continuar. A resposta vira pergunta no quiz do time ("quem é?").</p>
@@ -211,7 +212,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113i"></script>
+<script src="comum.js?v=1113j"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -299,9 +300,40 @@ async function abre(){mostra('carregando');
   if(!CAMP)CAMP=await SF.S.get(SF.R+'/camp/'+C);pintaCamp();
   $('postar').hidden=CAMP&&CAMP.ativo===false;
   try{const cu=SF.auth&&SF.auth.currentUser,pre='cm-'+String(C).toLowerCase()+'-';if(!DEMO&&cu&&!cu.isAnonymous&&EU&&!EU.lg&&cu.email&&cu.email.startsWith(pre)){const lg=cu.email.slice(pre.length).split('@')[0].replace(/\.\d+$/,'');if(/^[a-z0-9-]{1,40}$/.test(lg))SF.S.update(SF.R+'/time/'+C+'/'+UID,{lg}).then(()=>{EU.lg=lg;},()=>{});}}catch(e){}
-  mostra('app');desenha();if(pedeLogin())return;{const T=SF.agora();if(!popQuiz(T)){popOntem(T);if($('ontem').hidden)popSobre();}}}
+  mostra('app');desenha();aoLiga();if(pedeLogin())return;{const T=SF.agora();if(!popQuiz(T)){popOntem(T);if($('ontem').hidden)popSobre();}}}
 
 /* ---------- telas ---------- */
+/* ===== QUIZ AO VIVO (jogador) ===== */
+let AOJ=null,AOJT=null,AOJ_K='',AOJ_FECHOU='',AOJ_LOB=false,AOJ_MEU={};
+function aoLiga(){if(AOJT||DEMO&&false)return;SF.aoCss();AOJT=setInterval(aoJTick,1500);aoJTick();}
+async function aoJTick(){if($('app').hidden||!EU)return;let st=null;try{st=await SF.S.get(SF.R+'/ao/'+C+'/st');}catch(e){return;}
+  if(!st||st.f==='off'){if(!$('aoP').hidden){$('aoP').hidden=true;document.body.style.overflow='';}AOJ=null;AOJ_LOB=false;return;}
+  const chave=st.f+':'+st.i;if(AOJ_FECHOU&&AOJ_FECHOU===chave)return;
+  if(!AOJ||chave!==AOJ_K){try{AOJ=await SF.S.get(SF.R+'/ao/'+C);}catch(e){return;}}
+  if(!AOJ_LOB){AOJ_LOB=true;SF.S.set(SF.R+'/ar/'+C+'/lobby/'+UID,{t:SF.S.ts()}).catch(()=>{});}
+  if($('aoP').hidden){$('aoP').hidden=false;document.body.style.overflow='hidden';for(const id of ['sbPop','ontem','qzPop'])if($(id))$(id).hidden=true;}
+  $('aoPtit').textContent=AOJ.tit;const Q=(()=>{try{return JSON.parse(AOJ.qs||'[]');}catch(e){return [];}})(),T=SF.srvAgora();
+  if(st.f==='q'){const i=st.i,q=Q[i],fim=((AOJ.t||{})[i]||T)+AOJ.d*1000,falta=Math.max(0,Math.ceil((fim-T)/1000));
+    if(chave!==AOJ_K){AOJ_K=chave;const meu=AOJ_MEU[i];
+      $('aoPc').innerHTML='<div class="aoSub">Pergunta '+(i+1)+' de '+AOJ.n+(aoJRel(i)?' · ⚡ RELÂMPAGO':'')+'</div><div class="aoTimer" id="aoPt">'+falta+'</div><div class="aoQ">'+SF.esc(q.p)+'</div><div class="aoOps" id="aoPo">'+q.o.map((o,j)=>'<button class="aoOp'+(meu!==undefined&&meu!==j?' off':'')+'" data-j="'+j+'" style="background:'+SF.AO_COR[j]+'"><i>'+SF.AO_IC[j]+'</i>'+SF.esc(o)+'</button>').join('')+'</div><div class="aoSub" id="aoPm">'+(meu!==undefined?'✅ Resposta enviada! Espere o resultado.':'Acertar rápido vale mais pontos!')+'</div>';
+      $('aoPb').innerHTML='';
+      $('aoPo').onclick=async e=>{const b=e.target.closest('[data-j]');if(!b||AOJ_MEU[i]!==undefined)return;const j=Number(b.dataset.j);AOJ_MEU[i]=j;
+        $('aoPo').querySelectorAll('[data-j]').forEach(x=>x.classList.toggle('off',Number(x.dataset.j)!==j));$('aoPm').textContent='Enviando…';
+        try{await SF.S.set(SF.R+'/ar/'+C+'/'+i+'/'+UID,{a:j,t:SF.S.ts()});$('aoPm').textContent='✅ Resposta enviada! Espere o resultado.';}
+        catch(x){$('aoPm').textContent='⏰ Não deu tempo: a resposta não entrou.';}};}
+    const tm=$('aoPt');if(tm)tm.textContent=falta;if(!falta&&AOJ_MEU[i]===undefined){$('aoPm').textContent='⏰ Tempo esgotado!';$('aoPo').querySelectorAll('[data-j]').forEach(x=>x.classList.add('off'));}
+    return;}
+  if(chave===AOJ_K)return;AOJ_K=chave;
+  if(st.f==='lobby'){$('aoPc').innerHTML='<h1>🎄 '+SF.esc(AOJ.tit)+'</h1><div class="aoSub">Você está na sala! Fique com esta tela aberta: as perguntas aparecem aqui assim que o quiz começar. Acertar rápido vale mais!</div>'+SF.aoPrHtml(aoJPrev());$('aoPb').innerHTML='';return;}
+  let ar={};try{ar=await SF.S.get(SF.R+'/ar/'+C)||{};}catch(e){}const L=SF.aoCalc(AOJ,ar,TIME),eu=L.find(p=>p.u===UID);
+  if(st.f==='r'){const i=st.i,c=(AOJ.cs||{})[i],q=Q[i],a=(ar[i]||{})[UID],ok=a&&Number(a.a)===Number(c),pz=SF.aoPremios(AOJ,ar,TIME).filter(x=>x.t==='⚡ Relâmpago da pergunta '+(i+1));
+    $('aoPc').innerHTML='<h1>'+(a?ok?'✅ Acertou! +'+(eu?eu.ult:0):'❌ Errou':'⏰ Sem resposta')+'</h1><div class="aoSub">Resposta certa: <b style="color:#fff">'+SF.AO_IC[c]+' '+SF.esc(q.o[c])+'</b></div>'+SF.aoPrHtml(pz)+(eu?'<h2>Você está em '+eu.pos+'º · '+SF.num(eu.pts)+' pts</h2>':'')+SF.aoPlHtml(L,5,UID,true);
+    if(ok)SF.aoNeve();return;}
+  if(st.f==='fim'){const pz=SF.aoPremios(AOJ,ar,TIME),meus=pz.filter(x=>x.u===UID),tot=meus.reduce((s,x)=>s+x.v,0);
+    $('aoPc').innerHTML='<h1>🦃 Resultado final</h1>'+(tot?'<h2 style="color:#ffd166">🎉 Você ganhou M$ '+SF.num(tot)+'!</h2>':'')+SF.aoPrHtml(pz)+'<h2>🏆 Placar final</h2>'+SF.aoPlHtml(L.filter(p=>p.pts>0),10,UID);
+    $('aoPb').innerHTML='<button class="gh" id="aoPx">Fechar</button>';$('aoPx').onclick=()=>{AOJ_FECHOU=chave;$('aoP').hidden=true;document.body.style.overflow='';};SF.aoNeve();}}
+const aoJRel=i=>String(SF.aoPr(AOJ).rl||'').split(',').map(Number).includes(i+1);
+function aoJPrev(){const p=SF.aoPr(AOJ),L=[{t:'🥇 1º lugar',v:p.p1},{t:'🥈 2º lugar',v:p.p2},{t:'🥉 3º lugar',v:p.p3}];String(p.rl).split(',').filter(Boolean).forEach(q=>L.push({t:'⚡ Relâmpago da pergunta '+q,v:p.rv}));if(p.rap)L.push({t:'🚀 Mais rápido da noite',v:p.rap});if(p.seq)L.push({t:'🔥 Maior sequência',v:p.seq});return L.filter(x=>x.v>0).map(x=>Object.assign(x,{n:''}));}
 function pintaSobre(aberto){const b=$('sobreBox');if(!EU){b.hidden=true;return;}b.hidden=false;const eu=EU.eu||{},n=SF.sobreN(EU);
   if(!aberto){b.innerHTML='<h2>🎉 Quem é quem?</h2><p class="sub">'+(n?'<span class="ok2">✅ '+n+' de '+SF.SOBRE.length+' respondidas.</span> ':'')+'Suas respostas viram perguntas no quiz do time (no jantar e nos dias especiais): será que o pessoal acerta que é você? Todo dia aparecem 1 ou 2 perguntas.</p><button class="gh sm" type="button" id="sbEd">'+(n?'✏️ Ver e editar minhas respostas':'✍️ Responder agora')+'</button>';$('sbEd').onclick=()=>pintaSobre(true);return;}
   b.innerHTML='<h2>🎉 Quem é quem? Conte sobre você</h2><p class="sub">Escreva curto. Pode deixar em branco o que não quiser contar. As respostas viram perguntas no quiz do time.</p>'+

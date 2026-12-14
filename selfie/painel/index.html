@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113j"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -133,6 +133,20 @@ button:disabled{opacity:.45;cursor:default}
     </div>
 
     <div class="box" id="t-qz" hidden><h2>🧠 Disputas de quiz entre o time</h2>
+      <div id="aoBox" style="border:2px solid var(--roxo);border-radius:16px;padding:14px;display:grid;gap:10px;background:color-mix(in srgb,var(--roxo) 10%,transparent)">
+        <b style="font-size:17px">🎄 Quiz AO VIVO (todos juntos, placar na hora)</b>
+        <div id="aoNovo" style="display:grid;gap:10px">
+          <p class="sub">Todo mundo responde a mesma pergunta ao mesmo tempo, no celular. Depois de cada pergunta aparece o placar, e no fim o campeão é revelado para todos. Use a tela do quiz no telão (espelhe o celular ou abra no computador).</p>
+          <label>Nome<input id="aoTit" type="text" maxlength="80"></label>
+          <div class="grid2"><label>Perguntas de<select id="aoM" class="sel"></select></label><label>Quantas<select id="aoN" class="sel"><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select></label></div>
+          <label id="aoTxtL">Suas perguntas (opcional, entram junto). Primeira linha = pergunta; depois as respostas; a certa começa com *.<textarea id="aoTxt" rows="5" class="sel"></textarea></label>
+          <div class="grid2 nums2"><label>Segundos por pergunta<input id="aoD" type="text" inputmode="numeric" value="20"></label><label>🥇 1º lugar (M$)<input id="aoP1" type="text" inputmode="numeric"></label><label>🥈 2º lugar (M$)<input id="aoP2" type="text" inputmode="numeric"></label><label>🥉 3º lugar (M$)<input id="aoP3" type="text" inputmode="numeric"></label>
+            <label>⚡ Relâmpago nas perguntas<input id="aoRl" type="text"></label><label>⚡ Valor de cada relâmpago (M$)<input id="aoRv" type="text" inputmode="numeric"></label><label>🚀 Mais rápido da noite (M$)<input id="aoRap" type="text" inputmode="numeric"></label><label>🔥 Maior sequência (M$)<input id="aoSeq" type="text" inputmode="numeric"></label></div>
+          <p class="sub" id="aoTot"></p>
+          <div class="row"><button id="aoCria">🎄 Abrir a sala do quiz</button></div><p class="err" id="aoErr"></p></div>
+        <div id="aoSala" hidden style="display:grid;gap:8px"><p id="aoInfo" style="margin:0;font-weight:800"></p>
+          <div class="row"><button id="aoAbre">🖥️ Abrir a tela do quiz</button><button class="gh" id="aoFecha">Fechar a sala</button></div></div>
+      </div>
       <p class="sub">Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.</p>
       <label>Nome da disputa<input id="qTit" type="text" maxlength="40" placeholder="Ex.: Quem conhece a 3M?"></label>
       <div class="grid2"><label>Perguntas de<select id="qM" class="sel"></select></label><label>Quantas perguntas<select id="qN" class="sel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
@@ -191,7 +205,7 @@ button:disabled{opacity:.45;cursor:default}
         <p class="sub">Trocar o código do time: todos precisam entrar de novo com o código novo (pontos e fotos continuam).</p>
       </div>
       <div id="zBox" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px"><p style="margin:0;font-weight:900">🧹 Começar do zero <span class="sub">(só o dono vê)</span></p>
-        <p class="sub">Apaga <b>todas as fotos, pontos, check-ins, disputas, respostas, desafios, campeões, abonos e a conta do time</b>. Fica: o time, o código, a logo, as configurações e os catálogos. O check-in volta a contar a partir do próximo dia útil.</p>
+        <p class="sub">Apaga <b>todas as fotos, pontos, check-ins, disputas, respostas, quiz ao vivo, desafios, campeões, abonos e a conta do time</b>. Fica: o time, o código, a logo, as configurações e os catálogos. O check-in volta a contar a partir do próximo dia útil.</p>
         <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="zPes" style="width:22px;height:22px"> Apagar também as pessoas do time (todos entram de novo com o código e criam login)</label>
         <div class="row"><input id="zTxt" type="text" placeholder="Escreva ZERAR" style="max-width:180px"><button class="bad" id="zBtn">🧹 Zerar tudo</button></div><p class="err" id="zErr"></p></div>
       <div id="cExc" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px"><p class="sub">Excluir este time e todas as fotos. Escreva EXCLUIR para confirmar.</p>
@@ -201,10 +215,11 @@ button:disabled{opacity:.45;cursor:default}
 </section>
 </main>
 <footer class="rodape"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><span>@eitahlive</span></footer>
+<div class="aoT" id="aoT" hidden><div class="aoTop"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b id="aoTtit"></b><button class="gh sm" id="aoX" style="width:auto">✖</button></div><div class="aoMid" id="aoCorpo"></div><div class="aoBtns" id="aoCtl"></div><div class="aoRod">@eitahlive</div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113i"></script>
+<script src="../comum.js?v=1113j"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -384,7 +399,60 @@ $('rkCsv').onclick=()=>{const P=SF.placar(FOTOS,TIME,SEMV);const q=s=>'"'+String
   const b=new Blob(['﻿'+linhas.join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='selfie-premiada-'+C+'-'+SEMV+'.csv';a.click();};
 /* ---------- disputas de quiz ---------- */
 let MARCAS=null;
-async function abaQz(){if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/marcas.json')).json();}catch(e){MARCAS=[];}
+/* ===== QUIZ AO VIVO (anfitrião) ===== */
+let AO=null,AOK=null,AR={},AOT=null;
+const aoQs=()=>{try{return JSON.parse((AO&&AO.qs)||'[]');}catch(e){return [];}};
+async function aoCarrega(){AO=await SF.S.get(R+'/ao/'+C).catch(()=>null);if(AO&&AO.st&&AO.st.f!=='off'){if(!AOK)AOK=JSON.parse(await SF.S.get(R+'/aok/'+C).catch(()=>null)||'[]');}else{AOK=null;}AR=await SF.S.get(R+'/ar/'+C).catch(()=>null)||{};}
+function aoPrCampos(){const P=SF.AO_PR;[['aoP1','p1'],['aoP2','p2'],['aoP3','p3'],['aoRl','rl'],['aoRv','rv'],['aoRap','rap'],['aoSeq','seq']].forEach(([i,k])=>{if(!$(i).value)$(i).value=P[k];});if(!$('aoTit').value)$('aoTit').value=SF.AO_TIT;aoTot();}
+function aoPrLe(){const n=i=>Math.max(0,parseInt($(i).value,10)||0);return {p1:n('aoP1'),p2:n('aoP2'),p3:n('aoP3'),rl:$('aoRl').value.replace(/[^0-9,]/g,''),rv:n('aoRv'),rap:n('aoRap'),seq:n('aoSeq')};}
+function aoTot(){const p=aoPrLe(),nr=p.rl.split(',').filter(Boolean).length,t=p.p1+p.p2+p.p3+nr*p.rv+p.rap+p.seq;$('aoTot').innerHTML='Total em prêmios: <b>M$ '+SF.num(t)+'</b> ('+(3+nr+(p.rap?1:0)+(p.seq?1:0))+' prêmios)';}
+['aoP1','aoP2','aoP3','aoRl','aoRv','aoRap','aoSeq'].forEach(i=>$(i).addEventListener('input',aoTot));
+$('aoM').onchange=()=>{$('aoTxtL').hidden=false;};
+async function pintaAo(){aoPrCampos();
+  if(!$('aoM').options.length)$('aoM').innerHTML='<option value="qq">🎉 Quem é quem? (respostas do time) + as minhas</option><option value="time">✍️ Só as minhas perguntas</option>';
+  try{await aoCarrega();}catch(e){}const on=AO&&AO.st&&AO.st.f!=='off';$('aoNovo').hidden=!!on;$('aoSala').hidden=!on;
+  if(on){const nl=Object.keys(AR.lobby||{}).length,f=AO.st.f;$('aoInfo').textContent='🟢 Sala aberta: '+AO.tit+' · '+nl+' pessoa(s) na sala · '+(f==='lobby'?'esperando começar':f==='fim'?'campeão revelado':'pergunta '+(AO.st.i+1)+' de '+AO.n);}}
+$('aoCria').onclick=async()=>{$('aoErr').textContent='';const m=$('aoM').value,n=parseInt($('aoN').value,10)||20,d=Math.max(5,Math.min(120,parseInt($('aoD').value,10)||20)),tit=$('aoTit').value.trim()||SF.AO_TIT,seed=Math.floor(Math.random()*2e9)+1,r=SF.rnd(seed);
+  let Qs=[];try{const P=SF.lePerguntas($('aoTxt').value).map(x=>{const o=SF.embaralha(x.o.map((_,i)=>i),r);return {p:x.p,o:o.map(i=>x.o[i]),c:o.indexOf(x.c)};});
+    if(m==='qq')Qs=SF.quemEQuem(TIME,n,seed);
+    Qs=SF.embaralha(Qs,r).concat(P).slice(0,60);}catch(e){$('aoErr').textContent='Não consegui montar as perguntas: '+(e.message||e);return;}
+  if(!Qs.length){$('aoErr').textContent=m==='qq'?'Ninguém respondeu o "Quem é quem?" ainda. Escreva perguntas suas ou espere o time responder.':'Escreva pelo menos 1 pergunta.';return;}
+  const pub=Qs.map(q=>({p:q.p,o:q.o}));
+  try{await SF.S.remove(R+'/ar/'+C).catch(()=>{});await SF.S.set(R+'/aok/'+C,JSON.stringify(Qs.map(q=>q.c)));
+    await SF.S.set(R+'/ao/'+C,{tit,n:Qs.length,d,pr:JSON.stringify(aoPrLe()),qs:JSON.stringify(pub),t0:SF.S.ts(),st:{i:-1,k:'-1',f:'lobby'}});AOK=null;await pintaAo();toast('🎄 Sala aberta! Abra a tela do quiz.');aoAbre();}
+  catch(e){$('aoErr').textContent='Não abriu: '+erroTxt(e);}};
+$('aoFecha').onclick=function(){duas(this,async()=>{try{await SF.S.update(R+'/ao/'+C+'/st',{f:'off'});aoFechaTela();await pintaAo();toast('Sala fechada.');}catch(e){toast('Erro: '+erroTxt(e));}});};
+$('aoAbre').onclick=()=>aoAbre();$('aoX').onclick=()=>aoFechaTela();
+function aoFechaTela(){$('aoT').hidden=true;clearInterval(AOT);AOT=null;document.body.style.overflow='';}
+function aoAbre(){SF.aoCss();$('aoT').hidden=false;document.body.style.overflow='hidden';clearInterval(AOT);AOT=setInterval(aoTick,1000);aoTick(true);}
+let AO_PINTADO='',AO_REVEL=false;
+async function aoTick(forca){if($('aoT').hidden)return;try{await aoCarrega();}catch(e){return;}if(!AO||!AO.st)return;
+  const st=AO.st,Q=aoQs(),T=SF.srvAgora(),lob=Object.keys(AR.lobby||{});$('aoTtit').textContent=AO.tit;
+  if(st.f==='q'){const i=st.i,t0=(AO.t||{})[i]||T,fim=t0+AO.d*1000,resp=Object.keys(AR[i]||{}).length;
+    if(!AO_REVEL&&(T>=fim+1200||(lob.length&&resp>=lob.length))){AO_REVEL=true;await aoRevela();return;}
+    const chave='q'+i;if(AO_PINTADO!==chave||forca){AO_PINTADO=chave;const q=Q[i];
+      $('aoCorpo').innerHTML='<div class="aoSub">Pergunta '+(i+1)+' de '+AO.n+(aoRelampago(i)?' · ⚡ RELÂMPAGO: quem acertar mais rápido leva M$ '+SF.num(SF.aoPr(AO).rv):'')+'</div><div class="aoTimer" id="aoTm"></div><div class="aoQ">'+SF.esc(q.p)+'</div><div class="aoOps">'+q.o.map((o,j)=>'<div class="aoOp" style="background:'+SF.AO_COR[j]+'"><i>'+SF.AO_IC[j]+'</i>'+SF.esc(o)+'</div>').join('')+'</div><div class="aoSub" id="aoResp"></div><div class="aoBar"><i id="aoBarI"></i></div>';
+      $('aoCtl').innerHTML='<button id="aoRevB">👁 Revelar agora</button>';$('aoRevB').onclick=()=>{AO_REVEL=true;aoRevela();};}
+    const falta=Math.max(0,Math.ceil((fim-T)/1000));$('aoTm').textContent=falta;$('aoResp').textContent=resp+' de '+lob.length+' responderam';$('aoBarI').style.width=Math.max(0,Math.min(100,(fim-T)/(AO.d*1000)*100))+'%';return;}
+  const chave=st.f+st.i+(st.f==='lobby'?':'+lob.length:'');if(AO_PINTADO===chave&&!forca)return;AO_PINTADO=chave;
+  if(st.f==='lobby'){let qr='';try{const qq=qrcode(0,'M');qq.addData(linkTime());qq.make();qr=qq.createImgTag(6,8);}catch(e){}
+    $('aoCorpo').innerHTML='<h1>🎄 '+SF.esc(AO.tit)+'</h1><div class="aoSub">Abra o Champions Mendes no celular: o quiz aparece sozinho. São '+AO.n+' perguntas, '+AO.d+' s cada. Acertar rápido vale mais!</div><div style="text-align:center">'+qr+'</div><h2>'+lob.length+' na sala</h2><div class="aoChips">'+lob.map(u=>'<span>'+SF.esc((TALL[u]||{}).n||'?')+'</span>').join('')+'</div>'+SF.aoPrHtml(aoPremiosPrev());
+    $('aoCtl').innerHTML='<button id="aoGo">▶ Começar o quiz</button>';$('aoGo').onclick=aoProxima;return;}
+  if(st.f==='r'){const i=st.i,q=Q[i],c=(AO.cs||{})[i],R0=AR[i]||{},cnt=[0,0,0,0];Object.values(R0).forEach(a=>{cnt[a.a]=(cnt[a.a]||0)+1;});
+    const L=SF.aoCalc(AO,AR,TALL),pz=SF.aoPremios(AO,AR,TALL).filter(x=>x.t==='⚡ Relâmpago da pergunta '+(i+1));
+    $('aoCorpo').innerHTML='<div class="aoSub">Pergunta '+(i+1)+' de '+AO.n+'</div><div class="aoQ">'+SF.esc(q.p)+'</div><div class="aoOps">'+q.o.map((o,j)=>'<div class="aoOp '+(j===c?'cert':'off')+'" style="background:'+SF.AO_COR[j]+'"><i>'+(j===c?'✅':SF.AO_IC[j])+'</i>'+SF.esc(o)+'<em>'+cnt[j]+'</em></div>').join('')+'</div>'+SF.aoPrHtml(pz)+'<h2>🏆 Placar</h2>'+SF.aoPlHtml(L,5,null,true);
+    const ult=i>=AO.n-1;$('aoCtl').innerHTML=ult?'<button id="aoFimB">🏆 Revelar o campeão</button>':'<button id="aoNx">▶ Próxima pergunta</button>';if(ult)$('aoFimB').onclick=aoFim;else $('aoNx').onclick=aoProxima;if(pz.length)SF.aoNeve();return;}
+  if(st.f==='fim'){const L=SF.aoCalc(AO,AR,TALL).filter(p=>p.pts>0),pz=SF.aoPremios(AO,AR,TALL),tot=pz.reduce((s,x)=>s+x.v,0);
+    const pod=[1,0,2].map(k=>L[k]?'<div data-o="'+k+'"><i>'+['🥇','🥈','🥉'][k]+'</i><b>'+SF.esc(L[k].n)+'</b><small>'+SF.num(L[k].pts)+' pts</small><span style="height:'+[180,130,90][k]+'px">'+(k+1)+'º</span></div>':'').join('');
+    $('aoCorpo').innerHTML='<h1>🦃 Quem garantiu o PERU?</h1><div class="aoPod">'+pod+'</div><div id="aoPrz" style="opacity:0;transition:opacity 1s">'+SF.aoPrHtml(pz)+'<div class="aoSub" style="margin-top:8px">Total distribuído: <b style="color:#ffd166">M$ '+SF.num(tot)+'</b></div></div>';
+    [2,1,0].forEach((k,n)=>setTimeout(()=>{const e=$('aoCorpo').querySelector('[data-o="'+k+'"]');if(e)e.classList.add('vem');if(k===0)SF.aoNeve();},800+n*2200));setTimeout(()=>{const e=$('aoPrz');if(e)e.style.opacity=1;},800+3*2200);
+    $('aoCtl').innerHTML='<button class="gh" id="aoFc">Fechar a sala</button>';$('aoFc').onclick=async()=>{await SF.S.update(R+'/ao/'+C+'/st',{f:'off'});aoFechaTela();pintaAo();};}}
+const aoRelampago=i=>String(SF.aoPr(AO).rl||'').split(',').map(Number).includes(i+1);
+function aoPremiosPrev(){const p=SF.aoPr(AO),L=[{t:'🥇 1º lugar',v:p.p1},{t:'🥈 2º lugar',v:p.p2},{t:'🥉 3º lugar',v:p.p3}];String(p.rl).split(',').filter(Boolean).forEach(q=>L.push({t:'⚡ Relâmpago da pergunta '+q,v:p.rv}));if(p.rap)L.push({t:'🚀 Mais rápido da noite',v:p.rap});if(p.seq)L.push({t:'🔥 Maior sequência',v:p.seq});return L.filter(x=>x.v>0).map(x=>Object.assign(x,{n:''}));}
+async function aoProxima(){const i=AO.st.i+1;if(i>=AO.n)return aoFim();AO_REVEL=false;try{await SF.S.update(R+'/ao/'+C,{['t/'+i]:SF.S.ts(),st:{i,k:String(i),f:'q'}});}catch(e){toast('Erro: '+erroTxt(e));}AO_PINTADO='';aoTick(true);}
+async function aoRevela(){const i=AO.st.i;if(!AOK)AOK=JSON.parse(await SF.S.get(R+'/aok/'+C)||'[]');try{await SF.S.update(R+'/ao/'+C,{['cs/'+i]:AOK[i],'st/f':'r'});}catch(e){toast('Erro: '+erroTxt(e));}AO_PINTADO='';aoTick(true);}
+async function aoFim(){try{await SF.S.update(R+'/ao/'+C,{'st/f':'fim'});}catch(e){toast('Erro: '+erroTxt(e));}AO_PINTADO='';aoTick(true);}
+async function abaQz(){pintaAo();if(!MARCAS){try{MARCAS=await (await fetch(SF.BASE+'quiz/marcas.json')).json();}catch(e){MARCAS=[];}
     $('qM').innerHTML='<option value="qq">🎉 Quem é quem? (respostas do time)</option><option value="time">✍️ Perguntas do time (escrevo aqui)</option>'+MARCAS.filter(m=>m.n>=5).map(m=>'<option value="'+m.id+'">📦 '+SF.esc(m.nome)+' ('+m.n+')</option>').join('');$('qM').value=MARCAS.length?MARCAS[0].id:'time';qmTroca();}
   if(!$('qDia').value)$('qDia').value=SF.dia(SF.agora());
   const L=SF.quizzes(CAMP),T=SF.agora();
@@ -540,7 +608,7 @@ $('zBtn').onclick=async()=>{const b=$('zBtn');if(!MASTER)return;$('zErr').textCo
   try{const fo=await SF.S.get(R+'/fotos/'+C)||{};const ps=[];Object.keys(fo).forEach(id=>{ps.push('fotos/'+C+'/'+id,'img/'+C+'/'+id,'mini/'+C+'/'+id);});
     if(pes)Object.keys(TALL||{}).forEach(u=>ps.push('time/'+C+'/'+u));
     for(let i=0;i<ps.length;i+=300){const up={};ps.slice(i,i+300).forEach(k=>{up[k]=null;});await SF.S.update(R,up);}
-    for(const k of ['qr/'+C,'gx/'+C,'camp/'+C+'/qz','camp/'+C+'/des'].concat(pes?['rz/'+C]:[]))await SF.S.remove(R+'/'+k).catch(e=>{if(!/permission/i.test(e.code||e.message||''))throw e;});
+    for(const k of ['qr/'+C,'gx/'+C,'camp/'+C+'/qz','camp/'+C+'/des','ao/'+C,'aok/'+C,'ar/'+C].concat(pes?['rz/'+C]:[]))await SF.S.remove(R+'/'+k).catch(e=>{if(!/permission/i.test(e.code||e.message||''))throw e;});
 let d=SF.dia(SF.agora()+864e5);for(let i=0;i<10&&!SF.diaUtil(CAMP,d);i++)d=SF.dia(SF.ini(d)+864e5+12*3600e3);
     if(CAMP.reu)await SF.S.set(R+'/camp/'+C+'/reu/ini',d);
     if(CAMP.grp&&CAMP.grp.ini<d)await SF.S.set(R+'/camp/'+C+'/grp/ini',d);
