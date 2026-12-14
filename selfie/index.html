@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113l"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113m"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -77,6 +77,7 @@ button:disabled{opacity:.5;cursor:default}
 .campeao b{font-size:28px;font-weight:900;line-height:1.1}
 .campeao span{font-weight:800;font-size:16px}
 .campeao.espera{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.edBtn{display:flex;gap:12px;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#7a2bf0,#fa285c);border-radius:16px;padding:14px 16px;font-weight:900;font-size:18px;margin:0 0 12px;box-shadow:0 8px 24px rgba(122,43,240,.35)}.edBtn small{display:block;font-weight:700;font-size:13px;opacity:.9}.edBtn i{font-style:normal;font-size:30px}
 .mural{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mural figure{margin:0;position:relative;border-radius:10px;overflow:hidden;background:var(--card2);aspect-ratio:3/4;cursor:pointer}
 .mural img{width:100%;height:100%;object-fit:cover;display:block}
@@ -162,6 +163,7 @@ button:disabled{opacity:.5;cursor:default}
 
   <div class="box" id="qzBox" hidden></div>
   <div class="box meta" id="meta"></div>
+  <div id="edHome"></div>
   <div class="box sobre" id="sobreBox" hidden></div>
   <div class="box" id="reuBox" hidden></div>
   <div class="box" id="postar">
@@ -214,7 +216,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113l"></script>
+<script src="comum.js?v=1113m"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -352,7 +354,7 @@ async function sbGrava(v){const k=$('sbIn').dataset.k;try{await SF.S.set(SF.R+'/
   sbMais();$('sbPop').hidden=true;pintaSobre(false);if(v!=='-')toast('🎉 Anotado! Vai virar pergunta no quiz do time.',2500);setTimeout(popSobre,400);}
 $('sbOk1').onclick=()=>{const v=$('sbIn').value.trim().slice(0,40);if(v.length<2){$('sbErr2').textContent='Escreva a sua resposta para continuar.';$('sbIn').focus();return;}sbGrava(v);};
 $('sbNao').onclick=()=>sbGrava('-');
-function desenha(){const T=SF.agora(),w=SF.semana(T);if(!$('sobreBox').querySelector('#sbOk'))pintaSobre(false);
+function desenha(){const T=SF.agora(),w=SF.semana(T);$('edHome').innerHTML=edBtn();if(!$('sobreBox').querySelector('#sbOk'))pintaSobre(false);
   const P=SF.placar(FOTOS,TIME,w);const eu=P.find(p=>p.u===UID);
   $('mPts').textContent=eu?eu.pts:0;$('mPos').innerHTML=eu?eu.pos+'º<em> de '+P.length+'</em>':'–';
   $('relogio').textContent='⏱ A semana fecha domingo 23h59 · faltam '+SF.falta(SF.fimSem(w)-T);
@@ -418,8 +420,9 @@ function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
+function edBtn(){const u=CAMP&&CAMP.ed;return u&&/^https:\/\//.test(u)?'<a class="edBtn" href="'+SF.esc(u)+'" target="_blank" rel="noopener"><i>✨</i><span>Fotos editadas do time<small>Ver e baixar as fotos prontas para postar</small></span></a>':'';}
 async function abaMural(){const w=SF.semana(SF.agora());const L=FOTOS.filter(f=>SF.semana(f.t)===w&&f.st!=='nao'&&!f.virtual&&SF.tipo(f)!=='r').sort((a,b)=>b.t-a.t).slice(0,60);
-  const el=$('t-mural');el.innerHTML='<h2>Mural da semana</h2>'+(L.length?'<div class="mural">'+L.map(f=>'<figure data-id="'+f.id+'"><img alt=""><span class="tg '+SF.tipo(f)+'">'+(f.pend?'⏳':f.pts||SF.PTS[SF.tipo(f)])+'</span><figcaption>'+SF.esc((TIME[f.u]||{}).n||'')+'<br>'+SF.esc(f.cli)+'</figcaption></figure>').join('')+'</div>':'<p class="sub">As fotos do time aparecem aqui.</p>');
+  const el=$('t-mural');el.innerHTML=edBtn()+'<h2>Mural da semana</h2>'+(L.length?'<div class="mural">'+L.map(f=>'<figure data-id="'+f.id+'"><img alt=""><span class="tg '+SF.tipo(f)+'">'+(f.pend?'⏳':f.pts||SF.PTS[SF.tipo(f)])+'</span><figcaption>'+SF.esc((TIME[f.u]||{}).n||'')+'<br>'+SF.esc(f.cli)+'</figcaption></figure>').join('')+'</div>':'<p class="sub">As fotos do time aparecem aqui.</p>');
   for(const f of L){const s=await mini(f.id);const im=el.querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
 async function abaMinhas(){const L=FOTOS.filter(f=>f.u===UID).sort((a,b)=>b.t-a.t).slice(0,40);const el=$('t-minhas');
   el.innerHTML='<h2>Meus pontos</h2>'+(L.length?'<div class="lista">'+L.map(f=>f.tp==='qa'?'<div><span style="font-size:30px;width:44px;text-align:center">🚫</span><span><b>Não jogou a disputa: '+SF.esc(f.qz)+'</b><em>'+SF.quando(f.t)+'</em></span><b class="v nao">'+f.pts+'</b></div>':f.tp==='q'||f.tp==='qb'?'<div><span style="font-size:30px;width:44px;text-align:center">'+(f.tp==='q'?'🧠':['🥇','🥈','🥉'][f.pos-1])+'</span><span><b>'+(f.tp==='q'?'Disputa: ':'Pódio: ')+SF.esc(f.qz)+'</b><em>'+SF.quando(f.t)+'</em></span><b class="v'+(f.pts<0?' nao':'')+'">'+(f.pts>0?'+':'')+f.pts+'</b></div>':f.tp==='a'?'<div><span style="font-size:30px;width:44px;text-align:center">🆕</span><span><b>Cliente novo: '+SF.esc(f.cli)+'</b><em>Com '+SF.esc((TIME[f.de]||{}).n||'o vendedor')+' · '+SF.quando(f.t)+'</em></span><b class="v">+'+f.pts+'</b></div>':f.virtual?'<div><span style="font-size:30px;width:44px;text-align:center">❌</span><span><b>Sem check-in da reunião</b><em>'+SF.quando(f.t)+'</em></span><b class="v nao">'+f.pts+'</b></div>':'<div data-id="'+f.id+'"><img alt=""><span><b>'+SF.esc(SF.tipo(f)==='r'?'⏰ Check-in da reunião':f.cli)+'</b><em>'+SF.TIPO[SF.tipo(f)]+' · '+SF.quando(f.t)+'</em>'+(f.pend&&f.st!=='nao'?'<em>⏳ Vale '+SF.PTS[SF.tipo(f)]+' depois que o gestor conferir</em>':f.late?'<em>Fora do horário: não vale</em>':f.st==='nao'?'<em>Recusada pelo gestor</em>':f.rep?'<em>Já pontuou neste cliente hoje</em>':f.bon?'<em>⚡ +'+f.bon+' de bônus do desafio</em>':'')+'</span><b class="v '+(f.st==='nao'?'nao':'')+'">'+(f.pts?'+'+f.pts:'0')+'</b></div>').join('')+'</div>':'<p class="sub">Você ainda não postou foto.</p>');
