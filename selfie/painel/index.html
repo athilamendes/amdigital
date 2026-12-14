@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113k"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113l"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -41,15 +41,15 @@ button:disabled{opacity:.45;cursor:default}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat div{background:var(--card2);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:28px;font-weight:900;color:var(--signal)}.stat small{color:var(--muted);font-weight:800;font-size:12px}
 .qr{background:#fff;border-radius:12px;padding:10px;justify-self:start}.qr canvas,.qr img{display:block;width:170px;height:170px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.ft{background:var(--card2);border-radius:14px;overflow:hidden;display:grid;border:2px solid transparent}
+.ft{background:var(--card2);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;align-content:start;border:2px solid transparent}
 .dupl{background:color-mix(in srgb,var(--bad) 12%,transparent);border:2px solid var(--bad)!important}
 .ft .tx em.susp{color:var(--bad);font-weight:800}
 .ft.nao{border-color:var(--bad);opacity:.75}.ft.ok{border-color:rgba(47,211,109,.6)}
-.ft .im{aspect-ratio:3/4;background:#000;cursor:zoom-in;position:relative}.ft .im img{width:100%;height:100%;object-fit:cover;display:block}
+.ft .im{width:100%;min-width:0;aspect-ratio:3/4;background:#000;cursor:zoom-in;position:relative}.ft .im img{width:100%;height:100%;object-fit:cover;display:block}
 .ft .im .tg{position:absolute;top:6px;right:6px;background:var(--signal);color:#fff;font-weight:900;font-size:13px;border-radius:99px;padding:.15em .6em}.ft .im .tg.c{background:var(--rosa)}.ft .im .tg.x{background:#555}
-.ft .tx{padding:8px 10px;display:grid;gap:2px;font-size:13px}.ft .tx b{font-size:14.5px}.ft .tx em{font-style:normal;color:var(--muted)}
+.ft .tx{padding:8px 10px;display:grid;gap:2px;font-size:13px;align-content:start}.ft .tx b{font-size:14.5px}.ft .tx em{font-style:normal;color:var(--muted)}
 .ft .tx a{color:var(--signal);font-weight:800}
-.ft .bt{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap}.ft .bt button{flex:1;padding:.5em .4em;font-size:12.5px}
+.ft .bt{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap}.ft .bt button{flex:1 1 auto;padding:.5em .5em;font-size:12.5px;white-space:nowrap}
 .rk{display:grid;gap:6px}.rk div{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card2)}
 .rk .md{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:900;font-size:13px;background:var(--line)}
 .rk .p1 .md{background:#ffc400;color:#181311}.rk .p2 .md{background:#d5d8e8;color:#181311}.rk .p3 .md{background:#e09a5b;color:#181311}
@@ -219,7 +219,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113k"></script>
+<script src="../comum.js?v=1113l"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -361,7 +361,7 @@ async function abaFotos(){pintaGal();pintaSem();const fech=SF.fechada(SEMV);$('f
   $('fInfo').textContent=(fech?'🔒 Semana apurada: as fotos ficam só para ver. ':'Confira até '+SF.txtApuraW(SEMV)+'. ')+todas.length+' foto(s), '+todas.filter(f=>!f.st).length+' a conferir.';
   $('fTudoOk').hidden=fech||!todas.some(f=>!f.st);
   $('fLista').innerHTML=L.length?L.map(f=>{const tp=SF.tipo(f);const pes=TIME[f.u]||{};
-    return '<div class="ft '+(f.st||'')+'" data-id="'+f.id+'"><div class="im"><img alt=""><span class="tg '+(f.st==='nao'?'x':tp)+'">'+(f.st==='nao'?'recusada':f.pts+' pts')+'</span></div>'+
+    return '<div class="ft '+(f.st||'')+'" data-id="'+f.id+'"><div class="im"><img alt=""><span class="tg '+(f.st==='nao'?'x':tp)+'">'+(f.st==='nao'?'recusada':f.pend?'⏳ a conferir':f.pts+' pts')+'</span></div>'+
     '<div class="tx"><b>'+SF.esc(pes.n||'(saiu do time)')+'</b><span>'+(tp==='r'?'⏰ Print da reunião'+(f.late?' (fora do horário)':''):SF.esc(f.cli)+(f.cat?' · '+SF.esc(f.cat):''))+'</span><em>'+({r:'',c:'🤝 Com o cliente',e:'🏪 Na frente da empresa',n:'🆕 Cliente novo'+(f.as?' + '+SF.esc((TIME[f.as]||{}).n||'assistente'):''),x:'📍 Ponto extra'})[tp]+(f.pend&&f.st!=='nao'?' · ⏳ vale '+SF.PTS[tp]+' ao conferir':'')+(f.tg?' (corrigido)':'')+' · '+SF.quando(f.t)+'</em>'+
     (f.susp&&f.st!=='nao'?'<em class="susp">'+(f.st==='ok'?'✅ Liberada: ':'⚠️ Suspeita: ')+SF.esc(SF.suspTxt(f,TIME))+(f.st==='ok'?'':'. Só vale depois do seu Ok.')+'</em>':'')+(f.rep&&f.st!=='nao'?'<em>Já pontuou neste cliente hoje: não soma</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
     (fech?'':'<div class="bt">'+(f.st!=='ok'?'<button class="ok" data-a="ok">✅ Ok</button>':'')+(tp!=='c'&&tp!=='e'?'':'<button class="gh" data-a="tp">'+(tp==='c'?'Vale 5':'Vale 10')+'</button>')+(f.st==='nao'?'<button class="gh" data-a="volta">↩ Aceitar</button>':'<button class="bad" data-a="nao">✖ Recusar</button>')+'</div>')+'</div>';}).join(''):'<p class="sub">'+(SOPEND?'Nada para conferir. 👍':'Nenhuma foto nesta semana.')+'</p>';
