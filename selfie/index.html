@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113n"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113o"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -236,7 +236,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113n"></script>
+<script src="comum.js?v=1113o"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -440,9 +440,11 @@ function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
-const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//;
+const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//,ED_MUSE=/^https:\/\/(www\.)?muse\.ai\//;
+const edDentro=u=>ED_SCRIPT.test(u)||ED_MUSE.test(u);
+const edFonte=()=>ED_SCRIPT.test(CAMP.ed)?CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'v='+Date.now():'editadas.json?v='+Date.now();
 function edBtn(){const u=CAMP&&CAMP.ed;if(!u||!/^https:\/\//.test(u))return '';const tx='<i>✨</i><span>Fotos editadas do time<small>Ver e baixar as fotos prontas para postar</small></span>';
-  return ED_SCRIPT.test(u)?'<button type="button" class="edBtn" data-edg="1">'+tx+'</button>':'<a class="edBtn" href="'+SF.esc(u)+'" target="_blank" rel="noopener">'+tx+'</a>';}
+  return edDentro(u)?'<button type="button" class="edBtn" data-edg="1">'+tx+'</button>':'<a class="edBtn" href="'+SF.esc(u)+'" target="_blank" rel="noopener">'+tx+'</a>';}
 /* ---------- fotos editadas (pasta do Drive do Muse, lida por um Apps Script) dentro do jogo ---------- */
 let EDL=null,EDK='f',EDI=-1;const EDC='amd-ed-lista';
 const edImg=(id,w)=>'https://lh3.googleusercontent.com/d/'+id+'=w'+w;
@@ -451,7 +453,7 @@ function edNome(n){let t=String(n||'').replace(/\.[a-z0-9]+$/i,'').replace(/^\d{
 function edDia(n,t){const m=String(n||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]:SF.fmtD?SF.fmtD(SF.dia(t)):'';}
 async function edAbre(){$('edG').hidden=false;document.body.style.overflow='hidden';try{history.pushState({edg:1},'');}catch(e){}
   if(!EDL){try{EDL=JSON.parse(localStorage.getItem(EDC)||'null');}catch(e){}}edPinta(!EDL);
-  try{const r=await fetch(CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'v='+Date.now());const j=await r.json();if(!j||!Array.isArray(j.fotos))throw 0;EDL=j.fotos;try{localStorage.setItem(EDC,JSON.stringify(EDL));}catch(e){}edPinta(false);}
+  try{const r=await fetch(edFonte(),{cache:'no-store'});const j=await r.json();if(!j||!Array.isArray(j.fotos))throw 0;EDL=j.fotos;try{localStorage.setItem(EDC,JSON.stringify(EDL));}catch(e){}edPinta(false);}
   catch(e){if(!EDL)$('edGr').innerHTML='<p class="sub" style="grid-column:1/-1;text-align:center">Não consegui carregar as fotos agora. Confira a internet e tente de novo.</p>';}}
 function edFecha(){$('edG').hidden=true;$('edV').hidden=true;document.body.style.overflow='';}
 function edPinta(carregando){const L=(EDL||[]).filter(f=>f.k===EDK),nf=(EDL||[]).filter(f=>f.k==='f').length,ns=(EDL||[]).filter(f=>f.k==='s').length;
@@ -461,9 +463,10 @@ function edPinta(carregando){const L=(EDL||[]).filter(f=>f.k===EDK),nf=(EDL||[])
 function edVer(i){const L=(EDL||[]).filter(f=>f.k===EDK);const f=L[i];if(!f)return;EDI=i;$('edVi').src=edImg(f.id,1600);$('edVi').onerror=function(){if(!this.dataset.e){this.dataset.e=1;this.src=edAlt(f.id).replace('w800','w1600');}};delete $('edVi').dataset.e;
   $('edVt').textContent=edNome(f.n)+' · '+edDia(f.n,f.t);$('edV').hidden=false;$('edVs').disabled=false;$('edVs').textContent='⬇️ Salvar foto';}
 async function edSalva(){const L=(EDL||[]).filter(f=>f.k===EDK);const f=L[EDI];if(!f)return;const b=$('edVs');b.disabled=true;b.textContent='Preparando…';
-  try{const r=await fetch(CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'id='+encodeURIComponent(f.id));const j=await r.json();if(!j||!j.ok)throw 0;
-    const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);
-    const nome=(j.n||'foto.jpg').normalize('NFD').replace(/[̀-ͯ]/g,'');const file=new File([u8],nome,{type:j.m||'image/jpeg'});
+  try{let file;const nome=(f.n||'foto.jpg').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if(ED_SCRIPT.test(CAMP.ed)){const r=await fetch(CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'id='+encodeURIComponent(f.id));const j=await r.json();if(!j||!j.ok)throw 0;
+      const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);file=new File([u8],nome,{type:j.m||'image/jpeg'});}
+    else{const r=await fetch(edImg(f.id,2400));if(!r.ok)throw 0;const bl=await r.blob();if(!/^image\//.test(bl.type))throw 0;file=new File([bl],nome,{type:bl.type});}
     if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){try{await navigator.share({files:[file]});}catch(e){}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('⬇️ Foto baixada');}}
   catch(e){toast('Não deu para baixar agora. Toque e segure na foto e escolha Salvar imagem.',4500);}
