@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113o"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113p"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -57,7 +57,14 @@ button:disabled{opacity:.5;cursor:default}
 .chips button.on{background:var(--signal);border-color:var(--signal);color:#fff}
 .foto{display:grid;place-items:center;gap:6px;border:3px solid var(--signal);border-radius:18px;padding:22px 16px;cursor:pointer;font-weight:900;color:#fff;background:var(--signal);font-size:21px;text-align:center;box-shadow:0 8px 24px rgba(251,106,3,.35);animation:pulsa 1.6s ease-in-out infinite}.foto.tem{background:transparent;color:var(--ink);animation:none;box-shadow:none;font-size:17px}
 @keyframes pulsa{50%{transform:scale(1.025)}}
-#form{scroll-margin-top:84px}.geo{margin:0;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.45;background:rgba(255,80,80,.14);border:2px solid #ff6b6b}.geo.ok{background:rgba(61,220,132,.14);border-color:var(--ok);font-weight:800}.geo button{margin-top:10px;width:100%}
+#form{scroll-margin-top:84px}.geo{margin:0;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.45;background:rgba(255,80,80,.14);border:2px solid #ff6b6b}.geo{display:grid;gap:8px}.geo>span,.geo small{display:block}.geo small{font-size:13px;opacity:.85}
+.geo.pede{background:rgba(255,193,7,.12);border-color:#f5b400}
+.geoBt{width:100%;border:0;border-radius:14px;background:#22c55e;color:#06210f;font-weight:900;font-size:19px;padding:.85em .6em;cursor:pointer;box-shadow:0 6px 18px rgba(34,197,94,.35);animation:pulsa 1.6s ease-in-out infinite}
+.geoP{margin:0;padding-left:1.4em;display:grid;gap:6px}.geoP li{padding-left:.2em}
+.geoBar{display:flex;align-items:center;gap:8px;background:#fff;color:#333;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600;max-width:300px}
+.geoIc{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e8eefc;box-shadow:0 0 0 0 rgba(250,40,92,.7);animation:anel 1.4s infinite}
+@keyframes anel{0%{box-shadow:0 0 0 0 rgba(250,40,92,.7)}100%{box-shadow:0 0 0 12px rgba(250,40,92,0)}}
+.geo.ok{background:rgba(61,220,132,.14);border-color:var(--ok);font-weight:800}.geo button{margin-top:10px;width:100%}
 .passos{margin:-4px 0 4px;font-weight:800;font-size:17px;color:var(--muted);line-height:1.5}.acao .tirar{white-space:nowrap;margin-top:6px;background:var(--signal);color:#fff;border-radius:99px;padding:6px 10px;font-size:clamp(13px,3.7vw,15.5px);font-weight:900}
 .foto input,.foto2 input{display:none}.foto2{display:flex;gap:8px;align-items:center;justify-content:center;border:2px dashed var(--line,#5a4a44);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}.camAv{background:#fff4d6;color:#4a3300;border:2px solid #f5b400;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4;margin:0}.foto .ic{font-size:44px;line-height:1}
 .foto img{max-width:100%;max-height:340px;border-radius:12px;display:block}
@@ -236,7 +243,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113o"></script>
+<script src="comum.js?v=1113p"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -513,8 +520,22 @@ async function usaFoto(file){camLimpa();$('camAv').hidden=true;$('fErr').textCon
 let GEO_T=0;
 function pintaGeo(){const g=$('fGeo');if(GEO){g.className='geo ok';g.textContent='📍 Localização registrada.';g.hidden=!ARQ;return;}
   if(GEO_T){g.className='geo';g.textContent='📍 Buscando a sua localização…';g.hidden=false;return;}
-  g.className='geo';g.innerHTML=SF.GEO_AJUDA+(SF.geoErro===1?'':'<br>Se estiver em lugar fechado, chegue perto da porta ou janela.')+'<button type="button" class="gh" id="fGeoDe">📍 Tentar de novo</button>';g.hidden=false;$('fGeoDe').onclick=pedeGeo;}
-function pedeGeo(){if(GEO_T)return;GEO_T=1;pintaGeo();SF.local().then(g=>{GEO_T=0;if(g)GEO=g;pintaGeo();});}
+  g.className='geo';g.hidden=false;
+  const neg=SF.geoErro===1||GEO_PERM==='denied';
+  if(!neg&&!GEO_TENTOU){g.className='geo pede';g.innerHTML='<b>📍 Falta liberar a localização</b><span>A foto só vale com o local da visita.</span><button type="button" class="geoBt" id="fGeoDe">📍 Permitir localização</button><small>Quando o celular perguntar, toque em <b>Permitir</b>.</small>';$('fGeoDe').onclick=pedeGeo;return;}
+  g.innerHTML=neg?geoGuia():'<b>📍 Não achei a sua localização</b>'+(SO==='a'?'<ol class="geoP"><li>Puxe a barra do topo da tela para baixo.</li><li>Toque em <b>Localização</b> para ligar (fica colorido).</li><li>Volte aqui e toque no botão abaixo.</li></ol>':'<ol class="geoP"><li>Abra <b>Ajustes › Privacidade e Segurança › Serviços de Localização</b> e deixe <b>ligado</b>.</li><li>Volte aqui e toque no botão abaixo.</li></ol>')+'<small>Em lugar fechado, chegue perto da porta ou janela.</small>';
+  g.innerHTML+='<button type="button" class="geoBt" id="fGeoDe">'+(neg?'✅ Já permiti, tentar de novo':'📍 Tentar de novo')+'</button>';$('fGeoDe').onclick=pedeGeo;}
+const SO=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'i':/Android/i.test(navigator.userAgent)?'a':'o';
+let GEO_PERM='',GEO_TENTOU=false;
+try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(st=>{GEO_PERM=st.state;st.onchange=()=>{GEO_PERM=st.state;if(st.state==='granted'&&!GEO&&ARQ)pedeGeo();else pintaGeo();};}).catch(()=>{});}catch(e){}
+function geoGuia(){const ua=navigator.userAgent,ch=/CriOS/.test(ua),sam=/SamsungBrowser/.test(ua);
+  const barra=ic=>'<div class="geoBar"><span class="geoIc">'+ic+'</span><span>athilamendes.github.io</span></div>';
+  if(SO==='i')return '<b>📍 A localização está bloqueada para o jogo</b><span>Libere assim (leva 20 segundos):</span><ol class="geoP">'+(ch
+    ?'<li>Abra o app <b>Ajustes</b> do iPhone.</li><li>Desça até <b>Chrome</b> e toque.</li><li>Toque em <b>Localização</b> e escolha <b>Durante o Uso</b>.</li><li>Volte aqui e toque no botão verde.</li>'
+    :'<li>Toque no <b>aA</b> ao lado do endereço, lá embaixo ou em cima.</li><li>Toque em <b>Ajustes do Site</b> › <b>Localização</b> › <b>Permitir</b>.</li><li>Não apareceu? Em <b>Ajustes › Privacidade e Segurança › Serviços de Localização › Sites do Safari</b>, escolha <b>Durante o Uso</b>.</li><li>Volte aqui e toque no botão verde.</li>')+'</ol>';
+  if(SO==='a')return '<b>📍 A localização está bloqueada para o jogo</b><span>Libere assim (leva 20 segundos):</span>'+barra(sam?'🔒':'⚙️')+'<ol class="geoP"><li>Toque no ícone <b>'+(sam?'🔒 cadeado':'ao lado do endereço')+'</b>, lá em cima.</li><li>Toque em <b>Permissões</b> (ou <b>Configurações do site</b>).</li><li>Em <b>Localização</b>, escolha <b>Permitir</b>.</li><li>Volte aqui e toque no botão verde.</li></ol><small>Confira também se a Localização do celular está ligada (barra do topo › Localização).</small>';
+  return SF.GEO_AJUDA;}
+function pedeGeo(){if(GEO_T)return;GEO_T=1;pintaGeo();SF.local().then(g=>{GEO_T=0;GEO_TENTOU=true;if(g){GEO=g;try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}}pintaGeo();});}
 function avisoRep(){const cli=SF.norm($('fCli').value);const hoje=SF.dia(SF.agora());
   if(TP==='n'){const jn=cli&&FOTOS.find(f=>SF.tipo(f)==='n'&&f.st!=='nao'&&SF.norm(f.cli)===cli);$('fAviso').hidden=!jn;if(jn)$('fAviso').textContent=jn.cli+' já foi registrado como cliente novo por '+((TIME[jn.u]||{}).n||'alguém do time')+'.';return;}
   const ja=cli&&TP&&!(TP==='c'&&SF.desafioEm(CAMP,SF.agora()))&&FOTOS.find(f=>f.u===UID&&f.st!=='nao'&&SF.norm(f.cli)===cli&&SF.dia(f.t)===hoje&&SF.tipo(f)===TP);
