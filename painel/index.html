@@ -135,7 +135,7 @@ body:has(#tema) #eitah-tema-btn{display:none!important}
   .escolha .js.mini>label .sb{font-size:10.5px;padding:6px 4px}.escolha .js.mini>label .pc{top:7px;left:7px;font-size:10px;padding:4px 6px}.escolha .js .subp{grid-template-columns:1fr 1fr;padding:8px}.escolha .js .subp label{font-size:12px;padding:7px 8px}
   .escolha .js.mini>label::after{top:7px;right:7px;width:19px;height:19px}.escolha .js.mini>label:has(input:checked)::after{font-size:11px;line-height:15px}}
 
-#conv{position:fixed;inset:0;z-index:50;background:rgba(10,7,6,.82);display:grid;place-items:center;padding:14px;overflow:auto}
+#conv{position:fixed;inset:0;z-index:50;background:rgba(10,7,6,.82);display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 62px) 14px calc(env(safe-area-inset-bottom,0px) + 40px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#conv .bx{margin:auto 0;flex:none}body:has(>#conv){overflow:hidden}#conv .xfecha{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,calc(env(safe-area-inset-right,0px) + 12px));z-index:2147483000;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#7a2cf0;color:#fff;font:900 22px/1 Montserrat,system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}html[data-tema=claro] #conv .xfecha{border-color:#fff}
 #conv .bx{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;display:grid;gap:10px;width:min(100%,440px);border:1px solid var(--line)}
 #conv img{width:100%;border-radius:12px;display:block;background:#181311;aspect-ratio:4/5;object-fit:contain}
 #conv pre{white-space:pre-wrap;font:600 13.5px/1.4 Montserrat,system-ui,sans-serif;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:150px;overflow:auto}
@@ -405,7 +405,7 @@ async function arteConvite(id){const W=1080,H=1350,c=document.createElement('can
   else{x.fillStyle='#fff';x.font='900 40px'+FT;x.fillText('EITAH Live Games',W/2,H-60);}
   return new Promise(r=>c.toBlob(r,'image/png'));}
 async function abreConvite(id){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';const txt=txtConvite(id);
-  d.innerHTML=`<div class="bx"><h2 style="font-size:17px">Convite da campanha</h2><img alt="Arte do convite"><pre></pre>
+  d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">Convite da campanha</h2><img alt="Arte do convite"><pre></pre>
     <div class="row"><button type="button" data-c="env" disabled>📲 Enviar (imagem + texto)</button></div>
     <div class="row"><button class="gh" type="button" data-c="baixa" disabled>⬇ Baixar imagem</button><button class="gh" type="button" data-c="copia">Copiar texto</button></div>
     <span class="ok-msg" hidden></span><button class="gh" type="button" data-c="fecha">Fechar</button></div>`;
@@ -469,7 +469,7 @@ async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createEl
   rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,rod,'900',34,W-200);x.fillText(rod,W/2,H-69);
   return new Promise(r=>c.toBlob(r,'image/png'));}
 async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';
-  const fim=encerrada(id);d.innerHTML=`<div class="bx"><h2 style="font-size:17px">🏆 ${fim?'Card do resultado final':'Card do ranking parcial'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Campanha encerrada: o card parabeniza os ganhadores, sem link para jogar de novo.</p>':''}
+  const fim=encerrada(id);d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">🏆 ${fim?'Card do resultado final':'Card do ranking parcial'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Campanha encerrada: o card parabeniza os ganhadores, sem link para jogar de novo.</p>':''}
     <div class="row">${G.length>1?`<select data-c="jogo" aria-label="Jogo" style="flex:1 1 100%">${G.map((g,i)=>`<option value="${i}">${esc(g.j)} (${g.L.length})</option>`).join('')}</select>`:''}
     <select data-c="top" aria-label="Quantos aparecem" style="flex:1 1 auto"></select></div>
     <img alt="${fim?'Card do resultado final':'Card do ranking parcial'}"><pre></pre>
@@ -585,7 +585,7 @@ async function arteLiga(id,fi,modo){const W=1080,H=1350,c=document.createElement
   rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,rod,'900',34,W-200);x.fillText(rod,W/2,H-69);
   return new Promise(r=>c.toBlob(r,'image/png'));}
 function abreLigaCard(id){const lg=ligaOk(id);if(!lg)return;const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';const fim=encerrada(id),fa=lgFaseAt(lg);
-  d.innerHTML=`<div class="bx"><h2 style="font-size:17px">🏬 ${fim?'Resultado final da Liga':'Placar parcial da Liga'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Liga encerrada: o card parabeniza a loja campeã e os destaques.</p>':''}
+  d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">🏬 ${fim?'Resultado final da Liga':'Placar parcial da Liga'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Liga encerrada: o card parabeniza a loja campeã e os destaques.</p>':''}
     <div class="row">${lg.fases.length>1?`<select data-c="fase" aria-label="Fase" style="flex:1 1 auto">${lg.fases.map((f,i)=>`<option value="${i}"${i===fa&&!fim?' selected':''}>${esc(f.n)}</option>`).join('')}<option value="-1"${fim?' selected':''}>Placar geral (todas as fases)</option></select>`:''}
     <select data-c="modo" aria-label="O que mostrar" style="flex:1 1 auto"><option value="loj">Placar das lojas</option><option value="jog">Vendedores destaque (Top 8)</option></select></div>
     <img alt="Card da Liga das Lojas"><pre></pre>
@@ -650,6 +650,7 @@ $('iCria').onclick=()=>{const nome=$('iNome').value.replace(/\s+/g,' ').trim();$
   const cod=sorteia(),up={};up['internas/pub/'+id]=pub;up['internas/cod/'+id]=cod;$('iCria').disabled=true;
   db.ref().update(up).then(()=>{$('iNome').value='';abertos.delete(id);if(pub.liga){lgAbertos.add(id);$('iLiga').checked=false;$('iLojas').value='';$('iLigaBox').hidden=true;}poeEscolhaNova();return carregaInt();}).then(()=>{const bx=document.querySelector(`.camp[data-id="${id}"]`);if(bx){evAbre(bx,id);bx.scrollIntoView({block:'start',behavior:'smooth'});}}).catch(()=>{$('iErr').textContent='Não deu para criar. Confira se colou as regras novas no Firebase.';}).finally(()=>{$('iCria').disabled=false;});};
 $('iLiga').addEventListener('change',()=>{$('iLigaBox').hidden=!$('iLiga').checked;if($('iLiga').checked)$('iLojas').focus();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const c=$('conv');if(c){const b=c.querySelector('.xfecha');if(b)b.click();}}});
 $('iNome').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('iCria').click();}});
 $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const box=b.closest('.camp'),id=box.dataset.id,a=b.dataset.act,msg=box.querySelector('.ok-msg');
   const confirma=(txt,volta)=>{if(b.dataset.ok)return true;b.dataset.ok=1;const t0=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=volta||t0;}},3000);return false;};
