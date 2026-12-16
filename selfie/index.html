@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113q"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113r"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -243,7 +243,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113q"></script>
+<script src="comum.js?v=1113r"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -364,9 +364,9 @@ async function aoJTick(){if($('app').hidden||!EU)return;let st=null;try{st=await
     $('aoPc').innerHTML='<h1>🦃 Resultado final</h1>'+(tot?'<h2 style="color:#ffd166">🎉 Você ganhou M$ '+SF.num(tot)+'!</h2>':'')+SF.aoPrHtml(pz)+'<h2>🏆 Placar final</h2>'+SF.aoPlHtml(L.filter(p=>p.pts>0),10,UID);
     $('aoPb').innerHTML='<button class="gh" id="aoPx">Fechar</button>';$('aoPx').onclick=()=>{AOJ_FECHOU=chave;$('aoP').hidden=true;document.body.style.overflow='';};SF.aoNeve();}}
 const aoJRel=i=>String(SF.aoPr(AOJ).rl||'').split(',').map(Number).includes(i+1);
-function aoJPrev(){const p=SF.aoPr(AOJ),L=[{t:'🥇 1º lugar',v:p.p1},{t:'🥈 2º lugar',v:p.p2},{t:'🥉 3º lugar',v:p.p3}];String(p.rl).split(',').filter(Boolean).forEach(q=>L.push({t:'⚡ Relâmpago da pergunta '+q,v:p.rv}));if(p.rap)L.push({t:'🚀 Mais rápido da noite',v:p.rap});if(p.seq)L.push({t:'🔥 Maior sequência',v:p.seq});return L.filter(x=>x.v>0).map(x=>Object.assign(x,{n:''}));}
+function aoJPrev(){const p=SF.aoPr(AOJ),L=[{t:'🥇 1º lugar',v:p.p1},{t:'🥈 2º lugar',v:p.p2},{t:'🥉 3º lugar',v:p.p3}];String(p.rl).split(',').filter(Boolean).forEach(q=>L.push({t:'⚡ Relâmpago da pergunta '+q,v:p.rv}));if(p.rap)L.push({t:'🚀 Mais rápido do quiz',v:p.rap});if(p.seq)L.push({t:'🔥 Maior sequência',v:p.seq});return L.filter(x=>x.v>0).map(x=>Object.assign(x,{n:''}));}
 function pintaSobre(aberto){const b=$('sobreBox');if(!EU){b.hidden=true;return;}b.hidden=false;const eu=EU.eu||{},n=SF.sobreN(EU);
-  if(!aberto){b.innerHTML='<h2>🎉 Quem é quem?</h2><p class="sub">'+(n?'<span class="ok2">✅ '+n+' de '+SF.SOBRE.length+' respondidas.</span> ':'')+'Suas respostas viram perguntas no quiz do time (no jantar e nos dias especiais): será que o pessoal acerta que é você? Todo dia aparecem 1 ou 2 perguntas.</p><button class="gh sm" type="button" id="sbEd">'+(n?'✏️ Ver e editar minhas respostas':'✍️ Responder agora')+'</button>';$('sbEd').onclick=()=>pintaSobre(true);return;}
+  if(!aberto){b.innerHTML='<h2>🎉 Quem é quem?</h2><p class="sub">'+(n?'<span class="ok2">✅ '+n+' de '+SF.SOBRE.length+' respondidas.</span> ':'')+'Suas respostas viram perguntas no quiz do time (no almoço de Natal e nos dias especiais): será que o pessoal acerta que é você? Todo dia aparecem 1 ou 2 perguntas.</p><button class="gh sm" type="button" id="sbEd">'+(n?'✏️ Ver e editar minhas respostas':'✍️ Responder agora')+'</button>';$('sbEd').onclick=()=>pintaSobre(true);return;}
   b.innerHTML='<h2>🎉 Quem é quem? Conte sobre você</h2><p class="sub">Escreva curto. Pode deixar em branco o que não quiser contar. As respostas viram perguntas no quiz do time.</p>'+
     SF.SOBRE.map(([k,t])=>'<label>'+t+'<input type="text" maxlength="40" data-k="'+k+'" value="'+SF.esc(eu[k]&&eu[k]!=='-'?eu[k]:'')+'"></label>').join('')+'<button type="button" id="sbOk">Salvar minhas respostas</button><p class="err" id="sbErr"></p>';
   $('sbOk').onclick=async()=>{const o={};b.querySelectorAll('[data-k]').forEach(i=>{const v=i.value.trim().slice(0,40);o[i.dataset.k]=v||(eu[i.dataset.k]?'-':null);});Object.keys(o).forEach(k=>{if(o[k]===null)delete o[k];});

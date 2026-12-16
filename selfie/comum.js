@@ -161,7 +161,7 @@ SF.aoPremios=(ao,ar,time)=>{const pr=SF.aoPr(ao),L=SF.aoCalc(ao,ar,time),cs=(ao&
     for(const u in R0){const a=R0[u];if(Number(a.a)!==Number(cs[i]))continue;const dt=(a.t||0)-(T0[i]||0);if(!m||dt<m.dt)m={u,dt};}
     if(m)out.push({t:'⚡ Relâmpago da pergunta '+q,u:m.u,n:(time[m.u]||{}).n||'?',v:Number(pr.rv),x:(m.dt/1000).toFixed(1).replace('.',',')+' s'});});
   const minAc=Math.max(2,Math.ceil(Object.keys(cs).length/3));const R=L.filter(p=>p.ac>=minAc).sort((a,b)=>a.tt/a.ac-b.tt/b.ac)[0];
-  if(R&&pr.rap>0)out.push({t:'🚀 Mais rápido da noite',u:R.u,n:R.n,v:Number(pr.rap),x:'média '+(R.tt/R.ac/1000).toFixed(1).replace('.',',')+' s'});
+  if(R&&pr.rap>0)out.push({t:'🚀 Mais rápido do quiz',u:R.u,n:R.n,v:Number(pr.rap),x:'média '+(R.tt/R.ac/1000).toFixed(1).replace('.',',')+' s'});
   const S=L.filter(p=>p.seq>=2).sort((a,b)=>b.seq-a.seq||a.tt-b.tt)[0];if(S&&pr.seq>0)out.push({t:'🔥 Maior sequência de acertos',u:S.u,n:S.n,v:Number(pr.seq),x:S.seq+' seguidas'});
   return out;};
 SF.AO_COR=['#e5007e','#7a2cf0','#fb6a03','#14a06b'],SF.AO_IC=['🎄','⭐','🔔','🎁'];

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113q"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113r"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -145,7 +145,7 @@ button:disabled{opacity:.45;cursor:default}
           <div class="grid2"><label>Perguntas de<select id="aoM" class="sel"></select></label><label>Quantas<select id="aoN" class="sel"><option>10</option><option>15</option><option selected>20</option><option>25</option><option>30</option></select></label></div>
           <label id="aoTxtL">Suas perguntas (opcional, entram junto). Primeira linha = pergunta; depois as respostas; a certa começa com *.<textarea id="aoTxt" rows="5" class="sel"></textarea></label>
           <div class="grid2 nums2"><label>Segundos por pergunta<input id="aoD" type="text" inputmode="numeric" value="20"></label><label>🥇 1º lugar (M$)<input id="aoP1" type="text" inputmode="numeric"></label><label>🥈 2º lugar (M$)<input id="aoP2" type="text" inputmode="numeric"></label><label>🥉 3º lugar (M$)<input id="aoP3" type="text" inputmode="numeric"></label>
-            <label>⚡ Relâmpago nas perguntas<input id="aoRl" type="text"></label><label>⚡ Valor de cada relâmpago (M$)<input id="aoRv" type="text" inputmode="numeric"></label><label>🚀 Mais rápido da noite (M$)<input id="aoRap" type="text" inputmode="numeric"></label><label>🔥 Maior sequência (M$)<input id="aoSeq" type="text" inputmode="numeric"></label></div>
+            <label>⚡ Relâmpago nas perguntas<input id="aoRl" type="text"></label><label>⚡ Valor de cada relâmpago (M$)<input id="aoRv" type="text" inputmode="numeric"></label><label>🚀 Mais rápido do quiz (M$)<input id="aoRap" type="text" inputmode="numeric"></label><label>🔥 Maior sequência (M$)<input id="aoSeq" type="text" inputmode="numeric"></label></div>
           <p class="sub" id="aoTot"></p>
           <div class="row"><button id="aoCria">🎄 Abrir a sala do quiz</button></div><p class="err" id="aoErr"></p></div>
         <div id="aoSala" hidden style="display:grid;gap:8px"><p id="aoInfo" style="margin:0;font-weight:800"></p>
@@ -223,7 +223,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113q"></script>
+<script src="../comum.js?v=1113r"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -456,7 +456,7 @@ async function aoTick(forca){if($('aoT').hidden)return;try{await aoCarrega();}ca
     [2,1,0].forEach((k,n)=>setTimeout(()=>{const e=$('aoCorpo').querySelector('[data-o="'+k+'"]');if(e)e.classList.add('vem');if(k===0)SF.aoNeve();},800+n*2200));setTimeout(()=>{const e=$('aoPrz');if(e)e.style.opacity=1;},800+3*2200);
     $('aoCtl').innerHTML='<button class="gh" id="aoFc">Fechar a sala</button>';$('aoFc').onclick=async()=>{await SF.S.update(R+'/ao/'+C+'/st',{f:'off'});aoFechaTela();pintaAo();};}}
 const aoRelampago=i=>String(SF.aoPr(AO).rl||'').split(',').map(Number).includes(i+1);
-function aoPremiosPrev(){const p=SF.aoPr(AO),L=[{t:'🥇 1º lugar',v:p.p1},{t:'🥈 2º lugar',v:p.p2},{t:'🥉 3º lugar',v:p.p3}];String(p.rl).split(',').filter(Boolean).forEach(q=>L.push({t:'⚡ Relâmpago da pergunta '+q,v:p.rv}));if(p.rap)L.push({t:'🚀 Mais rápido da noite',v:p.rap});if(p.seq)L.push({t:'🔥 Maior sequência',v:p.seq});return L.filter(x=>x.v>0).map(x=>Object.assign(x,{n:''}));}
+function aoPremiosPrev(){const p=SF.aoPr(AO),L=[{t:'🥇 1º lugar',v:p.p1},{t:'🥈 2º lugar',v:p.p2},{t:'🥉 3º lugar',v:p.p3}];String(p.rl).split(',').filter(Boolean).forEach(q=>L.push({t:'⚡ Relâmpago da pergunta '+q,v:p.rv}));if(p.rap)L.push({t:'🚀 Mais rápido do quiz',v:p.rap});if(p.seq)L.push({t:'🔥 Maior sequência',v:p.seq});return L.filter(x=>x.v>0).map(x=>Object.assign(x,{n:''}));}
 async function aoProxima(){const i=AO.st.i+1;if(i>=AO.n)return aoFim();AO_REVEL=false;try{await SF.S.update(R+'/ao/'+C,{['t/'+i]:SF.S.ts(),st:{i,k:String(i),f:'q'}});}catch(e){toast('Erro: '+erroTxt(e));}AO_PINTADO='';aoTick(true);}
 async function aoRevela(){const i=AO.st.i;if(!AOK)AOK=JSON.parse(await SF.S.get(R+'/aok/'+C)||'[]');try{await SF.S.update(R+'/ao/'+C,{['cs/'+i]:AOK[i],'st/f':'r'});}catch(e){toast('Erro: '+erroTxt(e));}AO_PINTADO='';aoTick(true);}
 async function aoFim(){try{await SF.S.update(R+'/ao/'+C,{'st/f':'fim'});}catch(e){toast('Erro: '+erroTxt(e));}AO_PINTADO='';aoTick(true);}
