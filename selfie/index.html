@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113p"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113q"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -243,7 +243,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113p"></script>
+<script src="comum.js?v=1113q"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -612,7 +612,7 @@ async function jogaQuiz(id){const q=SF.quizzes(CAMP).find(x=>x.id===id);if(!q)re
   mostra();}
 /* ---------- check-in da reunião ---------- */
 function pintaReu(T){const R0=SF.reu(CAMP),b=$('reuBox');if(!SF.fazReu(EU)||!R0.on||(R0.ini&&SF.dia(T)<R0.ini)){b.hidden=true;return;}b.hidden=false;const d=SF.dia(T);
-  const ab=SF.reuAbre(CAMP,d),fe=SF.reuFecha(CAMP,d);const meu=FOTOS.find(f=>f.u===UID&&SF.tipo(f)==='r'&&SF.dia(f.t)===d&&f.pts>0);
+  const ab=SF.reuAbre(CAMP,d),fe=SF.reuFecha(CAMP,d);{const top=SF.ehDiaReu(CAMP,d)&&T>=ab&&T<fe,ref=top?$('qzBox'):$('postar');if(ref&&b.nextElementSibling!==ref)ref.before(b);}const meu=FOTOS.find(f=>f.u===UID&&SF.tipo(f)==='r'&&SF.dia(f.t)===d&&f.pts>0);
   const falta=FOTOS.find(f=>f.tp==='f'&&f.u===UID&&SF.dia(f.t)===d);let h='<h2>⏰ Missão Check-in da reunião</h2>';
   if(!SF.ehDiaReu(CAMP,d))h+='<p class="sub">Hoje não tem reunião. Próximo check-in no próximo dia de reunião, às '+R0.h+'.</p>';
   else if(meu)h+='<p class="sub" style="color:var(--ok);font-weight:900">✅ Check-in feito às '+SF.hora(meu.t)+'. +'+meu.pts+' pontos!</p>';
