@@ -97,14 +97,15 @@ SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on|
    Respostas em qr/<c>/<q>/<uid>: {st (início, hora do servidor), fim, a ('0'..'3' ou 'x' por pergunta)}.
    Pontos: p por acerto (na hora da resposta) + pódio quando a disputa fecha (1º +20, 2º +10, 3º +5). Desempate: menos tempo. */
 SF.PODIO=[20,10,5];
-SF.ptsQuiz=(q,ok)=>ok*(Number(q.p)||10)-(q.Q.length-ok)*(Number(q.e)||0);
-SF.quizzes=camp=>Object.keys((camp&&camp.qz)||{}).map(id=>{const q=Object.assign({id},camp.qz[id]);try{q.Q=JSON.parse(q.qs||'[]');}catch(e){q.Q=[];}return q;}).sort((a,b)=>b.ini-a.ini);
+/* disputa SÓ PRÊMIO (16/12): qs = {"pr":"M$ 50,00","Q":[...]} -> q.pr; não soma nem tira pontos, sem pódio de pontos; 1º lugar leva o prêmio (acertos, depois tempo) */
+SF.ptsQuiz=(q,ok)=>q.pr?0:ok*(Number(q.p)||10)-(q.Q.length-ok)*(Number(q.e)||0);
+SF.quizzes=camp=>Object.keys((camp&&camp.qz)||{}).map(id=>{const q=Object.assign({id},camp.qz[id]);try{const j=JSON.parse(q.qs||'[]');if(Array.isArray(j))q.Q=j;else{q.Q=Array.isArray(j&&j.Q)?j.Q:[];if(j&&j.pr)q.pr=String(j.pr);}}catch(e){q.Q=[];}return q;}).sort((a,b)=>b.ini-a.ini);
 SF.quizNoAr=(camp,T)=>{T=T||SF.agora();return SF.quizzes(camp).filter(q=>T>=q.ini&&T<q.fim);};
 SF.quizRank=(q,resp,time)=>{const R0=(resp&&resp[q.id])||{};time=time||{};
   const L=Object.keys(R0).filter(u=>R0[u]&&R0[u].fim&&time[u]).map(u=>{const r=R0[u];let ok=0;q.Q.forEach((x,i)=>{if(String(r.a||'')[i]===String(x.c))ok++;});return {u,n:time[u].n,l:time[u].l||'',ok,ms:r.fim-r.st,fim:r.fim};});
   L.sort((a,b)=>b.ok-a.ok||a.ms-b.ms);L.forEach((x,i)=>x.pos=i+1);return L;};
 SF.quizItens=(camp,resp,time,T)=>{T=T||SF.agora();const out=[];
-  for(const q of SF.quizzes(camp)){const L=SF.quizRank(q,resp,time);const p=Number(q.p)||10;
+  for(const q of SF.quizzes(camp)){if(q.pr)continue;const L=SF.quizRank(q,resp,time);const p=Number(q.p)||10;
     const e=Number(q.e)||0,ab=Number(q.ab)||0;
     L.forEach(x=>{const pts=x.ok*p-(q.Q.length-x.ok)*e;if(pts)out.push({id:'qz-'+q.id+'-'+x.u,u:x.u,t:x.fim,tp:'q',pts,virtual:true,qz:q.tit,ok:x.ok,err:q.Q.length-x.ok});});
     if(ab&&T>=q.fim){const fez={};L.forEach(x=>fez[x.u]=1);for(const u in time){if(fez[u]||(time[u].t||0)>q.fim)continue;out.push({id:'qa-'+q.id+'-'+u,u,t:q.fim,tp:'qa',pts:-ab,virtual:true,qz:q.tit});}}

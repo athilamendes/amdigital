@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113r"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113s"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -243,7 +243,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113r"></script>
+<script src="comum.js?v=1113s"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -569,18 +569,19 @@ function festa(f,tp){const P=SF.placar(FOTOS,TIME,SF.semana(SF.agora()));const e
   try{navigator.vibrate&&navigator.vibrate([60,40,90]);}catch(e){}}
 $('feOk').onclick=()=>{$('festa').hidden=true;};
 /* ---------- disputas de quiz ---------- */
+const ateQ=q=>SF.dia(q.fim)!==SF.dia(SF.agora())?SF.quando(q.fim):SF.hora(q.fim);
 const IMGQ=(q,t)=>SF.qzImgHtml(q,t||44)||'<span style="font-size:26px">🧠</span>';
 const meuQ=q=>(RESP[q.id]||{})[UID]||null;
 function pintaQuiz(T){const L=SF.quizzes(CAMP);const ativos=L.filter(q=>T>=q.ini&&T<q.fim),fechados=L.filter(q=>T>=q.fim).slice(0,2);
   if(!ativos.length&&!fechados.length){$('qzBox').hidden=true;return;}$('qzBox').hidden=false;
   let h='<h2>🧠 Disputas do time</h2><div class="qzl">';
   for(const q of ativos){const r=meuQ(q);const R0=SF.quizRank(q,RESP,TIME);const eu=R0.find(x=>x.u===UID);
-    h+='<div class="it on"><div class="tp">'+IMGQ(q,38)+'<b>⚔️ '+SF.esc(q.tit)+'</b></div><div class="bx"><em>'+SF.pl(q.Q.length,'pergunta','perguntas')+' · até '+SF.hora(q.fim)+(q.e?' · erro −'+q.e:'')+(q.ab?' · não jogar −'+q.ab:'')+' · '+(R0.length===1?'1 já jogou':R0.length+' já jogaram')+(eu?' · você: '+SF.pl(eu.ok,'certa','certas')+', '+eu.pos+'º':'')+'</em>'+(r&&r.fim?'<span class="feito" style="font-weight:900;color:var(--ok)">✔ Feito</span>':'<button data-q="'+q.id+'">'+(r?'Continuar':'Jogar')+'</button>')+'</div></div>';}
+    h+='<div class="it on"><div class="tp">'+IMGQ(q,38)+'<b>⚔️ '+SF.esc(q.tit)+'</b></div><div class="bx"><em>'+SF.pl(q.Q.length,'pergunta','perguntas')+' · até '+ateQ(q)+(q.pr?' · 🏆 1º lugar leva '+SF.esc(q.pr)+' · não conta pontos · só 1 chance':(q.e?' · erro −'+q.e:'')+(q.ab?' · não jogar −'+q.ab:''))+' · '+(R0.length===1?'1 já jogou':R0.length+' já jogaram')+(eu?' · você: '+SF.pl(eu.ok,'certa','certas')+', '+eu.pos+'º':'')+'</em>'+(r&&r.fim?'<span class="feito" style="font-weight:900;color:var(--ok)">✔ Feito</span>':'<button data-q="'+q.id+'">'+(r?'Continuar':'Jogar')+'</button>')+'</div></div>';}
   for(const q of fechados){const R0=SF.quizRank(q,RESP,TIME).filter(x=>x.ok>0).slice(0,3);
-    h+='<div class="it"><div class="tp">'+IMGQ(q,38)+'<b>🏁 '+SF.esc(q.tit)+'</b></div><div class="bx"><em>'+(R0.length?R0.map((x,i)=>['🥇','🥈','🥉'][i]+' '+SF.esc(x.n)+' ('+x.ok+')').join(' · '):'Ninguém pontuou')+'</em></div></div>';}
+    h+='<div class="it"><div class="tp">'+IMGQ(q,38)+'<b>🏁 '+SF.esc(q.tit)+'</b></div><div class="bx"><em>'+(q.pr&&R0.length?'🏆 '+SF.esc(R0[0].n)+' ganhou '+SF.esc(q.pr)+' · ':'')+(R0.length?R0.map((x,i)=>['🥇','🥈','🥉'][i]+' '+SF.esc(x.n)+' ('+x.ok+')').join(' · '):'Ninguém pontuou')+'</em></div></div>';}
   $('qzBox').innerHTML=h+'</div>';$('qzBox').querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>jogaQuiz(b.dataset.q));}
 function popQuiz(T){const q=SF.quizNoAr(CAMP,T).find(q=>!(meuQ(q)&&meuQ(q).fim));if(!q)return false;const k='amd-qzpop-'+q.id;try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,1);}catch(e){}
-  $('qzPopImg').innerHTML=SF.qzImgHtml(q,110)||'<div style="font-size:52px">🧠</div>';$('qzPopTx').textContent=q.tit+' · '+SF.pl(q.Q.length,'pergunta','perguntas')+' · até '+SF.hora(q.fim)+'. Acerto +'+(q.p||10)+(q.e?', erro −'+q.e:'')+'.'+(q.ab?' Quem não jogar perde '+q.ab+' pontos!':'')+' Quem acertar mais e mais rápido ganha!';$('qzPop').hidden=false;
+  $('qzPopImg').innerHTML=SF.qzImgHtml(q,110)||'<div style="font-size:52px">🧠</div>';$('qzPopTx').textContent=q.tit+' · '+SF.pl(q.Q.length,'pergunta','perguntas')+' · até '+ateQ(q)+'. '+(q.pr?'Vale '+q.pr+' para o 1º lugar (não conta pontos). Você só tem 1 chance: quem acertar mais e mais rápido ganha!':'Acerto +'+(q.p||10)+(q.e?', erro −'+q.e:'')+'.'+(q.ab?' Quem não jogar perde '+q.ab+' pontos!':'')+' Quem acertar mais e mais rápido ganha!');$('qzPop').hidden=false;
   $('qzPopIr').onclick=()=>{$('qzPop').hidden=true;jogaQuiz(q.id);};try{navigator.vibrate&&navigator.vibrate([120,60,120]);}catch(e){}return true;}
 $('qzPopDep').onclick=()=>{$('qzPop').hidden=true;};
 const LETRAS=['A','B','C','D'],LCOR=['#fa285c','#7a2bf0','#f85916','#11a8c9'],TEMPO_Q=15000;
@@ -594,7 +595,7 @@ async function jogaQuiz(id){const q=SF.quizzes(CAMP).find(x=>x.id===id);if(!q)re
   const fim=async()=>{el.innerHTML='<p class="sub" style="align-self:center;text-align:center">Enviando…</p>';
     try{await SF.S.update(path,{a:resp,fim:SF.S.ts()});try{localStorage.removeItem(K);}catch(e){}await carrega();desenha();}catch(e){}
     const R0=SF.quizRank(q,RESP,TIME),eu=R0.find(x=>x.u===UID);const ok=eu?eu.ok:[...resp].filter((a,j)=>q.Q[j]&&String(q.Q[j].c)===a).length;
-    el.innerHTML='<div class="fim"><div style="font-size:60px">'+(ok>=q.Q.length*.8?'🏆':ok>=q.Q.length/2?'💪':'📚')+'</div><div class="festa" style="position:static;background:none;padding:0"><div style="border:0"><div class="pts">'+ok+' de '+q.Q.length+'</div><div class="fr">'+(ok===q.Q.length?'GABARITOU! Você é fera! 🔥':ok>=q.Q.length*.7?'Mandou muito bem! 👏':ok>=q.Q.length/2?'Boa! Dá para subir mais. 💪':'Bora estudar o catálogo e voltar mais forte! 📚')+'</div><p>'+(eu?'Tempo: '+SF.fmtMs(eu.ms)+' · '+eu.pos+'º lugar de '+R0.length+' até agora · '+(SF.ptsQuiz(q,ok)>=0?'+':'')+SF.ptsQuiz(q,ok)+' pontos':(SF.ptsQuiz(q,ok)>=0?'+':'')+SF.ptsQuiz(q,ok)+' pontos')+'</p><p>O pódio sai às '+SF.hora(q.fim)+': 1º +20, 2º +10, 3º +5.</p></div></div><button id="qzX">Voltar</button></div>';
+    el.innerHTML='<div class="fim"><div style="font-size:60px">'+(ok>=q.Q.length*.8?'🏆':ok>=q.Q.length/2?'💪':'📚')+'</div><div class="festa" style="position:static;background:none;padding:0"><div style="border:0"><div class="pts">'+ok+' de '+q.Q.length+'</div><div class="fr">'+(ok===q.Q.length?'GABARITOU! Você é fera! 🔥':ok>=q.Q.length*.7?'Mandou muito bem! 👏':ok>=q.Q.length/2?'Boa! Dá para subir mais. 💪':q.pr?'Bora estudar o catálogo! 📚':'Bora estudar o catálogo e voltar mais forte! 📚')+'</div><p>'+(eu?'Tempo: '+SF.fmtMs(eu.ms)+' · '+eu.pos+'º lugar de '+R0.length+' até agora'+(q.pr?'':' · '+(SF.ptsQuiz(q,ok)>=0?'+':'')+SF.ptsQuiz(q,ok)+' pontos'):(q.pr?'':(SF.ptsQuiz(q,ok)>=0?'+':'')+SF.ptsQuiz(q,ok)+' pontos'))+'</p><p>'+(q.pr?'🏆 Quem estiver em 1º lugar quando fechar ('+ateQ(q)+') leva '+SF.esc(q.pr)+'. Desempate: quem fez mais rápido. Não conta pontos no ranking.':'O pódio sai às '+ateQ(q)+': 1º +20, 2º +10, 3º +5.')+'</p></div></div><button id="qzX">Voltar</button></div>';
     $('qzX').onclick=()=>{el.hidden=true;desenha();};if(ok)for(let k=0;k<20;k++){const s=document.createElement('div');s.className='conf';s.style.zIndex=41;s.textContent=['🎉','⭐','🧠','✨','🏆'][k%5];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.6+Math.random()*1.6)+'s';document.body.append(s);setTimeout(()=>s.remove(),3400);}};
   const mostra=()=>{if(i>=q.Q.length){fim();return;}const x=q.Q[i];trava=false;
     const ops=marca&&!x.t?x.o.map(k=>marca.prods[k][0]):x.o;const img=marca&&marca.prods[x.k]?marca.prods[x.k][2]:'';
@@ -605,7 +606,9 @@ async function jogaQuiz(id){const q=SF.quizzes(CAMP).find(x=>x.id===id);if(!q)re
     const tick=()=>{if(trava||!bar.isConnected)return;const f=1-(performance.now()-t0)/TEMPO_Q;bar.style.width=Math.max(0,f*100)+'%';if(f<=0){responde(-1);return;}tm=requestAnimationFrame(tick);};tick();
     el.querySelectorAll('.ops button').forEach(b=>b.onclick=()=>responde(+b.dataset.j));};
   const responde=j=>{if(trava)return;trava=true;cancelAnimationFrame(tm);const x=q.Q[i];resp+=j<0?'x':String(j);try{localStorage.setItem(K,resp);}catch(e){}
-    const bs=el.querySelectorAll('.ops button');if(bs[x.c])bs[x.c].classList.add('cert');if(j>=0&&j!==x.c)bs[j].classList.add('err');
+    const bs=el.querySelectorAll('.ops button');
+    if(q.pr){if(j>=0&&bs[j])bs[j].style.outline='4px solid var(--roxo,#7a2bf0)';try{navigator.vibrate&&navigator.vibrate(30);}catch(e){}i++;setTimeout(mostra,450);return;}
+    if(bs[x.c])bs[x.c].classList.add('cert');if(j>=0&&j!==x.c)bs[j].classList.add('err');
     try{navigator.vibrate&&navigator.vibrate(j===x.c?30:[60,40,60]);}catch(e){}
     let esp=j===x.c?550:1100;if(x.f){const pg=el.querySelector('.pg');if(pg){const fx=document.createElement('p');fx.className='fx';fx.textContent='💡 '+x.f;pg.append(fx);esp+=1600;}}
     i++;setTimeout(mostra,esp);};
