@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117j"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117k"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -254,7 +254,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117j"></script>
+<script src="comum.js?v=1117k"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -324,7 +324,7 @@ $('eBtn').onclick=entrar;$('ePin').addEventListener('input',()=>{$('ePin').value
 async function gravaFoto(id,f,img,mi){const up=x=>SF.S.update(SF.R,{['fotos/'+C+'/'+id]:x,['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});
   try{await up(f);}catch(e){if(f.ap&&/permission/i.test(e.code||e.message||'')){const g=Object.assign({},f);delete g.ap;await up(g);}else throw e;}}
 async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null)]);
-  if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();}
+  if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();try{await Promise.race([SF.edPrepara(FOTOS,TIME),new Promise(r=>setTimeout(r,3000))]);}catch(e){}}
 function pintaTst(){const t=$('tstTag');if(!t)return;const on=!!(EU&&SF.obs(EU));t.hidden=!on;t.parentNode.classList.toggle('tst',on);}
 let ALIAS={};
 function pedeLogin(){if(DEMO||!SF.auth||!SF.auth.currentUser||!SF.auth.currentUser.isAnonymous||!EU||EU.lg)return false;try{if(sessionStorage.getItem('amd-sf-sem-login'))return false;}catch(e){}
@@ -465,9 +465,9 @@ function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:
   const tit=PER==='dia'?'Ranking de hoje':PER==='mes'?'Ranking de '+SF.nomeMes(SF.mes(T)):PER==='q'?'Ranking da '+SF.nomeQuinz(SF.quinzena(T)):'Ranking da semana '+SF.fmtSem(w)+' (vale o prêmio)';
   $('t-rank').innerHTML='<div class="seg" id="per">'+[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div><h2>'+tit+'</h2>'+(P.length?'<p class="sub" style="margin:-4px 0 8px">👆 Toque num nome para ver de onde vieram os pontos.</p><div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
-  $('t-rank').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:tit.replace(' (vale o prêmio)',''),mini,big:id=>SF.S.get(SF.R+'/img/'+C+'/'+id)}));
+  $('t-rank').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:tit.replace(' (vale o prêmio)',''),mini,big:id=>SF.edBig(id)||SF.S.get(SF.R+'/img/'+C+'/'+id)}));
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
-async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
+async function mini(id){const ed=SF.edMini(id);if(ed)return ed;if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
 const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//,ED_MUSE=/^https:\/\/(www\.)?muse\.ai\//;
 const edDentro=u=>ED_SCRIPT.test(u)||ED_MUSE.test(u);
 const edFonte=()=>ED_SCRIPT.test(CAMP.ed)?CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'v='+Date.now():'editadas.json?v='+Date.now();
@@ -525,6 +525,8 @@ async function abaMinhas(){const L=FOTOS.filter(f=>f.u===UID).sort((a,b)=>b.t-a.
 function abaHall(){const H=SF.campeoes(FOTOS,TIME);
   $('t-hall').innerHTML='<h2>👑 Campeões das semanas</h2>'+(H.length?'<div class="rk">'+H.map(h=>'<div class="p1'+(h.c.u===UID?' eu':'')+'"><span class="md">👑</span><span><b>'+SF.esc(h.c.n)+'</b><em>Semana '+SF.fmtSem(h.w)+' · '+SF.esc(SF.premio(CAMP))+'</em></span><strong>'+h.c.pts+'</strong></div>').join('')+'</div>':'<p class="sub">O primeiro campeão sai na '+SF.txtApura()+'.</p>');}
 document.addEventListener('click',async e=>{const fg=e.target.closest('.mural figure,.lista div[data-id]');if(!fg)return;const f=FOTOS.find(x=>x.id===fg.dataset.id);if(!f)return;
+  if(SF.fotoVer){const box=fg.closest('.mural,.lista');const L=[...box.querySelectorAll('[data-id]')].map(x=>FOTOS.find(y=>y.id===x.dataset.id)).filter(Boolean);const k=L.indexOf(f);
+    SF.fotoVer(L.map(g=>SF.itemFoto(g,TIME,()=>SF.edBig(g.id)||SF.S.get(SF.R+'/img/'+C+'/'+g.id),MINI[g.id]||SF.edMini(g.id)||'')),k<0?0:k);return;}
   $('zImg').src=MINI[f.id]||'';$('zTxt').textContent=((TIME[f.u]||{}).n||'')+' · '+(f.cli||'Check-in da reunião')+' · '+SF.quando(f.t);$('zoom').hidden=false;
   try{const big=await SF.S.get(SF.R+'/img/'+C+'/'+f.id);if(big&&!$('zoom').hidden)$('zImg').src=big;}catch(err){}});
 $('zoom').onclick=()=>{$('zoom').hidden=true;};

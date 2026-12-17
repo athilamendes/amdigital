@@ -202,7 +202,7 @@ SF.abreExtrato=({lista,time,u,per,periodo,mini,big})=>{const p=(time||{})[u]||{}
   const byId={};L.forEach(f=>byId[f.id]=f);const MN={};const pm=id=>MN[id]||(MN[id]=Promise.resolve(mini?mini(id):'').catch(()=>''));
   const pb=id=>Promise.resolve(big?big(id):null).then(x=>x||pm(id)).catch(()=>pm(id));
   const nomeF=f=>{const [,t1]=SF.rotItem(f,time);return SF.dia(f.t)+'_'+(p.n||'')+'_'+(f.cli||t1||'foto')+'_'+String(f.id).slice(-4);};
-  const itF=f=>({src:'',big:()=>pb(f.id),arq:async()=>SF.srcArq(await pb(f.id),nomeF(f)),tit:SF.rotItem(f,time)[1],sub:(p.n||'')+' · '+SF.quando(f.t)});
+  const itF=f=>SF.itemFoto(f,time,()=>pb(f.id),'');
   const fotosL=()=>[...d.querySelectorAll('[data-f]')].map(x=>byId[x.dataset.f]).filter(Boolean);
   const SEL=big?SF.selecao(d.querySelector('.in'),el=>pb(el.dataset.f).then(src=>SF.srcArq(src,nomeF(byId[el.dataset.f]))),()=>{const b=d.querySelector('.es');if(b)b.textContent='☑️ Escolher';d.querySelector('.in').style.paddingBottom='';}):null;
   const fecha=()=>{if(SEL&&SEL.ativo)SEL.off();d.remove();document.removeEventListener('keydown',esc);},esc=ev=>{if(ev.key==='Escape'&&!document.getElementById('sfFv'))fecha();};
@@ -686,3 +686,45 @@ SF.selecao=(raiz,arq,aoSair)=>{SF.fvCss();const S={ativo:false,bar:null,cache:ne
   S.off=()=>{S.ativo=false;raiz.classList.remove('sfSelOn');raiz.querySelectorAll('[data-sel].sel').forEach(x=>x.classList.remove('sel'));if(S.bar)S.bar.remove();S.bar=null;if(aoSair)aoSair();};
   S.toca=el=>{el.classList.toggle('sel');if(el.classList.contains('sel'))pega(el).catch(()=>{});conta();};
   return S;};
+/* ---------- fotos EDITADAS no lugar das originais (17/12, pedido do Áthila: "recebe a bruta, edita e substitui") ----------
+   A lista vem de selfie/editadas.json (pasta do Drive onde o Muse salva). Casamento editada ↔ original:
+   1) código da foto no nome (id inteiro ou os 4 últimos), 2) data + tipo + hora HHMM + nome da pessoa + nome do cliente. */
+SF.edImg=(id,w)=>'https://lh3.googleusercontent.com/d/'+id+'=w'+w;
+SF.ED={l:null,m:{},t:0};
+SF.edTk=s=>SF.norm(s).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+SF.edPerto=(a,b)=>{if(a===b)return true;if(a.length<5||b.length<5||Math.abs(a.length-b.length)>1)return false;
+  const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];}for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}
+  return d[m][n]<=(a.length>=7?2:1);};
+SF.ED_FORA=new Set(['de','da','do','das','dos','e','loja','mendes','cliente','fachada','ponto','extra','novo','feed','story','jpg','com','time']);
+SF.edCasa=(fotos,time,eds)=>{const out={};if(!eds||!eds.length)return out;
+  const U={};eds.forEach(e=>{const m=String(e.n||'').match(/^(\d{4}-\d{2}-\d{2})_(feed|story)_(.+?)(?:\.[a-z]+)?$/i);if(!m)return;const k=m[1]+'|'+m[3].toLowerCase();
+    const u=U[k]||(U[k]={dia:m[1],tk:SF.edTk(m[3]),f:[],s:[],t:e.t||0});(m[2].toLowerCase()==='feed'?u.f:u.s).push(e);u.t=Math.min(u.t||e.t,e.t||u.t);});
+  const unid=[];Object.values(U).forEach(u=>{const n=Math.max(u.f.length,u.s.length);u.f.sort((a,b)=>a.t-b.t);u.s.sort((a,b)=>a.t-b.t);
+    for(let i=0;i<n;i++){const tk=u.tk;unid.push({dia:u.dia,tk,f:u.f[i]||u.f[0],s:u.s[i]||u.s[0],t:(u.f[i]||u.s[i]||{}).t||0,
+      tp:tk.includes('fachada')?'e':tk.includes('extra')?'x':tk.includes('novo')?'n':tk.includes('cliente')?'c':'',hh:tk.find(x=>/^\d{4}$/.test(x))||''});}});
+  const orig=(fotos||[]).filter(f=>!f.virtual&&f.st!=='nao'&&['e','c','x','n'].includes(SF.tipo(f)));
+  const par=[];unid.forEach((u,ui)=>{orig.forEach(o=>{if(SF.dia(o.t)!==u.dia)return;const tp=SF.tipo(o);if(u.tp&&u.tp!==tp)return;
+    const id=String(o.id).toLowerCase();let sc=0;if(u.tk.includes(id)||u.tk.includes(id.slice(-4)))sc=100;
+    else{if(u.hh){const hm=SF.hora(o.t).split(':'),dm=Math.abs((+u.hh.slice(0,2)*60+ +u.hh.slice(2))-(+hm[0]*60+ +hm[1]));if(dm<=2)sc+=10-dm;else return;}
+      const pn=SF.edTk((time&&time[o.u]||{}).n).filter(x=>!SF.ED_FORA.has(x)),ct=SF.edTk(o.cli).filter(x=>!SF.ED_FORA.has(x)&&x.length>=2);
+      const resto=u.tk.filter(x=>!SF.ED_FORA.has(x)&&!/^\d{4}$/.test(x));
+      if(pn[0]&&resto.includes(pn[0]))sc+=4;
+      let cc=0;ct.forEach(c=>{if(resto.some(r=>SF.edPerto(r,c)))cc++;});if(!cc&&!sc)return;sc+=cc*3;if(!cc&&sc<10)return;
+      if(!u.tp)sc-=1;}
+    par.push({ui,o,sc});});});
+  par.sort((a,b)=>b.sc-a.sc||a.o.t-b.o.t||unid[a.ui].t-unid[b.ui].t);
+  const usada=new Set();par.forEach(p=>{if(usada.has(p.ui)||out[p.o.id])return;usada.add(p.ui);out[p.o.id]={f:unid[p.ui].f,s:unid[p.ui].s};});
+  return out;};
+SF.edCarrega=async(forca)=>{if(!SF.ED.l){try{SF.ED.l=JSON.parse(localStorage.getItem('amd-ed-lista')||'null');}catch(e){}}
+  if(forca||Date.now()-SF.ED.t>5*60e3){SF.ED.t=Date.now();try{const r=await fetch(SF.BASE+'editadas.json?v='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&Array.isArray(j.fotos)){SF.ED.l=j.fotos;try{localStorage.setItem('amd-ed-lista',JSON.stringify(j.fotos));}catch(e){}}}catch(e){}}
+  return SF.ED.l||[];};
+SF.edPrepara=async(fotos,time)=>{const l=await SF.edCarrega();SF.ED.m=SF.edCasa(fotos,time,l);return SF.ED.m;};
+SF.edDe=id=>(SF.ED.m||{})[id]||null;
+/* prévia e foto grande: editada (feed) se existir, senão a original */
+SF.edMini=id=>{const e=SF.edDe(id);return e&&e.f?SF.edImg(e.f.id,400):e&&e.s?SF.edImg(e.s.id,400):null;};
+SF.edBig=id=>{const e=SF.edDe(id);return e&&e.f?SF.edImg(e.f.id,1600):e&&e.s?SF.edImg(e.s.id,1600):null;};
+/* item do visualizador para uma foto do jogo (usa a editada quando existir) */
+SF.itemFoto=(f,time,big,src)=>{const p=(time||{})[f.u]||{},[,t1]=SF.rotItem(f,time),ed=SF.edDe(f.id);
+  return {src:src||'',big,arq:async()=>SF.srcArq(await big(),SF.dia(f.t)+'_'+(p.n||'')+'_'+(f.cli||t1||'foto')+'_'+String(f.id).slice(-4)+(ed?'_editada':'')),
+    tit:t1,sub:(p.n||'')+' · '+SF.quando(f.t)+(['e','c','x','n'].includes(SF.tipo(f))?(ed?' · ✨ editada':' · foto original (a editada ainda não chegou)'):'')};};
