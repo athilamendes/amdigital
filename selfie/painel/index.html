@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1118d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1118e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -82,6 +82,9 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 .dsP>.bnc{grid-row:span 2;align-self:center}.dsP>b{grid-row:span 2;align-self:center;color:var(--signal,#FB6A03);font-size:18px}.dsP>em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600}.dsP>em b{color:var(--ink)}
 .pnT{width:auto!important;justify-self:start;background:transparent!important;color:var(--signal)!important;border:2px solid var(--signal)!important;padding:6px 12px!important;font-size:14px;margin-top:6px}.pnT.on{background:var(--signal)!important;color:#fff!important}
 #dLista .pnOn,#qLista .pnOn{outline:3px solid var(--signal);background:rgba(251,106,3,.10)!important}
+.tipoD{display:grid;gap:8px;margin:4px 0 10px}.tipoD button{display:grid;gap:3px;text-align:left;background:var(--card2)!important;color:var(--ink)!important;border:2px solid var(--line)!important;border-radius:14px;padding:12px 14px!important}
+.tipoD button b{font-size:17px}.tipoD button small{font-size:13.5px;color:var(--muted);font-weight:600}.tipoD button.on{border-color:var(--signal)!important;background:color-mix(in srgb,var(--signal) 14%,var(--card2))!important}
+#dtQz>summary,#dtDes>summary,#dtAo>summary{display:none}#dtQz:not([open]),#dtDes:not([open]),#dtAo:not([open]){display:none}#dtQz[open],#dtDes[open],#dtAo[open]{outline:3px solid var(--signal);border-radius:16px}
 </style></head>
 <body>
 <div id="admTag" hidden>🛡️ Você é o <b>ADMINISTRADOR</b></div><header class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b>🏆 Painel Champions Mendes</b><div class="r"><button id="tema" type="button">☀️ Claro</button><button id="sair" hidden>Sair</button></div></header>
@@ -163,7 +166,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
     </div>
 
     <div class="box" id="t-qz" hidden><h2>🎯 Desafios do time</h2>
-      <div class="row dobBt"><button type="button" id="abQz">🧠 Nova disputa de quiz</button><button type="button" class="b2" id="abDes">⚡ Novo desafio com bônus</button><button type="button" class="gh" id="abAo">🎄 Quiz AO VIVO</button></div>
+      <div class="tipoD"><button type="button" id="abQz"><b>🧠 Nova disputa de quiz</b><small>Cada um joga sozinho, 1 vez, dentro do prazo. Ganha quem acerta mais e mais rápido.</small></button><button type="button" id="abDes"><b>⚡ Novo desafio com bônus</b><small>Um horário em que cada selfie com cliente vale pontos a mais.</small></button><button type="button" id="abAo"><b>🎄 Quiz AO VIVO</b><small>Todos jogam juntos, na mesma hora, com placar na tela. Bom para reunião ou telão.</small></button></div>
       <details class="dob" id="dtAo"><summary>🎄 Quiz AO VIVO (todos juntos, placar na hora)</summary>
       <div id="aoBox" style="border:2px solid var(--roxo);border-radius:16px;padding:14px;display:grid;gap:10px;background:color-mix(in srgb,var(--roxo) 10%,transparent)">
         <b style="font-size:17px">🎄 Quiz AO VIVO (todos juntos, placar na hora)</b>
@@ -281,7 +284,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1118d"></script>
+<script src="../comum.js?v=1118e"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -379,7 +382,7 @@ function aba(t){if(t==='des')t='qz';if(t==='hall')t='rank';TAB=t;document.queryS
   for(const x in vis)$('t-'+x).hidden=!vis[x];
   ({resumo:[abaResumo],fotos:[abaFotos],rank:[abaRank,abaHall],qz:[abaQz,abaDes],time:[abaTime],cfg:[abaCfg],pg:[abaPg]})[t].forEach(f=>f());}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t);};
-document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const ir=b.dataset.ir;aba(ir);if(ir==='des'){$('dtDes').open=true;$('t-des').scrollIntoView({behavior:'smooth'});}else if(ir==='qz'){$('dtQz').open=true;$('tabs').scrollIntoView({behavior:'smooth'});}else $('tabs').scrollIntoView({behavior:'smooth'});});
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const ir=b.dataset.ir;aba(ir);if(ir==='des'){if(!$('dtDes').open)abreDob('dtDes','dTit');}else if(ir==='qz'){if(!$('dtQz').open)abreDob('dtQz','qTit');}else $('tabs').scrollIntoView({behavior:'smooth'});});
 document.querySelectorAll('.sem button').forEach(b=>b.onclick=()=>{const n=SF.addSem(SEMV,+b.dataset.s);if(SF.ini(n)>SF.agora())return;SEMV=n;aba(TAB);});
 function pintaSem(){document.querySelectorAll('.semTxt').forEach(e=>{e.textContent='Semana '+SF.fmtSem(SEMV)+(SEMV===SF.semana(SF.agora())?' (atual)':'');});}
 const daSemana=w=>FOTOS.filter(f=>!f.virtual&&SF.semana(f.t)===w);
@@ -401,8 +404,9 @@ $('sBtP').onclick=()=>{const b=$('rPendBt');if(b)b.click();else vaiTab('fotos',(
 function pintaPendAv(){const T=SF.agora(),w=SF.semana(T),wp=SF.addSem(w,-1);const pw=daSemana(w).filter(f=>!f.st).length,pp=SF.fechada(wp,T)?0:daSemana(wp).filter(f=>!f.st).length,n=pw+pp;
   $('rPendAv').innerHTML=n?'<button type="button" class="pendAv" id="rPendBt"><span>📸 <b>'+n+'</b> foto'+(n>1?'s':'')+' para conferir</span><span>Conferir agora ›</span></button>':'<p class="pendOk">✅ Nenhuma foto esperando conferência.</p>';
   const b=$('rPendBt');if(b)b.onclick=()=>{SEMV=pp&&!pw?wp:w;SOPEND=true;aba('fotos');$('tabs').scrollIntoView({behavior:'smooth'});};}
-function abreDob(id,foco){const d=$(id);d.open=true;setTimeout(()=>{d.scrollIntoView({behavior:'smooth',block:'start'});const f=foco&&$(foco);if(f)try{f.focus({preventScroll:true});}catch(e){}},60);}
-$('abQz').onclick=()=>abreDob('dtQz','qTit');$('abDes').onclick=()=>abreDob('dtDes','dTit');$('abAo').onclick=()=>abreDob('dtAo','aoTit');
+const DOB_BT={dtQz:'abQz',dtDes:'abDes',dtAo:'abAo'};
+function abreDob(id,foco){const d=$(id);if(DOB_BT[id]){const ab=!d.open;for(const k in DOB_BT){$(k).open=false;$(DOB_BT[k]).classList.remove('on');}if(!ab)return;$(DOB_BT[id]).classList.add('on');}d.open=true;setTimeout(()=>{d.scrollIntoView({behavior:'smooth',block:'start'});const f=foco&&$(foco);if(f)try{f.focus({preventScroll:true});}catch(e){}},60);}
+try{$('dtQz').after($('dtDes'));}catch(e){}for(const k in DOB_BT)$(k).addEventListener('toggle',()=>$(DOB_BT[k]).classList.toggle('on',$(k).open));$('abQz').onclick=()=>abreDob('dtQz','qTit');$('abDes').onclick=()=>abreDob('dtDes','dTit');$('abAo').onclick=()=>abreDob('dtAo','aoTit');
 function qrUrl(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(8,2);}catch(e){return null;}}
 async function logoCard(){if(!CAMP.logo)return null;try{return (await SF.logoTime(CAMP.logo)).escuro;}catch(e){return null;}}
 /* card + texto: celular = compartilhar (imagem e texto juntos); computador = baixa o card, copia o texto e abre o WhatsApp */
