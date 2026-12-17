@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117t"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117u"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -263,7 +263,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117t"></script>
+<script src="comum.js?v=1117u"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -288,14 +288,28 @@ function pintaCamp(){if(!CAMP)return;SF.usaCamp(CAMP);const t=SF.titulo(CAMP);do
     $('lg').innerHTML='<img class="lgE" src="../marca/eitah-live-games.svg" alt="EITAH Live Games">'+dois();$('lg').classList.add('cli');$('heroLogo').innerHTML=dois();$('heroLogo').hidden=false;$('heroCam').hidden=true;
     try{const io=new IntersectionObserver(es=>{$('lg').classList.toggle('mostra',!es[0].isIntersecting);});io.observe($('heroLogo'));}catch(e){$('lg').classList.add('mostra');}});}}
 let LOGO_ANT=null;
+/* sessão do jogador: só vale nesta aba (sessionStorage some ao fechar o navegador ou a aba) */
+const SES_K='amd-sf-sessao',SES_OC='amd-sf-oculto',SES_MAX=5*60e3;
+const sesOk=()=>{try{return !!sessionStorage.getItem(SES_K);}catch(e){return false;}};
+const sesAbre=()=>{try{sessionStorage.setItem(SES_K,'1');sessionStorage.removeItem(SES_OC);}catch(e){}};
+const sesFecha=()=>{try{sessionStorage.removeItem(SES_K);sessionStorage.removeItem(SES_OC);}catch(e){}};
+const sesCam=()=>{try{const k=JSON.parse(localStorage.getItem('amd-selfie-cam')||'null');return !!(k&&Date.now()-k.t<15*60e3);}catch(e){return false;}};
+const sesVelha=()=>{let t=0;try{t=Number(sessionStorage.getItem(SES_OC)||0);}catch(e){}return !!(t&&Date.now()-t>SES_MAX&&!sesCam());};
+/* sai do login do jogador (nome + 4 números); conta anônima antiga e login Google do painel ficam */
+async function sesSaiAuth(){try{if(!SF.auth)return;await new Promise(ok=>{const off=SF.auth.onAuthStateChanged(()=>{off();ok();});});const u=SF.auth.currentUser;if(u&&!u.isAnonymous&&(u.providerData||[]).some(p=>p&&p.providerId==='password'))await SF.auth.signOut();}catch(e){}}
+document.addEventListener('visibilitychange',async()=>{if(DEMO||!sesOk())return;
+  if(document.hidden){try{sessionStorage.setItem(SES_OC,String(Date.now()));}catch(e){}return;}
+  if(sesVelha()){sesFecha();await sesSaiAuth();location.reload();return;}try{sessionStorage.removeItem(SES_OC);}catch(e){}});
 
 async function inicia(){
   if(DEMO){$('demo').hidden=false;C='demo';}
   SF.checaVersao();try{await SF.inicia({demo:DEMO});}catch(e){$('carregando').innerHTML='<p class="err">Sem internet. Conecte e atualize a página.</p>';return;}
   const k=(location.hash.match(/k=(\d{4})/)||[])[1];if(k)$('eCod').value=k;
-  const eu=lido();if(eu){$('eNome').value=eu.n||'';$('eFun').value=eu.l||'';pintaFun();if(!C)C=eu.c;}
+  const eu=lido();if(eu){$('eNome').value=eu.e||eu.n||'';$('eFun').value=eu.l||'';pintaFun();if(!C)C=eu.c;if(!k&&eu.k&&eu.c===C)$('eCod').value=eu.k;}
   {const nn=(location.hash.match(/[#&]n=([^&]+)/)||[])[1];if(nn){try{$('eNome').value=decodeURIComponent(nn).slice(0,30);}catch(e){}}}
-  if(eu&&eu.c===C&&C){try{UID=await SF.entrarAnonimo();await abre();return;}catch(e){}}
+  /* pedido do Áthila (17/12): fechou o navegador/aba ou ficou fora mais de 5 min = entra de novo (4 números ou rosto) */
+  if(!DEMO&&(!sesOk()||sesVelha())){sesFecha();await sesSaiAuth();}
+  if(eu&&eu.c===C&&C&&(DEMO||sesOk())){try{UID=await SF.entrarAnonimo();await abre();return;}catch(e){}}
   mostra('entrar');
   /* a tela de entrar aparece na hora; o visual do time chega em seguida */
   if(C&&!CAMP){SF.S.segue(SF.R+'/camp/'+C);SF.S.get(SF.R+'/camp/'+C).then(c=>{if(c&&!CAMP){CAMP=c;pintaCamp();}}).catch(()=>{});}
@@ -317,11 +331,11 @@ async function entrar(){const cod=$('eCod').value.replace(/\D/g,''),n=$('eNome')
     if(!DEMO){try{const r=await SF.loginNome(C,n,pin);UID=r.uid;lg=r.lg;de=r.de;dl=r.dl||'';ant=r.ant;}
       catch(e){if(!/operation-not-allowed|admin-restricted/.test(e&&e.code||'')){$('eErr').textContent=erroLogin(e);$('eBtn').disabled=false;return;}}}
     const ja=await SF.S.get(SF.R+'/time/'+C+'/'+UID).catch(()=>null);
-    if(ja){const up={k:cod};if(lg&&!ja.lg)up.lg=lg;if(lg&&ja.n!==n&&!ja.lg)up.n=n;try{await SF.S.update(SF.R+'/time/'+C+'/'+UID,up);}catch(e){await SF.S.update(SF.R+'/time/'+C+'/'+UID,{k:cod});}guarda({c:C,n:ja.n||n,l:ja.l||l});}
+    if(ja){const up={k:cod};if(lg&&!ja.lg)up.lg=lg;if(lg&&ja.n!==n&&!ja.lg)up.n=n;try{await SF.S.update(SF.R+'/time/'+C+'/'+UID,up);}catch(e){await SF.S.update(SF.R+'/time/'+C+'/'+UID,{k:cod});}guarda({c:C,n:ja.n||n,l:ja.l||l,e:n,k:cod});}
     else{const l2=l||(de?dl||'Outro':'');if(!l2){$('eErr').textContent='Primeira vez: escolha a sua função.';$('eBtn').disabled=false;return;}
-      const base={n,l:l2,k:cod,t:Date.now()};try{await SF.S.set(SF.R+'/time/'+C+'/'+UID,Object.assign({},base,lg?{lg}:{},de?{de}:{}));}catch(e){if(!lg)throw e;await SF.S.set(SF.R+'/time/'+C+'/'+UID,base);}guarda({c:C,n,l:l2});}
+      const base={n,l:l2,k:cod,t:Date.now()};try{await SF.S.set(SF.R+'/time/'+C+'/'+UID,Object.assign({},base,lg?{lg}:{},de?{de}:{}));}catch(e){if(!lg)throw e;await SF.S.set(SF.R+'/time/'+C+'/'+UID,base);}guarda({c:C,n,l:l2,e:n,k:cod});}
     if(ant&&ant!==UID){try{await SF.S.set(SF.R+'/time/'+C+'/'+ant+'/j',UID);}catch(e){}}
-    $('ePin').value='';bioGuardaOferta(cod,n,pin);await abre();bioOferece();}
+    $('ePin').value='';sesAbre();bioGuardaOferta(cod,n,pin);await abre();bioOferece();}
   catch(e){$('eErr').textContent=/permission/i.test(e.code||e.message||'')?'Código errado ou jogo pausado. Confira com o seu gestor.':'Não consegui entrar: '+(e.message||e.code);}
   $('eBtn').disabled=false;}
 const FUNS=['Vendas','Promotor','Assistente','Gerência','Outro'];
@@ -371,7 +385,7 @@ $('lgOk').onclick=async()=>{const n=$('lgNome').value.trim(),pin=$('lgPin').valu
   try{const r=await SF.loginNome(C,n,pin);const old=UID;UID=r.uid;
     if(r.novo){const up={lg:r.lg};if(n!==EU.n)up.n=n;try{await SF.S.update(SF.R+'/time/'+C+'/'+UID,up);}catch(e){try{sessionStorage.setItem('amd-sf-sem-login','1');}catch(x){}}}
     else if(old!==UID){try{await SF.S.set(SF.R+'/time/'+C+'/'+old+'/j',UID);}catch(e){}}
-    guarda({c:C,n,l:EU.l});$('lgPop').hidden=true;toast('🔑 Login salvo! Nome + 4 números em qualquer celular.',3500);await abre();}
+    guarda({c:C,n,l:EU.l,e:n,k:EU.k});sesAbre();$('lgPop').hidden=true;toast('🔑 Login salvo! Nome + 4 números em qualquer celular.',3500);await abre();}
   catch(e){if(/operation-not-allowed|admin-restricted/.test(e&&e.code||'')){try{sessionStorage.setItem('amd-sf-sem-login','1');}catch(x){}$('lgPop').hidden=true;}else $('lgErr').textContent=erroLogin(e);}
   b.disabled=false;b.textContent='Salvar meu login';};
 async function abre(){mostra('carregando');const lento=setTimeout(()=>{const el=$('carregando');if(el&&!el.hidden)el.innerHTML='<p class="sub">Carregando… a internet está lenta.</p><button class="gh" onclick="location.reload()">🔄 Tentar de novo</button>';},12000);
@@ -740,7 +754,7 @@ function popOntem(T){const hoje=SF.dia(T);const K=KEY+'-pop';let v='';try{v=loca
   $('ontem').hidden=false;}
 $('onOk').onclick=()=>{$('ontem').hidden=true;setTimeout(popSobre,300);};
 $('sair').onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent='Toque de novo para sair';setTimeout(()=>{delete this.dataset.s;this.textContent='Sair e entrar como outra pessoa';},3000);return;}
-  try{localStorage.removeItem(KEY);}catch(e){}const vai=()=>{const q=new URLSearchParams(location.search);if(C&&!q.get('c')&&!DEMO)q.set('c',C);location.href=location.pathname+(q.toString()?'?'+q.toString():'');};
+  try{localStorage.removeItem(KEY);}catch(e){}sesFecha();const vai=()=>{const q=new URLSearchParams(location.search);if(C&&!q.get('c')&&!DEMO)q.set('c',C);location.href=location.pathname+(q.toString()?'?'+q.toString():'');};
   if(DEMO){try{localStorage.removeItem('amd-selfie-demo-uid');}catch(e){}vai();}else if(SF.auth){SF.auth.signOut().then(vai,vai);}else vai();};
 if(DEMO){$('dMais').onclick=()=>{SF.avancaDia(1);location.reload();};$('dSem').onclick=()=>{SF.avancaDia(7);location.reload();};$('dZera').onclick=()=>{SF.zeraDemo();location.reload();};}
 setInterval(()=>{if($('app').hidden)return;$('relogio').textContent=relTxt();const T=SF.agora();if($('reuBox').hidden&&reuJanela(T)){pintaReu(T);reuVis(T);}else if(!$('reuBox').hidden&&!reuJanela(T)&&!$('reuBox').contains(document.activeElement))reuVis(T);},30000);
