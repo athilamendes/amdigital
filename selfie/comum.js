@@ -110,6 +110,9 @@ SF.quizNoAr=(camp,T)=>{T=T||SF.agora();return SF.quizzes(camp).filter(q=>T>=q.in
 SF.quizRank=(q,resp,time)=>{const R0=(resp&&resp[q.id])||{};time=time||{};
   const L=Object.keys(R0).filter(u=>R0[u]&&R0[u].fim&&time[u]&&!SF.obs(time[u])).map(u=>{const r=R0[u];let ok=0;q.Q.forEach((x,i)=>{if(String(r.a||'')[i]===String(x.c))ok++;});return {u,n:time[u].n,l:time[u].l||'',ok,ms:r.fim-r.st,fim:r.fim};});
   L.sort((a,b)=>b.ok-a.ok||a.ms-b.ms);L.forEach((x,i)=>x.pos=i+1);return L;};
+/* resultado de um desafio com bônus por pessoa (só fotos com bônus dentro do horário) */
+SF.desRank=(d,lista,time)=>{const P={};time=time||{};(lista||[]).forEach(f=>{if(f.t>=d.ini&&f.t<d.fim&&f.bon&&time[f.u]){const x=P[f.u]||(P[f.u]={u:f.u,n:time[f.u].n||'?',l:time[f.u].l||'',f:0,b:0,p:0});x.f++;x.b+=f.bon;x.p+=f.pts||0;}});
+  const L=Object.values(P).sort((a,b)=>b.p-a.p||b.f-a.f);L.forEach((x,i)=>x.pos=i+1);return L;};
 SF.quizItens=(camp,resp,time,T)=>{T=T||SF.agora();const out=[];
   for(const q of SF.quizzes(camp)){if(q.pr)continue;const L=SF.quizRank(q,resp,time);const p=Number(q.p)||10;
     const e=Number(q.e)||0,ab=Number(q.ab)||0;

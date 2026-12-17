@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117v"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117w"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -171,6 +171,15 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 #bioPop{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}#bioPop .in{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:420px;width:100%;display:grid;gap:10px;text-align:center}
 #bioPop .in b{font-size:22px}#bioPop .ic{font-size:48px}#bioPop .nao{background:transparent!important;color:var(--muted)!important;border:0!important;font-weight:800}
 .foraR{display:grid;gap:6px;background:#d81f26;color:#fff;border-radius:14px;padding:14px 14px;text-align:center;margin-top:6px}.foraR b{font-size:22px;line-height:1.15;font-weight:900;letter-spacing:.01em}.foraR span{font-size:15px;font-weight:700;color:#fff}
+.evBox{display:grid;gap:8px;margin:4px 0 14px}.evT{font-size:16px}
+.evB{display:grid!important;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;text-align:left;background:var(--card2,rgba(255,255,255,.06))!important;color:var(--ink)!important;border:2px solid var(--line)!important;border-radius:14px;padding:10px 12px!important;width:100%}
+.evB .ic{font-size:26px;text-align:center}.evB b{display:block;font-size:16px}.evB em{display:block;font-style:normal;font-size:13px;color:var(--muted);font-weight:600}.evB i{font-style:normal;font-size:26px;color:var(--muted)}
+#evPop{position:fixed;inset:0;z-index:96;background:rgba(0,0,0,.6);display:grid;place-items:end center}
+#evPop .in{position:relative;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:560px;max-height:88vh;overflow:auto;display:grid;gap:8px;text-align:center}
+#evPop .x{position:absolute;top:10px;right:10px;width:40px!important;height:40px;border-radius:50%;padding:0!important;background:transparent!important;color:var(--ink)!important;border:2px solid var(--line)!important}
+#evPop .ic{font-size:40px}#evPop .t{font-size:21px}.evL{display:grid;gap:6px;margin-top:6px;text-align:left}
+.evP{display:grid!important;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;background:var(--card2,rgba(255,255,255,.06))!important;color:var(--ink)!important;border:2px solid var(--line)!important;border-radius:12px;padding:8px 12px!important;width:100%;text-align:left;font-weight:800}
+.evP.eu{border-color:var(--signal,#FB6A03)!important}.evP>b{font-size:18px;color:var(--signal,#FB6A03)}.evP em{display:block;font-style:normal;font-size:13px;color:var(--muted);font-weight:600}.evP strong{font-size:20px}
 </style></head>
 <body>
 <header class="topo"><div id="tstTag" hidden>🧪 <b>Jogador de teste</b> · você vê tudo, mas não pontua</div><div class="lg" id="lg"><img id="lgI" src="../marca/eitah-live-games.svg" alt="EITAH Live Games"></div><button id="tema" type="button">☀️ Claro</button></header>
@@ -265,7 +274,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117v"></script>
+<script src="comum.js?v=1117w"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -520,10 +529,29 @@ function linhaRk(p){return '<div data-ext="'+SF.esc(p.u)+'" style="cursor:pointe
 let PER='dia';
 function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:w;const P=SF.placar(FOTOS,TIME,per);
   const tit=PER==='dia'?'Ranking de hoje':PER==='mes'?'Ranking de '+SF.nomeMes(SF.mes(T)):PER==='q'?'Ranking da '+SF.nomeQuinz(SF.quinzena(T)):'Ranking da semana '+SF.fmtSem(w)+' (vale o prêmio)';
-  $('t-rank').innerHTML='<div class="seg" id="per">'+[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div><h2>'+tit+'</h2>'+(P.length?'<p class="sub" style="margin:-4px 0 8px">👆 Toque num nome para ver de onde vieram os pontos.</p><div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
+  $('t-rank').innerHTML='<div class="seg" id="per">'+[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div><h2>'+tit+'</h2>'+evHtml(per,T)+(P.length?'<p class="sub" style="margin:-4px 0 8px">👆 Toque num nome para ver de onde vieram os pontos.</p><div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
   $('t-rank').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:tit.replace(' (vale o prêmio)',''),mini,big:async id=>(await SF.S.get(SF.R+'/img/'+C+'/'+id).catch(()=>null))||mini(id)}));
+  $('t-rank').querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>abreEv(x.dataset.ev));
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
+/* desafios com bônus e disputas de quiz do período (pedido do Áthila 17/12): o jogador escolhe e vê como fechou cada um */
+function evLista(per,T){const L=[];
+  SF.desafios(CAMP).forEach(d=>{if(T>=d.ini&&(SF.noPeriodo(d.ini,per)||T<d.fim))L.push({k:'d',id:d.id,tit:d.tit,ini:d.ini,fim:d.fim,o:d});});
+  SF.quizzes(CAMP).forEach(q=>{if(T>=q.ini&&(SF.noPeriodo(q.ini,per)||T<q.fim))L.push({k:'q',id:q.id,tit:q.tit,ini:q.ini,fim:q.fim,o:q});});
+  return L.sort((a,b)=>b.ini-a.ini);}
+let EVS=[];
+function evHtml(per,T){EVS=evLista(per,T);if(!EVS.length)return '';
+  return '<div class="evBox"><b class="evT">⚡ Desafios e disputas '+(PER==='dia'?'de hoje':PER==='sem'?'da semana':PER==='q'?'da quinzena':'do mês')+'</b>'+EVS.map((e,i)=>{const no=T<e.fim;const L=e.k==='d'?SF.desRank(e.o,FOTOS,TIME):SF.quizRank(e.o,RESP,TIME);const g=L[0];
+    return '<button type="button" class="evB" data-ev="'+i+'"><span class="ic">'+(e.k==='d'?'⚡':'🧠')+'</span><span><b>'+SF.esc(e.tit)+'</b><em>'+(no?'🟢 No ar até '+SF.hora(e.fim):'Encerrado · '+SF.quando(e.ini)+' às '+SF.hora(e.fim))+'</em><em>'+(g?(no?'Na frente: ':'🏆 ')+SF.esc(g.n)+' · '+SF.pl(L.length,'pessoa','pessoas'):'Ninguém pontuou ainda')+'</em></span><i>›</i></button>';}).join('')+'</div>';}
+function abreEv(i){const e=EVS[i];if(!e)return;const T=SF.agora(),no=T<e.fim,es=SF.esc;let d=$('evPop');if(d)d.remove();d=document.createElement('div');d.id='evPop';
+  let rows='';
+  if(e.k==='d'){const L=SF.desRank(e.o,FOTOS,TIME);rows=L.map(x=>'<button type="button" class="evP'+(x.u===UID?' eu':'')+'" data-u="'+es(x.u)+'"><b>'+x.pos+'º</b><span>'+es(x.n)+'<em>'+SF.pl(x.f,'foto','fotos')+' com bônus · +'+SF.num(x.b)+' de bônus</em></span><strong>'+SF.num(x.p)+'</strong></button>').join('');}
+  else{const q=e.o,L=SF.quizRank(q,RESP,TIME);rows=L.map(x=>'<div class="evP'+(x.u===UID?' eu':'')+'"><b>'+x.pos+'º</b><span>'+es(x.n)+'<em>'+SF.pl(x.ok,'certa','certas')+' de '+q.Q.length+' · '+SF.fmtMs(x.ms)+'</em></span><strong>'+(q.pr?(x.pos===1?'🏆':''):SF.num(SF.ptsQuiz(q,x.ok)))+'</strong></div>').join('');}
+  const info=e.k==='d'?'Selfie com cliente das '+SF.hora(e.ini)+' às '+SF.hora(e.fim)+' · +'+e.o.b+' de bônus por foto':SF.pl(e.o.Q.length,'pergunta','perguntas')+(e.o.pr?' · 🏆 prêmio: '+es(e.o.pr)+' para o 1º':' · +'+(e.o.p||10)+' por acerto');
+  d.innerHTML='<div class="in"><button type="button" class="x" aria-label="Fechar">✕</button><span class="ic">'+(e.k==='d'?'⚡':'🧠')+'</span><b class="t">'+es(e.tit)+'</b><p class="sub" style="margin:0">'+(no?'🟢 No ar até '+SF.hora(e.fim)+' · resultado até agora':'Encerrado · '+SF.quando(e.ini)+' às '+SF.hora(e.fim))+'</p><p class="sub" style="margin:0">'+info+'</p>'+
+    (rows?(e.k==='d'?'<p class="sub" style="margin:0">👆 Toque num nome para ver as fotos.</p>':'')+'<div class="evL">'+rows+'</div>':'<p class="sub">Ninguém pontuou ainda.</p>')+'</div>';
+  document.body.append(d);const fecha=()=>d.remove();d.querySelector('.x').onclick=fecha;d.onclick=ev=>{if(ev.target===d)fecha();};
+  if(e.k==='d')d.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS.filter(f=>f.bon&&f.t>=e.ini&&f.t<e.fim),time:TIME,u:x.dataset.u,per:{ini:e.ini,fim:e.fim},periodo:'⚡ '+e.tit+' · '+SF.hora(e.ini)+' às '+SF.hora(e.fim),mini,big:async id=>(await SF.S.get(SF.R+'/img/'+C+'/'+id).catch(()=>null))||mini(id)}));}
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
 const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//,ED_MUSE=/^https:\/\/(www\.)?muse\.ai\//;
 const edDentro=u=>ED_SCRIPT.test(u)||ED_MUSE.test(u);
