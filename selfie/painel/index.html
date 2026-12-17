@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117n"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117p"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -73,6 +73,10 @@ button:disabled{opacity:.45;cursor:default}
 
 #admTag{position:sticky;top:0;z-index:6;box-sizing:border-box;margin:0 -14px;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;height:calc(env(safe-area-inset-top,0px) + 34px);background:#b3001e;color:#fff;font-weight:800;font-size:15px;text-align:center;letter-spacing:.3px;box-shadow:0 2px 8px rgba(0,0,0,.25)}#admTag b{color:#fff;font-weight:900}
 body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
+
+.tpBox{display:grid;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.tpBox b{font-size:18px}
+.tpL{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tpL button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:14px;padding:12px;font-weight:800;font-size:15px;text-align:left;border:2px solid #2fd36d;background:rgba(47,211,109,.14);color:var(--ink)}
+.tpL button i{font-style:normal;font-size:12px;font-weight:900;border-radius:99px;padding:3px 9px;background:#2fd36d;color:#08220f;white-space:nowrap}.tpL button.off{border-color:var(--line);background:transparent;color:var(--muted)}.tpL button.off i{background:var(--line);color:var(--muted)}
 </style></head>
 <body>
 <div id="admTag" hidden>🛡️ Você é o <b>ADMINISTRADOR</b></div><header class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b>🏆 Painel Champions Mendes</b><div class="r"><button id="tema" type="button">☀️ Claro</button><button id="sair" hidden>Sair</button></div></header>
@@ -210,6 +214,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
       <div class="row"><button id="aSalva">Abonar</button></div><p class="err" id="aErr"></p><div class="rk" id="aLista"></div></div></div>
 
     <div class="box" id="t-cfg" hidden>
+      <div class="tpBox"><b>📸 Tipos de foto no jogo</b><span class="sub">Um toque liga ou desliga. Desligado, o cartão some do jogo do time.</span><div class="tpL" id="tpL"></div><p class="err" id="tpErr"></p></div>
       <p class="sub" style="margin:0">Toque num bloco para abrir.</p>
       <details class="dob" id="dtCfg"><summary>🏷️ Nome, prêmio, divulgação do campeão e logo</summary><div class="dobC">
       <label>Nome da empresa<input id="cNome" type="text" maxlength="40"></label>
@@ -268,7 +273,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117n"></script>
+<script src="../comum.js?v=1117p"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -711,7 +716,12 @@ $('svSalva').onclick=async()=>{$('svErr').textContent='';const V={on:$('svOn').c
   try{await SF.S.set(R+'/camp/'+C+'/sv',V);CAMP.sv=V;await carrega();toast(V.on?'✅ Visita do vendedor ligada: −'+V.p+' por dia útil sem visita, home office ou escritório, a partir de '+SF.fmtD(V.ini):'Visita do vendedor desligada');}catch(e){$('svErr').textContent=/permission/i.test(e.code||e.message||'')?'O Firebase recusou: cole as regras novas (página Regras) e salve de novo.':'Não salvou: '+erroTxt(e);}};
 $('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').checked,h:$('rH').value||'08:10',tol:Math.max(0,Math.min(30,mins($('rAte').value||'08:16')-mins($('rH').value||'08:10'))),ab:Math.max(0,Math.min(180,mins($('rH').value||'08:10')-mins($('rAb').value||$('rH').value||'08:10'))),dias:RD,p:Math.max(1,Math.min(100,parseInt($('rP').value,10)||5)),pf:Math.max(0,Math.min(100,parseInt($('rPf').value,10)||0)),ini:$('rIni').value||SF.dia(SF.agora()),sem:$('rSem').value.replace(/[^0-9,\- ]/g,'').slice(0,400)};
   try{await SF.S.set(R+'/camp/'+C+'/reu',R0);await carrega();abaCfg();toast('Check-in salvo!');}catch(e){$('rErr2').textContent='Não salvou: '+erroTxt(e);}};
-function abaCfg(){SF.usaCamp(CAMP);{const V=SF.sv(CAMP);$('svOn').checked=V.on;$('svP').value=V.p;$('svIni').value=V.ini||SF.dia(SF.agora()+864e5);}$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rAb').value=hm(mins(R0.h)-R0.ab);$('rAte').value=hm(mins(R0.h)+R0.tol);$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
+function pintaTp(){const off=SF.tpOff(CAMP);$('tpL').innerHTML=SF.TIPOS_FOTO.map(([k,n])=>'<button type="button" data-tp="'+k+'" class="'+(off.has(k)?'off':'')+'"><span>'+n+'</span><i>'+(off.has(k)?'DESLIGADO':'LIGADO')+'</i></button>').join('');}
+$('tpL').onclick=async e=>{const b=e.target.closest('[data-tp]');if(!b||b.disabled)return;$('tpErr').textContent='';const off=SF.tpOff(CAMP),k=b.dataset.tp,nome=b.querySelector('span').textContent;if(off.has(k))off.delete(k);else off.add(k);
+  const v=[...off].join(',');b.disabled=true;
+  try{try{await SF.S.set(R+'/camp/'+C+'/off',v);CAMP.off=v;}catch(err){if(!/permission/i.test(err.code||err.message||''))throw err;await SF.S.set(R+'/camp/'+C+'/pass','off:'+v);CAMP.pass='off:'+v;delete CAMP.off;}
+    pintaTp();toast((off.has(k)?'⚪ Desligado: ':'🟢 Ligado: ')+nome);}catch(err){$('tpErr').textContent='Não salvou: '+erroTxt(err);b.disabled=false;}};
+function abaCfg(){pintaTp();SF.usaCamp(CAMP);{const V=SF.sv(CAMP);$('svOn').checked=V.on;$('svP').value=V.p;$('svIni').value=V.ini||SF.dia(SF.agora()+864e5);}$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rAb').value=hm(mins(R0.h)-R0.ab);$('rAte').value=hm(mins(R0.h)+R0.tol);$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
   $('cPausa').textContent=CAMP.ativo===false?'▶️ Retomar o jogo':'⏸️ Pausar o jogo';$('cTrocaG').hidden=!MASTER;$('cExc').hidden=!MASTER;$('zBox').hidden=!MASTER;$('cErr').textContent='';}
 $('cLogo').onchange=async()=>{const f=$('cLogo').files[0];if(!f)return;try{LOGO=await SF.comprimir(f,480,200000,.85);$('cLogoS').textContent='✅ Logo escolhida: toque em Salvar';toast('Logo pronta: toque em Salvar');}catch(e){$('cErr').textContent=e.message;}};
 $('cSalva').onclick=async()=>{const o={nome:$('cNome').value.trim()||CAMP.nome,tit:$('cTit2').value.trim()||SF.titulo(CAMP),premio:$('cPremio').value.trim()||SF.PREMIO};{const hm=($('cApuH').value||'08:00').split(':');o.apu=(parseInt($('cApuD').value,10)||0)*1440+(parseInt(hm[0],10)||0)*60+(parseInt(hm[1],10)||0);}if(LOGO)o.logo=LOGO;

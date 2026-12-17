@@ -293,6 +293,9 @@ const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agos
 SF.nomeMes=m=>MESES[Number(m.slice(5,7))-1]+(m.slice(0,4)!==SF.mes(SF.agora()).slice(0,4)?' de '+m.slice(0,4):'');
 SF.ehAssist=p=>/assist/i.test(SF.norm(p&&p.l));
 SF.metaVal=c=>Number(c&&c.meta)||1000;
+/* tipos de foto desligados pelo gestor (17/12, pedido do Áthila: liga/desliga com 1 toque). camp.off = "n,x"; antes da regra nova, guarda em camp.pass como "off:n,x" */
+SF.TIPOS_FOTO=[['e','Selfie na fachada'],['c','Selfie com o cliente'],['n','Cliente novo'],['x','Ponto extra']];
+SF.tpOff=c=>{const v=c?(c.off!=null?String(c.off):(/^off:/.test(c.pass||'')?String(c.pass).slice(4):'')):'';return new Set(v.split(',').filter(Boolean));};
 SF.premioAssist=c=>(c&&c.pass)||'100,00 MENDESCOIN';
 /* meta do time no mês: soma dos pontos de vendas e promotores (assistentes não contam) */
 SF.metaMes=(lista,time,m)=>lista.reduce((s,f)=>s+(SF.mes(f.t)===m&&!SF.ehAssist((time||{})[f.u])?f.pts:0),0);
