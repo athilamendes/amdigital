@@ -503,7 +503,7 @@ function js(src){return new Promise((ok,no)=>{const s=document.createElement('sc
 async function carregaFirebase(){if(window.firebase&&firebase.database)return;
   const b='https://www.gstatic.com/firebasejs/'+FB_VER+'/';await js(b+'firebase-app-compat.js');await Promise.all([js(b+'firebase-auth-compat.js'),js(b+'firebase-database-compat.js')]);}
 function fbStore(){const db=firebase.database();try{db.ref('.info/serverTimeOffset').on('value',x=>{SF.srvOff=Number(x.val())||0;});}catch(e){}return {
-  get:p=>db.ref(p).once('value').then(s=>s.val()),
+  get:p=>db.ref(p).once('value').then(s=>{const v=s.val();try{offRegistra(p,v);}catch(e){}return v;}),
   /* deixa o caminho "ouvido": o SDK guarda os dados no aparelho e as próximas leituras só baixam o que mudou (antes cada leitura baixava tudo de novo) */
   segue:p=>{SEG=SEG||{};if(SEG[p])return;SEG[p]=1;try{db.ref(p).on('value',()=>{},()=>{delete SEG[p];});}catch(e){delete SEG[p];}},
   update:(p,o)=>db.ref(p).update(o),
@@ -550,14 +550,52 @@ async function semeiaDemo(S){if(await S.get(R+'/camp/demo'))return;
     for(let i=1;i<4;i++)await S.set(R+'/qr/demo/dq1/ex'+i,{st:T-500e3,fim:T-500e3+40000+i*5000,a:Q.map((q,j)=>j<5-i?String(q.c):'x').join('')});}catch(e){}
   await S.set(R+'/fotos/demo/px1',{u:'ex3',t:T-4*3600e3,tp:'x',cli:'Mercadão Sul',cat:'Atacado'});await S.set(R+'/mini/demo/px1',fotoFalsa('Ponto extra\nMercadão Sul',cores[3],180,240));}
 
+
+/* ---------- CONSULTA SEM INTERNET (17/12, pedido do Áthila: ver tudo no avião) ----------
+   Com internet: cada leitura de time/fotos/camp/qr/gx/av/pg/tcod/mini do time vai para uma cópia no aparelho (IndexedDB, 1 por time).
+   Sem internet: SF.S passa a ler dessa cópia (só consulta: gravar dá erro) e a tela mostra a faixa "Sem internet · dados de …". */
+SF.OFF=false;SF.OFF_T=0;
+const OFF_K=['time','fotos','camp','qr','gx','av','pg','tcod'];
+function offDb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('amd-cm-off',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}});}
+SF.offLe=async k=>{try{const d=await offDb();return await new Promise(ok=>{const q=d.transaction('s').objectStore('s').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null);});}catch(e){return null;}};
+SF.offTodos=async()=>{try{const d=await offDb();return await new Promise(ok=>{const q=d.transaction('s').objectStore('s').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([]);});}catch(e){return [];}};
+SF.offGrava=async(k,v)=>{try{const d=await offDb();await new Promise(ok=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=ok;t.onerror=ok;t.onabort=ok;});}catch(e){}};
+const OFFS={},OFFP={},OFFT={};
+const offSnap=c=>OFFP[c]||(OFFP[c]=SF.offLe('c:'+c).then(v=>{OFFS[c]=v&&v.d?v:{c,t:0,d:{mini:{}}};OFFS[c].d.mini=OFFS[c].d.mini||{};return OFFS[c];}));
+function offSalva(c){clearTimeout(OFFT[c]);OFFT[c]=setTimeout(()=>{const s=OFFS[c];if(!s)return;
+  const fo=s.d.fotos;if(fo&&s.d.mini)for(const id in s.d.mini)if(!fo[id])delete s.d.mini[id];SF.offGrava('c:'+c,s);},1500);}
+function offRegistra(p,v){if(SF.demo||SF.OFF)return;const a=String(p).split('/');if(a[0]!==R)return;
+  if(a.length===2&&a[1]==='camp'&&v&&typeof v==='object'){for(const c in v)offSnap(c).then(s=>{s.d.camp=v[c];offSalva(c);});return;}
+  if(a.length===3&&OFF_K.includes(a[1])){const c=a[2];offSnap(c).then(s=>{s.d[a[1]]=v;if(a[1]==='fotos'||a[1]==='time')s.t=Date.now();offSalva(c);});return;}
+  if(a.length===4&&a[1]==='mini'&&v){const c=a[2];offSnap(c).then(s=>{s.d.mini[a[3]]=v;offSalva(c);});}}
+/* baixa aos poucos (1 por vez, só as que faltam) as miniaturas das fotos, para o extrato ter foto sem internet */
+SF.offMinis=async(c,fotos)=>{if(SF.demo||SF.OFF||!c||!fotos)return;const s=await offSnap(c);const falta=Object.keys(fotos).filter(id=>!s.d.mini[id]);
+  for(const id of falta){if(SF.OFF||navigator.onLine===false)return;try{await SF.S.get(R+'/mini/'+c+'/'+id);}catch(e){return;}await new Promise(ok=>setTimeout(ok,120));}};
+function offStore(tree){const parts=p=>String(p).split('/').filter(Boolean);
+  const get=p=>{const a=parts(p);if(a[0]!==R)return null;let o=tree;for(const k of a.slice(1)){if(o==null||typeof o!=='object')return null;o=o[k];}return o===undefined?null:o;};
+  const nao=async()=>{const e=new Error('Sem internet: aqui é só para consultar. Conecte para enviar.');e.code='offline';throw e;};
+  return {off:true,segue:()=>{},get:async p=>get(p),update:nao,set:nao,remove:nao,chave:()=>'off'+Date.now().toString(36),ts:()=>Date.now()};}
+/* liga o modo consulta com todas as cópias do aparelho; false se não tem cópia nenhuma */
+SF.offLiga=async()=>{const L=(await SF.offTodos()).filter(x=>x&&x.d&&x.c);if(!L.length)return false;const tree={mini:{}};let t=0;
+  for(const s of L){for(const k of OFF_K){if(s.d[k]!=null)(tree[k]=tree[k]||{})[s.c]=s.d[k];}tree.mini[s.c]=s.d.mini||{};t=Math.max(t,s.t||0);}
+  SF.OFF=true;SF.OFF_T=t;SF.OFF_TS=Object.fromEntries(L.map(s=>[s.c,s.t||0]));SF.S=offStore(tree);document.documentElement.classList.add('cmOff');return true;};
+SF.offFaixa=c=>{let d=document.getElementById('offTag');if(!d){d=document.createElement('div');d.id='offTag';document.body.prepend(d);
+    const st=document.createElement('style');st.textContent='#offTag{position:relative;z-index:60;background:#37474f;color:#fff;font:800 13.5px/1.25 Montserrat,system-ui,sans-serif;text-align:center;padding:7px 10px}#offTag button{all:unset;cursor:pointer;text-decoration:underline;margin-left:6px}.cmOff .soOn{display:none!important}';document.head.append(st);}
+  const t=(c&&SF.OFF_TS&&SF.OFF_TS[c])||SF.OFF_T;d.innerHTML='📴 Sem internet · só consulta · dados de '+(t?SF.fmtD(SF.dia(t))+' às '+SF.hora(t):'?')+'<button type="button" onclick="try{sessionStorage.removeItem(\'amd-cm-forcaoff\')}catch(e){}location.reload()">Tentar conectar</button>';};
+/* chave para entrar sem internet: só um resumo (hash) do código + nome + 4 números, nunca os números em si */
+SF.offHash=async(cod,n,pin)=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('cm-off|'+cod+'|'+SF.slug(n)+'|'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');};
+SF.offChaves=()=>{try{return JSON.parse(localStorage.getItem('amd-cm-offk')||'[]');}catch(e){return [];}};
+SF.offGuardaChave=async(cod,n,pin,c,u)=>{if(SF.demo)return;try{const h=await SF.offHash(cod,n,pin);const L=SF.offChaves().filter(x=>x.h!==h&&!(x.c===c&&x.u===u));L.unshift({h,c,u,t:Date.now()});localStorage.setItem('amd-cm-offk',JSON.stringify(L.slice(0,6)));}catch(e){}};
+SF.offSw=()=>{try{if('serviceWorker' in navigator&&!SF.demo&&(!/[?&]db=/.test(location.search)||localStorage.getItem('e2e-sw')))navigator.serviceWorker.register(SF.BASE+'sw.js',{scope:SF.BASE}).catch(()=>{});}catch(e){}};
 SF.inicia=async(opt)=>{SF.demo=!!opt.demo;
+  if(!SF.demo){SF.offSw();let fo=false;try{fo=!!sessionStorage.getItem('amd-cm-forcaoff');}catch(e){}if((navigator.onLine===false||fo)&&await SF.offLiga())return SF.S;}
   if(SF.demo){SF.S=demoStore();try{SF.offset=Number(localStorage.getItem(DKEY+'-dias')||0);}catch(e){}await semeiaDemo(SF.S);return SF.S;}
-  await carregaFirebase();if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
+  try{await carregaFirebase();}catch(e){if(await SF.offLiga())return SF.S;throw e;}if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
   const q=new URLSearchParams(location.search);if(q.get('db'))firebase.database().useEmulator('127.0.0.1',9000);
   SF.auth=firebase.auth();if(q.get('db'))SF.auth.useEmulator('http://127.0.0.1:9099');SF.S=fbStore();return SF.S;};
 SF.avancaDia=n=>{SF.offset+=n;try{localStorage.setItem(DKEY+'-dias',String(SF.offset));}catch(e){}};
 SF.zeraDemo=()=>{try{localStorage.removeItem(DKEY);localStorage.removeItem(DKEY+'-dias');localStorage.removeItem('amd-selfie-eu-demo');localStorage.removeItem('amd-selfie-demo-uid');}catch(e){}};
-SF.entrarAnonimo=()=>{if(SF.demo){let id='voce';try{id=localStorage.getItem('amd-selfie-demo-uid')||'';if(!id){id='voce'+Date.now().toString(36);localStorage.setItem('amd-selfie-demo-uid',id);}}catch(e){id='voce';}return Promise.resolve(id);}
+SF.entrarAnonimo=()=>{if(SF.OFF){let u='';try{u=sessionStorage.getItem('amd-sf-off-uid')||'';}catch(e){}return u?Promise.resolve(u):Promise.reject(new Error('offline'));}if(SF.demo){let id='voce';try{id=localStorage.getItem('amd-selfie-demo-uid')||'';if(!id){id='voce'+Date.now().toString(36);localStorage.setItem('amd-selfie-demo-uid',id);}}catch(e){id='voce';}return Promise.resolve(id);}
   return new Promise((ok,no)=>{const off=SF.auth.onAuthStateChanged(u=>{off();if(u)ok(u.uid);else SF.auth.signInAnonymously().then(r=>ok(r.user.uid)).catch(no);});});};
 
 /* tema claro/escuro (igual em todas as telas EITAH Live Games) */

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1118f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1118g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -186,6 +186,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 .evB.on{background:var(--signal,#FB6A03)!important;border-color:var(--signal,#FB6A03)!important;color:#fff!important}.evB.on em,.evB.on i{color:#fff!important}
 .evDet{display:grid;gap:6px;padding:0 10px;text-align:left}
 .tabs button{white-space:normal;text-align:center}
+.cmOff #postar,.cmOff #sobreBox,.cmOff #reuBox,.cmOff #qzBox,.cmOff #bioAt{display:none!important}
 </style></head>
 <body>
 <header class="topo"><div id="tstTag" hidden>🧪 <b>Jogador de teste</b> · você vê tudo, mas não pontua</div><div class="lg" id="lg"><img id="lgI" src="../marca/eitah-live-games.svg" alt="EITAH Live Games"></div><button id="tema" type="button">☀️ Claro</button></header>
@@ -282,7 +283,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1118f"></script>
+<script src="comum.js?v=1118g"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -324,7 +325,7 @@ async function inicia(){
   if(DEMO){$('demo').hidden=false;C='demo';}
   SF.checaVersao();try{await SF.inicia({demo:DEMO});}catch(e){$('carregando').innerHTML='<p class="err">Sem internet. Conecte e atualize a página.</p>';return;}
   const k=(location.hash.match(/k=(\d{4})/)||[])[1];if(k)$('eCod').value=k;
-  const eu=lido();if(eu){$('eNome').value=eu.e||eu.n||'';$('eFun').value=eu.l||'';pintaFun();if(!C)C=eu.c;if(!k&&eu.k&&eu.c===C)$('eCod').value=eu.k;}
+  const eu=lido();if(SF.OFF){if(!C&&eu)C=eu.c;SF.offFaixa(C);}if(eu){$('eNome').value=eu.e||eu.n||'';$('eFun').value=eu.l||'';pintaFun();if(!C)C=eu.c;if(!k&&eu.k&&eu.c===C)$('eCod').value=eu.k;}
   {const nn=(location.hash.match(/[#&]n=([^&]+)/)||[])[1];if(nn){try{$('eNome').value=decodeURIComponent(nn).slice(0,30);}catch(e){}}}
   /* pedido do Áthila (17/12): fechou o navegador/aba ou ficou fora mais de 5 min = entra de novo (4 números ou rosto) */
   if(!DEMO&&(!sesOk()||sesVelha())){sesFecha();await sesSaiAuth();}
@@ -340,6 +341,9 @@ async function entrar(){const cod=$('eCod').value.replace(/\D/g,''),n=$('eNome')
   if(!n){$('eErr').textContent='Escreva o seu nome.';$('eNome').focus();return;}
   if(pin.length!==4){$('eErr').textContent='Digite os seus 4 números (na primeira vez, crie 4 números só seus).';$('ePin').focus();return;}
   if(pin===cod){$('eErr').textContent='Use 4 números diferentes do código do time.';return;}
+  if(SF.OFF){const h=await SF.offHash(cod,n,pin),m=SF.offChaves().find(x=>x.h===h);
+    if(!m){$('eErr').textContent='Sem internet. Para entrar sem internet, este celular precisa ter entrado 1 vez com internet com esse nome e esses 4 números.';return;}
+    C=m.c;UID=m.u;try{sessionStorage.setItem('amd-sf-off-uid',UID);}catch(e){}CAMP=await SF.S.get(SF.R+'/camp/'+C);pintaCamp();SF.offFaixa(C);$('ePin').value='';sesAbre();await abre();return;}
   $('eBtn').disabled=true;
   try{UID=await SF.entrarAnonimo();
     const cid=await SF.S.get(SF.R+'/idx/'+cod);
@@ -354,7 +358,7 @@ async function entrar(){const cod=$('eCod').value.replace(/\D/g,''),n=$('eNome')
     else{const l2=l||(de?dl||'Outro':'');if(!l2){$('eErr').textContent='Primeira vez: escolha a sua função.';$('eBtn').disabled=false;return;}
       const base={n,l:l2,k:cod,t:Date.now()};try{await SF.S.set(SF.R+'/time/'+C+'/'+UID,Object.assign({},base,lg?{lg}:{},de?{de}:{}));}catch(e){if(!lg)throw e;await SF.S.set(SF.R+'/time/'+C+'/'+UID,base);}guarda({c:C,n,l:l2,e:n,k:cod});}
     if(ant&&ant!==UID){try{await SF.S.set(SF.R+'/time/'+C+'/'+ant+'/j',UID);}catch(e){}}
-    $('ePin').value='';sesAbre();bioGuardaOferta(cod,n,pin);await abre();bioPinta();bioOferece();}
+    SF.offGuardaChave(cod,n,pin,C,UID);$('ePin').value='';sesAbre();bioGuardaOferta(cod,n,pin);await abre();bioPinta();bioOferece();}
   catch(e){$('eErr').textContent=/permission/i.test(e.code||e.message||'')?'Código errado ou jogo pausado. Confira com o seu gestor.':'Não consegui entrar: '+(e.message||e.code);}
   $('eBtn').disabled=false;}
 const FUNS=['Vendas','Promotor','Assistente','Gerência','Outro'];
@@ -395,7 +399,7 @@ $('eBtn').onclick=entrar;$('ePin').addEventListener('input',()=>{$('ePin').value
 /* grava a foto; se as regras do Firebase ainda não têm o campo novo (ap), grava sem ele */
 async function gravaFoto(id,f,img,mi){const up=x=>SF.S.update(SF.R,{['fotos/'+C+'/'+id]:x,['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});
   try{await up(f);}catch(e){if(f.ap&&/permission/i.test(e.code||e.message||'')){const g=Object.assign({},f);delete g.ap;await up(g);}else throw e;}}
-async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx,avs,pg]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null),SF.S.get(SF.R+'/av/'+C).catch(()=>null),SF.S.get(SF.R+'/pg/'+C).catch(()=>null)]);AVS=avs;PG=pg||{};
+async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx,avs,pg]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null),SF.S.get(SF.R+'/av/'+C).catch(()=>null),SF.S.get(SF.R+'/pg/'+C).catch(()=>null)]);AVS=avs;PG=pg||{};if(!SF.OFF)setTimeout(()=>SF.offMinis(C,fotos),4000);
   if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();
   SF.AV=Object.assign({},AVS||{});for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}
   if(UID&&!(AVS||{})[UID]){try{const l=localStorage.getItem('amd-sf-av-'+C+'-'+UID);if(l){SF.AV[UID]=l;/* foto guardada só no celular antes da regra nova: envia agora */SF.S.set(SF.R+'/av/'+C+'/'+UID,l).then(()=>{try{localStorage.removeItem('amd-sf-av-'+C+'-'+UID);}catch(e){}}).catch(()=>{});}}catch(e){}}}
@@ -449,12 +453,13 @@ function mostraOnb(){mostra('onb');const b=$('onb'),f=SF.sobreFalta(EU),e=SF.esc
     try{await SF.S.set(SF.R+'/av/'+C+'/'+UID,du);SF.AV[UID]=du;}
     catch(err){/* regra nova ainda não colada no Firebase: guarda neste aparelho e deixa entrar */if(/permission/i.test(err.code||err.message||'')){try{localStorage.setItem(AVK(),du);}catch(x){}SF.AV[UID]=du;}else{$('onbErr').textContent='Não salvou: '+(err.message||err.code);bt.disabled=false;bt.textContent='✅ Usar esta foto e entrar';return;}}
     toast('⚽ Pronto! Esse é o seu jogador.',2500);await abre();};}
-async function abre(){mostra('carregando');const lento=setTimeout(()=>{const el=$('carregando');if(el&&!el.hidden)el.innerHTML='<p class="sub">Carregando… a internet está lenta.</p><button class="gh" onclick="location.reload()">🔄 Tentar de novo</button>';},12000);
+async function abre(){mostra('carregando');const lento=setTimeout(()=>{const el=$('carregando');if(el&&!el.hidden)el.innerHTML='<p class="sub">Carregando… a internet está lenta.</p><button class="gh" onclick="location.reload()">🔄 Tentar de novo</button><button class="gh" onclick="try{sessionStorage.setItem(\'amd-cm-forcaoff\',1)}catch(e){}location.reload()">📴 Ver a última cópia (sem internet)</button>';},12000);
   try{await carrega();clearTimeout(lento);}catch(e){const eu=lido();if(eu){$('eNome').value=eu.n||'';}$('eErr').textContent='O código do time mudou. Peça o código novo ao gestor.';mostra('entrar');return;}
   if(!EU){if(ALIAS[UID]&&SF.auth){try{await SF.auth.signOut();}catch(e){}$('eErr').textContent='A sua conta mudou. Entre com o seu nome e os seus 4 números.';$('eFunBox').hidden=true;}mostra('entrar');return;}
   if(!CAMP)CAMP=await SF.S.get(SF.R+'/camp/'+C);pintaCamp();
   $('postar').hidden=CAMP&&CAMP.ativo===false;
   try{const cu=SF.auth&&SF.auth.currentUser,pre='cm-'+String(C).toLowerCase()+'-';if(!DEMO&&cu&&!cu.isAnonymous&&EU&&!EU.lg&&cu.email&&cu.email.startsWith(pre)){const lg=cu.email.slice(pre.length).split('@')[0].replace(/\.\d+$/,'');if(/^[a-z0-9-]{1,40}$/.test(lg))SF.S.update(SF.R+'/time/'+C+'/'+UID,{lg}).then(()=>{EU.lg=lg;},()=>{});}}catch(e){}
+  if(SF.OFF){mostra('app');desenha();return;}
   if(onbFalta()){mostraOnb();return;}
   mostra('app');desenha();aoLiga();const cv=camVolta();if(pedeLogin())return;if(cv)return;{const T=SF.agora();if(!popQuiz(T)){popOntem(T);if($('ontem').hidden)popSobre();}}}
 

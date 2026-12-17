@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1118f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1118g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -287,7 +287,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1118f"></script>
+<script src="../comum.js?v=1118g"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -317,6 +317,9 @@ const erroTxt=e=>/permission/i.test((e&&(e.code||e.message))||'')?'Sem permissã
 async function inicia(){
   SF.checaVersao();try{await SF.inicia({demo:DEMO});}catch(e){$('carregando').innerHTML='<p class="err">Não consegui conectar. Confira a internet e atualize.</p>';return;}
   if(DEMO){$('demo').hidden=false;MASTER=true;await abre();return;}
+  if(SF.OFF){let P=null;try{P=JSON.parse(localStorage.getItem('amd-cm-offp')||'null');}catch(e){}SF.offFaixa();
+    if(!P){$('carregando').innerHTML='<p class="err">Sem internet. Para consultar o painel sem internet, abra o painel 1 vez com internet neste aparelho antes.</p>';mostra('carregando');return;}
+    MASTER=!!P.m;mostra('carregando');await abre();return;}
   if(/Instagram|FBAN|FBAV|WhatsApp|Line\//i.test(navigator.userAgent))$('inapp').hidden=false;
   SF.auth.getRedirectResult().catch(e=>{$('lerr').textContent=msgErro(e);});
   if(QC){$('cxCod').hidden=false;$('txtGoogle').textContent='É da EITAH Live Games? Entre com a conta Google.';try{const c=await SF.S.get(R+'/camp/'+QC);if(c)$('codCli').textContent=c.nome;}catch(e){}
@@ -339,14 +342,15 @@ $('codTxt').addEventListener('input',()=>{const v=fmtCod($('codTxt').value);if(v
 $('sair').onclick=()=>{try{localStorage.removeItem('amd-selfie-adm');}catch(e){}SF.auth.signOut().then(()=>location.href=location.pathname);};
 
 async function abre(){
-  if(!DEMO){try{await SF.S.get(R+'/cod');MASTER=true;}catch(e){MASTER=false;}}
+  if(!DEMO&&!SF.OFF){try{await SF.S.get(R+'/cod');MASTER=true;}catch(e){MASTER=false;}}
   CAMPS={};
   const todos=await SF.S.get(R+'/camp')||{};
   if(MASTER)CAMPS=todos;
   else for(const id of admCids()){if(!todos[id])continue;try{await SF.S.get(R+'/tcod/'+id);CAMPS[id]=todos[id];}catch(e){}}
   const ids=Object.keys(CAMPS);
   if(!MASTER&&!ids.length){try{localStorage.removeItem('amd-selfie-adm');}catch(e){}$('codErr').textContent=QC?'Esse código não vale mais. Peça o código novo à EITAH Live Games.':'';
-    if(SF.auth.currentUser&&!SF.auth.currentUser.isAnonymous)$('lerr').textContent='Esta conta não é a da EITAH Live Games. Use o link com código de gestor.';mostra('entrar');return;}
+    if(SF.auth&&SF.auth.currentUser&&!SF.auth.currentUser.isAnonymous)$('lerr').textContent='Esta conta não é a da EITAH Live Games. Use o link com código de gestor.';mostra('entrar');return;}
+  if(!SF.OFF&&!DEMO)try{localStorage.setItem('amd-cm-offp',JSON.stringify({m:MASTER,t:Date.now()}));}catch(e){}
   mostra('app');$('hub').hidden=!MASTER&&ids.length<2;$('novoBtn').hidden=!MASTER;
   desenhaCamps();
   const pref=QC&&CAMPS[QC]?QC:(C&&CAMPS[C]?C:ids.sort((a,b)=>(CAMPS[b].t||0)-(CAMPS[a].t||0))[0]);
@@ -370,12 +374,12 @@ $('nCriar').onclick=async()=>{const nome=$('nNome').value.trim();$('nErr').textC
 
 /* ---------- um time ---------- */
 let RESP={};
-async function carrega(){if(C&&SF.S.segue)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(R+'/'+k+'/'+C));const [c,time,fotos,resp,gx,avs,pg]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null),SF.S.get(R+'/av/'+C).catch(()=>null),SF.S.get(R+'/pg/'+C).catch(()=>null)]);SF.AV=Object.assign({},avs||{});PG=pg||{};
+async function carrega(){if(C&&SF.S.segue)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(R+'/'+k+'/'+C));const [c,time,fotos,resp,gx,avs,pg]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null),SF.S.get(R+'/av/'+C).catch(()=>null),SF.S.get(R+'/pg/'+C).catch(()=>null)]);SF.AV=Object.assign({},avs||{});PG=pg||{};if(!SF.OFF&&!DEMO)setTimeout(()=>SF.offMinis(C,fotos),4000);
   /* pedido do Áthila 17/12: check-in das 08:10 até 08:16 (troca uma vez o horário antigo 08:00 até 08:01) */
-  if(c&&c.reu&&c.reu.h==='08:00'&&c.reu.tol===1&&!DEMO){try{if(!localStorage.getItem('amd-reu-0810-'+C)){await SF.S.update(R+'/camp/'+C+'/reu',{h:'08:10',tol:6,ab:0});Object.assign(c.reu,{h:'08:10',tol:6,ab:0});localStorage.setItem('amd-reu-0810-'+C,'1');}}catch(e){}}
+  if(c&&c.reu&&c.reu.h==='08:00'&&c.reu.tol===1&&!DEMO&&!SF.OFF){try{if(!localStorage.getItem('amd-reu-0810-'+C)){await SF.S.update(R+'/camp/'+C+'/reu',{h:'08:10',tol:6,ab:0});Object.assign(c.reu,{h:'08:10',tol:6,ab:0});localStorage.setItem('amd-reu-0810-'+C,'1');}}catch(e){}}
   GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}}
 let TALL={},ALIAS={};
-async function abreCamp(id){C=id;GALK=null;desenhaCamps();$('camp').hidden=false;
+async function abreCamp(id){C=id;GALK=null;if(SF.OFF)SF.offFaixa(C);desenhaCamps();$('camp').hidden=false;
   try{await carrega();TCOD=await SF.S.get(R+'/tcod/'+C)||'';GCOD=MASTER?(await SF.S.get(R+'/cod/'+C)||''):'';}catch(e){toast('Erro: '+erroTxt(e));return;}
   if(!SEMV)SEMV=SF.semana(SF.agora());
   $('cTit').textContent=SF.titulo(CAMP);aba(TAB);limpaAntigas();}
