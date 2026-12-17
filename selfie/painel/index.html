@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113u"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113v"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -213,7 +213,11 @@ button:disabled{opacity:.45;cursor:default}
         <p class="sub">Trocar o código do time: todos precisam entrar de novo com o código novo (pontos e fotos continuam).</p>
       </div>
       <div id="zBox" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px"><p style="margin:0;font-weight:900">🧹 Começar do zero <span class="sub">(só o dono vê)</span></p>
-        <p class="sub">Apaga <b>todas as fotos, pontos, check-ins, disputas, respostas, quiz ao vivo, desafios, campeões, abonos e a conta do time</b>. Fica: o time, o código, a logo, as configurações e os catálogos. O check-in volta a contar a partir do próximo dia útil.</p>
+        <div id="aBox" style="display:grid;gap:8px;padding:12px;border:2px solid var(--ok);border-radius:14px"><p style="margin:0;font-weight:900">📦 1º passo: guardar tudo</p>
+          <p class="sub" style="margin:0">Junta <b>todas as fotos</b> (com os prints do check-in), o <b>ranking</b>, os <b>campeões</b> e os <b>pontos de cada pessoa</b> num arquivo .zip. No celular, escolha <b>Drive</b> para guardar direto numa pasta do seu Google Drive (ou "Salvar em Arquivos").</p>
+          <div class="row"><button id="aBtn" style="background:var(--ok);color:#06210f">📦 Guardar tudo (fotos + ranking)</button></div><div class="row" id="aOut"></div><p class="sub" id="aInfo" style="margin:0"></p></div>
+        <p style="margin:0;font-weight:900">🧹 2º passo: zerar</p>
+        <p class="sub">Apaga <b>todas as fotos, pontos, check-ins, disputas, respostas, quiz ao vivo, desafios, campeões, abonos e a conta do time</b> daqui do jogo (o que você guardou no 1º passo fica com você). Fica: o time, o código, a logo, as configurações e os catálogos. O check-in volta a contar a partir do próximo dia útil.</p>
         <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="zPes" style="width:22px;height:22px"> Apagar também as pessoas do time (todos entram de novo com o código e criam login)</label>
         <div class="row"><input id="zTxt" type="text" placeholder="Escreva ZERAR" style="max-width:180px"><button class="bad" id="zBtn">🧹 Zerar tudo</button></div><p class="err" id="zErr"></p></div>
       <div id="cExc" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px"><p class="sub">Excluir este time e todas as fotos. Escreva EXCLUIR para confirmar.</p>
@@ -227,7 +231,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1113u"></script>
+<script src="../comum.js?v=1113v"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -642,7 +646,8 @@ $('cPausa').onclick=async()=>{try{await SF.S.update(R+'/camp/'+C,{ativo:CAMP.ati
 $('cTrocaT').onclick=function(){duas(this,async()=>{try{let n;for(let i=0;i<30;i++){n=rnd4();if(n!==TCOD&&!(await SF.S.get(R+'/idx/'+n)))break;}
   await SF.S.set(R+'/idx/'+n,C);await SF.S.set(R+'/tcod/'+C,n);if(TCOD)await SF.S.remove(R+'/idx/'+TCOD);TCOD=n;toast('Código novo do time: '+n);abaCfg();}catch(e){$('cErr').textContent=erroTxt(e);}});};
 $('cTrocaG').onclick=function(){duas(this,async()=>{try{GCOD=novoG();await SF.S.set(R+'/cod/'+C,GCOD);toast('Código novo do gestor: '+fmtCod(GCOD));}catch(e){$('cErr').textContent=erroTxt(e);}});};
-$('zBtn').onclick=async()=>{const b=$('zBtn');if(!MASTER)return;$('zErr').textContent='';if($('zTxt').value.trim().toUpperCase()!=='ZERAR'){$('zErr').textContent='Escreva ZERAR para confirmar.';return;}
+$('zBtn').onclick=async()=>{const b=$('zBtn');if(!MASTER)return;$('zErr').textContent='';const zt=$('zTxt').value.trim().toUpperCase().replace(/\s+/g,' ');if(zt!=='ZERAR'&&zt!=='ZERAR SEM GUARDAR'){$('zErr').textContent='Escreva ZERAR para confirmar.';return;}
+  if(zt==='ZERAR'&&!arqFeito()){$('zErr').textContent='Primeiro guarde tudo no 📦 1º passo (fotos + ranking). Se não quiser guardar, escreva ZERAR SEM GUARDAR.';return;}
   if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Toque de novo: apaga tudo';setTimeout(()=>{delete b.dataset.sure;b.textContent='🧹 Zerar tudo';},4000);return;}
   b.disabled=true;b.textContent='Apagando…';const pes=$('zPes').checked;
   try{const fo=await SF.S.get(R+'/fotos/'+C)||{};const ps=[];Object.keys(fo).forEach(id=>{ps.push('fotos/'+C+'/'+id,'img/'+C+'/'+id,'mini/'+C+'/'+id);});
@@ -657,6 +662,50 @@ let d=SF.dia(SF.agora()+864e5);for(let i=0;i<10&&!SF.diaUtil(CAMP,d);i++)d=SF.di
   b.disabled=false;b.textContent='🧹 Zerar tudo';delete b.dataset.sure;};
 $('cExcBtn').onclick=async()=>{if($('cExcTxt').value.trim().toUpperCase()!=='EXCLUIR'){$('cErr').textContent='Escreva EXCLUIR para confirmar.';return;}
   try{for(const k of ['img','mini','fotos','time','adm','tcod','cod','camp'])await SF.S.remove(R+'/'+k+'/'+C);if(TCOD)await SF.S.remove(R+'/idx/'+TCOD);C=null;toast('Time excluído');await abre();}catch(e){$('cErr').textContent=erroTxt(e);}};
+
+/* 📦 arquivo antes de zerar: fotos + ranking + pontos num .zip (pedido do Áthila 17/12: começar oficial em janeiro sem perder dezembro) */
+const ZCRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=t[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};})();
+function fazZip(arqs){const partes=[],cent=[];let off=0;const te=new TextEncoder();
+  for(const a of arqs){const nm=te.encode(a.nome),crc=ZCRC(a.d),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,a.d.length,true);h.setUint32(22,a.d.length,true);h.setUint16(26,nm.length,true);
+    partes.push(h.buffer,nm,a.d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,a.d.length,true);c.setUint32(24,a.d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cent.push(c.buffer,nm);off+=30+nm.length+a.d.length;}
+  const tam=cent.reduce((s,x)=>s+(x.byteLength||x.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,arqs.length,true);e.setUint16(10,arqs.length,true);e.setUint32(12,tam,true);e.setUint32(16,off,true);
+  return new Blob(partes.concat(cent,[e.buffer]),{type:'application/zip'});}
+const duBytes=du=>{const b=atob(String(du).split(',')[1]||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+const ARQK=()=>'amd-selfie-arq-'+C;
+function arqFeito(){try{const t=Number(localStorage.getItem(ARQK())||0);return t&&Date.now()-t<3*864e5;}catch(e){return false;}}
+const TIPO_A={c:'com-cliente',e:'fachada',n:'cliente-novo',x:'ponto-extra',r:'checkin'};
+function relatorio(L,fotosNome,ini,fim){const e=SF.esc,nm=u=>(TIME[u]||{}).n||'(saiu do time)';
+  const tab=P=>P.length?'<table><tr><th>#</th><th>Pessoa</th><th>Função</th><th>Pontos</th><th>Detalhe</th></tr>'+P.map(p=>'<tr><td>'+p.pos+'º</td><td>'+e(p.n)+'</td><td>'+e(p.l)+'</td><td><b>'+p.pts+'</b></td><td>'+e(SF.descr(p))+'</td></tr>').join('')+'</table>':'<p>Sem pontos.</p>';
+  const meses=[...new Set(L.map(f=>SF.mes(f.t)))].sort(),sems=[...new Set(L.map(f=>SF.semana(f.t)))].sort();
+  let h='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+e(SF.titulo(CAMP))+' · arquivo</title><style>body{font-family:system-ui,sans-serif;max-width:960px;margin:0 auto;padding:16px;color:#1b1412}h1{font-size:24px}h2{margin-top:28px;border-bottom:3px solid #ff6a00;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.g figure{margin:0;font-size:12px}.g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#eee}footer{margin-top:30px;color:#777;font-size:12px}</style></head><body>';
+  h+='<h1>🏆 '+e(SF.titulo(CAMP))+'</h1><p>Arquivo de <b>'+SF.fmtD(ini)+'/'+ini.slice(0,4)+'</b> a <b>'+SF.fmtD(fim)+'/'+fim.slice(0,4)+'</b> · guardado em '+SF.quando(SF.agora())+' · '+fotosNome.length+' fotos</p>';
+  meses.forEach(m=>{h+='<h2>Ranking do mês: '+e(SF.nomeMes?SF.nomeMes(m):m)+'</h2>'+tab(SF.placar(L,TIME,{mes:m}));});
+  const camp=SF.campeoes(L,TIME,SF.agora()+30*864e5);h+='<h2>🏆 Campeões das semanas</h2>'+(camp.length?'<table><tr><th>Semana</th><th>Campeão</th><th>Pontos</th><th>2º lugar</th></tr>'+camp.map(c=>'<tr><td>'+SF.fmtSem(c.w)+'</td><td><b>'+e(c.c.n)+'</b></td><td>'+c.c.pts+'</td><td>'+(c.seg?e(c.seg.n)+' ('+c.seg.pts+')':'')+'</td></tr>').join('')+'</table>':'<p>Nenhuma semana fechada.</p>');
+  sems.slice().reverse().forEach(w=>{h+='<h2>Semana '+SF.fmtSem(w)+'</h2>'+tab(SF.placar(L,TIME,w));});
+  h+='<h2>📒 Todos os pontos (extrato)</h2><table><tr><th>Quando</th><th>Pessoa</th><th>O quê</th><th>Cliente</th><th>Pontos</th></tr>'+L.slice().sort((a,b)=>a.t-b.t).map(f=>'<tr><td>'+SF.quando(f.t)+'</td><td>'+e(nm(f.u))+'</td><td>'+e(TIPO_A[SF.tipo(f)]||f.tp||'')+(f.st==='x'?' (recusada)':'')+'</td><td>'+e(f.cli||'')+'</td><td>'+(f.pts>0?'+':'')+(f.pts||0)+'</td></tr>').join('')+'</table>';
+  h+='<h2>📸 Fotos</h2><div class="g">'+fotosNome.map(x=>'<figure><a href="'+e(x.nome)+'"><img loading="lazy" src="'+e(x.nome)+'" alt=""></a><figcaption><b>'+e(nm(x.f.u))+'</b><br>'+e(x.f.cli||'')+'<br>'+SF.quando(x.f.t)+'</figcaption></figure>').join('')+'</div>';
+  return h+'<footer>Abra este arquivo depois de descompactar o .zip para ver as fotos. EITAH Live Games · @eitahlive</footer></body></html>';}
+$('aBtn').onclick=async()=>{const b=$('aBtn');if(!MASTER||b.disabled)return;b.disabled=true;$('aOut').innerHTML='';$('aInfo').textContent='Lendo os dados…';
+  try{const [fo,qr,gx]=await Promise.all([SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null)]);
+    const L=FOTOS.slice(),reais=Object.keys(fo||{}).map(id=>Object.assign({id},fo[id])).sort((a,c)=>a.t-c.t);
+    const dias=L.map(f=>SF.dia(f.t)).concat(reais.map(f=>SF.dia(f.t))).sort(),ini=dias[0]||SF.dia(SF.agora()),fim=dias[dias.length-1]||ini;
+    const base='Champions-Mendes-'+ini+'-a-'+fim,arqs=[],fotosNome=[],te=new TextEncoder();let falta=0;
+    for(let i=0;i<reais.length;i++){const f=reais[i];$('aInfo').textContent='Juntando foto '+(i+1)+' de '+reais.length+'…';let du=null;try{du=await SF.S.get(R+'/img/'+C+'/'+f.id);}catch(e){}
+      if(!du){falta++;continue;}const ty=SF.tipo(f),pasta=ty==='r'?'prints-checkin/':'fotos/';
+      const nome=pasta+SF.dia(f.t)+'_'+SF.hora(f.t).replace(':','h')+'_'+(TIPO_A[ty]||'foto')+'_'+(SF.slug((TIME[f.u]||{}).n)||'pessoa')+'_'+(SF.slug(f.cli)||'cliente')+'_'+f.id.slice(-4)+'.jpg';
+      arqs.push({nome:base+'/'+nome,d:duBytes(du)});fotosNome.push({nome,f});}
+    $('aInfo').textContent='Montando o ranking…';
+    arqs.push({nome:base+'/LEIA-ranking-e-pontos.html',d:te.encode(relatorio(L,fotosNome,ini,fim))});
+    arqs.push({nome:base+'/dados-completos.json',d:te.encode(JSON.stringify({gerado:new Date().toISOString(),time:C,camp:CAMP,pessoas:TALL,fotos:fo||{},respostas:qr||{},grupo:gx||{}}))});
+    const blob=fazZip(arqs),file=new File([blob],base+'.zip',{type:'application/zip'}),mb=(blob.size/1048576).toFixed(1).replace('.',',');
+    const marca=()=>{try{localStorage.setItem(ARQK(),String(Date.now()));}catch(e){}$('aInfo').innerHTML='✅ Arquivo pronto ('+fotosNome.length+' fotos, '+mb+' MB)'+(falta?' · '+falta+' foto(s) antiga(s) já tinham sido apagadas (mais de 35 dias)':'')+'. Guarde no Drive e depois faça o 2º passo.';};
+    const a=document.createElement('a');a.className='btn gh';a.textContent='⬇️ Baixar o .zip';a.href=URL.createObjectURL(blob);a.download=file.name;a.onclick=marca;$('aOut').append(a);
+    if(navigator.canShare&&navigator.canShare({files:[file]})){const sh=document.createElement('button');sh.textContent='📤 Salvar no Drive';sh.style.cssText='background:var(--ok);color:#06210f';sh.onclick=async()=>{try{await navigator.share({files:[file],title:file.name});marca();}catch(e){if(e.name!=='AbortError')$('aInfo').textContent='Não deu para compartilhar: use ⬇️ Baixar.';}};$('aOut').prepend(sh);}
+    $('aInfo').textContent='✅ Pronto: '+fotosNome.length+' fotos, ranking e pontos ('+mb+' MB). Toque em '+(navigator.canShare&&navigator.canShare({files:[file]})?'📤 Salvar no Drive':'⬇️ Baixar o .zip')+'.';}
+  catch(e){$('aInfo').textContent='Não consegui juntar: '+erroTxt(e)+'. Tente de novo.';}
+  b.disabled=false;};
 
 /* fotos com mais de 5 semanas: apaga a imagem (fica o registro e os pontos) para não encher o banco */
 async function limpaAntigas(){const lim=SF.agora()-35*864e5;const K='amd-selfie-limpo-'+C;let feito={};try{feito=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
