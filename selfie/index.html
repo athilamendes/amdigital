@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -251,7 +251,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117e"></script>
+<script src="comum.js?v=1117f"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -455,12 +455,13 @@ function aba(t){if(t==='minhas'){MUV='meus';t='mural';}if(t==='hall')t='rank';TA
 function sbLink(){if(!EU||SF.sobreN(EU)<SF.SOBRE.length)return;$('t-minhas').insertAdjacentHTML('beforeend','<button class="gh sm" type="button" id="sbEd2" style="margin-top:6px">✏️ Minhas respostas do Quem é quem?</button>');$('sbEd2').onclick=()=>{pintaSobre(true);$('sobreBox').scrollIntoView({behavior:'smooth',block:'start'});};}
 $('muSeg').onclick=e=>{const b=e.target.closest('button');if(b){MUV=b.dataset.v;aba('mural');}};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t);};
-function linhaRk(p){return '<div class="p'+p.pos+(p.u===UID?' eu':'')+'"><span class="md">'+p.pos+'º</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l?p.l+' · ':'')+SF.descr(p)+'</em></span><strong>'+p.pts+'</strong></div>';}
+function linhaRk(p){return '<div data-ext="'+SF.esc(p.u)+'" style="cursor:pointer" class="p'+p.pos+(p.u===UID?' eu':'')+'"><span class="md">'+p.pos+'º</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l?p.l+' · ':'')+SF.descr(p)+'</em></span><strong>'+p.pts+'</strong></div>';}
 let PER='dia';
 function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:w;const P=SF.placar(FOTOS,TIME,per);
   const tit=PER==='dia'?'Ranking de hoje':PER==='mes'?'Ranking de '+SF.nomeMes(SF.mes(T)):PER==='q'?'Ranking da '+SF.nomeQuinz(SF.quinzena(T)):'Ranking da semana '+SF.fmtSem(w)+' (vale o prêmio)';
-  $('t-rank').innerHTML='<div class="seg" id="per">'+[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div><h2>'+tit+'</h2>'+(P.length?'<div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
+  $('t-rank').innerHTML='<div class="seg" id="per">'+[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div><h2>'+tit+'</h2>'+(P.length?'<p class="sub" style="margin:-4px 0 8px">👆 Toque num nome para ver de onde vieram os pontos.</p><div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
+  $('t-rank').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:tit.replace(' (vale o prêmio)',''),mini}));
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
 const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//,ED_MUSE=/^https:\/\/(www\.)?muse\.ai\//;

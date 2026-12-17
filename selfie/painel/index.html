@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -265,7 +265,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117e"></script>
+<script src="../comum.js?v=1117f"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -462,7 +462,7 @@ async function zoom(f){$('zImg').src=MINI[f.id]||'';$('zTxt').textContent=((TIME
 $('zoom').onclick=()=>{$('zoom').hidden=true;};
 
 /* ---------- ranking, campeões, time ---------- */
-function linha(p){return '<div class="p'+p.pos+'"><span class="md">'+p.pos+'º</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l?p.l+' · ':'')+SF.descr(p)+'</em></span><strong>'+p.pts+'</strong></div>';}
+function linha(p){return '<div data-ext="'+SF.esc(p.u)+'" style="cursor:pointer" class="p'+p.pos+'"><span class="md">'+p.pos+'º</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l?p.l+' · ':'')+SF.descr(p)+'</em></span><strong>'+p.pts+'</strong></div>';}
 let PER='sem';
 $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';b.disabled=true;
   try{const T=SF.agora(),per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:SEMV;const r=await SF.geraCard({P:SF.placar(FOTOS,TIME,per),camp:CAMP,PER,w:SEMV,link:linkTime()});
@@ -471,6 +471,7 @@ function abaRank(){pintaSem();const T=SF.agora();$('rkBan').innerHTML=PER==='sem
   const per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:SEMV;const P=SF.placar(FOTOS,TIME,per);
   $('per').innerHTML=[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button class="'+(PER===k?'on':'')+'" data-p="'+k+'">'+n+'</button>').join('');
   $('rkLista').innerHTML=P.length?P.map(linha).join(''):'<p class="sub">Ninguém pontuou.</p>';
+  $('rkLista').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:PER==='dia'?'Hoje':PER==='mes'?SF.nomeMes(SF.mes(T)):PER==='q'?SF.nomeQuinz(SF.quinzena(T)):'Semana '+SF.fmtSem(SEMV),mini}));
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 $('rkCsv').onclick=()=>{const P=SF.placar(FOTOS,TIME,SEMV);const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   const linhas=[['Posição','Nome','Função','Pontos','Fotos que valeram','Com cliente','Clientes novos','Pontos extra','Check-ins','Faltas no check-in'].join(';'),...P.map(p=>[p.pos,q(p.n),q(p.l),p.pts,p.fotos,p.com,p.novo,p.extra,p.reu,p.falta].join(';')),'',['Data','Nome','Cliente','Tipo','Tipo de foto','Pontos','Situação','Mapa'].join(';'),
