@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -97,7 +97,7 @@ button:disabled{opacity:.5;cursor:default}
 .edGr figcaption{padding:7px 9px;font-size:13px;font-weight:700;line-height:1.25;display:grid;gap:2px}.edGr figcaption small{font-weight:600;opacity:.7}
 .edV{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;color:#fff}
 .edV>button{position:absolute;top:14px;left:14px;background:#222;color:#fff}.edV img{max-width:100%;max-height:70vh;max-height:70dvh;border-radius:12px;object-fit:contain;-webkit-touch-callout:default}
-.edV p{margin:0;font-weight:700;text-align:center}.edVb button{border:0;background:var(--signal);color:#fff;font-weight:900;font-size:18px;border-radius:14px;padding:.8em 1.6em;cursor:pointer}.edVb button:disabled{opacity:.6}
+.edV p{margin:0;font-weight:700;text-align:center}.edVb button{border:0;background:var(--signal);color:#fff;font-weight:900;font-size:18px;border-radius:14px;padding:.8em 1.6em;cursor:pointer}.edVb button:disabled{opacity:.6}.edVb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.edVb button.sv{background:transparent;color:var(--ink);border:2px solid var(--line)}
 button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:left}
 .edBtn{display:flex;gap:12px;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#7a2bf0,#fa285c);border-radius:16px;padding:14px 16px;font-weight:900;font-size:18px;margin:0 0 12px;box-shadow:0 8px 24px rgba(122,43,240,.35)}.edBtn small{display:block;font-weight:700;font-size:13px;opacity:.9}.edBtn i{font-style:normal;font-size:30px}
 .mural{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -242,7 +242,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
   <p class="sub edSub">Prontas para postar. Toque numa foto para ampliar e salvar no celular.</p>
   <div class="edTabs"><button type="button" id="edTf" class="on">Feed 4:5</button><button type="button" id="edTs">Stories 9:16</button></div>
   <div id="edGr" class="edGr"></div>
-  <div id="edV" class="edV" hidden><button type="button" id="edVx" aria-label="Voltar">‹ Voltar</button><img id="edVi" alt=""><p id="edVt"></p><div class="edVb"><button type="button" id="edVs">⬇️ Salvar foto</button></div><p class="sub" style="text-align:center;margin:0">No iPhone: escolha "Salvar imagem". Também dá para tocar e segurar na foto.</p></div></div>
+  <div id="edV" class="edV" hidden><button type="button" id="edVx" aria-label="Voltar">‹ Voltar</button><img id="edVi" alt=""><p id="edVt"></p><div class="edVb"><button type="button" id="edVc">📤 Compartilhar</button><button type="button" id="edVs" class="sv">⬇️ Salvar foto</button></div><p class="sub" style="text-align:center;margin:0">📤 Compartilhar manda a foto direto no WhatsApp, Instagram ou onde quiser. Também dá para tocar e segurar na foto.</p></div></div>
 <div class="festa" id="lgPop" hidden><div><div style="font-size:46px">🔑</div><div class="fr">Crie o seu login</div><p style="margin:0 0 6px">Agora cada pessoa entra com <b>nome + 4 números</b>. Assim você abre a sua conta em qualquer celular, e ninguém entra no seu lugar.</p>
   <label style="text-align:left">Seu nome<input id="lgNome" type="text" maxlength="30" autocomplete="username"></label>
   <label style="text-align:left">Crie 4 números<input class="cod" id="lgPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="••••"></label>
@@ -251,7 +251,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117g"></script>
+<script src="comum.js?v=1117h"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -485,18 +485,30 @@ function edPinta(carregando){const L=(EDL||[]).filter(f=>f.k===EDK),nf=(EDL||[])
   $('edGr').className='edGr '+(EDK==='s'?'st':'fd');
   $('edGr').innerHTML=carregando?'<p class="sub" style="grid-column:1/-1;text-align:center">Carregando as fotos…</p>':L.length?L.map((f,i)=>'<figure data-i="'+i+'"><img loading="lazy" alt="" src="'+edImg(f.id,500)+'" onerror="if(!this.dataset.e){this.dataset.e=1;this.src=\''+edAlt(f.id)+'\'}"><figcaption>'+SF.esc(edNome(f.n))+'<small>'+SF.esc(edDia(f.n,f.t))+'</small></figcaption></figure>').join(''):'<p class="sub" style="grid-column:1/-1;text-align:center">Nenhuma foto aqui ainda.</p>';}
 function edVer(i){const L=(EDL||[]).filter(f=>f.k===EDK);const f=L[i];if(!f)return;EDI=i;$('edVi').src=edImg(f.id,1600);$('edVi').onerror=function(){if(!this.dataset.e){this.dataset.e=1;this.src=edAlt(f.id).replace('w800','w1600');}};delete $('edVi').dataset.e;
-  $('edVt').textContent=edNome(f.n)+' · '+edDia(f.n,f.t);$('edV').hidden=false;$('edVs').disabled=false;$('edVs').textContent='⬇️ Salvar foto';}
-async function edSalva(){const L=(EDL||[]).filter(f=>f.k===EDK);const f=L[EDI];if(!f)return;const b=$('edVs');b.disabled=true;b.textContent='Preparando…';
-  try{let file;const nome=(f.n||'foto.jpg').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    if(ED_SCRIPT.test(CAMP.ed)){const r=await fetch(CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'id='+encodeURIComponent(f.id));const j=await r.json();if(!j||!j.ok)throw 0;
-      const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);file=new File([u8],nome,{type:j.m||'image/jpeg'});}
-    else{const r=await fetch(edImg(f.id,2400));if(!r.ok)throw 0;const bl=await r.blob();if(!/^image\//.test(bl.type))throw 0;file=new File([bl],nome,{type:bl.type});}
+  $('edVt').textContent=edNome(f.n)+' · '+edDia(f.n,f.t);$('edV').hidden=false;$('edVs').disabled=false;$('edVs').textContent='⬇️ Salvar foto';$('edVc').disabled=false;$('edVc').textContent='📤 Compartilhar';edPre();}
+const EDF={};
+async function edArquivo(f){if(EDF[f.id])return EDF[f.id];const nome=(f.n||'foto.jpg').normalize('NFD').replace(/[\u0300-\u036f]/g,'');let file;
+  if(ED_SCRIPT.test(CAMP.ed)){const r=await fetch(CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'id='+encodeURIComponent(f.id));const j=await r.json();if(!j||!j.ok)throw 0;
+    const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);file=new File([u8],nome,{type:j.m||'image/jpeg'});}
+  else{const r=await fetch(edImg(f.id,2400));if(!r.ok)throw 0;const bl=await r.blob();if(!/^image\//.test(bl.type))throw 0;file=new File([bl],nome,{type:bl.type});}
+  EDF[f.id]=file;return file;}
+const edAtual=()=>{const L=(EDL||[]).filter(f=>f.k===EDK);return L[EDI];};
+const edPre=()=>{const f=edAtual();if(f)edArquivo(f).catch(()=>{});}; /* já deixa a foto pronta: o celular só abre o menu de compartilhar logo depois do toque */
+async function edSalva(){const f=edAtual();if(!f)return;const b=$('edVs');b.disabled=true;b.textContent='Preparando…';
+  try{const file=await edArquivo(f);
     if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)){try{await navigator.share({files:[file]});}catch(e){}}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('⬇️ Foto baixada');}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);toast('⬇️ Foto baixada');}}
   catch(e){toast('Não deu para baixar agora. Toque e segure na foto e escolha Salvar imagem.',4500);}
   b.disabled=false;b.textContent='⬇️ Salvar foto';}
+async function edComp(){const f=edAtual();if(!f)return;const b=$('edVc');b.disabled=true;b.textContent='Preparando…';
+  try{const file=await edArquivo(f);
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});}catch(e){if(e&&e.name==='NotAllowedError'){b.textContent='📤 Toque de novo';b.disabled=false;return;}}}
+    else if(navigator.share){try{await navigator.share({url:edImg(f.id,2400)});}catch(e){}}
+    else{window.open('https://wa.me/?text='+encodeURIComponent(edImg(f.id,2400)),'_blank');}}
+  catch(e){toast('Não deu para preparar a foto agora. Tente de novo.',3500);}
+  b.disabled=false;b.textContent='📤 Compartilhar';}
 document.addEventListener('click',e=>{if(e.target.closest('[data-edg]')){e.preventDefault();edAbre();return;}const fg=e.target.closest('#edGr figure');if(fg)edVer(+fg.dataset.i);});
-$('edX').onclick=()=>{try{history.back();}catch(e){edFecha();}};$('edVx').onclick=()=>{try{history.back();}catch(e){$('edV').hidden=true;}};$('edVs').onclick=edSalva;$('edTf').onclick=()=>{EDK='f';edPinta(false);$('edG').scrollTop=0;};$('edTs').onclick=()=>{EDK='s';edPinta(false);$('edG').scrollTop=0;};
+$('edX').onclick=()=>{try{history.back();}catch(e){edFecha();}};$('edVx').onclick=()=>{try{history.back();}catch(e){$('edV').hidden=true;}};$('edVs').onclick=edSalva;$('edVc').onclick=edComp;$('edTf').onclick=()=>{EDK='f';edPinta(false);$('edG').scrollTop=0;};$('edTs').onclick=()=>{EDK='s';edPinta(false);$('edG').scrollTop=0;};
 window.addEventListener('popstate',()=>{if(!$('edV').hidden){$('edV').hidden=true;try{history.pushState({edg:1},'');}catch(e){}return;}if(!$('edG').hidden)edFecha();});
 async function abaMural(){const w=SF.semana(SF.agora());const L=FOTOS.filter(f=>SF.semana(f.t)===w&&f.st!=='nao'&&!f.virtual&&SF.tipo(f)!=='r').sort((a,b)=>b.t-a.t).slice(0,60);
   const el=$('t-mural');el.innerHTML='<h2>Fotos do time na semana</h2>'+(L.length?'<div class="mural">'+L.map(f=>'<figure data-id="'+f.id+'"><img alt=""><span class="tg '+SF.tipo(f)+'">'+(f.pend?'⏳':f.pts||SF.PTS[SF.tipo(f)])+'</span><figcaption>'+SF.esc((TIME[f.u]||{}).n||'')+'<br>'+SF.esc(f.cli)+'</figcaption></figure>').join('')+'</div>':'<p class="sub">As fotos do time aparecem aqui.</p>');
