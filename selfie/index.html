@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117z"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1118a"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -280,7 +280,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117z"></script>
+<script src="comum.js?v=1118a"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -396,7 +396,7 @@ async function gravaFoto(id,f,img,mi){const up=x=>SF.S.update(SF.R,{['fotos/'+C+
 async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx,avs]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null),SF.S.get(SF.R+'/av/'+C).catch(()=>null)]);AVS=avs;
   if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();
   SF.AV=Object.assign({},AVS||{});for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}
-  if(UID&&!SF.AV[UID]){try{const l=localStorage.getItem('amd-sf-av-'+C+'-'+UID);if(l)SF.AV[UID]=l;}catch(e){}}}
+  if(UID&&!(AVS||{})[UID]){try{const l=localStorage.getItem('amd-sf-av-'+C+'-'+UID);if(l){SF.AV[UID]=l;/* foto guardada só no celular antes da regra nova: envia agora */SF.S.set(SF.R+'/av/'+C+'/'+UID,l).then(()=>{try{localStorage.removeItem('amd-sf-av-'+C+'-'+UID);}catch(e){}}).catch(()=>{});}}catch(e){}}}
 function pintaTst(){const t=$('tstTag');if(!t)return;const on=!!(EU&&SF.obs(EU));t.hidden=!on;t.parentNode.classList.toggle('tst',on);}
 let ALIAS={},AVS={};
 function pedeLogin(){if(DEMO||!SF.auth||!SF.auth.currentUser||!SF.auth.currentUser.isAnonymous||!EU||EU.lg)return false;try{if(sessionStorage.getItem('amd-sf-sem-login'))return false;}catch(e){}
