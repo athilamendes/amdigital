@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117u"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117v"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -170,6 +170,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 .bioBt{margin-top:10px;background:transparent!important;color:var(--ink)!important;border:2px solid var(--line)!important}
 #bioPop{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}#bioPop .in{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:420px;width:100%;display:grid;gap:10px;text-align:center}
 #bioPop .in b{font-size:22px}#bioPop .ic{font-size:48px}#bioPop .nao{background:transparent!important;color:var(--muted)!important;border:0!important;font-weight:800}
+.foraR{display:grid;gap:6px;background:#d81f26;color:#fff;border-radius:14px;padding:14px 14px;text-align:center;margin-top:6px}.foraR b{font-size:22px;line-height:1.15;font-weight:900;letter-spacing:.01em}.foraR span{font-size:15px;font-weight:700;color:#fff}
 </style></head>
 <body>
 <header class="topo"><div id="tstTag" hidden>🧪 <b>Jogador de teste</b> · você vê tudo, mas não pontua</div><div class="lg" id="lg"><img id="lgI" src="../marca/eitah-live-games.svg" alt="EITAH Live Games"></div><button id="tema" type="button">☀️ Claro</button></header>
@@ -239,6 +240,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
   <div class="box" id="t-hall" hidden></div>
   <div class="box regras" id="t-regras" hidden><div id="regrasCorpo"></div>
   </div>
+  <button class="gh" id="bioAt" hidden>🔐 Ativar entrar com o rosto ou a digital</button>
   <button class="gh" id="sair">Sair e entrar como outra pessoa</button>
 </section>
 </main>
@@ -263,7 +265,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117u"></script>
+<script src="comum.js?v=1117v"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -335,7 +337,7 @@ async function entrar(){const cod=$('eCod').value.replace(/\D/g,''),n=$('eNome')
     else{const l2=l||(de?dl||'Outro':'');if(!l2){$('eErr').textContent='Primeira vez: escolha a sua função.';$('eBtn').disabled=false;return;}
       const base={n,l:l2,k:cod,t:Date.now()};try{await SF.S.set(SF.R+'/time/'+C+'/'+UID,Object.assign({},base,lg?{lg}:{},de?{de}:{}));}catch(e){if(!lg)throw e;await SF.S.set(SF.R+'/time/'+C+'/'+UID,base);}guarda({c:C,n,l:l2,e:n,k:cod});}
     if(ant&&ant!==UID){try{await SF.S.set(SF.R+'/time/'+C+'/'+ant+'/j',UID);}catch(e){}}
-    $('ePin').value='';sesAbre();bioGuardaOferta(cod,n,pin);await abre();bioOferece();}
+    $('ePin').value='';sesAbre();bioGuardaOferta(cod,n,pin);await abre();bioPinta();bioOferece();}
   catch(e){$('eErr').textContent=/permission/i.test(e.code||e.message||'')?'Código errado ou jogo pausado. Confira com o seu gestor.':'Não consegui entrar: '+(e.message||e.code);}
   $('eBtn').disabled=false;}
 const FUNS=['Vendas','Promotor','Assistente','Gerência','Outro'];
@@ -347,7 +349,8 @@ $('eFunC').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('eFun')
 const BIO_K='amd-cm-bio',BIO_NAO='amd-cm-bio-nao';let BIO_OF=null;
 const bioPode=()=>!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&window.isSecureContext&&!DEMO);
 const bioLe=()=>{try{return JSON.parse(localStorage.getItem(BIO_K)||'null');}catch(e){return null;}};
-function bioGuardaOferta(cod,n,pin){BIO_OF=null;if(!bioPode())return;const b=bioLe();if(b&&b.c===cod&&SF.slug(b.n)===SF.slug(n))return;try{if(localStorage.getItem(BIO_NAO)===SF.slug(n))return;}catch(e){}BIO_OF={cod,n,pin};}
+let BIO_ULT=null;
+function bioGuardaOferta(cod,n,pin){BIO_OF=null;BIO_ULT={cod,n,pin};if(!bioPode())return;const b=bioLe();if(b&&b.c===cod&&SF.slug(b.n)===SF.slug(n))return;try{if(localStorage.getItem(BIO_NAO)===SF.slug(n))return;}catch(e){}BIO_OF={cod,n,pin};}
 async function bioCria(o){const h=new TextEncoder().encode('cm1|'+o.cod+'|'+o.pin+'|'+o.n);if(h.length>64)throw new Error('Nome comprido demais para a chave.');
   const cr=await navigator.credentials.create({publicKey:{rp:{name:'Champions Mendes'},user:{id:h,name:o.n+' (Champions Mendes)',displayName:o.n},challenge:crypto.getRandomValues(new Uint8Array(32)),
     pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',requireResidentKey:true,userVerification:'required'},timeout:90000,attestation:'none'}});
@@ -356,7 +359,7 @@ function bioOferece(){if(!BIO_OF)return;const o=BIO_OF;BIO_OF=null;let d=$('bioP
   d.innerHTML='<div class="in"><span class="ic">🔐</span><b>Entrar com o rosto ou a digital?</b><p class="sub" style="margin:0">Da próxima vez, é só olhar para o celular ou encostar o dedo. O seu rosto e a sua digital ficam só no seu celular. Os 4 números continuam valendo.</p><button type="button" class="sim">Ativar agora</button><button type="button" class="nao">Agora não</button><p class="err"></p></div>';
   document.body.append(d);d.querySelector('.nao').onclick=()=>{try{localStorage.setItem(BIO_NAO,SF.slug(o.n));}catch(e){}d.remove();};
   d.querySelector('.sim').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Confirme no celular…';
-    try{await bioCria(o);d.remove();toast('✅ Pronto! Da próxima vez, entre com o rosto ou a digital.',3500);}
+    try{await bioCria(o);d.remove();bioPinta();toast('✅ Pronto! Da próxima vez, entre com o rosto ou a digital.',3500);}
     catch(err){b.disabled=false;b.textContent='Ativar agora';d.querySelector('.err').textContent=err&&err.name==='NotAllowedError'?'Não foi confirmado. Tente de novo ou toque em Agora não.':'Este celular não deixou ativar: '+(err&&err.message||err);}};}
 async function bioEntra(){$('eErr').textContent='';const b=$('eBio');b.disabled=true;
   try{const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),userVerification:'required',timeout:90000}});
@@ -365,7 +368,11 @@ async function bioEntra(){$('eErr').textContent='';const b=$('eBio');b.disabled=
     $('eCod').value=m[1];$('ePin').value=m[2];$('eNome').value=m[3];b.disabled=false;await entrar();if(!$('app').hidden)try{localStorage.setItem(BIO_K,JSON.stringify({c:m[1],n:m[3],t:Date.now()}));}catch(e){}}
   catch(err){b.disabled=false;$('eErr').textContent=err&&err.name==='NotAllowedError'?'Não foi confirmado. Tente de novo ou use os 4 números.':(err&&err.message)||'Não deu para entrar com o rosto. Use os 4 números.';}
   $('ePin').value=$('ePin').value&&$('app').hidden?'':$('ePin').value;}
-if(bioPode()){$('eBio').hidden=false;$('eBio').onclick=bioEntra;}
+/* o botão de entrar pelo rosto só aparece se a chave já foi criada NESTE aparelho (senão o iPhone abre o QR Code de outro aparelho) */
+const bioTem=()=>{const b=bioLe();return !!(b&&b.c);};
+function bioPinta(){const ok=bioPode();$('eBio').hidden=!(ok&&bioTem());const a=$('bioAt');if(a){const b=bioLe();a.hidden=!(ok&&BIO_ULT&&!(b&&b.c===BIO_ULT.cod&&SF.slug(b.n)===SF.slug(BIO_ULT.n)));}}
+$('eBio').onclick=bioEntra;bioPinta();
+$('bioAt').onclick=()=>{if(!BIO_ULT)return;try{localStorage.removeItem(BIO_NAO);}catch(e){}BIO_OF=Object.assign({},BIO_ULT);bioOferece();};
 $('eBtn').onclick=entrar;$('ePin').addEventListener('input',()=>{$('ePin').value=$('ePin').value.replace(/\D/g,'').slice(0,4);});$('eCod').addEventListener('input',()=>{$('eCod').value=$('eCod').value.replace(/\D/g,'').slice(0,4);});
 
 /* grava a foto; se as regras do Firebase ainda não têm o campo novo (ap), grava sem ele */
@@ -599,8 +606,10 @@ function camVolta(){let k=null;try{k=JSON.parse(localStorage.getItem(CAMK)||'nul
   setTimeout(()=>{try{$('camAv').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},400);return true;}
 FARQ2.onchange=()=>{const f=FARQ2.files[0];FARQ2.value='';usaFoto(f);};
 FARQ.onchange=()=>usaFoto(FARQ.files[0]);
+/* pedido do Áthila (17/12): foto fora da regra não é aceita e o aviso é grande e vermelho */
+function foraRegra(msg){const e=$('fErr');e.innerHTML='<span class="foraR"><b>🚫 ESSA FOTO NÃO ATENDE AS REGRAS DA CAMPANHA!</b><span>'+SF.esc(String(msg||'').replace(/^FOTO FORA DO PRAZO para envio!\s*/,''))+'</span></span>';try{e.scrollIntoView({behavior:'smooth',block:'center'});}catch(x){}if(navigator.vibrate)try{navigator.vibrate(200);}catch(x){}}
 async function usaFoto(file){camLimpa();$('camAv').hidden=true;$('fErr').textContent='';if(!file)return;
-  const ck=await SF.checaFoto(file);if(!ck.ok){ARQ=null;$('fEnviar').disabled=true;$('fErr').textContent=ck.msg;FARQ.value='';return;}
+  const ck=await SF.checaFoto(file);if(!ck.ok){ARQ=null;$('fEnviar').disabled=true;foraRegra(ck.msg);FARQ.value='';return;}
   EX=ck.ex||{};ARQ=file;ARQP=SF.prepara(file);ARQP.catch(()=>{});const u=URL.createObjectURL(file);$('fFoto').classList.add('tem');FARQ.remove();$('fFoto').innerHTML='';const im=new Image();im.src=u;$('fFoto').append(im);
   const sp=document.createElement('span');sp.textContent='Toque para tirar outra';$('fFoto').append(sp);$('fFoto').append(FARQ);
   $('fDados').hidden=false;$('fEnviar').disabled=false;if(!GEO)pedeGeo();else pintaGeo();avisoRep();setTimeout(()=>{try{$('fDados').scrollIntoView({behavior:'smooth',block:'center'});$('fCli').focus();}catch(e){}},300);}
@@ -637,7 +646,10 @@ $('fEnviar').onclick=async()=>{const cli=$('fCli').value.trim();$('fErr').textCo
   if(!ARQ){$('fErr').textContent='Tire a foto.';return;}
   if(!GEO){if(GEO_T){$('fErr').textContent='Aguarde: buscando a localização…';return;}$('fErr').textContent='A foto só vale com a localização liberada. Veja como liberar logo acima.';pedeGeo();return;}
   if(TP==='n'&&!$('fAs').value){$('fErr').textContent='Escolha a assistente da marca (ou Nenhuma).';return;}
-  {const ck=await SF.checaFoto(ARQ);if(!ck.ok){$('fErr').textContent=ck.msg;return;}}
+  {const ck=await SF.checaFoto(ARQ);if(!ck.ok){foraRegra(ck.msg);return;}
+    /* desafio com bônus (pedido do Áthila 17/12): só vale foto TIRADA dentro do horário do desafio */
+    const dz=TP==='c'?SF.desafioEm(CAMP,SF.agora()):null,tf=(ck.ex&&ck.ex.ts)||ARQ.lastModified||0;
+    if(dz&&tf&&tf<dz.ini-60e3){foraRegra('⚡ Essa foto foi tirada antes do desafio começar ('+SF.hora(dz.ini)+'). No desafio só vale foto tirada dentro do horário: tire uma nova.');return;}}
   /* limite de 30 fotos por dia (proteção contra envio em massa); durante desafio com bônus não tem limite, e as fotos do desafio não contam (pedido do Áthila 17/12) */
   const hoje=SF.dia(SF.agora());if(!SF.desafioEm(CAMP,SF.agora())&&FOTOS.filter(f=>f.u===UID&&!f.virtual&&SF.dia(f.t)===hoje&&!SF.desafioEm(CAMP,f.t)).length>=30){$('fErr').textContent='Limite de 30 fotos por dia (fora dos desafios).';return;}
   if(CAMP&&CAMP.ativo===false){$('fErr').textContent='O jogo está pausado.';return;}

@@ -419,7 +419,7 @@ SF.extratoHtml=P=>{const cor=n=>n>0?'var(--ok)':n<0?'var(--bad)':'var(--muted)';
 /* placar de um período: w = semana 'AAAA-MM-DD' (padrão), ou {dia:'AAAA-MM-DD'} ou {mes:'AAAA-MM'} */
 SF.quinzena=t=>{const d=SF.dia(t);return d.slice(0,7)+(Number(d.slice(8))<=15?'-1':'-2');};
 SF.nomeQuinz=q=>(q.endsWith('-1')?'1ª':'2ª')+' quinzena de '+SF.nomeMes(q.slice(0,7));
-SF.noPeriodo=(t,w)=>typeof w==='string'?SF.semana(t)===w:w.dia?SF.dia(t)===w.dia:w.q?SF.quinzena(t)===w.q:SF.mes(t)===w.mes;
+SF.noPeriodo=(t,w)=>typeof w==='string'?SF.semana(t)===w:w.ini!=null?t>=w.ini&&t<w.fim:w.dia?SF.dia(t)===w.dia:w.q?SF.quinzena(t)===w.q:SF.mes(t)===w.mes;
 SF.placar=(lista,time,w)=>{time=time||{};const P={};
   for(const f of lista){if(!SF.noPeriodo(f.t,w))continue;const p=P[f.u]||(P[f.u]={u:f.u,pts:0,fotos:0,com:0,bon:0,reu:0,falta:0,novo:0,extra:0,ult:0});
     if(f.tp==='f'){p.pts+=f.pts;p.falta++;continue;}

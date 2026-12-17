@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117u"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117v"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -77,6 +77,9 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 .tpBox{display:grid;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.tpBox b{font-size:18px}
 .tpL{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tpL button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:14px;padding:12px;font-weight:800;font-size:15px;text-align:left;border:2px solid #2fd36d;background:rgba(47,211,109,.14);color:var(--ink)}
 .tpL button i{font-style:normal;font-size:12px;font-weight:900;border-radius:99px;padding:3px 9px;background:#2fd36d;color:#08220f;white-space:nowrap}.tpL button.off{border-color:var(--line);background:transparent;color:var(--muted)}.tpL button.off i{background:var(--line);color:var(--muted)}
+#dLista .desC{align-items:start}.desRes{display:grid;gap:6px;margin-top:8px}.desRes .dsT{font-size:13px}
+.dsP{display:grid!important;grid-template-columns:auto 1fr;gap:2px 8px;text-align:left;background:var(--card)!important;color:var(--ink)!important;border:2px solid var(--line)!important;border-radius:12px;padding:8px 10px!important;font-weight:700;width:100%}
+.dsP>b{grid-row:span 2;align-self:center;color:var(--signal,#FB6A03);font-size:18px}.dsP>em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600}.dsP>em b{color:var(--ink)}
 </style></head>
 <body>
 <div id="admTag" hidden>🛡️ Você é o <b>ADMINISTRADOR</b></div><header class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b>🏆 Painel Champions Mendes</b><div class="r"><button id="tema" type="button">☀️ Claro</button><button id="sair" hidden>Sair</button></div></header>
@@ -273,7 +276,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117u"></script>
+<script src="../comum.js?v=1117v"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -550,7 +553,7 @@ async function abaQz(){pintaAo();if(!MARCAS){try{MARCAS=await (await fetch(SF.BA
   const L=SF.quizzes(CAMP),T=SF.agora();
   $('qLista').innerHTML=L.length?L.map(q=>{const est=T<q.ini?'Agendada para '+SF.quando(q.ini):T<q.fim?'⚔️ No ar até '+SF.hora(q.fim):'Encerrada';const R0=SF.quizRank(q,RESP,TIME);
     return '<div style="grid-template-columns:48px 1fr;align-items:start">'+(SF.qzImgHtml(q,46)||'<span class="md">🧠</span>')+'<span style="display:grid;gap:6px"><b>'+SF.esc(q.tit)+'</b><em>'+est+' · '+SF.pl(q.Q.length,'pergunta','perguntas')+(q.pr?' · 🏆 só prêmio: '+SF.esc(q.pr)+' para o 1º (não conta pontos)':' · +'+(q.p||10)+' por acerto'+(q.e?' · −'+q.e+' por erro':'')+(q.ab?' · −'+q.ab+' para quem não jogar':''))+' · '+(R0.length===1?'1 jogou':R0.length+' jogaram')+(T>=q.fim&&q.ab&&!q.pr?' · '+Math.max(0,Object.keys(TIME).filter(u=>(TIME[u].t||0)<=q.fim).length-R0.length)+' punidos':'')+'</em>'+
-      (R0.length?'<span style="display:grid;gap:4px">'+R0.slice(0,10).map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+SF.pl(x.ok,'certa','certas')+' · '+SF.fmtMs(x.ms)+(q.pr?(x.pos===1?' · 🏆 '+SF.esc(q.pr)+(T<q.fim?' (até agora)':''):''):' · '+(SF.ptsQuiz(q,x.ok)>=0?'+':'')+SF.ptsQuiz(q,x.ok)+' pts')+'</em>').join('')+'</span>':'')+
+      (R0.length?'<span style="display:grid;gap:4px">'+R0.map(x=>'<em>'+x.pos+'º '+SF.esc(x.n)+' · '+SF.pl(x.ok,'certa','certas')+' · '+SF.fmtMs(x.ms)+(q.pr?(x.pos===1?' · 🏆 '+SF.esc(q.pr)+(T<q.fim?' (até agora)':''):''):' · '+(SF.ptsQuiz(q,x.ok)>=0?'+':'')+SF.ptsQuiz(q,x.ok)+' pts')+'</em>').join('')+'</span>':'')+
       '<span class="row" style="gap:6px">'+(T<q.ini?'':T<q.fim?'<button class="gh sm" data-px="'+q.id+'" data-m="15">⏰ +15 min</button><button class="gh sm" data-px="'+q.id+'" data-m="60">⏰ +1 hora</button>':'<button class="gh sm" data-rb="'+q.id+'" data-m="30">🔓 Reabrir 30 min</button><button class="gh sm" data-rb="'+q.id+'" data-m="120">🔓 Reabrir 2 horas</button>')+'</span>'+
       '<span class="row"><button class="sm" data-w="'+q.id+'">📲 Avisar no grupo</button><button class="gh sm" data-ed="'+q.id+'">✏️ Editar</button><button class="gh sm" data-x="'+q.id+'">Apagar</button></span>'+
       '<span class="qed" id="qed-'+q.id+'" hidden style="display:grid;gap:8px"><label>Nome da disputa<input data-k="tit" type="text" maxlength="40" value="'+SF.esc(q.tit)+'"></label>'+
@@ -627,7 +630,12 @@ async function qCriar(){$('qErr').textContent='';const tit=$('qTit').value.trim(
   catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}}
 function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('dDia').value=SF.dia(T);
   $('dLista').innerHTML=L.length?L.map(d=>{const est=T<d.ini?'Agendado':T<d.fim?'⚡ No ar':'Encerrado';const n=FOTOS.filter(f=>f.t>=d.ini&&f.t<d.fim&&f.bon).length;
-    return '<div><span class="md">⚡</span><span><b>'+SF.esc(d.tit)+'</b><em>'+est+' · '+SF.quando(d.ini)+' até '+SF.hora(d.fim)+' · +'+d.b+' por foto · '+n+' foto(s) com bônus</em></span>'+(T<d.fim?'<button class="sm" data-av="'+d.id+'">📲 Avisar</button>':'')+'<button class="gh sm" data-id="'+d.id+'">Apagar</button></div>';}).join(''):'<p class="sub">Nenhum desafio ainda.</p>';
+    const P={};FOTOS.forEach(f=>{if(f.t>=d.ini&&f.t<d.fim&&f.bon&&TIME[f.u]){const x=P[f.u]||(P[f.u]={u:f.u,n:TIME[f.u].n||'?',f:0,b:0,p:0});x.f++;x.b+=f.bon;}});
+    const R0=Object.values(P);R0.forEach(x=>x.p=SF.itensPessoa(FOTOS.filter(f=>f.bon),x.u,{ini:d.ini,fim:d.fim}).reduce((s,f)=>s+(f.pts||0),0));R0.sort((a,b)=>b.p-a.p||b.f-a.f);
+    const res=T<d.ini?'':'<span class="desRes"><em class="dsT">'+(R0.length?(T<d.fim?'📊 Resultado até agora':'📊 Resultado')+' · só fotos das '+SF.hora(d.ini)+' às '+SF.hora(d.fim)+' · toque no nome para ver as fotos':'Ninguém pontuou neste desafio ainda.')+'</em>'+R0.map((x,i)=>'<button type="button" class="dsP" data-dx="'+d.id+'" data-u="'+x.u+'"><b>'+(i+1)+'º</b><span>'+SF.esc(x.n)+'</span><em>'+SF.pl(x.f,'foto','fotos')+' com bônus · +'+SF.num(x.b)+' de bônus · <b>'+SF.num(x.p)+' pts</b></em></button>').join('')+'</span>';
+    return '<div class="desC"><span class="md">⚡</span><span><b>'+SF.esc(d.tit)+'</b><em>'+est+' · '+SF.quando(d.ini)+' até '+SF.hora(d.fim)+' · +'+d.b+' por foto · '+n+' foto(s) com bônus'+(R0.length?' · '+SF.pl(R0.length,'pessoa','pessoas'):'')+'</em>'+res+'</span>'+(T<d.fim?'<button class="sm" data-av="'+d.id+'">📲 Avisar</button>':'')+'<button class="gh sm" data-id="'+d.id+'">Apagar</button></div>';}).join(''):'<p class="sub">Nenhum desafio ainda.</p>';
+  $('dLista').querySelectorAll('[data-dx]').forEach(x=>x.onclick=()=>{const d=L.find(z=>z.id===x.dataset.dx);if(!d)return;
+    SF.abreExtrato({lista:FOTOS.filter(f=>f.bon&&f.t>=d.ini&&f.t<d.fim),time:TIME,u:x.dataset.u,per:{ini:d.ini,fim:d.fim},periodo:'⚡ '+d.tit+' · '+SF.hora(d.ini)+' às '+SF.hora(d.fim),mini,big:async id=>(await SF.S.get(R+'/img/'+C+'/'+id).catch(()=>null))||mini(id)});});
   $('dLista').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>avisaDes(L.find(d=>d.id===b.dataset.av),b));
   $('dLista').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/des/'+b.dataset.id);await carrega();abaDes();}catch(e){$('dErr').textContent=erroTxt(e);}}));}
 function avisaDes(d,btn){const antes=SF.agora()<d.ini,v=SF.PTS.c+(Number(d.b)||0);
