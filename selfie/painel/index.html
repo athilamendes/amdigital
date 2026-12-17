@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117k"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117m"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -268,7 +268,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117k"></script>
+<script src="../comum.js?v=1117m"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -354,7 +354,7 @@ let RESP={};
 async function carrega(){if(C&&SF.S.segue)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(R+'/'+k+'/'+C));const [c,time,fotos,resp,gx]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null)]);
   /* pedido do Áthila 17/12: check-in das 08:10 até 08:16 (troca uma vez o horário antigo 08:00 até 08:01) */
   if(c&&c.reu&&c.reu.h==='08:00'&&c.reu.tol===1&&!DEMO){try{if(!localStorage.getItem('amd-reu-0810-'+C)){await SF.S.update(R+'/camp/'+C+'/reu',{h:'08:10',tol:6,ab:0});Object.assign(c.reu,{h:'08:10',tol:6,ab:0});localStorage.setItem('amd-reu-0810-'+C,'1');}}catch(e){}}
-  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);try{await Promise.race([SF.edPrepara(FOTOS,TIME),new Promise(r=>setTimeout(r,3000))]);}catch(e){}}
+  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);}
 let TALL={},ALIAS={};
 async function abreCamp(id){C=id;GALK=null;desenhaCamps();$('camp').hidden=false;
   try{await carrega();TCOD=await SF.S.get(R+'/tcod/'+C)||'';GCOD=MASTER?(await SF.S.get(R+'/cod/'+C)||''):'';}catch(e){toast('Erro: '+erroTxt(e));return;}
@@ -474,7 +474,7 @@ function abaRank(){pintaSem();const T=SF.agora();$('rkBan').innerHTML=PER==='sem
   const per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:SEMV;const P=SF.placar(FOTOS,TIME,per);
   $('per').innerHTML=[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button class="'+(PER===k?'on':'')+'" data-p="'+k+'">'+n+'</button>').join('');
   $('rkLista').innerHTML=P.length?P.map(linha).join(''):'<p class="sub">Ninguém pontuou.</p>';
-  $('rkLista').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:PER==='dia'?'Hoje':PER==='mes'?SF.nomeMes(SF.mes(T)):PER==='q'?SF.nomeQuinz(SF.quinzena(T)):'Semana '+SF.fmtSem(SEMV),mini:id=>SF.edMini(id)||mini(id),big:id=>SF.edBig(id)||SF.S.get(R+'/img/'+C+'/'+id)}));
+  $('rkLista').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:PER==='dia'?'Hoje':PER==='mes'?SF.nomeMes(SF.mes(T)):PER==='q'?SF.nomeQuinz(SF.quinzena(T)):'Semana '+SF.fmtSem(SEMV),mini,big:async id=>(await SF.S.get(R+'/img/'+C+'/'+id).catch(()=>null))||mini(id)}));
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 $('rkCsv').onclick=()=>{const P=SF.placar(FOTOS,TIME,SEMV);const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   const linhas=[['Posição','Nome','Função','Pontos','Fotos que valeram','Com cliente','Clientes novos','Pontos extra','Check-ins','Faltas no check-in'].join(';'),...P.map(p=>[p.pos,q(p.n),q(p.l),p.pts,p.fotos,p.com,p.novo,p.extra,p.reu,p.falta].join(';')),'',['Data','Nome','Cliente','Tipo','Tipo de foto','Pontos','Situação','Mapa'].join(';'),

@@ -204,14 +204,14 @@ SF.abreExtrato=({lista,time,u,per,periodo,mini,big})=>{const p=(time||{})[u]||{}
   const nomeF=f=>{const [,t1]=SF.rotItem(f,time);return SF.dia(f.t)+'_'+(p.n||'')+'_'+(f.cli||t1||'foto')+'_'+String(f.id).slice(-4);};
   const itF=f=>SF.itemFoto(f,time,()=>pb(f.id),'');
   const fotosL=()=>[...d.querySelectorAll('[data-f]')].map(x=>byId[x.dataset.f]).filter(Boolean);
-  const SEL=big?SF.selecao(d.querySelector('.in'),el=>pb(el.dataset.f).then(src=>SF.srcArq(src,nomeF(byId[el.dataset.f]))),()=>{const b=d.querySelector('.es');if(b)b.textContent='☑️ Escolher';d.querySelector('.in').style.paddingBottom='';}):null;
+  const SEL=big?SF.selecao(d.querySelector('.in'),el=>itF(byId[el.dataset.f]).arq('f'),()=>{const b=d.querySelector('.es');if(b)b.textContent='☑️ Escolher';d.querySelector('.in').style.paddingBottom='';}):null;
   const fecha=()=>{if(SEL&&SEL.ativo)SEL.off();d.remove();document.removeEventListener('keydown',esc);},esc=ev=>{if(ev.key==='Escape'&&!document.getElementById('sfFv'))fecha();};
   d.onclick=ev=>{if(ev.target===d||ev.target.closest('.x')){fecha();return;}
     if(ev.target.closest('.es')){if(SEL.ativo)SEL.off();else{SEL.on();ev.target.closest('.es').textContent='✕ Cancelar';d.querySelector('.in').style.paddingBottom='150px';}return;}
     const r=ev.target.closest('[data-f]');if(!r||!big)return;if(SEL.ativo){SEL.toca(r);return;}
     const L2=fotosL(),k=L2.findIndex(f=>f.id===r.dataset.f),its=L2.map(itF);const im=r.querySelector('img');if(im)its[k].src=im.src;
     L2.forEach((f,j)=>{if(j!==k)pm(f.id).then(s=>{its[j].src=its[j].src||s;});});SF.fotoVer(its,k);};document.addEventListener('keydown',esc);document.body.append(d);
-  if(mini){const fila=[...d.querySelectorAll('[data-m]')];const vai=async()=>{while(fila.length){const el=fila.shift();const s=await pm(el.dataset.m);if(s&&el.isConnected)el.innerHTML='<img alt="" src="'+s+'">';}};vai();vai();vai();}
+  if(mini){const fila=[...d.querySelectorAll('[data-m]')];const vai=async()=>{while(fila.length){const el=fila.shift();const s=await SF.miniArte(byId[el.dataset.m]||{},time,await pm(el.dataset.m));if(s&&el.isConnected)el.innerHTML='<img alt="" src="'+s+'">';}};vai();vai();vai();}
   return tot;};
 SF.aoCss=()=>{if(document.getElementById('aoCss'))return;const st=document.createElement('style');st.id='aoCss';st.textContent=`
 .aoT{position:fixed;inset:0;z-index:45;background:radial-gradient(ellipse at 50% 30%,#3a1660 0%,#181311 62%);color:#fff;display:flex;flex-direction:column;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
@@ -642,6 +642,7 @@ SF.fvCss=()=>{if(document.getElementById('sfFvCss'))return;const st=document.cre
 #sfFv .nr{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);right:16px;font-weight:800;color:#bbb}
 #sfFv img{max-width:100%;max-height:62vh;max-height:62dvh;border-radius:12px;object-fit:contain;-webkit-touch-callout:default;touch-action:pan-y}
 #sfFv p{margin:0;font-weight:700;text-align:center;line-height:1.3}#sfFv p small{display:block;color:#bbb;font-weight:600}
+#sfFv .vs{display:flex;gap:6px;background:#222;border-radius:12px;padding:4px}#sfFv .vs button{width:auto;border:0;background:transparent;color:#ccc;font-weight:800;font-size:14px;border-radius:9px;padding:.45em .9em;cursor:pointer}#sfFv .vs button.on{background:#fff;color:#111}
 #sfFv .bt{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;align-items:center;max-width:100%}
 #sfFv .bt button{width:auto;flex:none;border:0;background:#fb6a03;color:#fff;font-weight:900;font-size:16px;border-radius:14px;padding:.8em 1em;cursor:pointer;white-space:nowrap}
 #sfFv .bt button.sv{background:transparent;border:2px solid #666}#sfFv .bt button.ar{background:#222;border:1px solid #555;padding:.8em 1em}#sfFv .bt button:disabled{opacity:.5}
@@ -653,12 +654,13 @@ SF.fvCss=()=>{if(document.getElementById('sfFvCss'))return;const st=document.cre
 .sfSelOn [data-sel].sel{outline:3px solid #fb6a03;outline-offset:-3px}`;document.head.append(st);};
 /* itens: [{src (prévia), big: async()=>src grande, arq: async()=>File, tit, sub}] */
 SF.fotoVer=(itens,i)=>{SF.fvCss();let d=document.getElementById('sfFv');if(d)d.remove();d=document.createElement('div');d.id='sfFv';
-  d.innerHTML='<button class="vx" type="button">‹ Voltar</button><span class="nr"></span><img alt=""><p></p><div class="bt"><button class="ar ant" type="button" aria-label="Anterior">‹</button><button class="cp" type="button">📤 Compartilhar</button><button class="sv" type="button">⬇️ Salvar</button><button class="ar prx" type="button" aria-label="Próxima">›</button></div>';
-  document.body.append(d);const im=d.querySelector('img'),P=d.querySelector('p'),cp=d.querySelector('.cp'),sv=d.querySelector('.sv'),ARQ={};
-  const arq=k=>ARQ[k]||(ARQ[k]=Promise.resolve().then(()=>itens[k].arq()).catch(e=>{delete ARQ[k];throw e;}));
+  d.innerHTML='<button class="vx" type="button">‹ Voltar</button><span class="nr"></span><img alt=""><p></p><div class="vs" hidden><button type="button" data-v="f" class="on">Feed 4:5</button><button type="button" data-v="s">Story 9:16</button></div><div class="bt"><button class="ar ant" type="button" aria-label="Anterior">‹</button><button class="cp" type="button">📤 Compartilhar</button><button class="sv" type="button">⬇️ Salvar</button><button class="ar prx" type="button" aria-label="Próxima">›</button></div>';
+  document.body.append(d);const im=d.querySelector('img'),P=d.querySelector('p'),cp=d.querySelector('.cp'),sv=d.querySelector('.sv'),VS=d.querySelector('.vs'),ARQ={};let V='f';
+  const arq=k=>{const kk=k+'|'+V,v=V;return ARQ[kk]||(ARQ[kk]=Promise.resolve().then(()=>itens[k].arq(v)).catch(e=>{delete ARQ[kk];throw e;}));};
+  VS.onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===V)return;V=b.dataset.v;VS.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pinta();};
   const pinta=()=>{const it=itens[i];im.src=it.src||'';P.innerHTML=SF.esc(it.tit||'')+(it.sub?'<small>'+SF.esc(it.sub)+'</small>':'');d.querySelector('.nr').textContent=itens.length>1?(i+1)+' de '+itens.length:'';
     d.querySelector('.ant').hidden=d.querySelector('.prx').hidden=itens.length<2;cp.disabled=sv.disabled=false;cp.textContent='📤 Compartilhar';sv.textContent='⬇️ Salvar';
-    const k=i;if(it.big)Promise.resolve(it.big()).then(s=>{if(s&&k===i&&d.isConnected)im.src=s;}).catch(()=>{});arq(k).catch(()=>{});};
+    VS.hidden=!it.vers;const g=it.vers?it.vers[V]:it.big;const k=i,v0=V;if(g)Promise.resolve(g()).then(s=>{if(s&&k===i&&v0===V&&d.isConnected)im.src=s;}).catch(()=>{});arq(k).catch(()=>{});};
   const vai=n=>{i=(i+n+itens.length)%itens.length;pinta();};
   const fecha=()=>{d.remove();document.removeEventListener('keydown',tk);},tk=e=>{if(e.key==='Escape')fecha();else if(e.key==='ArrowLeft')vai(-1);else if(e.key==='ArrowRight')vai(1);};
   document.addEventListener('keydown',tk);d.querySelector('.vx').onclick=fecha;d.querySelector('.ant').onclick=()=>vai(-1);d.querySelector('.prx').onclick=()=>vai(1);
@@ -725,6 +727,51 @@ SF.edDe=id=>(SF.ED.m||{})[id]||null;
 SF.edMini=id=>{const e=SF.edDe(id);return e&&e.f?SF.edImg(e.f.id,400):e&&e.s?SF.edImg(e.s.id,400):null;};
 SF.edBig=id=>{const e=SF.edDe(id);return e&&e.f?SF.edImg(e.f.id,1600):e&&e.s?SF.edImg(e.s.id,1600):null;};
 /* item do visualizador para uma foto do jogo (usa a editada quando existir) */
-SF.itemFoto=(f,time,big,src)=>{const p=(time||{})[f.u]||{},[,t1]=SF.rotItem(f,time),ed=SF.edDe(f.id);
-  return {src:src||'',big,arq:async()=>SF.srcArq(await big(),SF.dia(f.t)+'_'+(p.n||'')+'_'+(f.cli||t1||'foto')+'_'+String(f.id).slice(-4)+(ed?'_editada':'')),
-    tit:t1,sub:(p.n||'')+' · '+SF.quando(f.t)+(['e','c','x','n'].includes(SF.tipo(f))?(ed?' · ✨ editada':' · foto original (a editada ainda não chegou)'):'')};};
+SF.itemFoto=(f,time,big,src)=>{const p=(time||{})[f.u]||{},[,t1]=SF.rotItem(f,time),ed=SF.editavel(f);
+  const nome=v=>SF.dia(f.t)+'_'+(p.n||'')+'_'+(f.cli||t1||'foto')+'_'+String(f.id).slice(-4)+(ed?(v==='s'?'_story':'_feed'):'');
+  const arte=v=>async()=>{const r=await big();return ed&&r?SF.arteUrl(f,time,r,v,1080):r;};
+  return {src:src||'',big:arte('f'),vers:ed?{f:arte('f'),s:arte('s')}:null,arq:async v=>SF.srcArq(await arte(v||'f')(),nome(v||'f')),tit:t1,sub:(p.n||'')+' · '+SF.quando(f.t)};};
+/* miniatura com a arte (feed) */
+SF.miniArte=async(f,time,raw)=>raw&&SF.editavel(f)?SF.arteUrl(f,time,raw,'f',360):raw;
+/* ---------- ARTE "Time Áthila Mendes em campo" feita no próprio aparelho (17/12, pedido do Áthila: tirar a edição do Muse) ----------
+   Mesmo layout das editadas do Muse: foto em cima, faixa azul-escura, selo Dividir = Crescer e rodapé Áthila Mendes | @athilamendes.
+   A foto bruta continua guardada; a arte é desenhada na hora (miniatura, foto grande, compartilhar), então vale também para as fotos antigas. */
+SF.EDITA_TP={e:1,c:1,x:1,n:1};
+SF.editavel=f=>!!(f&&!f.virtual&&SF.EDITA_TP[SF.tipo(f)]);
+SF.arteFrase=(f)=>{const c=String(f.cli||'').trim(),tp=SF.tipo(f);return tp==='e'?c:tp==='c'?'Com o time da '+c+'.':tp==='x'?'Ponto extra na '+c+'.':tp==='n'?'Cliente novo: '+c+'.':c;};
+SF._img=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src;});
+SF._arteAssets=null;
+SF.arteAssets=()=>SF._arteAssets||(SF._arteAssets=Promise.all([SF._img(SF.BASE+'arte/logo-athila-branca.png').catch(()=>null),SF._img(SF.BASE+'arte/dividir-crescer.webp').catch(()=>null),
+  (window.FontFace&&document.fonts?Promise.all([500,700,800].map(w=>new FontFace('ArteMont','url('+SF.BASE+'arte/mont-'+w+'.woff2)',{weight:String(w)}).load().then(ff=>document.fonts.add(ff)))).catch(()=>{}):Promise.resolve())]));
+SF._linhas=(x,t,max)=>{const w=String(t).split(/\s+/);const L=[];let a='';w.forEach(p=>{const b=a?a+' '+p:p;if(x.measureText(b).width>max&&a){L.push(a);a=p;}else a=b;});if(a)L.push(a);return L;};
+SF._espaco=(x,t,px,y,ls)=>{let cx=px;for(const ch of t){x.fillText(ch,cx,y);cx+=x.measureText(ch).width+ls;}};
+SF._borrado=(x,im,W,H,y0)=>{const t=document.createElement('canvas');t.width=24;t.height=Math.max(8,Math.round(24*H/W));const tx=t.getContext('2d');
+  const r=Math.max(t.width/im.width,t.height/im.height),w=im.width*r,h=im.height*r;tx.drawImage(im,(t.width-w)/2,(t.height-h)/2,w,h);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(t,0,y0,W,H);};
+/* k: 'f' feed 1080x1350, 's' story 1080x1920; larg = largura final em px */
+SF.arteFoto=async(src,f,nome,k,larg)=>{const [[logo,selo],im]=await Promise.all([SF.arteAssets(),SF._img(src)]);
+  const W=1080,H=k==='s'?1920:1350,FY=k==='s'?1180:800,s=(larg||W)/W;const cv=document.createElement('canvas');cv.width=Math.round(W*s);cv.height=Math.round(H*s);const x=cv.getContext('2d');x.scale(s,s);
+  x.fillStyle='#0d1b3e';x.fillRect(0,0,W,H);
+  /* foto */
+  if(k==='s'){const r=Math.max(W/im.width,FY/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(W-w)/2,Math.min(0,(FY-h)*0.3),w,h);}
+  else{SF._borrado(x,im,W,FY,0);x.fillStyle='rgba(13,27,62,.72)';x.fillRect(0,0,W,FY);const r=Math.min(W/im.width,FY/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(W-w)/2,(FY-h)/2,w,h);}
+  /* faixa */
+  x.save();x.beginPath();x.rect(0,FY,W,H-FY);x.clip();SF._borrado(x,im,W,H-FY,FY);x.fillStyle='rgba(13,27,62,.80)';x.fillRect(0,FY,W,H-FY);
+  let g=x.createRadialGradient(W*.88,FY+40,10,W*.88,FY+40,520);g.addColorStop(0,'rgba(90,30,70,.55)');g.addColorStop(1,'rgba(90,30,70,0)');x.fillStyle=g;x.fillRect(0,FY,W,H-FY);
+  g=x.createLinearGradient(0,FY,0,H);g.addColorStop(0,'rgba(13,27,62,0)');g.addColorStop(.55,'rgba(13,27,62,.35)');g.addColorStop(1,'rgba(13,27,62,.95)');x.fillStyle=g;x.fillRect(0,FY,W,H-FY);x.restore();
+  const L=64,y0=FY+(k==='s'?30:26);x.fillStyle='#f5c000';x.fillRect(L,y0,96,10);
+  x.textBaseline='alphabetic';x.font='800 39px ArteMont, Montserrat, Arial, sans-serif';x.fillStyle='#f5c000';SF._espaco(x,'TIME ÁTHILA MENDES EM CAMPO',L,y0+82,2.4);
+  /* nome */
+  let fs=64,ln;for(;fs>=44;fs-=4){x.font='700 '+fs+'px ArteMont, Montserrat, Arial, sans-serif';ln=SF._linhas(x,(nome||'Time')+' em campo.',650);if(ln.length<=2)break;}
+  x.fillStyle='#fff';let y=y0+82+fs*1.25;ln.slice(0,3).forEach(t=>{x.fillText(t,L,y);y+=fs*1.22;});
+  x.font='500 34px ArteMont, Montserrat, Arial, sans-serif';x.fillStyle='rgba(235,238,245,.92)';const fr=SF._linhas(x,SF.arteFrase(f),660).slice(0,2);y+=-fs*1.22+50;fr.forEach(t=>{x.fillText(t,L,y);y+=44;});
+  /* selo */
+  const sy=k==='s'?FY+180:FY+152;if(selo)x.drawImage(selo,771,sy,254,251);
+  /* rodapé */
+  const ry=k==='s'?1690:1255;if(logo){const lh=46,lw=logo.width*lh/logo.height;x.drawImage(logo,L,ry,lw,lh);x.fillStyle='#f5c000';x.fillRect(L+lw+24,ry+6,4,36);
+    x.font='800 40px ArteMont, Montserrat, Arial, sans-serif';x.fillText('@athilamendes',L+lw+50,ry+40);}
+  return cv;};
+SF.ARTE=new Map();
+/* devolve URL (blob) da arte; cache por foto/formato/tamanho */
+SF.arteUrl=(f,time,src,k,larg)=>{const key=f.id+'|'+k+'|'+larg+'|'+(src||'').length;if(SF.ARTE.has(key))return SF.ARTE.get(key);
+  const p=(async()=>{if(!src)return '';const cv=await SF.arteFoto(src,f,((time||{})[f.u]||{}).n||'',k,larg);const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',larg>=1000?.9:.8));return URL.createObjectURL(b);})().catch(()=>src);
+  SF.ARTE.set(key,p);return p;};
