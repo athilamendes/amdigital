@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
 <meta property="og:image" content="https://athilamendes.github.io/amdigital/cards/champions-mendes.jpg">
 <meta name="theme-color" content="#181311">
 <link rel="icon" href="../marca/eitah-live-games-icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../marca/eitah-live-games-icone-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin><link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" crossorigin><link rel="preconnect" href="https://amdigital-ranking-default-rtdb.firebaseio.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#181311;--card:#241c19;--card2:#2e2420;--line:rgba(255,255,255,.14);--ink:#fff;--muted:#c2b5ad;--signal:#fb6a03;--roxo:#7a2cf0;--rosa:#e5007e;--ok:#2fd36d;--bad:#ff6b70;color-scheme:dark}
@@ -251,7 +251,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117d"></script>
+<script src="comum.js?v=1117e"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -283,9 +283,10 @@ async function inicia(){
   const k=(location.hash.match(/k=(\d{4})/)||[])[1];if(k)$('eCod').value=k;
   const eu=lido();if(eu){$('eNome').value=eu.n||'';$('eFun').value=eu.l||'';pintaFun();if(!C)C=eu.c;}
   {const nn=(location.hash.match(/[#&]n=([^&]+)/)||[])[1];if(nn){try{$('eNome').value=decodeURIComponent(nn).slice(0,30);}catch(e){}}}
-  if(C){try{CAMP=await SF.S.get(SF.R+'/camp/'+C);}catch(e){}pintaCamp();}
   if(eu&&eu.c===C&&C){try{UID=await SF.entrarAnonimo();await abre();return;}catch(e){}}
   mostra('entrar');
+  /* a tela de entrar aparece na hora; o visual do time chega em seguida */
+  if(C&&!CAMP){SF.S.segue(SF.R+'/camp/'+C);SF.S.get(SF.R+'/camp/'+C).then(c=>{if(c&&!CAMP){CAMP=c;pintaCamp();}}).catch(()=>{});}
 }
 const NOME_USO='Esse nome já tem login com outros 4 números. Se é você, confira os números (ou peça ao gestor para zerar). Se não é você, use outro nome, por exemplo com o sobrenome.';
 const erroLogin=e=>e&&e.code==='nome-em-uso'?NOME_USO:e&&e.code==='nome'?'Escreva um nome com letras.':/too-many/.test(e&&e.code||'')?'Muitas tentativas. Espere alguns minutos e tente de novo.':/network/.test(e&&e.code||'')?'Sem internet. Tente de novo.':'Não consegui entrar: '+((e&&(e.message||e.code))||e);
@@ -319,7 +320,7 @@ $('eBtn').onclick=entrar;$('ePin').addEventListener('input',()=>{$('ePin').value
 /* grava a foto; se as regras do Firebase ainda não têm o campo novo (ap), grava sem ele */
 async function gravaFoto(id,f,img,mi){const up=x=>SF.S.update(SF.R,{['fotos/'+C+'/'+id]:x,['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});
   try{await up(f);}catch(e){if(f.ap&&/permission/i.test(e.code||e.message||'')){const g=Object.assign({},f);delete g.ap;await up(g);}else throw e;}}
-async function carrega(){const [time,fotos,camp,resp,gx]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null)]);
+async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null)]);
   if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;}
 let ALIAS={};
 function pedeLogin(){if(DEMO||!SF.auth||!SF.auth.currentUser||!SF.auth.currentUser.isAnonymous||!EU||EU.lg)return false;try{if(sessionStorage.getItem('amd-sf-sem-login'))return false;}catch(e){}
@@ -335,8 +336,8 @@ $('lgOk').onclick=async()=>{const n=$('lgNome').value.trim(),pin=$('lgPin').valu
     guarda({c:C,n,l:EU.l});$('lgPop').hidden=true;toast('🔑 Login salvo! Nome + 4 números em qualquer celular.',3500);await abre();}
   catch(e){if(/operation-not-allowed|admin-restricted/.test(e&&e.code||'')){try{sessionStorage.setItem('amd-sf-sem-login','1');}catch(x){}$('lgPop').hidden=true;}else $('lgErr').textContent=erroLogin(e);}
   b.disabled=false;b.textContent='Salvar meu login';};
-async function abre(){mostra('carregando');
-  try{await carrega();}catch(e){const eu=lido();if(eu){$('eNome').value=eu.n||'';}$('eErr').textContent='O código do time mudou. Peça o código novo ao gestor.';mostra('entrar');return;}
+async function abre(){mostra('carregando');const lento=setTimeout(()=>{const el=$('carregando');if(el&&!el.hidden)el.innerHTML='<p class="sub">Carregando… a internet está lenta.</p><button class="gh" onclick="location.reload()">🔄 Tentar de novo</button>';},12000);
+  try{await carrega();clearTimeout(lento);}catch(e){const eu=lido();if(eu){$('eNome').value=eu.n||'';}$('eErr').textContent='O código do time mudou. Peça o código novo ao gestor.';mostra('entrar');return;}
   if(!EU){if(ALIAS[UID]&&SF.auth){try{await SF.auth.signOut();}catch(e){}$('eErr').textContent='A sua conta mudou. Entre com o seu nome e os seus 4 números.';$('eFunBox').hidden=true;}mostra('entrar');return;}
   if(!CAMP)CAMP=await SF.S.get(SF.R+'/camp/'+C);pintaCamp();
   $('postar').hidden=CAMP&&CAMP.ativo===false;

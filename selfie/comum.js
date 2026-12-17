@@ -415,12 +415,15 @@ async function carregaFirebase(){if(window.firebase&&firebase.database)return;
   const b='https://www.gstatic.com/firebasejs/'+FB_VER+'/';await js(b+'firebase-app-compat.js');await Promise.all([js(b+'firebase-auth-compat.js'),js(b+'firebase-database-compat.js')]);}
 function fbStore(){const db=firebase.database();try{db.ref('.info/serverTimeOffset').on('value',x=>{SF.srvOff=Number(x.val())||0;});}catch(e){}return {
   get:p=>db.ref(p).once('value').then(s=>s.val()),
+  /* deixa o caminho "ouvido": o SDK guarda os dados no aparelho e as próximas leituras só baixam o que mudou (antes cada leitura baixava tudo de novo) */
+  segue:p=>{SEG=SEG||{};if(SEG[p])return;SEG[p]=1;try{db.ref(p).on('value',()=>{},()=>{delete SEG[p];});}catch(e){delete SEG[p];}},
   update:(p,o)=>db.ref(p).update(o),
   set:(p,v)=>db.ref(p).set(v),
   remove:p=>db.ref(p).remove(),
   chave:()=>db.ref().push().key,
   ts:()=>firebase.database.ServerValue.TIMESTAMP};}
 const DKEY='amd-selfie-demo';
+let SEG=null;
 function demoStore(){let tree;try{tree=JSON.parse(localStorage.getItem(DKEY)||'null');}catch(e){}if(!tree)tree={};
   const save=()=>{try{localStorage.setItem(DKEY,JSON.stringify(tree));}catch(e){console.warn('demo: sem espaço',e);}};
   const parts=p=>String(p).split('/').filter(Boolean);
@@ -428,7 +431,7 @@ function demoStore(){let tree;try{tree=JSON.parse(localStorage.getItem(DKEY)||'n
   const set=(p,v)=>{const ks=parts(p);let o=tree;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]];}
     if(v===null||v===undefined)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=JSON.parse(JSON.stringify(v));};
   let n=0;const fx=v=>v&&typeof v==='object'?(v.__ts?SF.agora():Object.fromEntries(Object.entries(v).map(([a,b])=>[a,fx(b)]))):v;
-  return {get:async p=>get(p),update:async(p,o)=>{for(const k in o)set(p+'/'+k,fx(o[k]));save();},set:async(p,v)=>{set(p,fx(v));save();},remove:async p=>{set(p,null);save();},
+  return {segue:()=>{},get:async p=>get(p),update:async(p,o)=>{for(const k in o)set(p+'/'+k,fx(o[k]));save();},set:async(p,v)=>{set(p,fx(v));save();},remove:async p=>{set(p,null);save();},
     chave:()=>'d'+Date.now().toString(36)+(n++),ts:()=>({__ts:1}),reset:()=>{tree={};save();}};}
 function fotoFalsa(txt,cor,w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
   const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,cor);g.addColorStop(1,'#181311');x.fillStyle=g;x.fillRect(0,0,w,h);

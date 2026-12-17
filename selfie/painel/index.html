@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -265,7 +265,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117d"></script>
+<script src="../comum.js?v=1117e"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -348,7 +348,7 @@ $('nCriar').onclick=async()=>{const nome=$('nNome').value.trim();$('nErr').textC
 
 /* ---------- um time ---------- */
 let RESP={};
-async function carrega(){const [c,time,fotos,resp,gx]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null)]);
+async function carrega(){if(C&&SF.S.segue)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(R+'/'+k+'/'+C));const [c,time,fotos,resp,gx]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null)]);
   /* pedido do Áthila 17/12: check-in das 08:10 até 08:16 (troca uma vez o horário antigo 08:00 até 08:01) */
   if(c&&c.reu&&c.reu.h==='08:00'&&c.reu.tol===1&&!DEMO){try{if(!localStorage.getItem('amd-reu-0810-'+C)){await SF.S.update(R+'/camp/'+C+'/reu',{h:'08:10',tol:6,ab:0});Object.assign(c.reu,{h:'08:10',tol:6,ab:0});localStorage.setItem('amd-reu-0810-'+C,'1');}}catch(e){}}
   GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);}
