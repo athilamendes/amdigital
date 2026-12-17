@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1118c"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1118d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -70,7 +70,7 @@ button:disabled{opacity:.5;cursor:default}
 .foto img{max-width:100%;max-height:340px;border-radius:12px;display:block}
 .foto.tem{border-style:solid}
 .aviso{background:rgba(251,106,3,.14);border:1px solid rgba(251,106,3,.5);border-radius:12px;padding:10px 12px;font-size:15.5px;font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tabs button{min-width:0;padding:.55em .1em;font-size:clamp(12px,3.4vw,15px);letter-spacing:-.01em;background:var(--card2);color:var(--ink);border:1px solid var(--line);display:grid;justify-items:center;gap:2px;line-height:1.1;white-space:nowrap}.tabs button i{font-style:normal;font-size:23px}
 .tabs button.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
 .rk{display:grid;gap:6px}.rk div{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card2)}
@@ -185,6 +185,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 .evI{display:grid;gap:8px;border-radius:16px}.evI.on{background:rgba(251,106,3,.10);padding:0 0 10px;outline:2px solid var(--signal,#FB6A03)}
 .evB.on{background:var(--signal,#FB6A03)!important;border-color:var(--signal,#FB6A03)!important;color:#fff!important}.evB.on em,.evB.on i{color:#fff!important}
 .evDet{display:grid;gap:6px;padding:0 10px;text-align:left}
+.tabs button{white-space:normal;text-align:center}
 </style></head>
 <body>
 <header class="topo"><div id="tstTag" hidden>🧪 <b>Jogador de teste</b> · você vê tudo, mas não pontua</div><div class="lg" id="lg"><img id="lgI" src="../marca/eitah-live-games.svg" alt="EITAH Live Games"></div><button id="tema" type="button">☀️ Claro</button></header>
@@ -247,10 +248,11 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
   <div id="edHome"></div>
   <div class="box sobre" id="sobreBox" hidden></div>
 
-  <div class="tabs" id="tabs"><button data-t="rank" class="on"><i>🏆</i>Ranking</button><button data-t="mural"><i>🖼️</i>Fotos e pontos</button><button data-t="regras"><i>📋</i>Regras</button></div>
+  <div class="tabs" id="tabs"><button data-t="rank" class="on"><i>🏆</i>Ranking</button><button data-t="mural"><i>🖼️</i>Fotos e pontos</button><button data-t="pg"><i>💰</i>Prêmios</button><button data-t="regras"><i>📋</i>Regras</button></div>
   <div class="seg2" id="muSeg" hidden><button type="button" data-v="time" class="on">📸 Fotos do time</button><button type="button" data-v="meus">👤 Meus pontos</button></div>
   <div class="box" id="t-rank"></div>
   <div class="box" id="t-mural" hidden></div>
+  <div class="box" id="t-pg" hidden></div>
   <div class="box" id="t-minhas" hidden></div>
   <div class="box" id="t-hall" hidden></div>
   <div class="box regras" id="t-regras" hidden><div id="regrasCorpo"></div>
@@ -280,7 +282,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1118c"></script>
+<script src="comum.js?v=1118d"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -393,12 +395,12 @@ $('eBtn').onclick=entrar;$('ePin').addEventListener('input',()=>{$('ePin').value
 /* grava a foto; se as regras do Firebase ainda não têm o campo novo (ap), grava sem ele */
 async function gravaFoto(id,f,img,mi){const up=x=>SF.S.update(SF.R,{['fotos/'+C+'/'+id]:x,['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});
   try{await up(f);}catch(e){if(f.ap&&/permission/i.test(e.code||e.message||'')){const g=Object.assign({},f);delete g.ap;await up(g);}else throw e;}}
-async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx,avs]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null),SF.S.get(SF.R+'/av/'+C).catch(()=>null)]);AVS=avs;
+async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx,avs,pg]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null),SF.S.get(SF.R+'/av/'+C).catch(()=>null),SF.S.get(SF.R+'/pg/'+C).catch(()=>null)]);AVS=avs;PG=pg||{};
   if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();
   SF.AV=Object.assign({},AVS||{});for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}
   if(UID&&!(AVS||{})[UID]){try{const l=localStorage.getItem('amd-sf-av-'+C+'-'+UID);if(l){SF.AV[UID]=l;/* foto guardada só no celular antes da regra nova: envia agora */SF.S.set(SF.R+'/av/'+C+'/'+UID,l).then(()=>{try{localStorage.removeItem('amd-sf-av-'+C+'-'+UID);}catch(e){}}).catch(()=>{});}}catch(e){}}}
 function pintaTst(){const t=$('tstTag');if(!t)return;const on=!!(EU&&SF.obs(EU));t.hidden=!on;t.parentNode.classList.toggle('tst',on);}
-let ALIAS={},AVS={};
+let ALIAS={},AVS={},PG={};
 function pedeLogin(){if(DEMO||!SF.auth||!SF.auth.currentUser||!SF.auth.currentUser.isAnonymous||!EU||EU.lg)return false;try{if(sessionStorage.getItem('amd-sf-sem-login'))return false;}catch(e){}
   $('lgNome').value=EU.n||'';$('lgPin').value='';$('lgErr').textContent='';$('lgPop').hidden=false;return true;}
 $('lgPin').addEventListener('input',()=>{$('lgPin').value=$('lgPin').value.replace(/\D/g,'').slice(0,4);});
@@ -563,9 +565,12 @@ function banner(T,w){const wp=SF.addSem(w,-1);let h='';
 function verRegras(){aba('regras');$('tabs').scrollIntoView({behavior:'smooth',block:'start'});}
 let MUV='time';
 function aba(t){if(t==='minhas'){MUV='meus';t='mural';}if(t==='hall')t='rank';TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  const vis={rank:t==='rank',hall:t==='rank',mural:t==='mural'&&MUV==='time',minhas:t==='mural'&&MUV==='meus',regras:t==='regras'};
+  const vis={rank:t==='rank',hall:t==='rank',mural:t==='mural'&&MUV==='time',minhas:t==='mural'&&MUV==='meus',regras:t==='regras',pg:t==='pg'};
   for(const x in vis)$('t-'+x).hidden=!vis[x];$('muSeg').hidden=t!=='mural';$('muSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===MUV));
+  if(t==='pg')abaPg();
   if(t==='rank'){abaRank();abaHall();}else if(t==='mural'){if(MUV==='meus'){abaMinhas();sbLink();}else abaMural();}}
+function abaPg(){SF.pgCss();const L=SF.premiosLista({lista:FOTOS,time:TIME,camp:CAMP,resp:RESP,gx:GX,pg:PG});
+  $('t-pg').innerHTML='<h2>💰 Prêmios do time</h2><p class="sub" style="margin:-4px 0 6px">Tudo que o time já ganhou e o que já foi pago. Quem marca como pago é o gestor.</p>'+SF.premiosHtml(L,false);}
 function sbLink(){if(!EU||SF.sobreN(EU)<SF.SOBRE.length)return;$('t-minhas').insertAdjacentHTML('beforeend','<button class="gh sm" type="button" id="sbEd2" style="margin-top:6px">✏️ Minhas respostas do Quem é quem?</button>');$('sbEd2').onclick=()=>{pintaSobre(true);$('sobreBox').scrollIntoView({behavior:'smooth',block:'start'});};}
 $('muSeg').onclick=e=>{const b=e.target.closest('button');if(b){MUV=b.dataset.v;aba('mural');}};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t);};

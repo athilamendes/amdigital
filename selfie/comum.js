@@ -661,6 +661,26 @@ SF.cardQuiz=async({q,resp,time,camp,link})=>{const T=SF.agora(),final=T>=q.fim,L
   const blob=await SF.cardRanking({P,todos:true,un:q.pr?'certas':'pts',titulo:q.tit,periodo,final,premio:q.pr?q.pr+' para o 1º':'',atual:(final?'Encerrada em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?q.fim:T)});
   const g=L[0];const txt=(final?'🏆 *Resultado da disputa '+q.tit+'*':'⏱ *Disputa '+q.tit+' · parcial*')+'\n'+SF.titulo(camp)+' · '+periodo+'\n\n'+L.slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+SF.pl(p.ok,'certa','certas')+' · '+SF.fmtMs(p.ms)).join('\n')+(q.pr&&final&&g?'\n\n🏆 '+g.n+' leva '+q.pr+'!':'')+(final&&g?'\n\nParabéns, '+g.n+'! 👏':'\n\nAinda dá tempo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
   return SF.compartilhaImg(blob,'disputa-'+SF.slug(q.tit)+'.png',txt);};
+/* ---------- 💰 PRÊMIOS (pedido do Áthila 17/12): tudo que foi ganho e pago, visível para o time; só o gestor/dono marca como pago ----------
+   automáticos (calculados): campeão de cada semana fechada, meta do time no mês, disputa "só prêmio" encerrada.
+   gravados em selfie/pg/<time>/<id> {t,o,v,st:'pago'|'pend',n,u?,k?,pt?}: id = k do automático (marcar pago) ou chave (prêmio lançado à mão) */
+SF.valorTxt=t=>{const m=String(t||'').replace(/\.(?=\d{3})/g,'').match(/(\d+(?:,\d+)?)/);return m?Number(m[1].replace(',','.')):0;};
+SF.premiosLista=({lista,time,camp,resp,gx,pg,T})=>{T=T||SF.agora();time=time||{};pg=pg||{};const out=[],ja={};
+  const add=o=>{const g=pg[o.k];if(g){o.st=g.st||'pend';if(g.pt)o.pt=g.pt;if(g.v!=null)o.v=Number(g.v)||0;}else o.st='pend';out.push(o);ja[o.k]=1;};
+  const pv=SF.valorTxt(SF.premio(camp));
+  if(pv)SF.campeoes(lista,time,T).forEach(h=>add({k:'sem-'+h.w,auto:1,t:SF.apura(h.w),u:h.c.u,n:h.c.n,o:'🏆 Campeão da semana '+SF.fmtSem(h.w),v:pv}));
+  try{SF.contaTime(lista,time,camp,gx,T).ent.forEach(x=>add({k:'mes-'+x.m,auto:1,t:SF.fimMes(x.m),n:'Conta do time',o:'🤝 Meta do time · '+SF.nomeMes(x.m),v:Number(x.v)||0}));}catch(e){}
+  SF.quizzes(camp).forEach(q=>{if(!q.pr||T<q.fim)return;const g=SF.quizRank(q,resp,time)[0];if(!g)return;add({k:'qz-'+q.id,auto:1,t:q.fim,u:g.u,n:g.n,o:'🧠 Disputa '+q.tit,v:SF.valorTxt(q.pr)});});
+  for(const id in pg){if(ja[id])continue;const g=pg[id];if(!g||g.k)continue;out.push({k:id,man:1,t:g.t,u:g.u||null,n:g.n||'',o:g.o||'',v:Number(g.v)||0,st:g.st||'pend',pt:g.pt});}
+  return out.sort((a,b)=>(a.st==='pago')-(b.st==='pago')||b.t-a.t);};
+SF.premiosHtml=(L,adm)=>{const e=SF.esc,T=SF.agora(),m=SF.mes(T),pago=L.filter(x=>x.st==='pago'),pend=L.filter(x=>x.st!=='pago');const som=A=>A.reduce((s,x)=>s+(x.v||0),0);
+  const tot='<div class="pgTot"><div><em>Pago em '+SF.nomeMes(m)+'</em><b>'+SF.moeda(som(pago.filter(x=>SF.mes(x.pt||x.t)===m)))+'</b></div><div><em>Pago no total</em><b>'+SF.moeda(som(pago))+'</b></div><div class="pd"><em>A pagar</em><b>'+SF.moeda(som(pend))+'</b></div></div>';
+  const lin=x=>'<div class="pgI'+(x.st==='pago'?' ok':'')+'">'+(x.u?SF.boneco(x.u,x.n,null,40):'<span class="pgIc">'+(x.n==='Conta do time'?'🤝':'💰')+'</span>')+'<span><b>'+e(x.n||'—')+'</b><em>'+e(x.o)+'</em><em>'+(x.st==='pago'?'✅ Pago'+(x.pt?' em '+SF.fmtD(SF.dia(x.pt)):''):'⏳ A pagar')+' · ganho em '+SF.fmtD(SF.dia(x.t))+'</em></span><strong>'+SF.moeda(x.v)+'</strong>'+
+    (adm?'<span class="pgAc">'+(x.st==='pago'?'<button type="button" class="gh sm" data-pg="'+e(x.k)+'" data-st="pend">↩️ Voltar para a pagar</button>':'<button type="button" class="sm" data-pg="'+e(x.k)+'" data-st="pago">✅ Marcar como pago</button>')+(x.man?'<button type="button" class="gh sm" data-pgx="'+e(x.k)+'">Apagar</button>':'')+'</span>':'')+'</div>';
+  return tot+(L.length?'<div class="pgL">'+L.map(lin).join('')+'</div>':'<p class="sub">Nenhum prêmio ainda.</p>');};
+SF.pgCss=()=>{if(document.getElementById('sfPgCss'))return;const st=document.createElement('style');st.id='sfPgCss';st.textContent=`.pgTot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.pgTot div{background:var(--card2);border-radius:14px;padding:10px;text-align:center;display:grid;gap:2px}.pgTot em{font-style:normal;font-size:12.5px;color:var(--muted);font-weight:700}.pgTot b{font-size:18px;font-weight:900;color:var(--ok,#2fd36d)}.pgTot .pd b{color:var(--signal,#FB6A03)}
+.pgL{display:grid;gap:6px}.pgI{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 10px;border-left:5px solid var(--signal,#FB6A03)}.pgI.ok{border-left-color:var(--ok,#2fd36d)}
+.pgI b{display:block}.pgI em{display:block;font-style:normal;font-size:13px;color:var(--muted)}.pgI strong{font-size:17px;font-weight:900;white-space:nowrap}.pgIc{font-size:28px;text-align:center}.pgAc{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.pgAc button{width:auto!important}`;document.head.append(st);};
 /* página velha guardada no celular: confere a versão e recarrega sozinha */
 SF.checaVersao=()=>{const v=document.querySelector('meta[name="sf-v"]');if(!v)return;
   const busca=()=>fetch(location.pathname+'?sfv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/name="sf-v" content="([^"]+)"/);return m&&m[1]!==v.content?m[1]:null;}).catch(()=>null);
