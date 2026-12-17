@@ -570,7 +570,7 @@ window.SF=SF;
 
 /* ---------- card do ranking (imagem 1080x1350 para o WhatsApp) ---------- */
 SF.carregaImg=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});
-SF.cardRanking=async({P,titulo,periodo,final,premio,atual})=>{
+SF.cardRanking=async({P,titulo,periodo,final,premio,atual,todos,un})=>{
   try{await Promise.all(['900 80px Montserrat','800 40px Montserrat','600 30px Montserrat'].map(f=>document.fonts.load(f)));}catch(e){}
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const F=(w,s)=>w+' '+s+'px Montserrat, system-ui, sans-serif';
   x.fillStyle='#181311';x.fillRect(0,0,W,H);
@@ -587,7 +587,7 @@ SF.cardRanking=async({P,titulo,periodo,final,premio,atual})=>{
   x.font=F(900,82);x.fillStyle='#fff';x.fillText(corta(titulo,W-100),W/2,352);
   x.font=F(800,40);x.fillStyle='#FB6A03';x.fillText(corta(periodo,W-120),W/2,412);
   // linhas
-  const L=P.filter(p=>p.pts!==0).slice(0,8),top=456,rowH=Math.min(132,Math.floor(700/Math.max(L.length,1)));
+  const L=P.filter(p=>todos||p.pts!==0).slice(0,8),top=456,rowH=Math.min(132,Math.floor(700/Math.max(L.length,1)));
   if(!L.length){x.font=F(800,44);x.fillStyle='#fff';x.fillText('Ninguém pontuou ainda.',W/2,640);x.font=F(600,32);x.fillStyle='#cdbfe0';x.fillText('Bora pra cima, time! 🚀',W/2,700);}
   const MED=['#ffc400','#d5d8e8','#e09a5b'];const FAC={};await Promise.all(L.map(async p=>{if(p.u&&SF.AV&&SF.AV[p.u]){const im=await SF.carregaImg(SF.AV[p.u]);if(im)FAC[p.u]=im;}}));
   L.forEach((p,i)=>{const y=top+i*rowH,h=rowH-14;rr(80,y,W-160,h,26);x.fillStyle=i===0?'rgba(255,196,0,.16)':'rgba(255,255,255,.07)';x.fill();if(i===0){x.strokeStyle='#ffc400';x.lineWidth=3;x.stroke();}
@@ -597,9 +597,9 @@ SF.cardRanking=async({P,titulo,periodo,final,premio,atual})=>{
     else{x.textAlign='center';x.fillStyle=i<3?'#181311':'#fff';x.font=F(900,Math.round(r*0.95));x.fillText(p.pos+'º',80+28+r,cy+r*0.34);}
     x.textAlign='left';const nx=80+28+2*r+24;x.fillStyle='#fff';x.font=F(800,Math.round(h*0.36));x.fillText(corta(p.n,560),nx,cy+(p.l?-2:h*0.12));
     if(p.l){x.font=F(600,Math.round(h*0.24));x.fillStyle='#b9aca5';x.fillText(corta(p.l,520),nx,cy+h*0.32);}
-    x.textAlign='right';x.font=F(900,Math.round(h*0.44));x.fillStyle=p.pts<0?'#ff8a8d':'#FB6A03';x.fillText(String(p.pts),W-110,cy+h*0.16);x.font=F(700,22);x.fillStyle='#b9aca5';x.fillText('pts',W-110,cy+h*0.40);});
+    x.textAlign='right';x.font=F(900,Math.round(h*0.44));x.fillStyle=p.pts<0?'#ff8a8d':'#FB6A03';x.fillText(String(p.pts),W-110,cy+h*0.16);x.font=F(700,22);x.fillStyle='#b9aca5';x.fillText(un||'pts',W-110,cy+h*0.40);});
   x.textAlign='center';let y2=top+Math.max(L.length,1)*rowH+(L.length?20:140);
-  const resto=P.filter(p=>p.pts!==0).length-L.length;if(resto>0){x.font=F(600,28);x.fillStyle='#b9aca5';x.fillText('+ '+resto+' no ranking',W/2,y2);y2+=48;}
+  const resto=P.filter(p=>todos||p.pts!==0).length-L.length;if(resto>0){x.font=F(600,28);x.fillStyle='#b9aca5';x.fillText('+ '+resto+' no ranking',W/2,y2);y2+=48;}
   if(premio){x.font=F(800,32);x.fillStyle='#fff';x.fillText(corta((final?'🏆 Levou ':'🏆 Campeão da semana leva ')+premio,W-120),W/2,Math.min(y2+10,1190));}
   x.font=F(600,24);x.fillStyle='#b9aca5';x.fillText(atual,W/2,1238);
   x.font=F(900,40);x.fillStyle='#fff';x.fillText('@eitahlive',W/2,1300);
@@ -654,6 +654,13 @@ SF.cardDesafio=async({d,lista,time,camp,link})=>{const T=SF.agora(),final=T>=d.f
   const blob=await SF.cardRanking({P,titulo:d.tit,periodo,final,premio:'',atual:(final?'Encerrado em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?d.fim:T)});
   const g=L[0];const txt=(final?'🏆 *Campeão do desafio '+d.tit+'*':'⏱ *Desafio '+d.tit+' · parcial*')+'\n'+SF.titulo(camp)+' · '+periodo+'\n\n'+L.slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+p.p+' pts ('+SF.pl(p.f,'foto','fotos')+')').join('\n')+(final&&g?'\n\nParabéns, '+g.n+'! 👏':'\n\nAinda dá tempo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
   return SF.compartilhaImg(blob,'desafio-'+SF.slug(d.tit)+'.png',txt);};
+/* card do ranking de uma disputa de quiz (pedido do Áthila 17/12) */
+SF.cardQuiz=async({q,resp,time,camp,link})=>{const T=SF.agora(),final=T>=q.fim,L=SF.quizRank(q,resp,time);
+  const P=L.map(x=>({u:x.u,n:x.n,l:SF.pl(x.ok,'certa','certas')+' de '+q.Q.length+' · '+SF.fmtMs(x.ms),pts:q.pr?x.ok:SF.ptsQuiz(q,x.ok),pos:x.pos}));
+  const periodo='🧠 '+SF.fmtD(SF.dia(q.ini))+' · '+SF.hora(q.ini)+' às '+SF.hora(q.fim);
+  const blob=await SF.cardRanking({P,todos:true,un:q.pr?'certas':'pts',titulo:q.tit,periodo,final,premio:q.pr?q.pr+' para o 1º':'',atual:(final?'Encerrada em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?q.fim:T)});
+  const g=L[0];const txt=(final?'🏆 *Resultado da disputa '+q.tit+'*':'⏱ *Disputa '+q.tit+' · parcial*')+'\n'+SF.titulo(camp)+' · '+periodo+'\n\n'+L.slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+SF.pl(p.ok,'certa','certas')+' · '+SF.fmtMs(p.ms)).join('\n')+(q.pr&&final&&g?'\n\n🏆 '+g.n+' leva '+q.pr+'!':'')+(final&&g?'\n\nParabéns, '+g.n+'! 👏':'\n\nAinda dá tempo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
+  return SF.compartilhaImg(blob,'disputa-'+SF.slug(q.tit)+'.png',txt);};
 /* página velha guardada no celular: confere a versão e recarrega sozinha */
 SF.checaVersao=()=>{const v=document.querySelector('meta[name="sf-v"]');if(!v)return;
   const busca=()=>fetch(location.pathname+'?sfv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/name="sf-v" content="([^"]+)"/);return m&&m[1]!==v.content?m[1]:null;}).catch(()=>null);
