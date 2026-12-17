@@ -754,7 +754,7 @@ SF.miniArte=async(f,time,raw)=>raw&&SF.editavel(f)?SF.arteUrl(f,time,raw,'f',360
    A foto bruta continua guardada; a arte é desenhada na hora (miniatura, foto grande, compartilhar), então vale também para as fotos antigas. */
 SF.EDITA_TP={e:1,c:1,x:1,n:1};
 SF.editavel=f=>!!(f&&!f.virtual&&SF.EDITA_TP[SF.tipo(f)]);
-SF.arteFrase=(f)=>{const c=String(f.cli||'').trim(),tp=SF.tipo(f);return tp==='e'?c:tp==='c'?'Com o time da '+c+'.':tp==='x'?'Ponto extra na '+c+'.':tp==='n'?'Cliente novo: '+c+'.':c;};
+SF.arteFrase=(f)=>{const c=String(f.cli||'').trim(),tp=SF.tipo(f);return tp==='e'?c:tp==='c'?'Cliente: '+c:tp==='x'?'Ponto extra: '+c:tp==='n'?'Cliente novo: '+c:c;};
 SF._img=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src;});
 SF._arteAssets=null;
 SF.arteAssets=()=>SF._arteAssets||(SF._arteAssets=Promise.all([SF._img(SF.BASE+'arte/logo-athila-branca.png').catch(()=>null),SF._img(SF.BASE+'arte/dividir-crescer.webp').catch(()=>null),

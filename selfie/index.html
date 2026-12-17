@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117s"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117t"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -166,6 +166,10 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 .mural figure.art figcaption{display:none}
 
 #postar .acao[hidden]{display:none!important}#postar .acoes.um{grid-template-columns:1fr}
+
+.bioBt{margin-top:10px;background:transparent!important;color:var(--ink)!important;border:2px solid var(--line)!important}
+#bioPop{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}#bioPop .in{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:420px;width:100%;display:grid;gap:10px;text-align:center}
+#bioPop .in b{font-size:22px}#bioPop .ic{font-size:48px}#bioPop .nao{background:transparent!important;color:var(--muted)!important;border:0!important;font-weight:800}
 </style></head>
 <body>
 <header class="topo"><div id="tstTag" hidden>🧪 <b>Jogador de teste</b> · você vê tudo, mas não pontua</div><div class="lg" id="lg"><img id="lgI" src="../marca/eitah-live-games.svg" alt="EITAH Live Games"></div><button id="tema" type="button">☀️ Claro</button></header>
@@ -185,6 +189,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
   <p class="sub" style="font-size:14px;margin-top:-4px">Guarde bem: o gestor pode zerar se você esquecer. Não use o código do time.</p>
   <div id="eFunBox"><p class="sub" style="font-weight:800;margin-bottom:6px;color:var(--ink)">Sua função <span style="font-weight:600">(só na primeira vez)</span></p><div class="chips" id="eFunC"></div><input id="eFun" type="hidden"></div>
   <button id="eBtn">Entrar no jogo</button><p class="err" id="eErr"></p>
+  <button type="button" id="eBio" class="bioBt" hidden>🔐 Entrar com o rosto ou a digital</button>
   <a class="testar" href="?demo=1" style="display:block;text-align:center;margin-top:12px;font-weight:800;color:var(--muted)">🧪 Só quero testar (não entra no ranking)</a>
 </section>
 
@@ -258,7 +263,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117s"></script>
+<script src="comum.js?v=1117t"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -316,12 +321,37 @@ async function entrar(){const cod=$('eCod').value.replace(/\D/g,''),n=$('eNome')
     else{const l2=l||(de?dl||'Outro':'');if(!l2){$('eErr').textContent='Primeira vez: escolha a sua função.';$('eBtn').disabled=false;return;}
       const base={n,l:l2,k:cod,t:Date.now()};try{await SF.S.set(SF.R+'/time/'+C+'/'+UID,Object.assign({},base,lg?{lg}:{},de?{de}:{}));}catch(e){if(!lg)throw e;await SF.S.set(SF.R+'/time/'+C+'/'+UID,base);}guarda({c:C,n,l:l2});}
     if(ant&&ant!==UID){try{await SF.S.set(SF.R+'/time/'+C+'/'+ant+'/j',UID);}catch(e){}}
-    $('ePin').value='';await abre();}
+    $('ePin').value='';bioGuardaOferta(cod,n,pin);await abre();bioOferece();}
   catch(e){$('eErr').textContent=/permission/i.test(e.code||e.message||'')?'Código errado ou jogo pausado. Confira com o seu gestor.':'Não consegui entrar: '+(e.message||e.code);}
   $('eBtn').disabled=false;}
 const FUNS=['Vendas','Promotor','Assistente','Gerência','Outro'];
 function pintaFun(){$('eFunC').innerHTML=FUNS.map(f=>'<button type="button" class="'+($('eFun').value===f?'on':'')+'">'+f+'</button>').join('');}
 $('eFunC').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('eFun').value=b.textContent;pintaFun();};pintaFun();
+/* ---------- entrar com o rosto ou a digital (17/12, pedido do Áthila) ----------
+   Usa a chave de acesso (passkey) do próprio celular: Face ID, digital ou o bloqueio de tela. O rosto/digital nunca sai do aparelho;
+   o jogo não guarda nenhum dado biométrico. A chave guarda o código do time, o nome e os 4 números da pessoa (no cofre de senhas dela). */
+const BIO_K='amd-cm-bio',BIO_NAO='amd-cm-bio-nao';let BIO_OF=null;
+const bioPode=()=>!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create&&window.isSecureContext&&!DEMO);
+const bioLe=()=>{try{return JSON.parse(localStorage.getItem(BIO_K)||'null');}catch(e){return null;}};
+function bioGuardaOferta(cod,n,pin){BIO_OF=null;if(!bioPode())return;const b=bioLe();if(b&&b.c===cod&&SF.slug(b.n)===SF.slug(n))return;try{if(localStorage.getItem(BIO_NAO)===SF.slug(n))return;}catch(e){}BIO_OF={cod,n,pin};}
+async function bioCria(o){const h=new TextEncoder().encode('cm1|'+o.cod+'|'+o.pin+'|'+o.n);if(h.length>64)throw new Error('Nome comprido demais para a chave.');
+  const cr=await navigator.credentials.create({publicKey:{rp:{name:'Champions Mendes'},user:{id:h,name:o.n+' (Champions Mendes)',displayName:o.n},challenge:crypto.getRandomValues(new Uint8Array(32)),
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',requireResidentKey:true,userVerification:'required'},timeout:90000,attestation:'none'}});
+  if(!cr)throw new Error('cancelado');try{localStorage.setItem(BIO_K,JSON.stringify({c:o.cod,n:o.n,t:Date.now()}));}catch(e){}}
+function bioOferece(){if(!BIO_OF)return;const o=BIO_OF;BIO_OF=null;let d=$('bioPop');if(d)d.remove();d=document.createElement('div');d.id='bioPop';
+  d.innerHTML='<div class="in"><span class="ic">🔐</span><b>Entrar com o rosto ou a digital?</b><p class="sub" style="margin:0">Da próxima vez, é só olhar para o celular ou encostar o dedo. O seu rosto e a sua digital ficam só no seu celular. Os 4 números continuam valendo.</p><button type="button" class="sim">Ativar agora</button><button type="button" class="nao">Agora não</button><p class="err"></p></div>';
+  document.body.append(d);d.querySelector('.nao').onclick=()=>{try{localStorage.setItem(BIO_NAO,SF.slug(o.n));}catch(e){}d.remove();};
+  d.querySelector('.sim').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Confirme no celular…';
+    try{await bioCria(o);d.remove();toast('✅ Pronto! Da próxima vez, entre com o rosto ou a digital.',3500);}
+    catch(err){b.disabled=false;b.textContent='Ativar agora';d.querySelector('.err').textContent=err&&err.name==='NotAllowedError'?'Não foi confirmado. Tente de novo ou toque em Agora não.':'Este celular não deixou ativar: '+(err&&err.message||err);}};}
+async function bioEntra(){$('eErr').textContent='';const b=$('eBio');b.disabled=true;
+  try{const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),userVerification:'required',timeout:90000}});
+    const uh=a&&a.response&&a.response.userHandle;const t=uh?new TextDecoder().decode(uh):'';const m=t.match(/^cm1\|(\d{4})\|(\d{4})\|(.+)$/);
+    if(!m)throw new Error('Essa chave não é do Champions Mendes.');
+    $('eCod').value=m[1];$('ePin').value=m[2];$('eNome').value=m[3];b.disabled=false;await entrar();if(!$('app').hidden)try{localStorage.setItem(BIO_K,JSON.stringify({c:m[1],n:m[3],t:Date.now()}));}catch(e){}}
+  catch(err){b.disabled=false;$('eErr').textContent=err&&err.name==='NotAllowedError'?'Não foi confirmado. Tente de novo ou use os 4 números.':(err&&err.message)||'Não deu para entrar com o rosto. Use os 4 números.';}
+  $('ePin').value=$('ePin').value&&$('app').hidden?'':$('ePin').value;}
+if(bioPode()){$('eBio').hidden=false;$('eBio').onclick=bioEntra;}
 $('eBtn').onclick=entrar;$('ePin').addEventListener('input',()=>{$('ePin').value=$('ePin').value.replace(/\D/g,'').slice(0,4);});$('eCod').addEventListener('input',()=>{$('eCod').value=$('eCod').value.replace(/\D/g,'').slice(0,4);});
 
 /* grava a foto; se as regras do Firebase ainda não têm o campo novo (ap), grava sem ele */
