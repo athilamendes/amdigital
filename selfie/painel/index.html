@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -70,9 +70,12 @@ button:disabled{opacity:.45;cursor:default}
 .dobBt button{flex:1 1 auto;width:auto}
 .pendAv{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--signal);color:#fff;border:0;border-radius:14px;padding:14px 16px;font-weight:900;font-size:17px;text-align:left}.pendAv b{font-size:22px}
 .pendOk{margin:0;font-weight:800;color:var(--ok)}
+
+#admTag{position:sticky;top:0;z-index:6;box-sizing:border-box;margin:0 -14px;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;height:calc(env(safe-area-inset-top,0px) + 34px);background:#b3001e;color:#fff;font-weight:800;font-size:15px;text-align:center;letter-spacing:.3px;box-shadow:0 2px 8px rgba(0,0,0,.25)}#admTag b{color:#fff;font-weight:900}
+body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 </style></head>
 <body>
-<header class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b>🏆 Painel Champions Mendes</b><div class="r"><button id="tema" type="button">☀️ Claro</button><button id="sair" hidden>Sair</button></div></header>
+<div id="admTag" hidden>🛡️ Você é o <b>ADMINISTRADOR</b></div><header class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b>🏆 Painel Champions Mendes</b><div class="r"><button id="tema" type="button">☀️ Claro</button><button id="sair" hidden>Sair</button></div></header>
 <main>
 <div class="demo" id="demo" hidden>DEMONSTRAÇÃO: tudo fica só neste aparelho. <a href="../?demo=1" style="color:#fff">Abrir o jogo do time (demo)</a></div>
 <section class="box" id="carregando"><p class="sub">Carregando…</p></section>
@@ -265,7 +268,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117h"></script>
+<script src="../comum.js?v=1117i"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -277,7 +280,7 @@ let MASTER=false,CAMPS={},C=null,CAMP=null,TIME={},FOTOS=[],TCOD='',GCOD='',TAB=
 const MINI={};
 SF.tema();
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);}
-function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!==id;}
+function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!==id;const t=$('admTag');if(t){t.hidden=id!=='app';document.body.classList.toggle('adm',id==='app');}}
 const ALF='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const normCod=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const fmtCod=t=>{t=normCod(t);return t.length>4?t.slice(0,4)+'-'+t.slice(4):t;};
