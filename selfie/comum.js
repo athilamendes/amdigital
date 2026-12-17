@@ -270,6 +270,8 @@ SF.junta=(time,fotos,resp)=>{const T0=time||{},al={};
   for(const u in T0){const p=T0[u]||{};if(p.j&&p.j!==u)al[u]=p.j;if(p.de&&p.de!==u)al[p.de]=u;}
   const fim=u=>{let k=0;while(al[u]&&k++<10)u=al[u];return u;};for(const u in al)al[u]=fim(u);
   const tm={};for(const u in T0)if(!al[u]&&!/^pre-/.test(u))tm[u]=T0[u]; /* pre-<nome> = convidado pelo gestor que ainda não entrou (não conta em nada) */
+  /* 17/12 (pedido do Áthila): respostas do "Quem é quem?" da conta antiga valem na nova (não pergunta de novo a quem já respondeu) */
+  for(const u in al){const t=al[u],ve=(T0[u]||{}).eu;if(!tm[t]||!ve)continue;tm[t]=Object.assign({},tm[t],{eu:Object.assign({},ve,tm[t].eu||{})});}
   if(!Object.keys(al).length)return {time:tm,fotos:fotos||{},resp:resp||{},alias:al};
   const fo={};for(const id in (fotos||{})){const f=fotos[id];fo[id]=(al[f.u]||(f.as&&al[f.as]))?Object.assign({},f,al[f.u]?{u:al[f.u]}:{},f.as&&al[f.as]?{as:al[f.as]}:{}):f;}
   const rs={};for(const q in (resp||{})){rs[q]={};const R0=resp[q]||{};for(const u in R0){const t=al[u]||u;if(!rs[q][t]||(R0[u].st||0)<(rs[q][t].st||0))rs[q][t]=R0[u];}}
@@ -762,27 +764,44 @@ SF._espaco=(x,t,px,y,ls)=>{let cx=px;for(const ch of t){x.fillText(ch,cx,y);cx+=
 SF._borrado=(x,im,W,H,y0)=>{const t=document.createElement('canvas');t.width=24;t.height=Math.max(8,Math.round(24*H/W));const tx=t.getContext('2d');
   const r=Math.max(t.width/im.width,t.height/im.height),w=im.width*r,h=im.height*r;tx.drawImage(im,(t.width-w)/2,(t.height-h)/2,w,h);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(t,0,y0,W,H);};
 /* k: 'f' feed 1080x1350, 's' story 1080x1920; larg = largura final em px */
+/* faixa vertical (0..1) onde estão as pessoas: rostos (FaceDetector, quando o celular tem) ou tons de pele */
+SF.PESSOAS=new WeakMap();
+SF._pessoas=async im=>{if(SF.PESSOAS.has(im))return SF.PESSOAS.get(im);let r=null;const H0=im.naturalHeight||im.height,W0=im.naturalWidth||im.width;
+  try{if(window.FaceDetector){const fs=await new FaceDetector({fastMode:true,maxDetectedFaces:10}).detect(im);if(fs&&fs.length){let t=1,b=0;fs.forEach(f=>{const bb=f.boundingBox;t=Math.min(t,(bb.y-bb.height*.6)/H0);b=Math.max(b,(bb.y+bb.height*2.2)/H0);});r={t:Math.max(0,t),b:Math.min(1,b),rosto:1};}}}catch(e){}
+  if(!r){try{const w=48,h=Math.max(8,Math.round(48*H0/W0)),c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d');cx.drawImage(im,0,0,w,h);const d=cx.getImageData(0,0,w,h).data,lin=new Array(h).fill(0);let tot=0;
+    for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=(y*w+xx)*4,R=d[i],G=d[i+1],B=d[i+2],Y=.299*R+.587*G+.114*B,Cb=128-.169*R-.331*G+.5*B,Cr=128+.5*R-.419*G-.081*B;if(Y>45&&Cb>=77&&Cb<=127&&Cr>=137&&Cr<=173&&R>G&&R>B){lin[y]++;tot++;}}
+    if(tot>w*h*.01){let a=0,t=0,b=h-1;const lim=tot*.04;for(let y=0;y<h;y++){a+=lin[y];if(a>=lim){t=y;break;}}a=0;for(let y=h-1;y>=0;y--){a+=lin[y];if(a>=lim){b=y;break;}}
+      const tt=t/h,bb=(b+1)/h,alt=bb-tt;r={t:Math.max(0,tt-alt*.10),b:Math.min(1,bb+alt*.06)};}}catch(e){}}
+  SF.PESSOAS.set(im,r);return r;};
+/* retângulo da foto na área W x FH: preenche a largura se as pessoas couberem; senão encolhe só o necessário */
+SF._encaixa=(w0,h0,W,FH,bx)=>{const cover=Math.max(W/w0,FH/h0),contain=Math.min(W/w0,FH/h0);
+  const t=bx?bx.t:0.04,b=bx?bx.b:(h0>w0?0.9:1);const need=Math.max(.2,b-t)*h0;let r=Math.min(cover,FH/need);r=Math.max(r,contain);
+  const w=w0*r,h=h0*r;let y=FH/2-((t+b)/2)*h;y=Math.min(0,Math.max(FH-h,y));if(h<=FH)y=(FH-h)/2;if(bx&&t*h+y<0)y=-t*h;return {x:(W-w)/2,y,w,h};};
 SF.arteFoto=async(src,f,nome,k,larg)=>{const [[logo,selo],im]=await Promise.all([SF.arteAssets(),SF._img(src)]);
-  const W=1080,H=k==='s'?1920:1350,FY=k==='s'?1180:800,s=(larg||W)/W;const cv=document.createElement('canvas');cv.width=Math.round(W*s);cv.height=Math.round(H*s);const x=cv.getContext('2d');x.scale(s,s);
+  /* medidas: foto maior (pessoas em destaque) e faixa de texto mais compacta (17/12) */
+  const M=k==='s'?{H:1920,FY:1320,bar:28,tf:39,tl:2.4,nf:64,nw:650,sf:34,sl:44,sx:771,sy:130,ss:254,ry:1770,lh:46,af:40}
+                 :{H:1350,FY:940,bar:22,tf:34,tl:2,nf:56,nw:640,sf:30,sl:38,sx:816,sy:48,ss:200,ry:1282,lh:40,af:35};
+  const W=1080,H=M.H,FY=M.FY,s=(larg||W)/W;const cv=document.createElement('canvas');cv.width=Math.round(W*s);cv.height=Math.round(H*s);const x=cv.getContext('2d');x.scale(s,s);
   x.fillStyle='#0d1b3e';x.fillRect(0,0,W,H);
-  /* foto */
-  if(k==='s'){const r=Math.max(W/im.width,FY/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(W-w)/2,Math.min(0,(FY-h)*0.3),w,h);}
-  else{SF._borrado(x,im,W,FY,0);x.fillStyle='rgba(13,27,62,.72)';x.fillRect(0,0,W,FY);const r=Math.min(W/im.width,FY/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(W-w)/2,(FY-h)/2,w,h);}
+  /* foto: pessoas em destaque, o mínimo de faixa lateral, sem cortar cabeças (17/12, pedido do Áthila) */
+  {const bx=await SF._pessoas(im),R=SF._encaixa(im.width,im.height,W,FY,bx);
+   if(R.w<W-2){SF._borrado(x,im,W,FY,0);x.fillStyle='rgba(13,27,62,.55)';x.fillRect(0,0,W,FY);}
+   x.save();x.beginPath();x.rect(0,0,W,FY);x.clip();x.drawImage(im,R.x,R.y,R.w,R.h);x.restore();}
   /* faixa */
   x.save();x.beginPath();x.rect(0,FY,W,H-FY);x.clip();SF._borrado(x,im,W,H-FY,FY);x.fillStyle='rgba(13,27,62,.80)';x.fillRect(0,FY,W,H-FY);
   let g=x.createRadialGradient(W*.88,FY+40,10,W*.88,FY+40,520);g.addColorStop(0,'rgba(90,30,70,.55)');g.addColorStop(1,'rgba(90,30,70,0)');x.fillStyle=g;x.fillRect(0,FY,W,H-FY);
   g=x.createLinearGradient(0,FY,0,H);g.addColorStop(0,'rgba(13,27,62,0)');g.addColorStop(.55,'rgba(13,27,62,.35)');g.addColorStop(1,'rgba(13,27,62,.95)');x.fillStyle=g;x.fillRect(0,FY,W,H-FY);x.restore();
-  const L=64,y0=FY+(k==='s'?30:26);x.fillStyle='#f5c000';x.fillRect(L,y0,96,10);
-  x.textBaseline='alphabetic';x.font='800 39px ArteMont, Montserrat, Arial, sans-serif';x.fillStyle='#f5c000';SF._espaco(x,'TIME ÁTHILA MENDES EM CAMPO',L,y0+82,2.4);
+  const L=64,y0=FY+M.bar;x.fillStyle='#f5c000';x.fillRect(L,y0,96,10);
+  x.textBaseline='alphabetic';x.font='800 '+M.tf+'px ArteMont, Montserrat, Arial, sans-serif';x.fillStyle='#f5c000';const ty=y0+M.tf*2;SF._espaco(x,'TIME ÁTHILA MENDES EM CAMPO',L,ty,M.tl);
   /* nome */
-  let fs=64,ln;for(;fs>=44;fs-=4){x.font='700 '+fs+'px ArteMont, Montserrat, Arial, sans-serif';ln=SF._linhas(x,(nome||'Time')+' em campo.',650);if(ln.length<=2)break;}
-  x.fillStyle='#fff';let y=y0+82+fs*1.25;ln.slice(0,3).forEach(t=>{x.fillText(t,L,y);y+=fs*1.22;});
-  x.font='500 34px ArteMont, Montserrat, Arial, sans-serif';x.fillStyle='rgba(235,238,245,.92)';const fr=SF._linhas(x,SF.arteFrase(f),660).slice(0,2);y+=-fs*1.22+50;fr.forEach(t=>{x.fillText(t,L,y);y+=44;});
+  let fs=M.nf,ln;for(;fs>=40;fs-=4){x.font='700 '+fs+'px ArteMont, Montserrat, Arial, sans-serif';ln=SF._linhas(x,(nome||'Time')+' em campo.',M.nw);if(ln.length<=2)break;}
+  x.fillStyle='#fff';let y=ty+fs*1.2;ln.slice(0,3).forEach(t=>{x.fillText(t,L,y);y+=fs*1.18;});
+  x.font='500 '+M.sf+'px ArteMont, Montserrat, Arial, sans-serif';x.fillStyle='rgba(235,238,245,.92)';const fr=SF._linhas(x,SF.arteFrase(f),M.nw+10).slice(0,2);y+=-fs*1.18+M.sl+4;fr.forEach(t=>{x.fillText(t,L,y);y+=M.sl;});
   /* selo */
-  const sy=k==='s'?FY+180:FY+152;if(selo)x.drawImage(selo,771,sy,254,251);
+  if(selo)x.drawImage(selo,M.sx,FY+M.sy,M.ss,M.ss*251/254);
   /* rodapé */
-  const ry=k==='s'?1690:1255;if(logo){const lh=46,lw=logo.width*lh/logo.height;x.drawImage(logo,L,ry,lw,lh);x.fillStyle='#f5c000';x.fillRect(L+lw+24,ry+6,4,36);
-    x.font='800 40px ArteMont, Montserrat, Arial, sans-serif';x.fillText('@athilamendes',L+lw+50,ry+40);}
+  if(logo){const lh=M.lh,lw=logo.width*lh/logo.height;x.drawImage(logo,L,M.ry,lw,lh);x.fillStyle='#f5c000';x.fillRect(L+lw+22,M.ry+5,4,lh-10);
+    x.font='800 '+M.af+'px ArteMont, Montserrat, Arial, sans-serif';x.fillText('@athilamendes',L+lw+46,M.ry+lh*.86);}
   return cv;};
 SF.ARTE=new Map();
 /* devolve URL (blob) da arte; cache por foto/formato/tamanho */
