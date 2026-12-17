@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113w"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117a"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -70,8 +70,8 @@ button:disabled{opacity:.5;cursor:default}
 .foto img{max-width:100%;max-height:340px;border-radius:12px;display:block}
 .foto.tem{border-style:solid}
 .aviso{background:rgba(251,106,3,.14);border:1px solid rgba(251,106,3,.5);border-radius:12px;padding:10px 12px;font-size:15.5px;font-weight:700}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.tabs button{min-width:0;padding:.55em .1em;font-size:clamp(10.5px,2.9vw,13.5px);letter-spacing:-.01em;background:var(--card2);color:var(--ink);border:1px solid var(--line);display:grid;justify-items:center;gap:2px;line-height:1.1;white-space:nowrap}.tabs button i{font-style:normal;font-size:23px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tabs button{min-width:0;padding:.55em .1em;font-size:clamp(12px,3.4vw,15px);letter-spacing:-.01em;background:var(--card2);color:var(--ink);border:1px solid var(--line);display:grid;justify-items:center;gap:2px;line-height:1.1;white-space:nowrap}.tabs button i{font-style:normal;font-size:23px}
 .tabs button.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
 .rk{display:grid;gap:6px}.rk div{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card2)}
 .rk div.eu{outline:2px solid var(--signal)}
@@ -153,6 +153,12 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:4px;background:var(--card2);border-radius:14px} .seg button{-webkit-appearance:none;appearance:none;margin:0;width:100%;box-sizing:border-box;min-width:0;padding:.6em .1em;font-size:clamp(12px,3.45vw,15.5px);background:transparent;color:var(--ink);border:0;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seg button.on{background:var(--signal);color:#fff}
 .rodape{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
 .rodape img{height:38px;display:block}.rodape span{font-weight:900;font-size:17px;color:var(--signal)}
+.resumo .score b{font-size:34px}.resumo .score>div{padding:10px}.resumo .relogio{margin:-4px 0 0;font-size:14.5px}
+.resumo .campeao{padding:10px 12px;gap:2px}.resumo .campeao b{font-size:22px}.resumo .campeao small{font-size:12.5px}.resumo .campeao span{font-size:14.5px}
+.resumo .meta:not([hidden]){border-top:1px solid var(--line);padding-top:12px}.resumo .meta h2{font-size:19px;margin:0}
+.lnk{display:flex;gap:8px;flex-wrap:wrap}.lnk button{width:auto;flex:1 1 auto;margin:0;padding:.5em .8em;font-size:15.5px;border-radius:99px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--card2);border-radius:14px}.seg2 button{margin:0;width:100%;padding:.6em .2em;font-size:clamp(13px,3.7vw,16px);background:transparent;color:var(--ink);border:0;border-radius:10px;white-space:nowrap}.seg2 button.on{background:var(--signal);color:#fff}
+#postar .acao{padding:12px 6px;gap:3px}#postar .acao .ic{font-size:32px}#postar .acao .pt{font-size:24px}#postar .passos{font-size:15.5px}
 </style></head>
 <body>
 <header class="topo"><div class="lg" id="lg"><img id="lgI" src="../marca/eitah-live-games.svg" alt="EITAH Live Games"></div><button id="tema" type="button">☀️ Claro</button></header>
@@ -177,17 +183,8 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 
 <section id="app" hidden style="display:grid;gap:14px">
   <div id="desafio"></div>
-  <div id="banner"></div>
-  <div class="box">
-    <div class="score"><div><small>Meus pontos na semana</small><b id="mPts">0</b></div><div><small>Minha posição</small><b id="mPos">–</b></div></div>
-    <p class="relogio" id="relogio"></p>
-  </div>
-
-  <div class="box" id="qzBox" hidden></div>
-  <div class="box meta" id="meta"></div>
-  <div id="edHome"></div>
-  <div class="box sobre" id="sobreBox" hidden></div>
   <div class="box" id="reuBox" hidden></div>
+  <div class="box" id="qzBox" hidden></div>
   <div class="box" id="postar">
     <h2>📸 Missão Selfie Premiada</h2><p class="passos">1️⃣ Toque no tipo de foto &nbsp; 2️⃣ Tire a foto &nbsp; 3️⃣ Escreva o cliente e envie</p>
     <div class="acoes">
@@ -212,7 +209,17 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
     </div>
   </div>
 
-  <div class="tabs" id="tabs"><button data-t="rank" class="on"><i>🏆</i>Ranking</button><button data-t="mural"><i>🖼️</i>Mural</button><button data-t="minhas"><i>👤</i>Meus</button><button data-t="hall"><i>👑</i>Campeões</button><button data-t="regras"><i>📋</i>Regras</button></div>
+  <div class="box resumo" id="resumo">
+    <div class="score"><div><small>Meus pontos na semana</small><b id="mPts">0</b></div><div><small>Minha posição</small><b id="mPos">–</b></div></div>
+    <p class="relogio" id="relogio"></p>
+    <div id="banner"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div id="edHome"></div>
+  <div class="box sobre" id="sobreBox" hidden></div>
+
+  <div class="tabs" id="tabs"><button data-t="rank" class="on"><i>🏆</i>Ranking</button><button data-t="mural"><i>🖼️</i>Fotos e pontos</button><button data-t="regras"><i>📋</i>Regras</button></div>
+  <div class="seg2" id="muSeg" hidden><button type="button" data-v="time" class="on">📸 Fotos do time</button><button type="button" data-v="meus">👤 Meus pontos</button></div>
   <div class="box" id="t-rank"></div>
   <div class="box" id="t-mural" hidden></div>
   <div class="box" id="t-minhas" hidden></div>
@@ -243,7 +250,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113w"></script>
+<script src="comum.js?v=1117a"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -255,7 +262,8 @@ const MINI={};
 SF.tema();
 try{if(window.top!==window){$('tema').style.visibility='hidden';}}catch(e){}
 function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms||2600);}
-function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!==id;}
+function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!==id;$('premio').style.display=id==='app'?'none':'';}
+function relTxt(){const T=SF.agora();return '🏆 Campeão da semana ganha '+SF.premio(CAMP)+' · fecha domingo 23h59 (faltam '+SF.falta(SF.fimSem(SF.semana(T))-T)+')';}
 const guarda=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
 const lido=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}};
 
@@ -366,7 +374,7 @@ async function aoJTick(){if($('app').hidden||!EU)return;let st=null;try{st=await
 const aoJRel=i=>String(SF.aoPr(AOJ).rl||'').split(',').map(Number).includes(i+1);
 function aoJPrev(){const p=SF.aoPr(AOJ),L=[{t:'🥇 1º lugar',v:p.p1},{t:'🥈 2º lugar',v:p.p2},{t:'🥉 3º lugar',v:p.p3}];String(p.rl).split(',').filter(Boolean).forEach(q=>L.push({t:'⚡ Relâmpago da pergunta '+q,v:p.rv}));if(p.rap)L.push({t:'🚀 Mais rápido do quiz',v:p.rap});if(p.seq)L.push({t:'🔥 Maior sequência',v:p.seq});return L.filter(x=>x.v>0).map(x=>Object.assign(x,{n:''}));}
 function pintaSobre(aberto){const b=$('sobreBox');if(!EU){b.hidden=true;return;}b.hidden=false;const eu=EU.eu||{},n=SF.sobreN(EU);
-  if(!aberto){b.innerHTML='<h2>🎉 Quem é quem?</h2><p class="sub">'+(n?'<span class="ok2">✅ '+n+' de '+SF.SOBRE.length+' respondidas.</span> ':'')+'Suas respostas viram perguntas no quiz do time (no almoço de Natal e nos dias especiais): será que o pessoal acerta que é você? Todo dia aparecem 1 ou 2 perguntas.</p><button class="gh sm" type="button" id="sbEd">'+(n?'✏️ Ver e editar minhas respostas':'✍️ Responder agora')+'</button>';$('sbEd').onclick=()=>pintaSobre(true);return;}
+  if(!aberto){if(n>=SF.SOBRE.length){b.hidden=true;b.innerHTML='';return;}b.innerHTML='<h2>🎉 Quem é quem?</h2><p class="sub">Faltam <b>'+(SF.SOBRE.length-n)+'</b> respostas sobre você. Elas viram perguntas no quiz do time.</p><button class="gh sm" type="button" id="sbEd">✍️ Responder agora</button>';$('sbEd').onclick=()=>pintaSobre(true);return;}
   b.innerHTML='<h2>🎉 Quem é quem? Conte sobre você</h2><p class="sub">Escreva curto. Pode deixar em branco o que não quiser contar. As respostas viram perguntas no quiz do time.</p>'+
     SF.SOBRE.map(([k,t])=>'<label>'+t+'<input type="text" maxlength="40" data-k="'+k+'" value="'+SF.esc(eu[k]&&eu[k]!=='-'?eu[k]:'')+'"></label>').join('')+'<button type="button" id="sbOk">Salvar minhas respostas</button><p class="err" id="sbErr"></p>';
   $('sbOk').onclick=async()=>{const o={};b.querySelectorAll('[data-k]').forEach(i=>{const v=i.value.trim().slice(0,40);o[i.dataset.k]=v||(eu[i.dataset.k]?'-':null);});Object.keys(o).forEach(k=>{if(o[k]===null)delete o[k];});
@@ -384,8 +392,8 @@ $('sbNao').onclick=()=>sbGrava('-');
 function desenha(){const T=SF.agora(),w=SF.semana(T);$('edHome').innerHTML=edBtn();if(!$('sobreBox').querySelector('#sbOk'))pintaSobre(false);
   const P=SF.placar(FOTOS,TIME,w);const eu=P.find(p=>p.u===UID);
   $('mPts').textContent=eu?eu.pts:0;$('mPos').innerHTML=eu?eu.pos+'º<em> de '+P.length+'</em>':'–';
-  $('relogio').textContent='⏱ A semana fecha domingo 23h59 · faltam '+SF.falta(SF.fimSem(w)-T);
-  banner(T,w);pintaMeta(T);pintaDesafio(T);pintaReu(T);pintaQuiz(T);aba(TAB);
+  $('relogio').textContent=relTxt();
+  banner(T,w);pintaMeta(T);pintaDesafio(T);pintaReu(T);reuVis(T);pintaQuiz(T);aba(TAB);
   const clis=[...new Set(FOTOS.filter(f=>f.u===UID).map(f=>f.cli))].slice(-40);$('meusClis').innerHTML=clis.map(c=>'<option value="'+SF.esc(c)+'">').join('');}
 function pintaRegras(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),P=SF.PTS,F=SF.hora(SF.reuFecha(CAMP,SF.dia(SF.agora()))),H=R0.h.replace(':00','h');
   const it=(ic,t,sub,v)=>'<div><span>'+ic+' '+t+(sub?'<small>'+sub+'</small>':'')+'</span><em>'+v+'</em></div>',bl=(cl,L)=>'<div class="rg '+cl+'">'+L.join('')+'</div>';
@@ -422,7 +430,7 @@ function pintaMeta(T){const G=SF.grp(CAMP),b=$('meta');if(!G.on){b.hidden=true;r
     '<p class="sub">'+(P.bateu?'🎉 <b>Semana batida!</b>':'Faltam <b>'+SF.num(P.meta-P.total)+'</b> pontos para bater a semana.')+'</p>':'')+
     '<div class="n"><span>🤝 Placar do time em '+SF.nomeMes(M.m)+'</span><span><b>'+SF.num(M.total)+'</b> / '+SF.num(M.mm)+'</span></div><div class="bar"><i style="width:'+pm+'%"></i></div>'+
     '<p class="sub">'+(M.ganhou?'🎉 <b>PRÊMIO DO MÊS GARANTIDO:</b> '+SF.moeda(M.pv)+' na conta do time quando o mês fechar.':SF.txtMes(M))+'</p>'+(P.meta>0?'':'<p class="sub">Nesta semana: <b>'+SF.sinal(P.total)+'</b> pontos do time.</p>')+al+
-    '<div class="ctl"><span>💰 Conta do time: <b>'+SF.moeda(CT.saldo)+'</b></span><button class="gh" id="exBtn" type="button">📒 Extrato</button></div><div id="exBox" hidden></div><button class="gh sm vrg" type="button" onclick="verRegras()">📋 Como ganhar e perder pontos</button>';
+    '<div class="ctl"><span>💰 Conta do time: <b>'+SF.moeda(CT.saldo)+'</b></span></div><div class="lnk"><button class="gh" id="exBtn" type="button">📒 Extrato</button><button class="gh" type="button" onclick="verRegras()">📋 Como ganhar pontos</button></div><div id="exBox" hidden></div>';
   $('exBtn').onclick=()=>{const x=$('exBox');x.hidden=!x.hidden;EXO=!x.hidden;if(!x.hidden){EXW=w;pintaExtrato(T);}};if(EXO){$('exBox').hidden=false;pintaExtrato(T);}}
 function pintaExtrato(T){const G=SF.grp(CAMP),w0=SF.semana(SF.ini(G.ini)+12*3600e3),wA=SF.semana(T);if(!EXW)EXW=wA;if(EXW<w0)EXW=w0;if(EXW>wA)EXW=wA;
   if(!EXW)EXW=wA;const P=SF.placarTime(FOTOS,TIME,CAMP,GX,EXW,T);
@@ -435,9 +443,13 @@ function banner(T,w){const wp=SF.addSem(w,-1);let h='';
   else{const P=SF.placar(FOTOS,TIME,wp).filter(x=>x.pts>0);if(P.length){const c=P[0];h='<div class="campeao"><small>🏆 Campeão da semana <span style="white-space:nowrap">'+SF.fmtSem(wp)+'</span></small><b>'+SF.esc(c.n)+'</b><span>'+c.pts+' pontos · ganhou <span style="white-space:nowrap">'+SF.esc(SF.premio(CAMP))+'</span></span>'+(c.u===UID?'<span>👏 Parabéns, é você!</span>':'')+'</div>';}}
   $('banner').innerHTML=h;}
 function verRegras(){aba('regras');$('tabs').scrollIntoView({behavior:'smooth',block:'start'});}
-function aba(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  for(const x of ['rank','mural','minhas','hall','regras'])$('t-'+x).hidden=x!==t;
-  ({rank:abaRank,mural:abaMural,minhas:abaMinhas,hall:abaHall,regras:()=>{}})[t]();}
+let MUV='time';
+function aba(t){if(t==='minhas'){MUV='meus';t='mural';}if(t==='hall')t='rank';TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const vis={rank:t==='rank',hall:t==='rank',mural:t==='mural'&&MUV==='time',minhas:t==='mural'&&MUV==='meus',regras:t==='regras'};
+  for(const x in vis)$('t-'+x).hidden=!vis[x];$('muSeg').hidden=t!=='mural';$('muSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===MUV));
+  if(t==='rank'){abaRank();abaHall();}else if(t==='mural'){if(MUV==='meus'){abaMinhas();sbLink();}else abaMural();}}
+function sbLink(){if(!EU||SF.sobreN(EU)<SF.SOBRE.length)return;$('t-minhas').insertAdjacentHTML('beforeend','<button class="gh sm" type="button" id="sbEd2" style="margin-top:6px">✏️ Minhas respostas do Quem é quem?</button>');$('sbEd2').onclick=()=>{pintaSobre(true);$('sobreBox').scrollIntoView({behavior:'smooth',block:'start'});};}
+$('muSeg').onclick=e=>{const b=e.target.closest('button');if(b){MUV=b.dataset.v;aba('mural');}};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t);};
 function linhaRk(p){return '<div class="p'+p.pos+(p.u===UID?' eu':'')+'"><span class="md">'+p.pos+'º</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l?p.l+' · ':'')+SF.descr(p)+'</em></span><strong>'+p.pts+'</strong></div>';}
 let PER='dia';
@@ -482,13 +494,13 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-edg]')){e.preve
 $('edX').onclick=()=>{try{history.back();}catch(e){edFecha();}};$('edVx').onclick=()=>{try{history.back();}catch(e){$('edV').hidden=true;}};$('edVs').onclick=edSalva;$('edTf').onclick=()=>{EDK='f';edPinta(false);$('edG').scrollTop=0;};$('edTs').onclick=()=>{EDK='s';edPinta(false);$('edG').scrollTop=0;};
 window.addEventListener('popstate',()=>{if(!$('edV').hidden){$('edV').hidden=true;try{history.pushState({edg:1},'');}catch(e){}return;}if(!$('edG').hidden)edFecha();});
 async function abaMural(){const w=SF.semana(SF.agora());const L=FOTOS.filter(f=>SF.semana(f.t)===w&&f.st!=='nao'&&!f.virtual&&SF.tipo(f)!=='r').sort((a,b)=>b.t-a.t).slice(0,60);
-  const el=$('t-mural');el.innerHTML=edBtn()+'<h2>Mural da semana</h2>'+(L.length?'<div class="mural">'+L.map(f=>'<figure data-id="'+f.id+'"><img alt=""><span class="tg '+SF.tipo(f)+'">'+(f.pend?'⏳':f.pts||SF.PTS[SF.tipo(f)])+'</span><figcaption>'+SF.esc((TIME[f.u]||{}).n||'')+'<br>'+SF.esc(f.cli)+'</figcaption></figure>').join('')+'</div>':'<p class="sub">As fotos do time aparecem aqui.</p>');
+  const el=$('t-mural');el.innerHTML='<h2>Fotos do time na semana</h2>'+(L.length?'<div class="mural">'+L.map(f=>'<figure data-id="'+f.id+'"><img alt=""><span class="tg '+SF.tipo(f)+'">'+(f.pend?'⏳':f.pts||SF.PTS[SF.tipo(f)])+'</span><figcaption>'+SF.esc((TIME[f.u]||{}).n||'')+'<br>'+SF.esc(f.cli)+'</figcaption></figure>').join('')+'</div>':'<p class="sub">As fotos do time aparecem aqui.</p>');
   for(const f of L){const s=await mini(f.id);const im=el.querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
 async function abaMinhas(){const L=FOTOS.filter(f=>f.u===UID).sort((a,b)=>b.t-a.t).slice(0,40);const el=$('t-minhas');
   el.innerHTML='<h2>Meus pontos</h2>'+(L.length?'<div class="lista">'+L.map(f=>f.tp==='qa'?'<div><span style="font-size:30px;width:44px;text-align:center">🚫</span><span><b>Não jogou a disputa: '+SF.esc(f.qz)+'</b><em>'+SF.quando(f.t)+'</em></span><b class="v nao">'+f.pts+'</b></div>':f.tp==='q'||f.tp==='qb'?'<div><span style="font-size:30px;width:44px;text-align:center">'+(f.tp==='q'?'🧠':['🥇','🥈','🥉'][f.pos-1])+'</span><span><b>'+(f.tp==='q'?'Disputa: ':'Pódio: ')+SF.esc(f.qz)+'</b><em>'+SF.quando(f.t)+'</em></span><b class="v'+(f.pts<0?' nao':'')+'">'+(f.pts>0?'+':'')+f.pts+'</b></div>':f.tp==='a'?'<div><span style="font-size:30px;width:44px;text-align:center">🆕</span><span><b>Cliente novo: '+SF.esc(f.cli)+'</b><em>Com '+SF.esc((TIME[f.de]||{}).n||'o vendedor')+' · '+SF.quando(f.t)+'</em></span><b class="v">+'+f.pts+'</b></div>':f.virtual?'<div><span style="font-size:30px;width:44px;text-align:center">❌</span><span><b>Sem check-in da reunião</b><em>'+SF.quando(f.t)+'</em></span><b class="v nao">'+f.pts+'</b></div>':'<div data-id="'+f.id+'"><img alt=""><span><b>'+SF.esc(SF.tipo(f)==='r'?'⏰ Check-in da reunião':f.cli)+'</b><em>'+SF.TIPO[SF.tipo(f)]+' · '+SF.quando(f.t)+'</em>'+(f.pend&&f.st!=='nao'?'<em>⏳ Vale '+SF.PTS[SF.tipo(f)]+' depois que o gestor conferir</em>':f.late?'<em>Fora do horário: não vale</em>':f.st==='nao'?'<em>Recusada pelo gestor</em>':f.rep?'<em>Já pontuou neste cliente hoje</em>':f.bon?'<em>⚡ +'+f.bon+' de bônus do desafio</em>':'')+'</span><b class="v '+(f.st==='nao'?'nao':'')+'">'+(f.pts?'+'+f.pts:'0')+'</b></div>').join('')+'</div>':'<p class="sub">Você ainda não postou foto.</p>');
   for(const f of L.filter(x=>!x.virtual)){const s=await mini(f.id);const im=el.querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
 function abaHall(){const H=SF.campeoes(FOTOS,TIME);
-  $('t-hall').innerHTML='<h2>Campeões</h2>'+(H.length?'<div class="rk">'+H.map(h=>'<div class="p1'+(h.c.u===UID?' eu':'')+'"><span class="md">👑</span><span><b>'+SF.esc(h.c.n)+'</b><em>Semana '+SF.fmtSem(h.w)+' · '+SF.esc(SF.premio(CAMP))+'</em></span><strong>'+h.c.pts+'</strong></div>').join('')+'</div>':'<p class="sub">O primeiro campeão sai na '+SF.txtApura()+'.</p>');}
+  $('t-hall').innerHTML='<h2>👑 Campeões das semanas</h2>'+(H.length?'<div class="rk">'+H.map(h=>'<div class="p1'+(h.c.u===UID?' eu':'')+'"><span class="md">👑</span><span><b>'+SF.esc(h.c.n)+'</b><em>Semana '+SF.fmtSem(h.w)+' · '+SF.esc(SF.premio(CAMP))+'</em></span><strong>'+h.c.pts+'</strong></div>').join('')+'</div>':'<p class="sub">O primeiro campeão sai na '+SF.txtApura()+'.</p>');}
 document.addEventListener('click',async e=>{const fg=e.target.closest('.mural figure,.lista div[data-id]');if(!fg)return;const f=FOTOS.find(x=>x.id===fg.dataset.id);if(!f)return;
   $('zImg').src=MINI[f.id]||'';$('zTxt').textContent=((TIME[f.u]||{}).n||'')+' · '+(f.cli||'Check-in da reunião')+' · '+SF.quando(f.t);$('zoom').hidden=false;
   try{const big=await SF.S.get(SF.R+'/img/'+C+'/'+f.id);if(big&&!$('zoom').hidden)$('zImg').src=big;}catch(err){}});
@@ -572,7 +584,7 @@ $('feOk').onclick=()=>{$('festa').hidden=true;};
 const ateQ=q=>SF.dia(q.fim)!==SF.dia(SF.agora())?SF.quando(q.fim):SF.hora(q.fim);
 const IMGQ=(q,t)=>SF.qzImgHtml(q,t||44)||'<span style="font-size:26px">🧠</span>';
 const meuQ=q=>(RESP[q.id]||{})[UID]||null;
-function pintaQuiz(T){const L=SF.quizzes(CAMP);const ativos=L.filter(q=>T>=q.ini&&T<q.fim),fechados=L.filter(q=>T>=q.fim).slice(0,2);
+function pintaQuiz(T){const L=SF.quizzes(CAMP);const ativos=L.filter(q=>T>=q.ini&&T<q.fim),fechados=ativos.length?[]:L.filter(q=>T>=q.fim&&T-q.fim<864e5).slice(0,1);
   if(!ativos.length&&!fechados.length){$('qzBox').hidden=true;return;}$('qzBox').hidden=false;
   let h='<h2>🧠 Disputas do time</h2><div class="qzl">';
   for(const q of ativos){const r=meuQ(q);const R0=SF.quizRank(q,RESP,TIME);const eu=R0.find(x=>x.u===UID);
@@ -624,6 +636,9 @@ function pintaReu(T){const R0=SF.reu(CAMP),b=$('reuBox');if(!SF.fazReu(EU)||!R0.
   else if(!falta)h+='<p class="sub">Seu primeiro check-in é na próxima reunião, às <b>'+R0.h+'</b>. Poste o print até '+SF.hora(fe)+' e ganhe +'+R0.p+'.</p>';
   else h+='<p class="sub" style="color:var(--bad);font-weight:900">❌ Hoje não teve check-in até '+SF.hora(fe)+': '+(falta?falta.pts:-R0.pf)+' pontos. Amanhã você recupera!</p>';
   b.innerHTML=h;const inp=$('rArq');if(inp)inp.onchange=()=>enviaReu(inp);}
+/* o quadro do check-in só aparece perto da hora: 40 min antes de abrir até 2 h depois de fechar */
+function reuJanela(T){const d=SF.dia(T);if(!CAMP||!SF.ehDiaReu(CAMP,d))return false;return T>=SF.reuAbre(CAMP,d)-40*60e3&&T<SF.reuFecha(CAMP,d)+2*3600e3;}
+function reuVis(T){if(!reuJanela(T))$('reuBox').hidden=true;}
 async function enviaReu(inp){const file=inp.files[0];if(!file)return;$('rErr').textContent='';
   if(!SF.ehDaHora(file)){$('rErr').textContent='Esse print não é de agora. Tire o print da reunião agora.';inp.value='';return;}
   const d=SF.dia(SF.agora());if(SF.agora()>=SF.reuFecha(CAMP,d)){$('rErr').textContent='Passou do horário.';return;}
@@ -652,7 +667,7 @@ $('sair').onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textConte
   try{localStorage.removeItem(KEY);}catch(e){}const vai=()=>{const q=new URLSearchParams(location.search);if(C&&!q.get('c')&&!DEMO)q.set('c',C);location.href=location.pathname+(q.toString()?'?'+q.toString():'');};
   if(DEMO){try{localStorage.removeItem('amd-selfie-demo-uid');}catch(e){}vai();}else if(SF.auth){SF.auth.signOut().then(vai,vai);}else vai();};
 if(DEMO){$('dMais').onclick=()=>{SF.avancaDia(1);location.reload();};$('dSem').onclick=()=>{SF.avancaDia(7);location.reload();};$('dZera').onclick=()=>{SF.zeraDemo();location.reload();};}
-setInterval(()=>{if(!$('app').hidden)$('relogio').textContent='⏱ A semana fecha domingo 23h59 · faltam '+SF.falta(SF.fimSem(SF.semana(SF.agora()))-SF.agora());},30000);
+setInterval(()=>{if($('app').hidden)return;$('relogio').textContent=relTxt();const T=SF.agora();if($('reuBox').hidden&&reuJanela(T)){pintaReu(T);reuVis(T);}else if(!$('reuBox').hidden&&!reuJanela(T)&&!$('reuBox').contains(document.activeElement))reuVis(T);},30000);
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&!$('app').hidden&&$('form').hidden){try{await carrega();desenha();}catch(e){}}});
 setInterval(async()=>{if($('app').hidden||!CAMP||!$('qz').hidden)return;try{const [camp,resp]=await Promise.all([SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C)]);if(camp)CAMP=camp;RESP=resp||{};}catch(e){}
   const T=SF.agora();pintaDesafio(T);pintaQuiz(T);popQuiz(T);},30000);

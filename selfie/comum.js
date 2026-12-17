@@ -418,7 +418,7 @@ function fotoFalsa(txt,cor,w,h){const cv=document.createElement('canvas');cv.wid
   x.fillStyle='#fff';x.textAlign='center';x.font='bold '+Math.round(w/9)+'px sans-serif';x.fillText('📸',w/2,h*.42);
   x.font='bold '+Math.round(w/16)+'px sans-serif';txt.split('\n').forEach((l,i)=>x.fillText(l,w/2,h*.6+i*w/13));return cv.toDataURL('image/jpeg',.6);}
 async function semeiaDemo(S){if(await S.get(R+'/camp/demo'))return;
-  await S.set(R+'/camp/demo',{nome:'Empresa Exemplo',tit:'Champions Mendes · Empresa Exemplo',reu:{on:true,h:'08:00',tol:1,ab:30,dias:'12345',p:5,ini:SF.addSem(SF.semana(SF.agora()),-1),sem:''},grp:{on:true,ini:SF.addSem(SF.semana(SF.agora()),-1),meta:500,pv:500,reu:300,dias:2,vis:300},premio:SF.PREMIO,ativo:true,t:Date.now()});
+  await S.set(R+'/camp/demo',{nome:'Empresa Exemplo',tit:'Champions Mendes · Empresa Exemplo',reu:{on:true,h:'08:10',tol:6,ab:0,dias:'12345',p:5,ini:SF.addSem(SF.semana(SF.agora()),-1),sem:''},grp:{on:true,ini:SF.addSem(SF.semana(SF.agora()),-1),meta:500,pv:500,reu:300,dias:2,vis:300},premio:SF.PREMIO,ativo:true,t:Date.now()});
   await S.set(R+'/tcod/demo','1234');await S.set(R+'/idx/1234','demo');await S.set(R+'/cod/demo','DEMO2026');
   const gente=[['Ana Paula','Vendas'],['Bruno','Vendas'],['Carla','Vendas'],['Diego','Promotor'],['Elaine','Assistente']];
   const clis=[['Loja do Zé','Loja'],['Atacadão Central','Atacado'],['Metalúrgica Forte','Indústria'],['Casa & Obra','Loja'],['Distribuidora Norte','Distribuidor'],['Mercadão Sul','Atacado']];
@@ -432,7 +432,7 @@ async function semeiaDemo(S){if(await S.get(R+'/camp/demo'))return;
       const txt=(tp==='c'?'Com o cliente\n':'Na frente da\n')+c[0];
       await S.set(R+'/mini/demo/'+id,fotoFalsa(txt,cores[p],180,240));await S.set(R+'/img/demo/'+id,fotoFalsa(txt,cores[p],540,720));}}
   const hoje=SF.dia(T);for(let k2=0;k2<10;k2++){const d=SF.dia(T-k2*864e5);if(!SF.ehDiaReu({reu:{dias:'12345'}},d))continue;
-    for(let i=0;i<gente.length;i++){if((i+k2)%3===0)continue;const t=SF.reuHora({reu:{h:'08:00'}},d)-(5-i)*60e3;if(t>T)continue;const id='rx'+k2+'-'+i;
+    for(let i=0;i<gente.length;i++){if((i+k2)%3===0)continue;const t=SF.reuHora({reu:{h:'08:10'}},d)-(5-i)*60e3;if(t>T)continue;const id='rx'+k2+'-'+i;
       await S.set(R+'/fotos/demo/'+id,{u:'ex'+i,t,tp:'r'});await S.set(R+'/mini/demo/'+id,fotoFalsa('Print da\nreunião',cores[i],180,240));}}
   await S.set(R+'/fotos/demo/nv1',{u:'ex1',t:T-5*3600e3,tp:'n',cli:'Ferragens Nova Era',cat:'Loja',as:'ex4',st:'ok'});await S.set(R+'/mini/demo/nv1',fotoFalsa('Cliente novo\nNova Era',cores[1],180,240));
   try{const mk=await SF.marca('3m');const Q=SF.geraQuiz(mk,5,777);await S.set(R+'/camp/demo/qz/dq1',{tit:'Quem conhece a 3M?',m:'3m',n:5,p:10,ini:T-600e3,fim:T+3*3600e3,qs:JSON.stringify(Q)});
