@@ -589,10 +589,12 @@ SF.cardRanking=async({P,titulo,periodo,final,premio,atual})=>{
   // linhas
   const L=P.filter(p=>p.pts!==0).slice(0,8),top=456,rowH=Math.min(132,Math.floor(700/Math.max(L.length,1)));
   if(!L.length){x.font=F(800,44);x.fillStyle='#fff';x.fillText('Ninguém pontuou ainda.',W/2,640);x.font=F(600,32);x.fillStyle='#cdbfe0';x.fillText('Bora pra cima, time! 🚀',W/2,700);}
-  const MED=['#ffc400','#d5d8e8','#e09a5b'];
+  const MED=['#ffc400','#d5d8e8','#e09a5b'];const FAC={};await Promise.all(L.map(async p=>{if(p.u&&SF.AV&&SF.AV[p.u]){const im=await SF.carregaImg(SF.AV[p.u]);if(im)FAC[p.u]=im;}}));
   L.forEach((p,i)=>{const y=top+i*rowH,h=rowH-14;rr(80,y,W-160,h,26);x.fillStyle=i===0?'rgba(255,196,0,.16)':'rgba(255,255,255,.07)';x.fill();if(i===0){x.strokeStyle='#ffc400';x.lineWidth=3;x.stroke();}
     const cy=y+h/2,r=Math.min(30,h/2-8);x.beginPath();x.arc(80+28+r,cy,r,0,7);x.fillStyle=MED[i]||'rgba(255,255,255,.18)';x.fill();
-    x.textAlign='center';x.fillStyle=i<3?'#181311':'#fff';x.font=F(900,Math.round(r*0.95));x.fillText(p.pos+'º',80+28+r,cy+r*0.34);
+    if(FAC[p.u]){const fr=r-4;x.save();x.beginPath();x.arc(80+28+r,cy,fr,0,7);x.clip();x.drawImage(FAC[p.u],80+28+r-fr,cy-fr,2*fr,2*fr);x.restore();
+      const br=Math.max(13,r*.42),bx=80+28+2*r-br*.55,by=cy+r-br*.55;x.beginPath();x.arc(bx,by,br,0,7);x.fillStyle=MED[i]||'#33427a';x.fill();x.textAlign='center';x.fillStyle=i<3?'#181311':'#fff';x.font=F(900,Math.round(br*1.05));x.fillText(String(p.pos),bx,by+br*.38);}
+    else{x.textAlign='center';x.fillStyle=i<3?'#181311':'#fff';x.font=F(900,Math.round(r*0.95));x.fillText(p.pos+'º',80+28+r,cy+r*0.34);}
     x.textAlign='left';const nx=80+28+2*r+24;x.fillStyle='#fff';x.font=F(800,Math.round(h*0.36));x.fillText(corta(p.n,560),nx,cy+(p.l?-2:h*0.12));
     if(p.l){x.font=F(600,Math.round(h*0.24));x.fillStyle='#b9aca5';x.fillText(corta(p.l,520),nx,cy+h*0.32);}
     x.textAlign='right';x.font=F(900,Math.round(h*0.44));x.fillStyle=p.pts<0?'#ff8a8d':'#FB6A03';x.fillText(String(p.pts),W-110,cy+h*0.16);x.font=F(700,22);x.fillStyle='#b9aca5';x.fillText('pts',W-110,cy+h*0.40);});
@@ -646,6 +648,12 @@ SF.geraCard=async({P,camp,PER,w,link})=>{const T=SF.agora(),final=PER==='sem'&&S
   const blob=await SF.cardRanking({P,titulo:SF.titulo(camp).split(' · ')[0],periodo,final,premio:PER==='sem'?SF.premio(camp):'',atual:(final?'Apurado em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?SF.apura(w):T)});
   const txt=(final?'🏆 *Resultado final*':'⏱ *Ranking parcial*')+' · *'+SF.titulo(camp)+'*\n'+periodo+'\n\n'+P.filter(p=>p.pts!==0).slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+p.pts+' pts').join('\n')+(final?'\n\nParabéns, campeões! 👏':'\n\nAinda dá tempo de virar o jogo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
   return SF.compartilhaImg(blob,'ranking-'+(PER==='sem'?w:PER)+'.png',txt);};
+/* card do campeão de um desafio com bônus (pedido do Áthila 17/12) */
+SF.cardDesafio=async({d,lista,time,camp,link})=>{const T=SF.agora(),final=T>=d.fim,L=SF.desRank(d,lista,time);
+  const P=L.map(x=>({u:x.u,n:x.n,l:SF.pl(x.f,'foto','fotos')+' com bônus',pts:x.p,pos:x.pos}));const periodo='⚡ '+SF.fmtD(SF.dia(d.ini))+' · '+SF.hora(d.ini)+' às '+SF.hora(d.fim);
+  const blob=await SF.cardRanking({P,titulo:d.tit,periodo,final,premio:'',atual:(final?'Encerrado em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?d.fim:T)});
+  const g=L[0];const txt=(final?'🏆 *Campeão do desafio '+d.tit+'*':'⏱ *Desafio '+d.tit+' · parcial*')+'\n'+SF.titulo(camp)+' · '+periodo+'\n\n'+L.slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+p.p+' pts ('+SF.pl(p.f,'foto','fotos')+')').join('\n')+(final&&g?'\n\nParabéns, '+g.n+'! 👏':'\n\nAinda dá tempo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
+  return SF.compartilhaImg(blob,'desafio-'+SF.slug(d.tit)+'.png',txt);};
 /* página velha guardada no celular: confere a versão e recarrega sozinha */
 SF.checaVersao=()=>{const v=document.querySelector('meta[name="sf-v"]');if(!v)return;
   const busca=()=>fetch(location.pathname+'?sfv='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/name="sf-v" content="([^"]+)"/);return m&&m[1]!==v.content?m[1]:null;}).catch(()=>null);
