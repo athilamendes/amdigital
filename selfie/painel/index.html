@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -265,7 +265,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117f"></script>
+<script src="../comum.js?v=1117g"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -593,7 +593,12 @@ async function qPronto(){const id=new URLSearchParams(location.search).get('pron
     if(P.img){const b=await (await fetch(SF.BASE+'quiz/prontos/'+P.img)).blob();QIMG=await new Promise((ok,er)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=er;f.readAsDataURL(b);});qImgPinta();}
     $('dtQz').open=true;toast('📦 Desafio pronto carregado: confira e toque em Lançar disputa.');$('qCriar').scrollIntoView({behavior:'smooth',block:'center'});$('qCriar').style.outline='3px solid var(--ok)';}
   catch(e){$('qErr').textContent='Não consegui carregar o desafio pronto: '+(e.message||e);}}
-$('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value.trim(),m=$('qM').value,p=parseInt($('qP').value,10)||10,dur=parseInt($('qDur').value,10)||30,qe=Math.max(0,Math.min(100,parseInt($('qE').value,10)||0)),qab=Math.max(0,Math.min(500,parseInt($('qAb').value,10)||0));
+/* botão Lançar: mostra que está trabalhando, avisa qualquer erro perto do botão e não fica mudo se a internet travar */
+{const qe0=$('qErr');new MutationObserver(()=>{if(qe0.textContent)qe0.scrollIntoView({behavior:'smooth',block:'center'});}).observe(qe0,{childList:true,characterData:true,subtree:true});}
+$('qCriar').onclick=async()=>{const bt=$('qCriar');if(bt.disabled)return;bt.disabled=true;const bo=bt.textContent;bt.textContent='⏳ Lançando…';
+  const lento=setTimeout(()=>{$('qErr').textContent='Está demorando: confira a internet. Se não aparecer "Disputa no ar!", atualize a página e toque de novo.';},15000);
+  try{await qCriar();}catch(e){$('qErr').textContent='Não lançou: '+(e&&(e.message||e.code)||e);}finally{clearTimeout(lento);bt.disabled=false;bt.textContent=bo;}};
+async function qCriar(){$('qErr').textContent='';const tit=$('qTit').value.trim(),m=$('qM').value,p=parseInt($('qP').value,10)||10,dur=parseInt($('qDur').value,10)||30,qe=Math.max(0,Math.min(100,parseInt($('qE').value,10)||0)),qab=Math.max(0,Math.min(500,parseInt($('qAb').value,10)||0));
   if(!tit){$('qErr').textContent='Dê um nome para a disputa.';return;}if(dur<2||dur>1440){$('qErr').textContent='Duração de 2 a 1440 minutos.';return;}
   let ini=SF.agora();if($('qQuando').value==='data'){ini=Date.parse($('qDia').value+'T'+($('qHora').value||'09:00')+':00-03:00');if(!(ini>SF.agora()-60000)){$('qErr').textContent='Escolha um dia e hora que ainda não passou.';return;}}
   const fim=ini+dur*6e4;const seed=Math.floor(Math.random()*2e9)+1;let Qs;
@@ -607,7 +612,7 @@ $('qCriar').onclick=async()=>{$('qErr').textContent='';const tit=$('qTit').value
   const qpr=$('qPr').value.trim().slice(0,30);const qs=JSON.stringify(qpr?{pr:qpr,Q:Qs}:Qs);if(qs.length>30000){$('qErr').textContent='Perguntas demais: divida em duas disputas.';return;}
   try{const id=SF.S.chave();await SF.S.set(R+'/camp/'+C+'/qz/'+id,Object.assign({tit,m:m==='qq'?'time':m,n:Qs.length,p:Math.max(1,Math.min(100,p)),ini,fim,qs},qe?{e:qe}:{},qab?{ab:qab}:{},QIMG?{img:QIMG}:{}));$('qTit').value='';$('qPr').value='';QIMG='';qImgPinta();await carrega();abaQz();toast((SF.agora()>=ini?'Disputa no ar!':'Disputa agendada!')+' Toque em 📲 Avisar no grupo.');
     const b=$('qLista').querySelector('[data-w="'+id+'"]');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});b.style.outline='3px solid var(--ok)';}}
-  catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}};
+  catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}}
 function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('dDia').value=SF.dia(T);
   $('dLista').innerHTML=L.length?L.map(d=>{const est=T<d.ini?'Agendado':T<d.fim?'⚡ No ar':'Encerrado';const n=FOTOS.filter(f=>f.t>=d.ini&&f.t<d.fim&&f.bon).length;
     return '<div><span class="md">⚡</span><span><b>'+SF.esc(d.tit)+'</b><em>'+est+' · '+SF.quando(d.ini)+' até '+SF.hora(d.fim)+' · +'+d.b+' por foto · '+n+' foto(s) com bônus</em></span>'+(T<d.fim?'<button class="sm" data-av="'+d.id+'">📲 Avisar</button>':'')+'<button class="gh sm" data-id="'+d.id+'">Apagar</button></div>';}).join(''):'<p class="sub">Nenhum desafio ainda.</p>';

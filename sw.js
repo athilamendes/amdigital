@@ -1,6 +1,6 @@
 // Guarda o portal e TODOS os jogos no aparelho para funcionar sem internet.
 // Ao publicar, mude a VERSAO (ou o CACHE): o app baixa de novo o que mudou (sem apagar o que já está salvo).
-const VERSAO = 'amd-offline-1217ext';
+const VERSAO = 'amd-offline-1217sw';
 const CACHE='amd-revela-produto-1112';
 const CORE=["./", "index.html", "novos-jogos.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 const FILES=["./","index.html","novos-jogos.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/apple-touch-icon.png","jogos/3m.html","jogos/acerte.html","jogos/atlas.html","jogos/bia.html","jogos/ca.html","jogos/caca.html","jogos/campmma.html","jogos/cl.html","jogos/cm.html","jogos/df.html","jogos/gd.html","jogos/jessica.html","jogos/luana.html","jogos/manopla.html","jogos/marina.html","jogos/mp.html","jogos/mz.html","jogos/nh.html","jogos/octogono.html","jogos/pesagem.html","jogos/pf.html","jogos/bs.html","jogos/roco.html","jogos/rz.html","jogos/samurai.html","jogos/sancho.html","jogos/sudoku.html","jogos/tomate.html","jogos/pixel.html","jogos/vento.html","jogos/wd.html","acerte-o-tempo.html","sancho/tomate.html","sancho/samurai.html","sancho/bingo.html","sancho/eitah.png","sancho/eitah-icone.png","sancho/logo-sancho.png","sancho/logo-sancho-branca.png","sancho/sancho-palavra.png","sancho/qrcode.js","evento/","evento/index.html","evento/conexao-roco.html","evento/desafios-3m.html","evento/resolve-para-voce.html","evento/desafios-clarus.html","evento/desafios-sancho.html","evento/desafios-marchezan.html","evento/desafios-durafix.html","evento/desafios-atlas.html","evento/desafios-casterine.html","evento/desafios-romazi.html","evento/novo-horizonte.html","evento/desafios-polyfort.html","evento/desafios-bracol-steelflex.html","evento/desafios-comercial-maia.html"];
@@ -15,6 +15,8 @@ function rede(q,ms){return new Promise((ok,no)=>{const t=setTimeout(()=>no(new E
 const LISTA=new Set(FILES.map(rel));
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;const u=new URL(q.url);
   if(u.origin!==location.origin||u.searchParams.has('amdbaixar')||u.pathname.endsWith('/sw.js'))return;
+  // Champions Mendes (selfie/) é sempre online: o navegador busca direto, sem passar por aqui (antes, internet lenta > 6 s dava "Load failed").
+  if(u.pathname.includes('/selfie/'))return;
   const chave=u.origin+u.pathname;
   if(LISTA.has(chave)){
     // Jogos e portal: abre na hora do que está salvo (não espera a internet). Se ainda não estiver salvo, busca e guarda.
@@ -22,4 +24,4 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;c
       .catch(()=>procura(rel('index.html')))));return;}
   // Outras páginas (painel, campanhas): tenta a internet por até 6 s; sem internet usa a última cópia salva.
   e.respondWith(rede(q,6000).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(q,cp));}return r;})
-    .catch(()=>procura(q).then(hit=>hit||(q.mode==='navigate'?procura(rel('index.html')):Response.error()))));});
+    .catch(()=>procura(q).then(hit=>hit||fetch(q).catch(()=>q.mode==='navigate'?procura(rel('index.html')):Response.error()))));});
