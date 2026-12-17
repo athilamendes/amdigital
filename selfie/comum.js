@@ -189,32 +189,46 @@ SF.rotItem=(f,time)=>{const t=SF.tipo(f);
   return [{e:'🏪',c:'🤝',n:'🆕',x:'📍'}[t]||'📸',(SF.TIPO[t]||'Foto')+(f.cli?': '+f.cli:''),(f.cat||'')+(f.bon?(f.cat?' · ':'')+'⚡ +'+f.bon+' de bônus':'')];};
 /* ---------- BONEQUINHO do jogador (pedido do Áthila 17/12): rosto da foto de perfil sobre a camisa do time, com a posição no peito ----------
    foto em selfie/av/<time>/<uid> (dataURL 240x240); sem foto = iniciais */
-SF.AV={};
+SF.AV={};SF.CB={};
 SF.iniciais=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase()||'?';
 SF.bncCss=()=>{if(document.getElementById('sfBncCss'))return;const st=document.createElement('style');st.id='sfBncCss';st.textContent=`.bnc{position:relative;display:inline-block;flex:none;width:var(--t,48px);height:calc(var(--t,48px)*1.18);vertical-align:middle}
 .bnc svg{position:absolute;left:0;bottom:0;width:100%;height:100%;overflow:visible}
 .bnc .fc{position:absolute;left:15%;top:-4%;width:70%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:calc(var(--t,48px)*.05) solid var(--rg,#c9d3f5);background:#33427a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:calc(var(--t,48px)*.22);box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.35);font-family:inherit;letter-spacing:-.02em}
-.bnc.p1{--rg:#ffc400}.bnc.p2{--rg:#d5d8e8}.bnc.p3{--rg:#e09a5b}`;document.head.append(st);};
+.bnc.p1{--rg:#ffc400}.bnc.p2{--rg:#d5d8e8}.bnc.p3{--rg:#e09a5b}
+.bnc.cbc svg{left:10%;width:80%;height:auto;aspect-ratio:100/60}
+.bnc.cbc .fc{border:0;box-shadow:none;background:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.bnc.cbc .cbI{left:-6%;top:-14%;width:112%;aspect-ratio:1;border-radius:0;object-fit:contain}
+.bnc.cbc .cbO{left:8%;top:-5%;width:84%;aspect-ratio:.86;object-fit:cover;border-radius:50% 50% 47% 47%/56% 56% 44% 44%;outline:calc(var(--t,48px)*.03) solid var(--rg,transparent)}`;document.head.append(st);};
 /* bonequinho masculino ou feminino: a escolha vai junto da foto de perfil (data:image/jpeg;cm=m|f;base64,…), sem campo novo no Firebase */
 SF.sexo=u=>{const a=SF.AV&&SF.AV[u];return !a?'':/^data:image\/jpeg;cm=f[;,]/.test(a)?'f':/^data:image\/jpeg;cm=m[;,]/.test(a)?'m':'';};
 SF.avSx=(du,sx)=>String(du||'').replace(/^data:image\/jpeg(;cm=[mf])?/,'data:image/jpeg'+(sx?';cm='+sx:''));
 const BNC_CAB='#3b2418';
 SF.bncSvg=(sx,num)=>{const fs=num.length>2?22:num.length>1?27:32;
-  const fem=sx==='f';
-  return (fem?'<path d="M50 -9C27 -9 11 8 10 32C9 52 11 68 18 80L82 80C89 68 91 52 90 32C89 8 73 -9 50 -9z" fill="'+BNC_CAB+'"/>':'')+
-    (fem?'<path d="M20 118V100L8 104L5 87C9 76 19 70 33 66l8-3c4 7 14 7 18 0l8 3c14 4 24 10 28 21l-3 17-12-4v18z" fill="#0d1b3e"/><path d="M5 92l3 12 12-4-1-9zM95 92l-3 12-12-4 1-9z" fill="#f5b800"/><path d="M41 62c4 9 14 9 18 0" fill="none" stroke="#f5b800" stroke-width="4" stroke-linecap="round"/><path d="M15 58C12 72 14 86 23 92L30 72z" fill="'+BNC_CAB+'"/><path d="M85 58C88 72 86 86 77 92L70 72z" fill="'+BNC_CAB+'"/>'
+  const fem=sx==='f'||sx==='fc',cab=sx==='f';
+  return (cab?'<path d="M50 -9C27 -9 11 8 10 32C9 52 11 68 18 80L82 80C89 68 91 52 90 32C89 8 73 -9 50 -9z" fill="'+BNC_CAB+'"/>':'')+
+    (fem?'<path d="M20 118V100L8 104L5 87C9 76 19 70 33 66l8-3c4 7 14 7 18 0l8 3c14 4 24 10 28 21l-3 17-12-4v18z" fill="#0d1b3e"/><path d="M5 92l3 12 12-4-1-9zM95 92l-3 12-12-4 1-9z" fill="#f5b800"/><path d="M41 62c4 9 14 9 18 0" fill="none" stroke="#f5b800" stroke-width="4" stroke-linecap="round"/>'+(cab?'<path d="M15 58C12 72 14 86 23 92L30 72z" fill="'+BNC_CAB+'"/><path d="M85 58C88 72 86 86 77 92L70 72z" fill="'+BNC_CAB+'"/>':'')
      :'<path d="M16 118V97L3 103L0 83C5 72 17 66 33 63l8-2c4 7 14 7 18 0l8 2c16 3 28 9 33 20l-3 20-13-6v21z" fill="#0d1b3e"/><path d="M1 92l2 11 13-6-1-9zM99 92l-2 11-13-6 1-9z" fill="#f5b800"/><path d="M41 61c4 9 14 9 18 0" fill="none" stroke="#f5b800" stroke-width="4" stroke-linecap="round"/>')+
     (num?'<text x="50" y="'+(108+(32-fs)/3)+'" text-anchor="middle" font-size="'+fs+'" font-weight="900" fill="#fff" font-family="Montserrat,Arial,sans-serif">'+num+'</text>':'');};
-SF.boneco=(u,n,pos,t,sx)=>{SF.bncCss();const src=SF.AV[u],e=SF.esc,num=pos!=null?String(pos):'';sx=sx===undefined?SF.sexo(u):sx;
+SF.boneco=(u,n,pos,t,sx)=>{SF.bncCss();const src=SF.AV[u],cb=SF.CB&&SF.CB[u],e=SF.esc,num=pos!=null?String(pos):'';sx=sx===undefined?SF.sexo(u):sx;
+  /* cabeção (17/12, pedido do Áthila): cabeça recortada sem fundo (SF.CB) ou a foto de perfil em formato de cabeça, grande sobre a camisa */
+  if(src||cb)return '<span class="bnc cbc'+(pos>=1&&pos<=3?' p'+pos:'')+'" style="--t:'+(t||48)+'px" aria-hidden="true"><svg viewBox="0 58 100 60">'+SF.bncSvg(sx==='f'?'fc':'m',num)+'</svg>'+
+    (cb?'<img class="fc cbI" src="'+cb+'" alt="">':'<img class="fc cbO" src="'+src+'" alt="">')+'</span>';
   return '<span class="bnc'+(pos>=1&&pos<=3?' p'+pos:'')+'" style="--t:'+(t||48)+'px" aria-hidden="true"><svg viewBox="0 0 100 118">'+SF.bncSvg(sx,num)+'</svg>'+
-    (src?'<img class="fc" src="'+src+'" alt="">':'<b class="fc">'+e(SF.iniciais(n))+'</b>')+'</span>';};
+    '<b class="fc">'+e(SF.iniciais(n))+'</b></span>';};
 /* o bonequinho como imagem (para os cards): devolve dataURL PNG */
-SF.bonecoImg=async(u,n,W)=>{W=W||520;const sx=SF.sexo(u),src=SF.AV&&SF.AV[u],e=SF.esc;
-  const face=src?'<clipPath id="cf"><circle cx="50" cy="30.3" r="33"/></clipPath><image href="'+e(src)+'" x="17" y="-2.7" width="66" height="66" clip-path="url(#cf)" preserveAspectRatio="xMidYMid slice"/>'
-    :'<circle cx="50" cy="30.3" r="33" fill="#33427a"/><text x="50" y="41" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Montserrat,Arial,sans-serif">'+e(SF.iniciais(n))+'</text>';
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 100 130" width="'+W+'" height="'+Math.round(W*1.3)+'">'+SF.bncSvg(sx,'')+face+'<circle cx="50" cy="30.3" r="33.5" fill="none" stroke="#ffd166" stroke-width="3.5"/></svg>';
-  const im=await SF.carregaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));if(!im)return null;
-  const cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W*1.3);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/png');};
+SF.bonecoImg=async(u,n,W)=>{W=W||520;const sx=SF.sexo(u),src=SF.AV&&SF.AV[u],cb=SF.CB&&SF.CB[u],e=SF.esc;const H=Math.round(W*1.3);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const k=W/100;
+  if(src||cb){/* cabeção: camisa embaixo e a cabeça grande por cima */
+    const bw=W*.8,bh=bw*.6;const body=await SF.carregaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 58 100 60" width="'+Math.round(bw)+'" height="'+Math.round(bh)+'">'+SF.bncSvg(sx==='f'?'fc':'m','')+'</svg>'));
+    if(body)x.drawImage(body,(W-bw)/2,H-bh,bw,bh);
+    const hd=await SF.carregaImg(cb||src);if(!hd)return null;x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=10*k/5;x.shadowOffsetY=4*k/5;
+    if(cb){const hw=W*1.0;x.drawImage(hd,(W-hw)/2,H-bh+W*.12-hw*.9,hw,hw);}
+    else{const hw=W*.84,hh=hw/.86,cx=W/2,top=H-bh-hh+W*.2;x.beginPath();x.ellipse(cx,top+hh*.5,hw/2,hh/2,0,0,7);x.closePath();x.fillStyle='#000';x.fill();x.shadowColor='transparent';x.clip();
+      const sc=Math.max(hw/hd.width,hh/hd.height);x.drawImage(hd,cx-hd.width*sc/2,top+hh/2-hd.height*sc/2,hd.width*sc,hd.height*sc);}
+    x.restore();return cv.toDataURL('image/png');}
+  const face='<circle cx="50" cy="30.3" r="33" fill="#33427a"/><text x="50" y="41" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Montserrat,Arial,sans-serif">'+e(SF.iniciais(n))+'</text>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 100 130" width="'+W+'" height="'+H+'">'+SF.bncSvg(sx,'')+face+'<circle cx="50" cy="30.3" r="33.5" fill="none" stroke="#ffd166" stroke-width="3.5"/></svg>';
+  const im=await SF.carregaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));if(!im)return null;x.drawImage(im,0,0,W,H);return cv.toDataURL('image/png');};
 /* acha o rosto: FaceDetector (Android/Chrome) ou o centro dos tons de pele (iPhone); devolve centro e tamanho (fração da largura) */
 SF.rostoAuto=async im=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
   try{if(window.FaceDetector){const fs=await new FaceDetector({fastMode:true,maxDetectedFaces:3}).detect(im);if(fs&&fs.length){const b=fs.sort((a,b)=>b.boundingBox.width-a.boundingBox.width)[0].boundingBox;return {cx:(b.x+b.width/2)/W,cy:(b.y+b.height*.45)/H,s:Math.min(1,b.width*1.9/W)};}}}catch(e){}
@@ -225,6 +239,19 @@ SF.rostoAuto=async im=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im
       return {cx:sx/n/w,cy:Math.min(sy/n/h,(top/h)+.25),s:Math.max(.35,Math.min(1,Math.max(fw,fh)*1.45))};}}catch(e){}
   return {cx:.5,cy:.4,s:.7};};
 SF.rostoLim=(r,W,H)=>{r.s=Math.max(.2,Math.min(r.s,1,H/W));const hx=r.s/2,hy=r.s*W/H/2;r.cx=Math.max(hx,Math.min(1-hx,r.cx));r.cy=Math.max(hy,Math.min(1-hy,r.cy));return r;};
+/* recorta a cabeça SEM FUNDO a partir da selfie original (IA MediaPipe no próprio celular; sem internet para a IA = só o formato de cabeça) */
+SF.IA_BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/';SF.IA_MODELO='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+let IA_SEG=null;
+SF.iaSeg=async()=>{if(IA_SEG)return IA_SEG;IA_SEG=(async()=>{const m=await import(SF.IA_BASE+'vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(SF.IA_BASE+'wasm');
+  return await m.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:SF.IA_MODELO},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});})();
+  try{return await IA_SEG;}catch(e){IA_SEG=null;throw e;}};
+SF.cabecaCorta=async(im,R)=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,F=Math.max(20,R.s*W);const S=Math.min(W,H,F*3.2),x0=Math.max(0,Math.min(W-S,R.cx*W-S/2)),y0=Math.max(0,Math.min(H-S,R.cy*H-S*0.45)),N=256;
+  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,x0,y0,S,S,0,0,N,N);
+  let m=null;try{const seg=await Promise.race([SF.iaSeg(),new Promise((_,no)=>setTimeout(()=>no(new Error('lento')),20000))]);const r=seg.segment(c);m=r.confidenceMasks[0].getAsFloat32Array();}catch(e){m=null;}
+  const d=x.getImageData(0,0,N,N),sc=N/S,fy=(R.cy*H-y0)*sc,fx=(R.cx*W-x0)*sc,fr=F*sc/2,ocy=fy-fr*0.12,rx=fr*1.22,ryT=fr*1.45,ryB=fr*1.22;
+  for(let i=0;i<N*N;i++){const yy=Math.floor(i/N),xx=i%N;let a=m?Math.min(1,Math.max(0,(m[i]-0.4)/0.25)):1;const dy=(yy-ocy)/(yy<ocy?ryT:ryB),dx=(xx-fx)/rx,ee=Math.sqrt(dx*dx+dy*dy);a*=Math.min(1,Math.max(0,(1-ee)/(m?0.07:0.04)));d.data[i*4+3]=Math.round(a*255);}
+  x.putImageData(d,0,0);const B=fr*2.9,o=document.createElement('canvas');o.width=o.height=200;o.getContext('2d').drawImage(c,fx-B/2,fy-B*0.52,B,B,0,0,200,200);
+  let du=o.toDataURL('image/webp',0.82);if(!du.startsWith('data:image/webp'))du=o.toDataURL('image/png');return {du,ia:!!m};};
 SF.rostoCorta=(im,r,lado)=>{SF.rostoLim(r,im.naturalWidth||im.width,im.naturalHeight||im.height);lado=lado||240;const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,L=Math.max(20,r.s*W);
   const c=document.createElement('canvas');c.width=c.height=lado;const x=c.getContext('2d');x.fillStyle='#33427a';x.fillRect(0,0,lado,lado);
   x.drawImage(im,r.cx*W-L/2,r.cy*H-L/2,L,L,0,0,lado,lado);return SF._jpeg(c,30000,.82);};
@@ -570,7 +597,7 @@ async function semeiaDemo(S){if(await S.get(R+'/camp/demo'))return;
    Com internet: cada leitura de time/fotos/camp/qr/gx/av/pg/tcod/mini do time vai para uma cópia no aparelho (IndexedDB, 1 por time).
    Sem internet: SF.S passa a ler dessa cópia (só consulta: gravar dá erro) e a tela mostra a faixa "Sem internet · dados de …". */
 SF.OFF=false;SF.OFF_T=0;
-const OFF_K=['time','fotos','camp','qr','gx','av','pg','tcod'];
+const OFF_K=['time','fotos','camp','qr','gx','av','pg','tcod','cb'];
 function offDb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('amd-cm-off',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}catch(e){no(e);}});}
 SF.offLe=async k=>{try{const d=await offDb();return await new Promise(ok=>{const q=d.transaction('s').objectStore('s').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null);});}catch(e){return null;}};
 SF.offTodos=async()=>{try{const d=await offDb();return await new Promise(ok=>{const q=d.transaction('s').objectStore('s').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([]);});}catch(e){return [];}};

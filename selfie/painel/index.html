@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1118h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1118i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -288,7 +288,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1118h"></script>
+<script src="../comum.js?v=1118i"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -375,10 +375,10 @@ $('nCriar').onclick=async()=>{const nome=$('nNome').value.trim();$('nErr').textC
 
 /* ---------- um time ---------- */
 let RESP={};
-async function carrega(){if(C&&SF.S.segue)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(R+'/'+k+'/'+C));const [c,time,fotos,resp,gx,avs,pg]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null),SF.S.get(R+'/av/'+C).catch(()=>null),SF.S.get(R+'/pg/'+C).catch(()=>null)]);SF.AV=Object.assign({},avs||{});PG=pg||{};if(!SF.OFF&&!DEMO)setTimeout(()=>SF.offMinis(C,fotos),4000);
+async function carrega(){if(C&&SF.S.segue)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(R+'/'+k+'/'+C));const [c,time,fotos,resp,gx,avs,pg,cbs]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null),SF.S.get(R+'/av/'+C).catch(()=>null),SF.S.get(R+'/pg/'+C).catch(()=>null),SF.S.get(R+'/cb/'+C).catch(()=>null)]);SF.AV=Object.assign({},avs||{});SF.CB=Object.assign({},cbs||{});PG=pg||{};if(!SF.OFF&&!DEMO)setTimeout(()=>SF.offMinis(C,fotos),4000);
   /* pedido do Áthila 17/12: check-in das 08:10 até 08:16 (troca uma vez o horário antigo 08:00 até 08:01) */
   if(c&&c.reu&&c.reu.h==='08:00'&&c.reu.tol===1&&!DEMO&&!SF.OFF){try{if(!localStorage.getItem('amd-reu-0810-'+C)){await SF.S.update(R+'/camp/'+C+'/reu',{h:'08:10',tol:6,ab:0});Object.assign(c.reu,{h:'08:10',tol:6,ab:0});localStorage.setItem('amd-reu-0810-'+C,'1');}}catch(e){}}
-  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}}
+  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}for(const u in ALIAS){if(SF.CB[u]&&!SF.CB[ALIAS[u]])SF.CB[ALIAS[u]]=SF.CB[u];}}
 let TALL={},ALIAS={};
 async function abreCamp(id){C=id;GALK=null;if(SF.OFF)SF.offFaixa(C);desenhaCamps();$('camp').hidden=false;
   try{await carrega();TCOD=await SF.S.get(R+'/tcod/'+C)||'';GCOD=MASTER?(await SF.S.get(R+'/cod/'+C)||''):'';}catch(e){toast('Erro: '+erroTxt(e));return;}
