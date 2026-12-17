@@ -63,6 +63,7 @@ SF.suspeitas=L=>{const porDia={};for(const f of L){delete f.susp;const d=SF.dia(
     A.push(f);}return L;};
 SF.suspTxt=(f,time)=>{const s=f.susp;if(!s)return '';const n=((time||{})[s.u]||{}).n||'outra pessoa';return s.m==='ap'?'mesmo celular que '+n+' usou hoje':'mesmo lugar que '+n+' ('+s.d+' m, '+s.min+' min de diferença)';};
 SF.aparelho=()=>{try{let a=localStorage.getItem('amd-selfie-ap');if(!a||!/^[a-z0-9]{6,16}$/.test(a)){a=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-6);a=a.replace(/[^a-z0-9]/g,'').slice(0,16);localStorage.setItem('amd-selfie-ap',a);}return a;}catch(e){return '';}};
+SF.MESMO_LUGAR=150;
 SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({id},fotos[id])).sort((a,b)=>a.t-b.t);
   const ja={};SF.suspeitas(L);
   for(const f of L){f.pts=0;f.rep=false;f.bon=0;f.pend=false;f.reuOk=false;if(f.st==='nao')continue;const tp=SF.tipo(f);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
@@ -73,7 +74,9 @@ SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({
     if(f.susp&&f.st!=='ok'){f.pend=true;continue;}
     if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=SF.PTS[tp];continue;}
     const d=tp==='c'?SF.desafioEm(camp,f.t):null;
-    if(!ja[k]){ja[k]=1;f.pts=SF.PTS[tp]||0;}else f.rep=true;
+    /* 17/12 (decisão do Áthila): fora do desafio, nome escrito diferente no MESMO LUGAR (até SF.MESMO_LUGAR m) e mesmo dia = repetida */
+    const kl=f.u+'|'+SF.dia(f.t)+'|'+tp,perto=(ja[kl]||[]).some(q=>SF.distM(q,f)<=SF.MESMO_LUGAR);
+    if(!ja[k]&&!perto){ja[k]=1;f.pts=SF.PTS[tp]||0;(ja[kl]=ja[kl]||[]).push({la:f.la,lo:f.lo});}else{f.rep=true;if(!ja[k]&&perto)f.repLugar=true;}
     if(d){f.bon=Number(d.b)||0;f.pts=(SF.PTS[tp]||0)+f.bon;f.rep=false;}}
   return L;};
 /* ---------- check-in da reunião diária (print da tela até o horário + tolerância) ---------- */
@@ -181,24 +184,34 @@ SF.rotItem=(f,time)=>{const t=SF.tipo(f);
   if(f.tp==='a')return ['🆕','Cliente novo (assistente): '+(f.cli||''),'Com '+(((time||{})[f.de]||{}).n||'o vendedor')];
   if(t==='r')return ['⏰','Check-in da reunião',''];
   return [{e:'🏪',c:'🤝',n:'🆕',x:'📍'}[t]||'📸',(SF.TIPO[t]||'Foto')+(f.cli?': '+f.cli:''),(f.cat||'')+(f.bon?(f.cat?' · ':'')+'⚡ +'+f.bon+' de bônus':'')];};
-SF.abreExtrato=({lista,time,u,per,periodo,mini})=>{const p=(time||{})[u]||{},L=SF.itensPessoa(lista,u,per),tot=L.reduce((s,f)=>s+(f.pts||0),0),e=SF.esc;
+SF.abreExtrato=({lista,time,u,per,periodo,mini,big})=>{const p=(time||{})[u]||{},L=SF.itensPessoa(lista,u,per),tot=L.reduce((s,f)=>s+(f.pts||0),0),e=SF.esc;
   let d=document.getElementById('sfExt');if(d)d.remove();
   if(!document.getElementById('sfExtCss')){const st=document.createElement('style');st.id='sfExtCss';st.textContent=`#sfExt{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:grid;place-items:end center}
 #sfExt .in{background:var(--card,#fff);color:var(--ink,#111);width:min(640px,100%);max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 24px;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
 #sfExt .hd{display:flex;gap:10px;align-items:center;position:sticky;top:-16px;background:var(--card,#fff);padding:4px 0 10px;margin-top:-4px}#sfExt .hd div{flex:1;min-width:0}#sfExt .hd b{font-size:20px;display:block}#sfExt .hd em{font-style:normal;color:var(--muted,#777);font-size:14px}
-#sfExt .x{width:44px!important;height:44px;border-radius:50%;padding:0;flex:none;font-size:20px}
+#sfExt .es{width:auto!important;flex:none;padding:.5em .8em;font-size:14px;white-space:nowrap}#sfExt .x{width:44px!important;height:44px;border-radius:50%;padding:0;flex:none;font-size:20px}
 #sfExt .it{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#ddd)}
 #sfExt .ic{width:54px;height:54px;border-radius:12px;background:var(--card2,#eee);display:grid;place-items:center;font-size:26px;overflow:hidden}#sfExt .ic img{width:100%;height:100%;object-fit:cover}
 #sfExt .tx b{display:block;font-size:15px;line-height:1.25}#sfExt .tx em{font-style:normal;font-size:13px;color:var(--muted,#777)}
 #sfExt .pt{font-weight:900;font-size:18px;color:var(--ok,#19c37d)}#sfExt .pt.neg{color:var(--bad,#e33)}
 #sfExt .tot{display:flex;justify-content:space-between;font-weight:900;font-size:20px;padding-top:12px}`;document.head.append(st);}
   d=document.createElement('div');d.id='sfExt';
-  d.innerHTML='<div class="in" role="dialog" aria-label="Extrato de '+e(p.n||'')+'"><div class="hd"><div><b>'+e(p.n||'(saiu do time)')+'</b><em>'+e(periodo||'')+' · '+L.length+' ite'+(L.length===1?'m':'ns')+'</em></div><button class="gh x" aria-label="Fechar">✕</button></div>'+
-    (L.length?L.map(f=>{const [ic,t1,t2]=SF.rotItem(f,time),foto=!f.virtual&&!SF.CONTA_TP[f.tp];return '<div class="it"><span class="ic"'+(foto?' data-m="'+e(f.id)+'"':'')+'>'+ic+'</span><span class="tx"><b>'+e(t1)+'</b><em>'+SF.quando(f.t)+(t2?' · '+e(t2):'')+'</em></span><span class="pt'+(f.pts<0?' neg':'')+'">'+(f.pts>0?'+':'')+f.pts+'</span></div>';}).join(''):'<p class="sub">Nada pontuou neste período.</p>')+
+  d.innerHTML='<div class="in" role="dialog" aria-label="Extrato de '+e(p.n||'')+'"><div class="hd"><div><b>'+e(p.n||'(saiu do time)')+'</b><em>'+e(periodo||'')+' · '+L.length+' ite'+(L.length===1?'m':'ns')+'</em></div>'+(big&&L.some(f=>!f.virtual&&!SF.CONTA_TP[f.tp])?'<button class="gh es" type="button">☑️ Escolher</button>':'')+'<button class="gh x" aria-label="Fechar">✕</button></div>'+
+    (L.length?L.map(f=>{const [ic,t1,t2]=SF.rotItem(f,time),foto=!f.virtual&&!SF.CONTA_TP[f.tp];return '<div class="it"'+(foto&&big?' data-sel data-f="'+e(f.id)+'"':'')+'><span class="ic"'+(foto?' data-m="'+e(f.id)+'"':'')+'>'+ic+'</span><span class="tx"><b>'+e(t1)+'</b><em>'+SF.quando(f.t)+(t2?' · '+e(t2):'')+'</em></span><span class="pt'+(f.pts<0?' neg':'')+'">'+(f.pts>0?'+':'')+f.pts+'</span></div>';}).join(''):'<p class="sub">Nada pontuou neste período.</p>')+
     '<div class="tot"><span>Total</span><span>'+tot+'</span></div></div>';
-  const fecha=()=>{d.remove();document.removeEventListener('keydown',esc);},esc=ev=>{if(ev.key==='Escape')fecha();};
-  d.onclick=ev=>{if(ev.target===d||ev.target.closest('.x'))fecha();};document.addEventListener('keydown',esc);document.body.append(d);
-  if(mini){const fila=[...d.querySelectorAll('[data-m]')];const vai=async()=>{while(fila.length){const el=fila.shift();const s=await mini(el.dataset.m);if(s&&el.isConnected)el.innerHTML='<img alt="" src="'+s+'">';}};vai();vai();vai();}
+  const byId={};L.forEach(f=>byId[f.id]=f);const MN={};const pm=id=>MN[id]||(MN[id]=Promise.resolve(mini?mini(id):'').catch(()=>''));
+  const pb=id=>Promise.resolve(big?big(id):null).then(x=>x||pm(id)).catch(()=>pm(id));
+  const nomeF=f=>{const [,t1]=SF.rotItem(f,time);return SF.dia(f.t)+'_'+(p.n||'')+'_'+(f.cli||t1||'foto')+'_'+String(f.id).slice(-4);};
+  const itF=f=>({src:'',big:()=>pb(f.id),arq:async()=>SF.srcArq(await pb(f.id),nomeF(f)),tit:SF.rotItem(f,time)[1],sub:(p.n||'')+' · '+SF.quando(f.t)});
+  const fotosL=()=>[...d.querySelectorAll('[data-f]')].map(x=>byId[x.dataset.f]).filter(Boolean);
+  const SEL=big?SF.selecao(d.querySelector('.in'),el=>pb(el.dataset.f).then(src=>SF.srcArq(src,nomeF(byId[el.dataset.f]))),()=>{const b=d.querySelector('.es');if(b)b.textContent='☑️ Escolher';d.querySelector('.in').style.paddingBottom='';}):null;
+  const fecha=()=>{if(SEL&&SEL.ativo)SEL.off();d.remove();document.removeEventListener('keydown',esc);},esc=ev=>{if(ev.key==='Escape'&&!document.getElementById('sfFv'))fecha();};
+  d.onclick=ev=>{if(ev.target===d||ev.target.closest('.x')){fecha();return;}
+    if(ev.target.closest('.es')){if(SEL.ativo)SEL.off();else{SEL.on();ev.target.closest('.es').textContent='✕ Cancelar';d.querySelector('.in').style.paddingBottom='150px';}return;}
+    const r=ev.target.closest('[data-f]');if(!r||!big)return;if(SEL.ativo){SEL.toca(r);return;}
+    const L2=fotosL(),k=L2.findIndex(f=>f.id===r.dataset.f),its=L2.map(itF);const im=r.querySelector('img');if(im)its[k].src=im.src;
+    L2.forEach((f,j)=>{if(j!==k)pm(f.id).then(s=>{its[j].src=its[j].src||s;});});SF.fotoVer(its,k);};document.addEventListener('keydown',esc);document.body.append(d);
+  if(mini){const fila=[...d.querySelectorAll('[data-m]')];const vai=async()=>{while(fila.length){const el=fila.shift();const s=await pm(el.dataset.m);if(s&&el.isConnected)el.innerHTML='<img alt="" src="'+s+'">';}};vai();vai();vai();}
   return tot;};
 SF.aoCss=()=>{if(document.getElementById('aoCss'))return;const st=document.createElement('style');st.id='aoCss';st.textContent=`
 .aoT{position:fixed;inset:0;z-index:45;background:radial-gradient(ellipse at 50% 30%,#3a1660 0%,#181311 62%);color:#fff;display:flex;flex-direction:column;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
@@ -613,3 +626,63 @@ SF.logoTime=src=>SF.aparaLogo(src).then(s2=>new Promise(ok=>{const im=new Image(
   x.putImageData(D,0,0);const claro=cv.toDataURL('image/png');
   const E=x.getImageData(0,0,w,h),e=E.data;for(let p=0;p<e.length;p+=4){const r=e[p],g=e[p+1],b=e[p+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<45&&mx<170){const v=255-mx*0.35;e[p]=e[p+1]=e[p+2]=v;}}
   x.putImageData(E,0,0);ok({claro,escuro:tot&&esc/tot>0.15?cv.toDataURL('image/png'):claro});}catch(err){ok({claro:s2,escuro:s2});}};im.onerror=()=>ok({claro:s2,escuro:s2});im.src=s2;}));
+
+/* ---------- foto grande + 📤 compartilhar / ⬇️ salvar, uma ou várias (17/12, pedido do Áthila) ---------- */
+SF.mobile=()=>/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+SF.nomeArq=s=>String(s||'foto').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'foto';
+SF.srcArq=async(src,nome)=>{const b=await (await fetch(src)).blob();return new File([b],SF.nomeArq(nome).replace(/\.jpe?g$/i,'')+'.jpg',{type:b.type||'image/jpeg'});};
+SF.baixaArq=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},6000);};
+/* devolve 'ok', 'denovo' (o navegador pediu um toque novo) ou 'baixou' */
+SF.compArq=async(files,salvar)=>{const pode=navigator.canShare&&navigator.share&&(()=>{try{return navigator.canShare({files});}catch(e){return false;}})();
+  if(pode&&(!salvar||SF.mobile())){try{await navigator.share({files});}catch(e){if(e&&e.name==='NotAllowedError')return 'denovo';}return 'ok';}
+  files.forEach((f,i)=>setTimeout(()=>SF.baixaArq(f),i*500));return 'baixou';};
+SF.fvCss=()=>{if(document.getElementById('sfFvCss'))return;const st=document.createElement('style');st.id='sfFvCss';st.textContent=`
+#sfFv{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.95);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 60px) 14px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#sfFv .vx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:auto;border:1px solid #555;background:#222;color:#fff;border-radius:12px;font-weight:900;font-size:16px;padding:.5em .9em;cursor:pointer}
+#sfFv .nr{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);right:16px;font-weight:800;color:#bbb}
+#sfFv img{max-width:100%;max-height:62vh;max-height:62dvh;border-radius:12px;object-fit:contain;-webkit-touch-callout:default;touch-action:pan-y}
+#sfFv p{margin:0;font-weight:700;text-align:center;line-height:1.3}#sfFv p small{display:block;color:#bbb;font-weight:600}
+#sfFv .bt{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;align-items:center;max-width:100%}
+#sfFv .bt button{width:auto;flex:none;border:0;background:#fb6a03;color:#fff;font-weight:900;font-size:16px;border-radius:14px;padding:.8em 1em;cursor:pointer;white-space:nowrap}
+#sfFv .bt button.sv{background:transparent;border:2px solid #666}#sfFv .bt button.ar{background:#222;border:1px solid #555;padding:.8em 1em}#sfFv .bt button:disabled{opacity:.5}
+.sfSelBar{position:fixed;left:0;right:0;bottom:0;z-index:9400;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:#181311;color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.4)}
+.sfSelBar b{width:100%;text-align:center;font-size:15px}.sfSelBar button{width:auto;border:0;background:#fb6a03;color:#fff;font-weight:900;font-size:16px;border-radius:12px;padding:.7em 1.1em;cursor:pointer}
+.sfSelBar button.sv{background:transparent;border:2px solid #666}.sfSelBar button.gh{background:#2e2420;border:1px solid #555}.sfSelBar button:disabled{opacity:.5}
+.sfSelOn [data-sel]{cursor:pointer}.sfSelOn [data-sel]{position:relative}.sfSelOn [data-sel]::after{content:'';position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;border:3px solid #fff;background:rgba(0,0,0,.35);box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sfSelOn [data-sel].sel::after{content:'✓';background:#fb6a03;color:#fff;font:900 17px/20px system-ui;text-align:center}
+.sfSelOn [data-sel].sel{outline:3px solid #fb6a03;outline-offset:-3px}`;document.head.append(st);};
+/* itens: [{src (prévia), big: async()=>src grande, arq: async()=>File, tit, sub}] */
+SF.fotoVer=(itens,i)=>{SF.fvCss();let d=document.getElementById('sfFv');if(d)d.remove();d=document.createElement('div');d.id='sfFv';
+  d.innerHTML='<button class="vx" type="button">‹ Voltar</button><span class="nr"></span><img alt=""><p></p><div class="bt"><button class="ar ant" type="button" aria-label="Anterior">‹</button><button class="cp" type="button">📤 Compartilhar</button><button class="sv" type="button">⬇️ Salvar</button><button class="ar prx" type="button" aria-label="Próxima">›</button></div>';
+  document.body.append(d);const im=d.querySelector('img'),P=d.querySelector('p'),cp=d.querySelector('.cp'),sv=d.querySelector('.sv'),ARQ={};
+  const arq=k=>ARQ[k]||(ARQ[k]=Promise.resolve().then(()=>itens[k].arq()).catch(e=>{delete ARQ[k];throw e;}));
+  const pinta=()=>{const it=itens[i];im.src=it.src||'';P.innerHTML=SF.esc(it.tit||'')+(it.sub?'<small>'+SF.esc(it.sub)+'</small>':'');d.querySelector('.nr').textContent=itens.length>1?(i+1)+' de '+itens.length:'';
+    d.querySelector('.ant').hidden=d.querySelector('.prx').hidden=itens.length<2;cp.disabled=sv.disabled=false;cp.textContent='📤 Compartilhar';sv.textContent='⬇️ Salvar';
+    const k=i;if(it.big)Promise.resolve(it.big()).then(s=>{if(s&&k===i&&d.isConnected)im.src=s;}).catch(()=>{});arq(k).catch(()=>{});};
+  const vai=n=>{i=(i+n+itens.length)%itens.length;pinta();};
+  const fecha=()=>{d.remove();document.removeEventListener('keydown',tk);},tk=e=>{if(e.key==='Escape')fecha();else if(e.key==='ArrowLeft')vai(-1);else if(e.key==='ArrowRight')vai(1);};
+  document.addEventListener('keydown',tk);d.querySelector('.vx').onclick=fecha;d.querySelector('.ant').onclick=()=>vai(-1);d.querySelector('.prx').onclick=()=>vai(1);
+  let x0=null;im.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});im.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50&&itens.length>1)vai(dx<0?1:-1);});
+  const age=async(b,salvar)=>{const txt=b.textContent;b.disabled=true;b.textContent='Preparando…';
+    try{const r=await SF.compArq([await arq(i)],salvar);if(r==='denovo'){b.textContent=salvar?'⬇️ Toque de novo':'📤 Toque de novo';b.disabled=false;return;}if(r==='baixou'&&SF.toast)SF.toast('⬇️ Foto baixada');}
+    catch(e){if(SF.toast)SF.toast('Não deu para preparar a foto agora. Tente de novo.');}
+    b.disabled=false;b.textContent=txt;};
+  cp.onclick=()=>age(cp,false);sv.onclick=()=>age(sv,true);pinta();return d;};
+/* seleção de várias fotos: raiz = onde ficam os [data-sel]; arq(el) => Promise<File> */
+SF.selecao=(raiz,arq,aoSair)=>{SF.fvCss();const S={ativo:false,bar:null,cache:new Map()};
+  const sel=()=>[...raiz.querySelectorAll('[data-sel].sel')];
+  const pega=el=>{if(!S.cache.has(el))S.cache.set(el,Promise.resolve().then(()=>arq(el)).catch(e=>{S.cache.delete(el);throw e;}));return S.cache.get(el);};
+  const conta=()=>{if(!S.bar)return;const n=sel().length;S.bar.querySelector('b').textContent=n?n+' foto'+(n>1?'s':'')+' escolhida'+(n>1?'s':''):'Toque nas fotos para escolher';
+    S.bar.querySelectorAll('.cp,.sv').forEach(b=>b.disabled=!n);S.bar.querySelector('.cp').textContent='📤 Compartilhar'+(n?' ('+n+')':'');S.bar.querySelector('.sv').textContent='⬇️ Salvar'+(n?' ('+n+')':'');};
+  const age=async(b,salvar)=>{const L=sel();if(!L.length)return;const txt=b.textContent;b.disabled=true;let pr=0;b.textContent='Preparando 0 de '+L.length+'…';
+    try{const files=await Promise.all(L.map(el=>pega(el).then(f=>{pr++;b.textContent='Preparando '+pr+' de '+L.length+'…';return f;})));
+      const r=await SF.compArq(files,salvar);if(r==='denovo'){b.textContent=(salvar?'⬇️':'📤')+' Toque de novo';b.disabled=false;return;}if(r==='baixou'&&SF.toast)SF.toast('⬇️ '+files.length+' foto'+(files.length>1?'s baixadas':' baixada'));}
+    catch(e){if(SF.toast)SF.toast('Não deu para preparar as fotos agora. Tente de novo.');}
+    b.disabled=false;b.textContent=txt;conta();};
+  S.on=()=>{S.ativo=true;raiz.classList.add('sfSelOn');S.bar=document.createElement('div');S.bar.className='sfSelBar';
+    S.bar.innerHTML='<b></b><button class="gh tds" type="button">Todas</button><button class="cp" type="button">📤 Compartilhar</button><button class="sv" type="button">⬇️ Salvar</button><button class="gh ok" type="button">Pronto</button>';
+    document.body.append(S.bar);S.bar.querySelector('.cp').onclick=e=>age(e.currentTarget,false);S.bar.querySelector('.sv').onclick=e=>age(e.currentTarget,true);
+    S.bar.querySelector('.ok').onclick=()=>S.off();S.bar.querySelector('.tds').onclick=()=>{const all=[...raiz.querySelectorAll('[data-sel]')],tudo=all.every(x=>x.classList.contains('sel'));all.forEach(x=>{x.classList.toggle('sel',!tudo);if(!tudo)pega(x).catch(()=>{});});conta();};conta();};
+  S.off=()=>{S.ativo=false;raiz.classList.remove('sfSelOn');raiz.querySelectorAll('[data-sel].sel').forEach(x=>x.classList.remove('sel'));if(S.bar)S.bar.remove();S.bar=null;if(aoSair)aoSair();};
+  S.toca=el=>{el.classList.toggle('sel');if(el.classList.contains('sel'))pega(el).catch(()=>{});conta();};
+  return S;};

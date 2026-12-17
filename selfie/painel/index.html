@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117j"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -268,7 +268,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117i"></script>
+<script src="../comum.js?v=1117j"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -279,7 +279,7 @@ const R=SF.R;
 let MASTER=false,CAMPS={},C=null,CAMP=null,TIME={},FOTOS=[],TCOD='',GCOD='',TAB=new URLSearchParams(location.search).get('pronto')?'qz':'resumo',SEMV=null,SOPEND=true;
 const MINI={};
 SF.tema();
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);}
+SF.toast=t=>toast(t);function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);}
 function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!==id;const t=$('admTag');if(t){t.hidden=id!=='app';document.body.classList.toggle('adm',id==='app');}}
 const ALF='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const normCod=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -445,7 +445,7 @@ async function abaFotos(){pintaEd();pintaGal();pintaSem();const fech=SF.fechada(
   $('fLista').innerHTML=L.length?L.map(f=>{const tp=SF.tipo(f);const pes=TIME[f.u]||{};
     return '<div class="ft '+(f.st||'')+'" data-id="'+f.id+'"><div class="im"><img alt=""><span class="tg '+(f.st==='nao'?'x':tp)+'">'+(f.st==='nao'?'recusada':f.pend?'⏳ a conferir':f.pts+' pts')+'</span></div>'+
     '<div class="tx"><b>'+SF.esc(pes.n||'(saiu do time)')+'</b><span>'+(tp==='r'?'⏰ Print da reunião'+(f.late?' (fora do horário)':''):SF.esc(f.cli)+(f.cat?' · '+SF.esc(f.cat):''))+'</span><em>'+({r:'',c:'🤝 Com o cliente',e:'🏪 Na frente da empresa',n:'🆕 Cliente novo'+(f.as?' + '+SF.esc((TIME[f.as]||{}).n||'assistente'):''),x:'📍 Ponto extra'})[tp]+(f.pend&&f.st!=='nao'?' · ⏳ vale '+SF.PTS[tp]+' ao conferir':'')+(f.tg?' (corrigido)':'')+' · '+SF.quando(f.t)+'</em>'+
-    (f.susp&&f.st!=='nao'?'<em class="susp">'+(f.st==='ok'?'✅ Liberada: ':'⚠️ Suspeita: ')+SF.esc(SF.suspTxt(f,TIME))+(f.st==='ok'?'':'. Só vale depois do seu Ok.')+'</em>':'')+(f.rep&&f.st!=='nao'?'<em>Já pontuou neste cliente hoje: não soma</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
+    (f.susp&&f.st!=='nao'?'<em class="susp">'+(f.st==='ok'?'✅ Liberada: ':'⚠️ Suspeita: ')+SF.esc(SF.suspTxt(f,TIME))+(f.st==='ok'?'':'. Só vale depois do seu Ok.')+'</em>':'')+(f.rep&&f.st!=='nao'?'<em>'+(f.repLugar?'📍 Mesmo lugar de outra foto já pontuada hoje (nome escrito diferente): não soma':'Já pontuou neste cliente hoje: não soma')+'</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
     (fech?'':'<div class="bt">'+(f.st!=='ok'?'<button class="ok" data-a="ok">✅ Ok</button>':'')+(tp!=='c'&&tp!=='e'?'':'<button class="gh" data-a="tp">'+(tp==='c'?'Vale 5':'Vale 10')+'</button>')+(f.st==='nao'?'<button class="gh" data-a="volta">↩ Aceitar</button>':'<button class="bad" data-a="nao">✖ Recusar</button>')+'</div>')+'</div>';}).join(''):'<p class="sub">'+(SOPEND?'Nada para conferir. 👍':'Nenhuma foto nesta semana.')+'</p>';
   for(const f of L){const s=await mini(f.id);const im=$('fLista').querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
 $('fLista').onclick=async e=>{const card=e.target.closest('.ft');if(!card)return;const f=FOTOS.find(x=>x.id===card.dataset.id);if(!f)return;
@@ -474,7 +474,7 @@ function abaRank(){pintaSem();const T=SF.agora();$('rkBan').innerHTML=PER==='sem
   const per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:SEMV;const P=SF.placar(FOTOS,TIME,per);
   $('per').innerHTML=[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button class="'+(PER===k?'on':'')+'" data-p="'+k+'">'+n+'</button>').join('');
   $('rkLista').innerHTML=P.length?P.map(linha).join(''):'<p class="sub">Ninguém pontuou.</p>';
-  $('rkLista').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:PER==='dia'?'Hoje':PER==='mes'?SF.nomeMes(SF.mes(T)):PER==='q'?SF.nomeQuinz(SF.quinzena(T)):'Semana '+SF.fmtSem(SEMV),mini}));
+  $('rkLista').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:PER==='dia'?'Hoje':PER==='mes'?SF.nomeMes(SF.mes(T)):PER==='q'?SF.nomeQuinz(SF.quinzena(T)):'Semana '+SF.fmtSem(SEMV),mini,big:id=>SF.S.get(R+'/img/'+C+'/'+id)}));
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 $('rkCsv').onclick=()=>{const P=SF.placar(FOTOS,TIME,SEMV);const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
   const linhas=[['Posição','Nome','Função','Pontos','Fotos que valeram','Com cliente','Clientes novos','Pontos extra','Check-ins','Faltas no check-in'].join(';'),...P.map(p=>[p.pos,q(p.n),q(p.l),p.pts,p.fotos,p.com,p.novo,p.extra,p.reu,p.falta].join(';')),'',['Data','Nome','Cliente','Tipo','Tipo de foto','Pontos','Situação','Mapa'].join(';'),

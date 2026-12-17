@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117j"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -86,7 +86,7 @@ button:disabled{opacity:.5;cursor:default}
 .campeao.espera{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 .edG{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;padding:0 14px 90px;-webkit-overflow-scrolling:touch}
 .edG>*{max-width:900px;margin-left:auto;margin-right:auto}.edTop button,.edV>button,.edVb button,.edTabs button{width:auto;flex:none}.edTabs button{width:100%}.edTop button{min-width:48px}
-.edTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px;background:var(--bg)}.edTop b{font-size:20px}
+.edTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px;background:var(--bg)}.edTop b{font-size:20px;flex:1}
 .edTop button,.edV>button{border:1px solid var(--line,#5a4a44);background:var(--card,#241c19);color:var(--ink);border-radius:12px;font-weight:900;font-size:16px;padding:.5em .8em;cursor:pointer}
 .edG .edSub{margin:0 auto 10px}.edTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;position:sticky;top:58px;z-index:2;background:var(--bg);padding-bottom:6px}
 .edTabs button{border:2px solid var(--line,#5a4a44);background:transparent;color:var(--ink);border-radius:14px;padding:.7em .4em;font-weight:900;font-size:15px;cursor:pointer}.edTabs button small{opacity:.75;font-weight:700}
@@ -192,10 +192,10 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
   <div class="box" id="postar">
     <h2>📸 Missão Selfie Premiada</h2><p class="passos">1️⃣ Toque no tipo de foto &nbsp; 2️⃣ Tire a foto &nbsp; 3️⃣ Escreva o cliente e envie</p>
     <div class="acoes">
-      <div class="acao" data-tp="e" role="button" tabindex="0"><span class="ic">🏪</span><span class="vl">SELFIE NA FRENTE DA EMPRESA VALE</span><span class="pt">5 pts</span><span class="tirar">📸 Tirar foto</span></div>
-      <div class="acao c" data-tp="c" role="button" tabindex="0"><span class="ic">🤝</span><span class="vl">SELFIE COM O CLIENTE VALE</span><span class="pt">10 pts</span><small class="sub" style="font-size:13px">com o cliente ou o time dele</small><span class="tirar">📸 Tirar foto</span></div>
-      <div class="acao" data-tp="n" role="button" tabindex="0"><span class="ic">🆕</span><span class="vl">CLIENTE NOVO VALE</span><span class="pt">50 pts</span><small class="sub" style="font-size:13px">vendedor + assistente da marca</small><span class="tirar">📸 Tirar foto</span></div>
-      <div class="acao" data-tp="x" role="button" tabindex="0"><span class="ic">📍</span><span class="vl">PONTO EXTRA VALE</span><span class="pt">50 pts</span><small class="sub" style="font-size:13px">promotor</small><span class="tirar">📸 Tirar foto</span></div>
+      <div class="acao" data-tp="e" role="button" tabindex="0"><span class="vl">SELFIE NA FRENTE DA EMPRESA VALE</span><span class="pt">5 pts</span><span class="tirar">📸 Tirar foto</span></div>
+      <div class="acao c" data-tp="c" role="button" tabindex="0"><span class="vl">SELFIE COM O CLIENTE VALE</span><span class="pt">10 pts</span><small class="sub" style="font-size:13px">com o cliente ou o time dele</small><span class="tirar">📸 Tirar foto</span></div>
+      <div class="acao" data-tp="n" role="button" tabindex="0"><span class="vl">CLIENTE NOVO VALE</span><span class="pt">50 pts</span><small class="sub" style="font-size:13px">vendedor + assistente da marca</small><span class="tirar">📸 Tirar foto</span></div>
+      <div class="acao" data-tp="x" role="button" tabindex="0"><span class="vl">PONTO EXTRA VALE</span><span class="pt">50 pts</span><small class="sub" style="font-size:13px">promotor</small><span class="tirar">📸 Tirar foto</span></div>
     </div>
     <div id="form" hidden style="display:grid;gap:12px">
       <label class="foto" id="fFoto"><input id="fArq" type="file" accept="image/*" capture="user"><span class="ic">📷</span><span id="fFotoTxt">Tirar a foto agora</span></label>
@@ -241,7 +241,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
   <label style="text-align:left"><span id="sbQ"></span><input id="sbIn" type="text" maxlength="40" autocomplete="off"></label>
   <p class="sub" style="margin:0;font-size:13.5px">Responda para continuar. A resposta vira pergunta no quiz do time ("quem é?").</p>
   <button id="sbOk1">Responder</button><button class="gh sm" id="sbNao" hidden>Não tenho</button><p class="err" id="sbErr2"></p></div></div>
-<div id="edG" class="edG" hidden><div class="edTop"><b>✨ Fotos editadas do time</b><button type="button" id="edX" aria-label="Fechar">✕</button></div>
+<div id="edG" class="edG" hidden><div class="edTop"><b>✨ Fotos editadas do time</b><button type="button" id="edEs">☑️ Escolher</button><button type="button" id="edX" aria-label="Fechar">✕</button></div>
   <p class="sub edSub">Prontas para postar. Toque numa foto para ampliar e salvar no celular.</p>
   <div class="edTabs"><button type="button" id="edTf" class="on">Feed 4:5</button><button type="button" id="edTs">Stories 9:16</button></div>
   <div id="edGr" class="edGr"></div>
@@ -254,7 +254,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117i"></script>
+<script src="comum.js?v=1117j"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -265,7 +265,7 @@ let RESP={},EX={},C=Q.get('c')||'',CAMP=null,GX={},EXW=null,EXO=false,UID=null,E
 const MINI={};
 SF.tema();
 try{if(window.top!==window){$('tema').style.visibility='hidden';}}catch(e){}
-function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms||2600);}
+SF.toast=(t,ms)=>toast(t,ms);function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms||2600);}
 function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!==id;$('premio').style.display=id==='app'?'none':'';}
 function relTxt(){const T=SF.agora();return '🏆 Campeão da semana ganha '+SF.premio(CAMP)+' · fecha domingo 23h59 (faltam '+SF.falta(SF.fimSem(SF.semana(T))-T)+')';}
 const guarda=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
@@ -406,8 +406,8 @@ function pintaRegras(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),P=SF.PTS,F=SF.hora(S
   const it=(ic,t,sub,v)=>'<div><span>'+ic+' '+t+(sub?'<small>'+sub+'</small>':'')+'</span><em>'+v+'</em></div>',bl=(cl,L)=>'<div class="rg '+cl+'">'+L.join('')+'</div>';
   let h='<h2>📋 Regras do jogo</h2><p class="sub">Valores do seu time agora. Se o gestor mudar, esta tela muda junto.</p>';
   h+='<h3 class="mais">✅ Como GANHAR pontos</h3>'+bl('',[
-    it('🏪','<b>Selfie na fachada</b> do cliente','1 por cliente por dia','+'+P.e),
-    it('🤝','<b>Selfie com o cliente</b> ou o time dele','1 por cliente por dia','+'+P.c)]
+    it('🏪','<b>Selfie na fachada</b> do cliente','1 por cliente por dia (o mesmo lugar conta como o mesmo cliente)','+'+P.e),
+    it('🤝','<b>Selfie com o cliente</b> ou o time dele','1 por cliente por dia (o mesmo lugar conta como o mesmo cliente)','+'+P.c)]
     .concat(R0.on?[it('⏰','<b>Check-in da reunião diária</b> ('+H+')','Vendas e assistentes: print da reunião postado até '+F,'+'+R0.p)]:[])
     .concat([it('🆕','<b>Cliente novo</b>','Vendedor e assistente da marca, depois do Ok do gestor','+'+P.n+' cada'),
     it('📍','<b>Ponto extra</b> no cliente','Promotor, depois do Ok do gestor','+'+P.x),
@@ -465,7 +465,7 @@ function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:
   const tit=PER==='dia'?'Ranking de hoje':PER==='mes'?'Ranking de '+SF.nomeMes(SF.mes(T)):PER==='q'?'Ranking da '+SF.nomeQuinz(SF.quinzena(T)):'Ranking da semana '+SF.fmtSem(w)+' (vale o prêmio)';
   $('t-rank').innerHTML='<div class="seg" id="per">'+[['dia','Hoje'],['sem','Semana'],['q','Quinzena'],['mes','Mês']].map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div><h2>'+tit+'</h2>'+(P.length?'<p class="sub" style="margin:-4px 0 8px">👆 Toque num nome para ver de onde vieram os pontos.</p><div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
-  $('t-rank').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:tit.replace(' (vale o prêmio)',''),mini}));
+  $('t-rank').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:tit.replace(' (vale o prêmio)',''),mini,big:id=>SF.S.get(SF.R+'/img/'+C+'/'+id)}));
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
 const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//,ED_MUSE=/^https:\/\/(www\.)?muse\.ai\//;
@@ -483,11 +483,13 @@ async function edAbre(){$('edG').hidden=false;document.body.style.overflow='hidd
   if(!EDL){try{EDL=JSON.parse(localStorage.getItem(EDC)||'null');}catch(e){}}edPinta(!EDL);
   try{const r=await fetch(edFonte(),{cache:'no-store'});const j=await r.json();if(!j||!Array.isArray(j.fotos))throw 0;EDL=j.fotos;try{localStorage.setItem(EDC,JSON.stringify(EDL));}catch(e){}edPinta(false);}
   catch(e){if(!EDL)$('edGr').innerHTML='<p class="sub" style="grid-column:1/-1;text-align:center">Não consegui carregar as fotos agora. Confira a internet e tente de novo.</p>';}}
-function edFecha(){$('edG').hidden=true;$('edV').hidden=true;document.body.style.overflow='';}
+let ED_SEL=null;function edSel(){return ED_SEL||(ED_SEL=SF.selecao($('edGr'),el=>{const f=(EDL||[]).filter(x=>x.k===EDK)[+el.dataset.i];return edArquivo(f);},()=>{$('edEs').textContent='☑️ Escolher';$('edG').style.paddingBottom='';}));}
+$('edEs').onclick=()=>{const S=edSel();if(S.ativo)S.off();else{S.on();$('edEs').textContent='✕ Cancelar';$('edG').style.paddingBottom='170px';}};
+function edFecha(){if(ED_SEL&&ED_SEL.ativo)ED_SEL.off();$('edG').hidden=true;$('edV').hidden=true;document.body.style.overflow='';}
 function edPinta(carregando){const L=(EDL||[]).filter(f=>f.k===EDK),nf=(EDL||[]).filter(f=>f.k==='f').length,ns=(EDL||[]).filter(f=>f.k==='s').length;
   $('edTf').innerHTML='Feed 4:5 <small>'+nf+'</small>';$('edTs').innerHTML='Stories 9:16 <small>'+ns+'</small>';$('edTf').classList.toggle('on',EDK==='f');$('edTs').classList.toggle('on',EDK==='s');
   $('edGr').className='edGr '+(EDK==='s'?'st':'fd');
-  $('edGr').innerHTML=carregando?'<p class="sub" style="grid-column:1/-1;text-align:center">Carregando as fotos…</p>':L.length?L.map((f,i)=>'<figure data-i="'+i+'"><img loading="lazy" alt="" src="'+edImg(f.id,500)+'" onerror="if(!this.dataset.e){this.dataset.e=1;this.src=\''+edAlt(f.id)+'\'}"><figcaption>'+SF.esc(edNome(f.n))+'<small>'+SF.esc(edDia(f.n,f.t))+'</small></figcaption></figure>').join(''):'<p class="sub" style="grid-column:1/-1;text-align:center">Nenhuma foto aqui ainda.</p>';}
+  $('edGr').innerHTML=carregando?'<p class="sub" style="grid-column:1/-1;text-align:center">Carregando as fotos…</p>':L.length?L.map((f,i)=>'<figure data-sel data-i="'+i+'"><img loading="lazy" alt="" src="'+edImg(f.id,500)+'" onerror="if(!this.dataset.e){this.dataset.e=1;this.src=\''+edAlt(f.id)+'\'}"><figcaption>'+SF.esc(edNome(f.n))+'<small>'+SF.esc(edDia(f.n,f.t))+'</small></figcaption></figure>').join(''):'<p class="sub" style="grid-column:1/-1;text-align:center">Nenhuma foto aqui ainda.</p>';}
 function edVer(i){const L=(EDL||[]).filter(f=>f.k===EDK);const f=L[i];if(!f)return;EDI=i;$('edVi').src=edImg(f.id,1600);$('edVi').onerror=function(){if(!this.dataset.e){this.dataset.e=1;this.src=edAlt(f.id).replace('w800','w1600');}};delete $('edVi').dataset.e;
   $('edVt').textContent=edNome(f.n)+' · '+edDia(f.n,f.t);$('edV').hidden=false;$('edVs').disabled=false;$('edVs').textContent='⬇️ Salvar foto';$('edVc').disabled=false;$('edVc').textContent='📤 Compartilhar';edPre();}
 const EDF={};
@@ -511,8 +513,8 @@ async function edComp(){const f=edAtual();if(!f)return;const b=$('edVc');b.disab
     else{window.open('https://wa.me/?text='+encodeURIComponent(edImg(f.id,2400)),'_blank');}}
   catch(e){toast('Não deu para preparar a foto agora. Tente de novo.',3500);}
   b.disabled=false;b.textContent='📤 Compartilhar';}
-document.addEventListener('click',e=>{if(e.target.closest('[data-edg]')){e.preventDefault();edAbre();return;}const fg=e.target.closest('#edGr figure');if(fg)edVer(+fg.dataset.i);});
-$('edX').onclick=()=>{try{history.back();}catch(e){edFecha();}};$('edVx').onclick=()=>{try{history.back();}catch(e){$('edV').hidden=true;}};$('edVs').onclick=edSalva;$('edVc').onclick=edComp;$('edTf').onclick=()=>{EDK='f';edPinta(false);$('edG').scrollTop=0;};$('edTs').onclick=()=>{EDK='s';edPinta(false);$('edG').scrollTop=0;};
+document.addEventListener('click',e=>{if(e.target.closest('[data-edg]')){e.preventDefault();edAbre();return;}const fg=e.target.closest('#edGr figure');if(fg){if(edSel().ativo)edSel().toca(fg);else edVer(+fg.dataset.i);}});
+$('edX').onclick=()=>{try{history.back();}catch(e){edFecha();}};$('edVx').onclick=()=>{try{history.back();}catch(e){$('edV').hidden=true;}};$('edVs').onclick=edSalva;$('edVc').onclick=edComp;$('edTf').onclick=()=>{if(ED_SEL&&ED_SEL.ativo)ED_SEL.off();EDK='f';edPinta(false);$('edG').scrollTop=0;};$('edTs').onclick=()=>{if(ED_SEL&&ED_SEL.ativo)ED_SEL.off();EDK='s';edPinta(false);$('edG').scrollTop=0;};
 window.addEventListener('popstate',()=>{if(!$('edV').hidden){$('edV').hidden=true;try{history.pushState({edg:1},'');}catch(e){}return;}if(!$('edG').hidden)edFecha();});
 async function abaMural(){const w=SF.semana(SF.agora());const L=FOTOS.filter(f=>SF.semana(f.t)===w&&f.st!=='nao'&&!f.virtual&&SF.tipo(f)!=='r').sort((a,b)=>b.t-a.t).slice(0,60);
   const el=$('t-mural');el.innerHTML='<h2>Fotos do time na semana</h2>'+(L.length?'<div class="mural">'+L.map(f=>'<figure data-id="'+f.id+'"><img alt=""><span class="tg '+SF.tipo(f)+'">'+(f.pend?'⏳':f.pts||SF.PTS[SF.tipo(f)])+'</span><figcaption>'+SF.esc((TIME[f.u]||{}).n||'')+'<br>'+SF.esc(f.cli)+'</figcaption></figure>').join('')+'</div>':'<p class="sub">As fotos do time aparecem aqui.</p>');
@@ -598,7 +600,7 @@ $('fEnviar').onclick=async()=>{const cli=$('fCli').value.trim();$('fErr').textCo
 
 function festa(f,tp){const P=SF.placar(FOTOS,TIME,SF.semana(SF.agora()));const eu=P.find(p=>p.u===UID);
   $('fePts').textContent=f&&f.pts?'+'+f.pts:f&&f.pend?'⏳ +'+SF.PTS[tp]:'📸';$('feFr').textContent=f&&f.pend?'Foto enviada! Vale '+SF.PTS[tp]+' pontos assim que o gestor conferir. 🚀':tp==='r'?'Pontual é quem faz a diferença! ⏰💪':f&&f.pts?SF.frase(tp):'Foto guardada no mural!';
-  $('feTx').textContent=(f&&!f.pts&&f.rep?(tp==='n'?'Esse cliente já foi registrado como cliente novo. ':'Esse cliente já pontuou hoje com esse tipo de foto. '):'')+(f&&f.bon?'⚡ Bônus do desafio: +'+f.bon+'. ':'')+(eu?'Você tem '+eu.pts+' pontos e está em '+eu.pos+'º lugar na semana.':'');
+  $('feTx').textContent=(f&&!f.pts&&f.rep?(tp==='n'?'Esse cliente já foi registrado como cliente novo. ':f.repLugar?'Você já pontuou neste mesmo lugar hoje com esse tipo de foto (vale 1 por loja por dia, mesmo com o nome escrito diferente). ':'Esse cliente já pontuou hoje com esse tipo de foto. '):'')+(f&&f.bon?'⚡ Bônus do desafio: +'+f.bon+'. ':'')+(eu?'Você tem '+eu.pts+' pontos e está em '+eu.pos+'º lugar na semana.':'');
   $('festa').hidden=false;if(f&&f.pts)for(let i=0;i<26;i++){const s=document.createElement('div');s.className='conf';s.textContent=['🎉','⭐','📸','✨','🏆'][i%5];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.6+Math.random()*1.6)+'s';document.body.append(s);setTimeout(()=>s.remove(),3400);}
   try{navigator.vibrate&&navigator.vibrate([60,40,90]);}catch(e){}}
 $('feOk').onclick=()=>{$('festa').hidden=true;};
