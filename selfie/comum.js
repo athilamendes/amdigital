@@ -76,12 +76,12 @@ SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({
     if(d){f.bon=Number(d.b)||0;f.pts=(SF.PTS[tp]||0)+f.bon;f.rep=false;}}
   return L;};
 /* ---------- check-in da reunião diária (print da tela até o horário + tolerância) ---------- */
-SF.reu=c=>Object.assign({on:false,h:'08:00',tol:1,ab:30,dias:'12345',p:5,pf:10,ini:'',sem:''},(c&&c.reu)||{});
+SF.reu=c=>Object.assign({on:false,h:'08:10',tol:6,ab:0,dias:'12345',p:5,pf:10,ini:'',sem:''},(c&&c.reu)||{});
 SF.ehDiaReu=(c,d)=>{const R0=SF.reu(c);const n=Math.round((SF.ini(d)-SF.ini(SF.semana(SF.ini(d)+12*3600e3)))/864e5)+1;
   return R0.dias.includes(String(n))&&!String(R0.sem||'').split(',').map(s=>s.trim()).includes(d);};
 SF.reuHora=(c,d)=>Date.parse(d+'T'+SF.reu(c).h+':00-03:00');
 SF.reuAbre=(c,d)=>SF.reuHora(c,d)-SF.reu(c).ab*6e4;
-/* "até 08:01" vale o minuto 08:01 inteiro (até 08:01:59) */
+/* "até 08:16" vale o minuto 08:16 inteiro (até 08:16:59) */
 SF.reuFecha=(c,d)=>SF.reuHora(c,d)+(SF.reu(c).tol+1)*6e4-1;
 /* faltas: em cada dia de reunião (desde o início do check-in e desde que a pessoa entrou), sem check-in no horário = -p */
 SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on||!R0.ini)return [];const out=[];

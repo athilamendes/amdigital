@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1113t"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1113u"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -243,7 +243,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1113t"></script>
+<script src="comum.js?v=1113u"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -619,7 +619,7 @@ function pintaReu(T){const R0=SF.reu(CAMP),b=$('reuBox');if(!SF.fazReu(EU)||!R0.
   const falta=FOTOS.find(f=>f.tp==='f'&&f.u===UID&&SF.dia(f.t)===d);let h='<h2>⏰ Missão Check-in da reunião</h2>';
   if(!SF.ehDiaReu(CAMP,d))h+='<p class="sub">Hoje não tem reunião. Próximo check-in no próximo dia de reunião, às '+R0.h+'.</p>';
   else if(meu)h+='<p class="sub" style="color:var(--ok);font-weight:900">✅ Check-in feito às '+SF.hora(meu.t)+'. +'+meu.pts+' pontos!</p>';
-  else if(T<ab)h+='<p class="sub">A reunião é às <b>'+R0.h+'</b>. O botão abre às '+SF.hora(ab)+'. Poste o print até <b>'+SF.hora(fe)+'</b> e ganhe +'+R0.p+'. Sem print ou atrasado, perde '+R0.pf+'.</p>';
+  else if(T<ab)h+='<p class="sub">'+(R0.ab?'A reunião é às <b>'+R0.h+'</b>. O botão abre às '+SF.hora(ab)+'.':'O check-in abre às <b>'+SF.hora(ab)+'</b>.')+' Poste o print até <b>'+SF.hora(fe)+'</b> e ganhe +'+R0.p+'. Sem print ou atrasado, perde '+R0.pf+'.</p>';
   else if(T<fe)h+='<p class="sub">Entrou na reunião? Tire o print da tela e poste <b>agora</b>: vale até '+SF.hora(fe)+'.</p><label class="foto" style="border-color:var(--ok)"><input id="rArq" type="file" accept="image/*"><span class="ic">📲</span><span>Postar o print da reunião (+'+R0.p+')</span></label><p class="err" id="rErr"></p>';
   else if(!falta)h+='<p class="sub">Seu primeiro check-in é na próxima reunião, às <b>'+R0.h+'</b>. Poste o print até '+SF.hora(fe)+' e ganhe +'+R0.p+'.</p>';
   else h+='<p class="sub" style="color:var(--bad);font-weight:900">❌ Hoje não teve check-in até '+SF.hora(fe)+': '+(falta?falta.pts:-R0.pf)+' pontos. Amanhã você recupera!</p>';
