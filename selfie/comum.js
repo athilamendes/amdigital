@@ -767,16 +767,16 @@ SF._borrado=(x,im,W,H,y0)=>{const t=document.createElement('canvas');t.width=24;
 /* faixa vertical (0..1) onde estão as pessoas: rostos (FaceDetector, quando o celular tem) ou tons de pele */
 SF.PESSOAS=new WeakMap();
 SF._pessoas=async im=>{if(SF.PESSOAS.has(im))return SF.PESSOAS.get(im);let r=null;const H0=im.naturalHeight||im.height,W0=im.naturalWidth||im.width;
-  try{if(window.FaceDetector){const fs=await new FaceDetector({fastMode:true,maxDetectedFaces:10}).detect(im);if(fs&&fs.length){let t=1,b=0;fs.forEach(f=>{const bb=f.boundingBox;t=Math.min(t,(bb.y-bb.height*.6)/H0);b=Math.max(b,(bb.y+bb.height*2.2)/H0);});r={t:Math.max(0,t),b:Math.min(1,b),rosto:1};}}}catch(e){}
+  try{if(window.FaceDetector){const fs=await new FaceDetector({fastMode:true,maxDetectedFaces:10}).detect(im);if(fs&&fs.length){let t=1,b=0;fs.forEach(f=>{const bb=f.boundingBox;t=Math.min(t,(bb.y-bb.height*.6)/H0);b=Math.max(b,(bb.y+bb.height*2.2)/H0);});let cy=0;fs.forEach(f=>{cy+=(f.boundingBox.y+f.boundingBox.height*.5)/H0;});cy/=fs.length;r={t:Math.max(0,t),b:Math.min(1,b),rosto:1,cy:Math.min(1,cy+.08),ft:t};}}}catch(e){}
   if(!r){try{const w=48,h=Math.max(8,Math.round(48*H0/W0)),c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d');cx.drawImage(im,0,0,w,h);const d=cx.getImageData(0,0,w,h).data,lin=new Array(h).fill(0);let tot=0;
     for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=(y*w+xx)*4,R=d[i],G=d[i+1],B=d[i+2],Y=.299*R+.587*G+.114*B,Cb=128-.169*R-.331*G+.5*B,Cr=128+.5*R-.419*G-.081*B;if(Y>45&&Cb>=77&&Cb<=127&&Cr>=137&&Cr<=173&&R>G&&R>B){lin[y]++;tot++;}}
     if(tot>w*h*.01){let a=0,t=0,b=h-1;const lim=tot*.04;for(let y=0;y<h;y++){a+=lin[y];if(a>=lim){t=y;break;}}a=0;for(let y=h-1;y>=0;y--){a+=lin[y];if(a>=lim){b=y;break;}}
-      const tt=t/h,bb=(b+1)/h,alt=bb-tt;r={t:Math.max(0,tt-alt*.10),b:Math.min(1,bb+alt*.06)};}}catch(e){}}
+      let cs=0;for(let y=0;y<h;y++)cs+=y*lin[y];const tt=t/h,bb=(b+1)/h,alt=bb-tt;r={t:Math.max(0,tt-alt*.10),b:Math.min(1,bb+alt*.06),cy:(cs/tot+.5)/h};}}catch(e){}}
   SF.PESSOAS.set(im,r);return r;};
 /* retângulo da foto na área W x FH: preenche a largura se as pessoas couberem; senão encolhe só o necessário */
-SF._encaixa=(w0,h0,W,FH,bx)=>{const cover=Math.max(W/w0,FH/h0),contain=Math.min(W/w0,FH/h0);
-  const t=bx?bx.t:0.04,b=bx?bx.b:(h0>w0?0.9:1);const need=Math.max(.2,b-t)*h0;let r=Math.min(cover,FH/need);r=Math.max(r,contain);
-  const w=w0*r,h=h0*r;let y=FH/2-((t+b)/2)*h;y=Math.min(0,Math.max(FH-h,y));if(h<=FH)y=(FH-h)/2;if(bx&&t*h+y<0)y=-t*h;return {x:(W-w)/2,y,w,h};};
+SF._encaixa=(w0,h0,W,FH,bx)=>{/* 17/12 (padrão dele): sempre preenche a largura (sem faixa azul); centro das pessoas um pouco abaixo do meio para sobrar espaço acima das cabeças */
+  const r=Math.max(W/w0,FH/h0),w=w0*r,h=h0*r;const cy=bx&&bx.cy!=null?bx.cy:0.45;
+  let y=FH*.55-cy*h;if(bx&&bx.rosto&&bx.ft!=null&&bx.ft*h+y<0)y=-bx.ft*h;y=Math.min(0,Math.max(FH-h,y));return {x:(W-w)/2,y,w,h};};
 SF.arteFoto=async(src,f,nome,k,larg)=>{const [[logo,selo],im]=await Promise.all([SF.arteAssets(),SF._img(src)]);
   /* medidas: foto maior (pessoas em destaque) e faixa de texto mais compacta (17/12) */
   const M=k==='s'?{H:1920,FY:1320,bar:28,tf:39,tl:2.4,nf:64,nw:650,sf:34,sl:44,sx:771,sy:130,ss:254,ry:1770,lh:46,af:40}
