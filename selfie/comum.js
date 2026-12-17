@@ -444,6 +444,17 @@ SF.comprimir=(file,maxL,lim,q0)=>new Promise((ok,no)=>{
     if(out.length>lim){no(new Error('A foto ficou pesada demais. Tente de novo.'));return;}ok(out);};
   im.onerror=()=>{URL.revokeObjectURL(url);no(new Error('Não consegui abrir a foto. Tente de novo.'));};
   im.src=url;});
+/* 17/12 (erro do Ramon, Android): lê a foto UMA vez, logo que ela chega (o Android às vezes perde o acesso ao arquivo depois),
+   decodifica uma vez só (menos memória) e tira dela a foto (960 px) e a miniatura (240 px). */
+SF._jpeg=(cv,lim,q)=>{let out=cv.toDataURL('image/jpeg',q);while(out.length>lim&&q>.2){q-=.08;out=cv.toDataURL('image/jpeg',q);}if(out.length>lim)throw new Error('A foto ficou pesada demais. Tente de novo.');return out;};
+SF._decod=async blob=>{if(window.createImageBitmap){try{return await createImageBitmap(blob);}catch(e){}}
+  return await new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{ok(im);setTimeout(()=>URL.revokeObjectURL(u),1000);};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Não consegui abrir a foto. Tire de novo, por favor.'));};im.src=u;});};
+SF.prepara=async(file,q)=>{let blob=file;try{const buf=await file.arrayBuffer();blob=new Blob([buf],{type:file.type||'image/jpeg'});}catch(e){}
+  let im;try{im=await SF._decod(blob);}catch(e){await new Promise(r=>setTimeout(r,400));im=await SF._decod(blob);}
+  const W0=im.naturalWidth||im.width,H0=im.naturalHeight||im.height,mk=(maxL)=>{const k=Math.min(1,maxL/Math.max(W0,H0)),w=Math.round(W0*k),h=Math.round(H0*k);const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);return [cv,x,w,h];};
+  const [cv,x,w,h]=mk(960);x.drawImage(im,0,0,w,h);if(im.close)try{im.close();}catch(e){}
+  const img=SF._jpeg(cv,200000,q||.72);const k2=Math.min(1,240/Math.max(w,h)),c2=document.createElement('canvas');c2.width=Math.round(w*k2);c2.height=Math.round(h*k2);c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height);
+  const mi=SF._jpeg(c2,24000,.6);cv.width=cv.height=0;return {img,mi};};
 SF.geoErro=0; // 1 = negou a localização, 2 = sem sinal, 3 = demorou, 9 = celular sem GPS
 SF.local=()=>new Promise(ok=>{if(!navigator.geolocation){SF.geoErro=9;ok(null);return;}let feito=false;const fim=(v,e)=>{if(!feito){feito=true;SF.geoErro=v?0:(e||3);ok(v);}};
   setTimeout(()=>fim(null,3),9000);
