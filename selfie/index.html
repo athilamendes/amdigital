@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1118g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1118h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -187,6 +187,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 .evDet{display:grid;gap:6px;padding:0 10px;text-align:left}
 .tabs button{white-space:normal;text-align:center}
 .cmOff #postar,.cmOff #sobreBox,.cmOff #reuBox,.cmOff #qzBox,.cmOff #bioAt{display:none!important}
+.onbSx{display:grid;grid-template-columns:1fr 1fr;gap:8px}.onbSx button{margin:0!important;width:100%!important;background:transparent!important;border:2px solid var(--line)!important;color:inherit!important}.onbSx button.on{border-color:var(--signal)!important;background:rgba(251,106,3,.15)!important}
 </style></head>
 <body>
 <header class="topo"><div id="tstTag" hidden>🧪 <b>Jogador de teste</b> · você vê tudo, mas não pontua</div><div class="lg" id="lg"><img id="lgI" src="../marca/eitah-live-games.svg" alt="EITAH Live Games"></div><button id="tema" type="button">☀️ Claro</button></header>
@@ -283,7 +284,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1118g"></script>
+<script src="comum.js?v=1118h"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -421,7 +422,7 @@ $('lgOk').onclick=async()=>{const n=$('lgNome').value.trim(),pin=$('lgPin').valu
 /* ---------- ENTRADA OBRIGATÓRIA (pedido do Áthila 17/12): responder as perguntas que faltam + foto de perfil, antes de jogar ---------- */
 const AVK=()=>'amd-sf-av-'+C+'-'+UID;
 const onbSemFoto=()=>!SF.AV[UID]&&!(()=>{try{return localStorage.getItem(AVK());}catch(e){return null;}})();
-function onbFalta(){if(DEMO||!EU)return false;try{if(Q.get('db')&&!localStorage.getItem('e2e-onb'))return false;}catch(e){}return SF.sobreFalta(EU).length>0||onbSemFoto();}
+function onbFalta(){if(DEMO||!EU)return false;try{if(Q.get('db')&&!localStorage.getItem('e2e-onb'))return false;}catch(e){}return SF.sobreFalta(EU).length>0||onbSemFoto()||!SF.sexo(UID);}
 function mostraOnb(){mostra('onb');const b=$('onb'),f=SF.sobreFalta(EU),e=SF.esc;
   if(f.length){b.innerHTML='<h2>👋 Antes de jogar: 1º passo de 2</h2><p class="sub">Responda as perguntas que faltam sobre você. Elas viram perguntas no quiz do time. <b>Faltam '+f.length+'.</b></p>'+
       f.map(([k,t])=>'<label>'+t+'<input type="text" maxlength="40" data-k="'+k+'" autocomplete="off">'+(k==='filho'?'<button type="button" class="gh sm" data-nao="'+k+'" style="width:auto;margin-top:6px">Não tenho</button>':'')+'</label>').join('')+
@@ -432,10 +433,17 @@ function mostraOnb(){mostra('onb');const b=$('onb'),f=SF.sobreFalta(EU),e=SF.esc
       const bt=$('onbOk');bt.disabled=true;bt.textContent='Salvando…';
       try{await SF.S.update(SF.R+'/time/'+C+'/'+UID+'/eu',o);EU.eu=Object.assign({},EU.eu||{},o);mostraOnb();}catch(err){$('onbErr').textContent='Não salvou: '+(err.message||err.code);bt.disabled=false;bt.textContent='Continuar ›';}};
     return;}
+  let SX=SF.sexo(UID);const jaTem=!!SF.AV[UID];
+  const sxHtml='<p class="sub" style="margin:4px 0 0;text-align:center;font-weight:800">O seu jogador é:</p><div class="onbSx"><button type="button" data-sx="m" class="'+(SX==='m'?'on':'')+'">👨 Masculino</button><button type="button" data-sx="f" class="'+(SX==='f'?'on':'')+'">👩 Feminino</button></div>';
+  if(jaTem){b.innerHTML='<h2>⚽ Escolha o seu jogador</h2><p class="sub">O seu bonequinho aparece no ranking e nos cards de prêmio.</p><div class="onbPrev"><span id="onbB">'+SF.boneco(UID,EU.n,1,150)+'</span></div>'+sxHtml+'<button type="button" id="onbSxOk"'+(SX?'':' disabled')+'>✅ Pronto, entrar</button><p class="err" id="onbErr"></p>';
+    b.querySelectorAll('[data-sx]').forEach(x=>x.onclick=()=>{SX=x.dataset.sx;b.querySelectorAll('[data-sx]').forEach(y=>y.classList.toggle('on',y===x));$('onbB').innerHTML=SF.boneco(UID,EU.n,1,150,SX);$('onbSxOk').disabled=false;});
+    $('onbSxOk').onclick=async()=>{const bt=$('onbSxOk');bt.disabled=true;bt.textContent='Salvando…';const du=SF.avSx(SF.AV[UID],SX);
+      try{await SF.S.set(SF.R+'/av/'+C+'/'+UID,du);SF.AV[UID]=du;await abre();}catch(err){$('onbErr').textContent='Não salvou: '+(err.message||err.code);bt.disabled=false;bt.textContent='✅ Pronto, entrar';}};
+    return;}
   b.innerHTML='<h2>📸 Antes de jogar: '+(SF.sobreN(EU)?'2º passo de 2':'último passo')+'</h2><p class="sub">Tire uma selfie de rosto. Ela vira o seu <b>jogador</b> no ranking.</p>'+
     '<div class="onbPrev"><span id="onbB">'+SF.boneco(UID,EU.n,1,150)+'</span><div class="onbCrop" id="onbCrop" hidden><img id="onbImg" alt=""></div></div>'+
     '<label class="onbZ" id="onbZl" hidden>🔍 Aproximar<input type="range" id="onbZ" min="30" max="110" value="68"></label><p class="sub" id="onbDica" hidden style="text-align:center;margin:0">Arraste a foto para o rosto ficar no meio do círculo.</p>'+
-    '<label class="btnF" id="onbTira">📸 Tirar a minha foto<input type="file" accept="image/*" capture="user" id="onbArq" hidden></label>'+
+    sxHtml+'<label class="btnF" id="onbTira">📸 Tirar a minha foto<input type="file" accept="image/*" capture="user" id="onbArq" hidden></label>'+
     '<button type="button" id="onbUsa" hidden>✅ Usar esta foto e entrar</button><p class="err" id="onbErr"></p>';
   let IM=null,R0=null;
   const pinta=()=>{if(!IM)return;const W=IM.naturalWidth||IM.width,H=IM.naturalHeight||IM.height;SF.rostoLim(R0,W,H);const box=$('onbCrop').clientWidth||220,sc=box/(R0.s*W);const im=$('onbImg');
@@ -444,12 +452,13 @@ function mostraOnb(){mostra('onb');const b=$('onb'),f=SF.sobreFalta(EU),e=SF.esc
     try{const P=await SF.prepara(f);IM=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=P.img;});R0=await SF.rostoAuto(IM);
       $('onbImg').src=P.img;$('onbCrop').hidden=false;$('onbB').hidden=true;$('onbZl').hidden=false;$('onbDica').hidden=false;$('onbZ').value=Math.round((1.3-R0.s)*100);$('onbUsa').hidden=false;$('onbTira').firstChild.textContent='🔄 Tirar outra';pinta();}
     catch(err){$('onbErr').textContent='Não consegui abrir a foto. Tente de novo.';}ev.target.value='';};
+  b.querySelectorAll('[data-sx]').forEach(x=>x.onclick=()=>{SX=x.dataset.sx;b.querySelectorAll('[data-sx]').forEach(y=>y.classList.toggle('on',y===x));$('onbB').innerHTML=SF.boneco(UID,EU.n,1,150,SX);$('onbErr').textContent='';});
   $('onbZ').oninput=()=>{if(R0){R0.s=1.3-Number($('onbZ').value)/100;pinta();}};
   {let dr=null;const cr=$('onbCrop');cr.onpointerdown=ev=>{if(!R0)return;dr={x:ev.clientX,y:ev.clientY,cx:R0.cx,cy:R0.cy};try{cr.setPointerCapture(ev.pointerId);}catch(e){}};
    cr.onpointermove=ev=>{if(!dr||!IM)return;const W=IM.naturalWidth,H=IM.naturalHeight,box=cr.clientWidth,sc=box/(R0.s*W);R0.cx=Math.max(0,Math.min(1,dr.cx-(ev.clientX-dr.x)/sc/W));R0.cy=Math.max(0,Math.min(1,dr.cy-(ev.clientY-dr.y)/sc/H));pinta();};
    cr.onpointerup=cr.onpointercancel=()=>{dr=null;};}
-  $('onbUsa').onclick=async()=>{if(!IM)return;const bt=$('onbUsa');bt.disabled=true;bt.textContent='Salvando…';let du;
-    try{du=SF.rostoCorta(IM,R0);}catch(err){$('onbErr').textContent=err.message||err;bt.disabled=false;bt.textContent='✅ Usar esta foto e entrar';return;}
+  $('onbUsa').onclick=async()=>{if(!IM)return;if(!SX){$('onbErr').textContent='Escolha: masculino ou feminino.';return;}const bt=$('onbUsa');bt.disabled=true;bt.textContent='Salvando…';let du;
+    try{du=SF.avSx(SF.rostoCorta(IM,R0),SX);}catch(err){$('onbErr').textContent=err.message||err;bt.disabled=false;bt.textContent='✅ Usar esta foto e entrar';return;}
     try{await SF.S.set(SF.R+'/av/'+C+'/'+UID,du);SF.AV[UID]=du;}
     catch(err){/* regra nova ainda não colada no Firebase: guarda neste aparelho e deixa entrar */if(/permission/i.test(err.code||err.message||'')){try{localStorage.setItem(AVK(),du);}catch(x){}SF.AV[UID]=du;}else{$('onbErr').textContent='Não salvou: '+(err.message||err.code);bt.disabled=false;bt.textContent='✅ Usar esta foto e entrar';return;}}
     toast('⚽ Pronto! Esse é o seu jogador.',2500);await abre();};}

@@ -195,11 +195,26 @@ SF.bncCss=()=>{if(document.getElementById('sfBncCss'))return;const st=document.c
 .bnc svg{position:absolute;left:0;bottom:0;width:100%;height:100%;overflow:visible}
 .bnc .fc{position:absolute;left:15%;top:-4%;width:70%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:calc(var(--t,48px)*.05) solid var(--rg,#c9d3f5);background:#33427a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:calc(var(--t,48px)*.22);box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.35);font-family:inherit;letter-spacing:-.02em}
 .bnc.p1{--rg:#ffc400}.bnc.p2{--rg:#d5d8e8}.bnc.p3{--rg:#e09a5b}`;document.head.append(st);};
-SF.boneco=(u,n,pos,t)=>{SF.bncCss();const src=SF.AV[u],e=SF.esc,num=pos!=null?String(pos):'';
-  const fs=num.length>2?22:num.length>1?27:32;
-  return '<span class="bnc'+(pos>=1&&pos<=3?' p'+pos:'')+'" style="--t:'+(t||48)+'px" aria-hidden="true"><svg viewBox="0 0 100 118"><path d="M16 118V97L3 103L0 83C5 72 17 66 33 63l8-2c4 7 14 7 18 0l8 2c16 3 28 9 33 20l-3 20-13-6v21z" fill="#0d1b3e"/><path d="M1 92l2 11 13-6-1-9zM99 92l-2 11-13-6 1-9z" fill="#f5b800"/><path d="M41 61c4 9 14 9 18 0" fill="none" stroke="#f5b800" stroke-width="4" stroke-linecap="round"/>'+
-    (num?'<text x="50" y="'+(108+(32-fs)/3)+'" text-anchor="middle" font-size="'+fs+'" font-weight="900" fill="#fff" font-family="Montserrat,Arial,sans-serif">'+num+'</text>':'')+'</svg>'+
+/* bonequinho masculino ou feminino: a escolha vai junto da foto de perfil (data:image/jpeg;cm=m|f;base64,…), sem campo novo no Firebase */
+SF.sexo=u=>{const a=SF.AV&&SF.AV[u];return !a?'':/^data:image\/jpeg;cm=f[;,]/.test(a)?'f':/^data:image\/jpeg;cm=m[;,]/.test(a)?'m':'';};
+SF.avSx=(du,sx)=>String(du||'').replace(/^data:image\/jpeg(;cm=[mf])?/,'data:image/jpeg'+(sx?';cm='+sx:''));
+const BNC_CAB='#3b2418';
+SF.bncSvg=(sx,num)=>{const fs=num.length>2?22:num.length>1?27:32;
+  const fem=sx==='f';
+  return (fem?'<path d="M50 -9C27 -9 11 8 10 32C9 52 11 68 18 80L82 80C89 68 91 52 90 32C89 8 73 -9 50 -9z" fill="'+BNC_CAB+'"/>':'')+
+    (fem?'<path d="M20 118V100L8 104L5 87C9 76 19 70 33 66l8-3c4 7 14 7 18 0l8 3c14 4 24 10 28 21l-3 17-12-4v18z" fill="#0d1b3e"/><path d="M5 92l3 12 12-4-1-9zM95 92l-3 12-12-4 1-9z" fill="#f5b800"/><path d="M41 62c4 9 14 9 18 0" fill="none" stroke="#f5b800" stroke-width="4" stroke-linecap="round"/><path d="M15 58C12 72 14 86 23 92L30 72z" fill="'+BNC_CAB+'"/><path d="M85 58C88 72 86 86 77 92L70 72z" fill="'+BNC_CAB+'"/>'
+     :'<path d="M16 118V97L3 103L0 83C5 72 17 66 33 63l8-2c4 7 14 7 18 0l8 2c16 3 28 9 33 20l-3 20-13-6v21z" fill="#0d1b3e"/><path d="M1 92l2 11 13-6-1-9zM99 92l-2 11-13-6 1-9z" fill="#f5b800"/><path d="M41 61c4 9 14 9 18 0" fill="none" stroke="#f5b800" stroke-width="4" stroke-linecap="round"/>')+
+    (num?'<text x="50" y="'+(108+(32-fs)/3)+'" text-anchor="middle" font-size="'+fs+'" font-weight="900" fill="#fff" font-family="Montserrat,Arial,sans-serif">'+num+'</text>':'');};
+SF.boneco=(u,n,pos,t,sx)=>{SF.bncCss();const src=SF.AV[u],e=SF.esc,num=pos!=null?String(pos):'';sx=sx===undefined?SF.sexo(u):sx;
+  return '<span class="bnc'+(pos>=1&&pos<=3?' p'+pos:'')+'" style="--t:'+(t||48)+'px" aria-hidden="true"><svg viewBox="0 0 100 118">'+SF.bncSvg(sx,num)+'</svg>'+
     (src?'<img class="fc" src="'+src+'" alt="">':'<b class="fc">'+e(SF.iniciais(n))+'</b>')+'</span>';};
+/* o bonequinho como imagem (para os cards): devolve dataURL PNG */
+SF.bonecoImg=async(u,n,W)=>{W=W||520;const sx=SF.sexo(u),src=SF.AV&&SF.AV[u],e=SF.esc;
+  const face=src?'<clipPath id="cf"><circle cx="50" cy="30.3" r="33"/></clipPath><image href="'+e(src)+'" x="17" y="-2.7" width="66" height="66" clip-path="url(#cf)" preserveAspectRatio="xMidYMid slice"/>'
+    :'<circle cx="50" cy="30.3" r="33" fill="#33427a"/><text x="50" y="41" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Montserrat,Arial,sans-serif">'+e(SF.iniciais(n))+'</text>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -12 100 130" width="'+W+'" height="'+Math.round(W*1.3)+'">'+SF.bncSvg(sx,'')+face+'<circle cx="50" cy="30.3" r="33.5" fill="none" stroke="#ffd166" stroke-width="3.5"/></svg>';
+  const im=await SF.carregaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));if(!im)return null;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=Math.round(W*1.3);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/png');};
 /* acha o rosto: FaceDetector (Android/Chrome) ou o centro dos tons de pele (iPhone); devolve centro e tamanho (fração da largura) */
 SF.rostoAuto=async im=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
   try{if(window.FaceDetector){const fs=await new FaceDetector({fastMode:true,maxDetectedFaces:3}).detect(im);if(fs&&fs.length){const b=fs.sort((a,b)=>b.boundingBox.width-a.boundingBox.width)[0].boundingBox;return {cx:(b.x+b.width/2)/W,cy:(b.y+b.height*.45)/H,s:Math.min(1,b.width*1.9/W)};}}}catch(e){}
@@ -643,7 +658,7 @@ SF.cardRanking=async({P,titulo,periodo,final,premio,atual,todos,un})=>{
   x.font=F(900,40);x.fillStyle='#fff';x.fillText('@eitahlive',W/2,1300);
   return new Promise(ok=>cv.toBlob(b=>ok(b),'image/png'));};
 /* card de convite/aviso 1080x1350 (estilo EITAH): selo, imagem, título, linhas "rótulo … valor", caixa com código/QR */
-SF.cardInfo=async({selo,cor,img,imgFundo,titulo,sub,linhas,caixa,rodape})=>{
+SF.cardInfo=async({selo,cor,img,imgFundo,imgMax,titulo,sub,linhas,caixa,rodape})=>{
   try{await Promise.all(['900 80px Montserrat','800 40px Montserrat','600 30px Montserrat'].map(f=>document.fonts.load(f)));}catch(e){}
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const F=(w,s)=>w+' '+s+'px Montserrat, system-ui, sans-serif';
   x.fillStyle='#181311';x.fillRect(0,0,W,H);
@@ -659,7 +674,7 @@ SF.cardInfo=async({selo,cor,img,imgFundo,titulo,sub,linhas,caixa,rodape})=>{
   const L=linhas||[],rowH0=96,boxH=caixa?190:0,boxTop=H-110-boxH;
   x.font=F(900,74);const TL=quebra(titulo,W-120,2);
   const im=img?await SF.carregaImg(img):null;
-  const fixo=290+TL.length*84+(sub?54:0)+30+L.length*Math.min(rowH0,78)+30;let ih=im?Math.max(0,Math.min(250,boxTop-fixo-30)):0;if(ih<110)ih=0;
+  const fixo=290+TL.length*84+(sub?54:0)+30+L.length*Math.min(rowH0,78)+30;let ih=im?Math.max(0,Math.min(imgMax||250,boxTop-fixo-30)):0;if(ih<110)ih=0;
   let y=286;
   if(im&&ih){let iw=ih*im.width/im.height;if(iw>W-300){iw=W-300;ih=iw*im.height/im.width;}
     if(imgFundo){const p=24;rr((W-iw)/2-p,y-p/2,iw+2*p,ih+p,28);x.fillStyle='#fff';x.fill();}
@@ -677,6 +692,18 @@ SF.cardInfo=async({selo,cor,img,imgFundo,titulo,sub,linhas,caixa,rodape})=>{
   x.font=F(600,26);x.fillStyle='#b9aca5';if(rodape)x.fillText(corta(rodape,W-120),W/2,H-62);
   x.font=F(900,40);x.fillStyle='#fff';x.fillText('@eitahlive',W/2,H-18);
   return new Promise(ok=>cv.toBlob(b=>ok(b),'image/png'));};
+/* card "PRÊMIO PAGO" para mandar ao ganhador (pedido do Áthila 17/12: abre sozinho ao marcar como pago) */
+SF.avRedondo=async(src,ini)=>{const S=420,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');
+  x.fillStyle='#ffd166';x.beginPath();x.arc(S/2,S/2,S/2,0,7);x.fill();x.save();x.beginPath();x.arc(S/2,S/2,S/2-16,0,7);x.clip();
+  const im=src?await SF.carregaImg(src):null;if(im){const k=Math.max((S-32)/im.width,(S-32)/im.height);x.drawImage(im,S/2-im.width*k/2,S/2-im.height*k/2,im.width*k,im.height*k);}
+  else{x.fillStyle='#0d1b3e';x.fillRect(0,0,S,S);x.fillStyle='#fff';x.font='900 150px Montserrat, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ini||'💰',S/2,S/2+8);}
+  x.restore();return cv.toDataURL('image/png');};
+SF.cardPago=async({x,camp})=>{const n=x.n||'',pn=n.split(/\s+/)[0]||n,time=n==='Conta do time';
+  const img=time?await SF.avRedondo(null,'🤝'):(await SF.bonecoImg(x.u,n).catch(()=>null))||await SF.avRedondo(x.u&&SF.AV&&SF.AV[x.u],SF.iniciais(n));const pt=x.pt||SF.agora();
+  const blob=await SF.cardInfo({selo:'💰 PRÊMIO PAGO!',cor:'#139a4c',img,imgMax:360,titulo:time?'Parabéns, time!':'Parabéns, '+pn+'!',sub:x.o,
+    linhas:[['📅 Ganho em',SF.fmtD(SF.dia(x.t))],['✅ Pago em',SF.fmtD(SF.dia(pt))]],caixa:{rot:'Valor pago',val:SF.moeda(x.v)},rodape:SF.titulo(camp)});
+  const txt='💰 *PRÊMIO PAGO!*\n\nParabéns, *'+n+'*! 🎉\n🏆 '+x.o+'\n💵 *'+SF.moeda(x.v)+'* pago em '+SF.fmtD(SF.dia(pt))+'.\n\nContinue assim! 🚀\n\n'+SF.titulo(camp)+' · @eitahlive';
+  return {blob,txt,nome:'premio-pago-'+SF.slug(n||'time')+'.png'};};
 SF.compartilhaImg=async(blob,nome,txt)=>{const f=new File([blob],nome,{type:'image/png'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[f],text:txt});return 'share';}catch(e){if(e&&e.name==='AbortError')return 'cancel';}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();a.remove();

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1118g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1118h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -88,6 +88,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 .cdC{grid-template-columns:44px minmax(0,1fr)!important}.cdH{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;width:100%}.cdH b{grid-column:1}.cdH em{grid-column:1}.cdH i{grid-column:2;grid-row:1/3;font-style:normal;font-size:12.5px;font-weight:800;color:var(--signal);white-space:nowrap}
 .cdAb{outline:2px solid var(--signal);outline-offset:-2px}
 .acG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.acG>button{width:100%!important;min-width:0;margin:0!important;padding:9px 4px!important;font-size:12.5px!important;line-height:1.15;white-space:normal;justify-self:stretch}.acG>.pnT{grid-column:1/-1}
+#pgPop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}#pgPop .in{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:8px;width:min(420px,100%);max-height:94dvh;overflow:auto}#pgPop .pv{display:grid;place-items:center;min-height:120px}#pgPop .pv img{width:100%;max-height:58dvh;object-fit:contain;border-radius:12px}#pgPop .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px}#pgPop .row2 button{width:100%!important;margin:0!important}
 </style></head>
 <body>
 <div id="admTag" hidden>🛡️ Você é o <b>ADMINISTRADOR</b></div><header class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b>🏆 Painel Champions Mendes</b><div class="r"><button id="tema" type="button">☀️ Claro</button><button id="sair" hidden>Sair</button></div></header>
@@ -287,7 +288,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1118g"></script>
+<script src="../comum.js?v=1118h"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -650,13 +651,20 @@ async function qCriar(){$('qErr').textContent='';const tit=$('qTit').value.trim(
     const b=$('qLista').querySelector('[data-w="'+id+'"]');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});b.style.outline='3px solid var(--ok)';}}
   catch(e){$('qErr').textContent='Não salvou: '+erroTxt(e);}}
 const PN_ON=new Set(),CD_ON=new Set();let PG={};
+/* ao marcar como pago, abre sozinho o card "PRÊMIO PAGO" para mandar ao ganhador (o envio precisa de um toque: o celular exige) */
+async function pgCardAbre(x){let d=$('pgPop');if(d)d.remove();d=document.createElement('div');d.id='pgPop';
+  d.innerHTML='<div class="in"><b>✅ Marcado como pago!</b><p class="sub" style="margin:0">Card pronto para mandar a '+SF.esc(x.n||'quem ganhou')+':</p><div class="pv">Gerando o card…</div><div class="row2"><button type="button" class="ok" disabled>📲 Mandar para o ganhador</button><button type="button" class="gh fe">Fechar</button></div></div>';
+  document.body.append(d);d.onclick=e=>{if(e.target===d||e.target.closest('.fe'))d.remove();};
+  try{const r=await SF.cardPago({x,camp:CAMP});const u=URL.createObjectURL(r.blob);d.querySelector('.pv').innerHTML='<img src="'+u+'" alt="Card do prêmio pago">';
+    const bt=d.querySelector('.ok');bt.disabled=false;bt.onclick=()=>mandaCard(bt,async()=>r.blob,r.txt,r.nome);}
+  catch(e){d.querySelector('.pv').textContent='Não consegui gerar o card.';}}
 function abaPg(){SF.pgCss();const L=SF.premiosLista({lista:FOTOS,time:TIME,camp:CAMP,resp:RESP,gx:GX,pg:PG});$('pgLista').innerHTML=SF.premiosHtml(L,true);
   if(!$('pgD').value)$('pgD').value=SF.dia(SF.agora());
   $('pgU').innerHTML='<option value="">— escolha —</option><option value="time">🤝 Conta do time</option>'+Object.keys(TIME).filter(u=>!SF.obs(TIME[u])&&!/^pre-/.test(u)).sort((a,b)=>String(TIME[a].n).localeCompare(TIME[b].n)).map(u=>'<option value="'+SF.esc(u)+'">'+SF.esc(TIME[u].n)+'</option>').join('');
   $('pgLista').querySelectorAll('[data-pg]').forEach(b=>b.onclick=async()=>{const x=L.find(z=>z.k===b.dataset.pg);if(!x)return;b.disabled=true;
     const o=x.man?{st:b.dataset.st}:{k:x.k,t:x.t,o:x.o,n:x.n,v:x.v,st:b.dataset.st};if(x.u&&!x.man)o.u=x.u;if(b.dataset.st==='pago')o.pt=SF.agora();
     try{if(x.man){const up={st:b.dataset.st};if(o.pt)up.pt=o.pt;await SF.S.update(R+'/pg/'+C+'/'+x.k,up);if(b.dataset.st==='pend')await SF.S.remove(R+'/pg/'+C+'/'+x.k+'/pt');}
-      else await SF.S.set(R+'/pg/'+C+'/'+x.k,o);PG=await SF.S.get(R+'/pg/'+C)||{};abaPg();toast(b.dataset.st==='pago'?'✅ Marcado como pago':'↩️ Voltou para a pagar');}
+      else await SF.S.set(R+'/pg/'+C+'/'+x.k,o);PG=await SF.S.get(R+'/pg/'+C)||{};abaPg();if(b.dataset.st==='pago')pgCardAbre(Object.assign({},x,{pt:o.pt||SF.agora()}));else toast('↩️ Voltou para a pagar');}
     catch(e){b.disabled=false;toast('Não salvou: '+erroTxt(e));}});
   $('pgLista').querySelectorAll('[data-pgx]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/pg/'+C+'/'+b.dataset.pgx);PG=await SF.S.get(R+'/pg/'+C)||{};abaPg();}catch(e){toast('Não apagou: '+erroTxt(e));}}));}
 
@@ -692,6 +700,7 @@ let TED=null;const FUNS_P=['Vendas','Promotor','Assistente','Gerência','Outro',
 function edForm(u,ids){const p=TIME[u],fl=FUNS_P.includes(p.l)?p.l:(p.l||'Outro');
   return '<form class="tEd" data-f="'+u+'"><label>Nome<input name="n" maxlength="30" value="'+SF.esc(p.n)+'"></label>'+
   '<label>Função<select name="l">'+FUNS_P.concat(FUNS_P.includes(fl)?[]:[fl]).map(f=>'<option'+(f===fl?' selected':'')+'>'+SF.esc(f)+'</option>').join('')+'</select></label>'+
+  (SF.AV[u]?'<label>Bonequinho<select name="sx"><option value=""'+(SF.sexo(u)?'':' selected')+'>Ainda não escolheu</option><option value="m"'+(SF.sexo(u)==='m'?' selected':'')+'>👨 Masculino</option><option value="f"'+(SF.sexo(u)==='f'?' selected':'')+'>👩 Feminino</option></select></label>':'')+
   '<label>É a mesma pessoa que… (juntar)<select name="j"><option value="">Não, é outra pessoa</option>'+ids.filter(x=>x!==u).map(x=>'<option value="'+x+'">'+SF.esc(TIME[x].n)+' · '+SF.esc(TIME[x].l||'')+'</option>').join('')+'</select></label>'+
   '<small class="sub">Juntar: os pontos e as fotos de <b>'+SF.esc(p.n)+'</b> passam para a pessoa escolhida, e este nome sai da lista.</small>'+
   '<div class="row"><button class="sm" type="submit">💾 Salvar</button><button class="gh sm" type="button" data-edx="1">Cancelar</button></div><p class="err"></p></form>';}
@@ -714,6 +723,7 @@ function abaTime(){pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(
   $('tLista').querySelectorAll('[data-edx]').forEach(b=>b.onclick=()=>{TED=null;abaTime();});
   $('tLista').querySelectorAll('.tEd').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const u=f.dataset.f,n=f.n.value.trim().replace(/\s+/g,' '),l=f.l.value,j=f.j.value,er=f.querySelector('.err');
     if(!n){er.textContent='Escreva o nome.';return;}const up={};if(n!==TIME[u].n)up['time/'+C+'/'+u+'/n']=n.slice(0,30);if(l!==TIME[u].l)up['time/'+C+'/'+u+'/l']=l;if(j)up['time/'+C+'/'+u+'/j']=j;
+    if(f.sx&&f.sx.value!==SF.sexo(u)&&SF.AV[u])up['av/'+C+'/'+u]=SF.avSx(SF.AV[u],f.sx.value);
     if(!Object.keys(up).length){TED=null;abaTime();return;}
     try{await SF.S.update(R,up);TED=null;await carrega();abaTime();toast(j?'🔗 Juntado em '+((TIME[j]||{}).n||''):'✅ Salvo');}catch(err){er.textContent='Não salvou: '+erroTxt(err);}});
   $('tLista').querySelectorAll('[data-sep]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/time/'+C+'/'+b.dataset.sep+'/j');await carrega();abaTime();}catch(e){toast('Erro: '+erroTxt(e));}}));
