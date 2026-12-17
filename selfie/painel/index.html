@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117c"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -197,7 +197,7 @@ button:disabled{opacity:.45;cursor:default}
 
     <div class="box" id="t-time" hidden><h2>Time</h2><p class="sub">Quem entrou no jogo. Remover tira a pessoa do ranking (as fotos ficam guardadas).</p><details id="tAdd" style="border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px"><summary style="font-weight:900;cursor:pointer">➕ Adicionar pessoa</summary>
         <p class="sub">Cadastre quem ainda não entrou e mande o convite. Quando a pessoa entrar com esse nome, ela cria o login dela (nome + 4 números).</p>
-        <div class="grid2"><label>Nome e sobrenome<input id="tNome" type="text" maxlength="30" placeholder="Ex.: Ligiane Mendes"></label><label>Função<select id="tFun" class="sel"><option>Vendas</option><option>Assistente</option><option>Promotor</option><option>Gerência</option><option>Outro</option></select></label></div>
+        <div class="grid2"><label>Nome e sobrenome<input id="tNome" type="text" maxlength="30" placeholder="Ex.: Ligiane Mendes"></label><label>Função<select id="tFun" class="sel"><option>Vendas</option><option>Assistente</option><option>Promotor</option><option>Gerência</option><option>Outro</option><option>Teste (não pontua)</option></select></label></div>
         <div class="row" style="margin-top:8px"><button id="tAddBtn">➕ Adicionar</button></div><p class="err" id="tAddErr"></p></details>
       <div class="rk" id="tLista"></div>
       <div hidden><!-- 17/12: abonos saíram (ninguém perde pontos por falta) -->
@@ -228,12 +228,18 @@ button:disabled{opacity:.45;cursor:default}
         <div class="row"><button id="gSalva">Salvar metas de grupo</button></div><p class="err" id="gErr"></p>
         </div></details>
         <details class="dob" id="dtReu"><summary>⏰ Missão Check-in da reunião</summary><div class="dobC">
-        <p class="sub">Postou o print da reunião até o horário + tolerância: ganha os pontos. Não postou ou atrasou: perde os pontos sozinho (a partir do dia de início).</p>
+        <p class="sub">Postou o print da reunião no horário: ganha os pontos. Não postou ou atrasou: só não ganha (ninguém perde pontos).</p>
         <label class="row" style="font-weight:800"><input id="rOn" type="checkbox" style="width:22px;height:22px"> Ligar o check-in</label>
         <div class="grid2 nums2"><label>Hora da reunião<input id="rH" type="time"></label><label>Check-in abre às<input id="rAb" type="time"></label><label style="grid-column:1/-1">Vale até (o minuto inteiro)<input id="rAte" type="time"></label><label>Ganha no horário (+)<input id="rP" type="text" inputmode="numeric"></label><label hidden>Perde sem check-in (−)<input id="rPf" type="text" inputmode="numeric"></label><label style="grid-column:1/-1">Começa a valer em<input id="rIni" type="date"></label></div>
         <div><p class="sub" style="font-weight:800">Dias com reunião</p><div class="row" id="rDias"></div></div>
         <label>Feriados e dias sem reunião (também não contam nas visitas), separados por vírgula<input id="rSem" type="text" placeholder="2026-12-25, 2027-01-01"></label>
         <div class="row"><button id="rSalva">Salvar check-in</button></div><p class="err" id="rErr2"></p>
+        </div></details>
+        <details class="dob" id="dtSv"><summary>🚗 Visita do vendedor (todo dia útil)</summary><div class="dobC">
+        <p class="sub">Só Vendas. Todo dia útil o vendedor registra uma <b>visita</b> (foto no cliente) ou marca no jogo <b>🏠 home office</b> ou <b>🏢 escritório</b>. Sem nenhum dos três até 23h59, perde os pontos sozinho, sem abono. Feriados (lista do check-in) e fins de semana não contam.</p>
+        <label class="row" style="font-weight:800"><input id="svOn" type="checkbox" style="width:22px;height:22px"> Ligar a regra</label>
+        <div class="grid2 nums2"><label>Perde por dia (pontos)<input id="svP" type="text" inputmode="numeric"></label><label>Começa a valer em<input id="svIni" type="date"></label></div>
+        <div class="row"><button id="svSalva">Salvar visita do vendedor</button></div><p class="err" id="svErr"></p>
         </div></details>
       </div>
       <div style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px">
@@ -259,7 +265,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117c"></script>
+<script src="../comum.js?v=1117d"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -616,7 +622,7 @@ $('dCriar').onclick=async()=>{$('dErr').textContent='';const tit=$('dTit').value
   try{await SF.S.set(R+'/camp/'+C+'/des/'+SF.S.chave(),{tit,ini,fim,b});$('dTit').value='';await carrega();abaDes();toast('Desafio agendado!');}catch(e){$('dErr').textContent='Não salvou: '+erroTxt(e);}};
 function abaHall(){pintaConta();
   const H=SF.campeoes(FOTOS,TIME);$('hLista').innerHTML=H.length?H.map(h=>'<div class="p1"><span class="md">👑</span><span><b>'+SF.esc(h.c.n)+'</b><em>Semana '+SF.fmtSem(h.w)+' · '+SF.esc(SF.premio(CAMP))+(h.seg?' · 2º '+SF.esc(h.seg.n)+' ('+h.seg.pts+')':'')+'</em></span><strong>'+h.c.pts+'</strong></div>').join(''):'<p class="sub">O primeiro campeão sai na '+SF.txtApura()+'.</p>';}
-let TED=null;const FUNS_P=['Vendas','Promotor','Assistente','Gerência','Outro'];
+let TED=null;const FUNS_P=['Vendas','Promotor','Assistente','Gerência','Outro','Teste (não pontua)'];
 function edForm(u,ids){const p=TIME[u],fl=FUNS_P.includes(p.l)?p.l:(p.l||'Outro');
   return '<form class="tEd" data-f="'+u+'"><label>Nome<input name="n" maxlength="30" value="'+SF.esc(p.n)+'"></label>'+
   '<label>Função<select name="l">'+FUNS_P.concat(FUNS_P.includes(fl)?[]:[fl]).map(f=>'<option'+(f===fl?' selected':'')+'>'+SF.esc(f)+'</option>').join('')+'</select></label>'+
@@ -692,9 +698,11 @@ function pintaDias(){$('rDias').innerHTML=DN.map((n,i)=>'<button type="button" c
 $('rDias').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;RD=RD.includes(d)?RD.replace(d,''):[...RD+d].sort().join('');pintaDias();};
 function mins(v){const a=String(v).split(':');return (parseInt(a[0],10)||0)*60+(parseInt(a[1],10)||0);}
 function hm(m){m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+$('svSalva').onclick=async()=>{$('svErr').textContent='';const V={on:$('svOn').checked,p:Math.max(0,Math.min(1000,parseInt($('svP').value,10)||0)),ini:$('svIni').value||SF.dia(SF.agora()+864e5)};
+  try{await SF.S.set(R+'/camp/'+C+'/sv',V);CAMP.sv=V;await carrega();toast(V.on?'✅ Visita do vendedor ligada: −'+V.p+' por dia útil sem visita, home office ou escritório, a partir de '+SF.fmtD(V.ini):'Visita do vendedor desligada');}catch(e){$('svErr').textContent=/permission/i.test(e.code||e.message||'')?'O Firebase recusou: cole as regras novas (página Regras) e salve de novo.':'Não salvou: '+erroTxt(e);}};
 $('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').checked,h:$('rH').value||'08:10',tol:Math.max(0,Math.min(30,mins($('rAte').value||'08:16')-mins($('rH').value||'08:10'))),ab:Math.max(0,Math.min(180,mins($('rH').value||'08:10')-mins($('rAb').value||$('rH').value||'08:10'))),dias:RD,p:Math.max(1,Math.min(100,parseInt($('rP').value,10)||5)),pf:Math.max(0,Math.min(100,parseInt($('rPf').value,10)||0)),ini:$('rIni').value||SF.dia(SF.agora()),sem:$('rSem').value.replace(/[^0-9,\- ]/g,'').slice(0,400)};
   try{await SF.S.set(R+'/camp/'+C+'/reu',R0);await carrega();abaCfg();toast('Check-in salvo!');}catch(e){$('rErr2').textContent='Não salvou: '+erroTxt(e);}};
-function abaCfg(){SF.usaCamp(CAMP);$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rAb').value=hm(mins(R0.h)-R0.ab);$('rAte').value=hm(mins(R0.h)+R0.tol);$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
+function abaCfg(){SF.usaCamp(CAMP);{const V=SF.sv(CAMP);$('svOn').checked=V.on;$('svP').value=V.p;$('svIni').value=V.ini||SF.dia(SF.agora()+864e5);}$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rAb').value=hm(mins(R0.h)-R0.ab);$('rAte').value=hm(mins(R0.h)+R0.tol);$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
   $('cPausa').textContent=CAMP.ativo===false?'▶️ Retomar o jogo':'⏸️ Pausar o jogo';$('cTrocaG').hidden=!MASTER;$('cExc').hidden=!MASTER;$('zBox').hidden=!MASTER;$('cErr').textContent='';}
 $('cLogo').onchange=async()=>{const f=$('cLogo').files[0];if(!f)return;try{LOGO=await SF.comprimir(f,480,200000,.85);$('cLogoS').textContent='✅ Logo escolhida: toque em Salvar';toast('Logo pronta: toque em Salvar');}catch(e){$('cErr').textContent=e.message;}};
 $('cSalva').onclick=async()=>{const o={nome:$('cNome').value.trim()||CAMP.nome,tit:$('cTit2').value.trim()||SF.titulo(CAMP),premio:$('cPremio').value.trim()||SF.PREMIO};{const hm=($('cApuH').value||'08:00').split(':');o.apu=(parseInt($('cApuD').value,10)||0)*1440+(parseInt(hm[0],10)||0)*60+(parseInt(hm[1],10)||0);}if(LOGO)o.logo=LOGO;
@@ -746,7 +754,7 @@ function relatorio(L,fotosNome,ini,fim){const e=SF.esc,nm=u=>(TIME[u]||{}).n||'(
   return h+'<footer>Abra este arquivo depois de descompactar o .zip para ver as fotos. EITAH Live Games · @eitahlive</footer></body></html>';}
 $('aBtn').onclick=async()=>{const b=$('aBtn');if(!MASTER||b.disabled)return;b.disabled=true;$('aOut').innerHTML='';$('aInfo').textContent='Lendo os dados…';
   try{const [fo,qr,gx]=await Promise.all([SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null)]);
-    const L=FOTOS.slice(),reais=Object.keys(fo||{}).map(id=>Object.assign({id},fo[id])).sort((a,c)=>a.t-c.t);
+    const L=FOTOS.slice(),reais=Object.keys(fo||{}).map(id=>Object.assign({id},fo[id])).filter(f=>!/^[ho]$/.test(f.tg||f.tp)).sort((a,c)=>a.t-c.t);
     const dias=L.map(f=>SF.dia(f.t)).concat(reais.map(f=>SF.dia(f.t))).sort(),ini=dias[0]||SF.dia(SF.agora()),fim=dias[dias.length-1]||ini;
     const base='Champions-Mendes-'+ini+'-a-'+fim,arqs=[],fotosNome=[],te=new TextEncoder();let falta=0;
     for(let i=0;i<reais.length;i++){const f=reais[i];$('aInfo').textContent='Juntando foto '+(i+1)+' de '+reais.length+'…';let du=null;try{du=await SF.S.get(R+'/img/'+C+'/'+f.id);}catch(e){}

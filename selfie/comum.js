@@ -9,7 +9,7 @@ const FB_CFG={apiKey:"AIzaSyD49KlB2KADnbM-1ZGErwHPo90vhnMT6fc",authDomain:"amdig
 const FB_VER='10.12.2';
 const R='selfie';
 const SF={R,demo:false,BASE:(function(){try{return document.currentScript.src.replace(/comum\.js.*$/,'');}catch(e){return '';}})(),PTS:{e:5,c:10,r:5,n:50,x:50},HORA_APURA:8,PREMIO:'100 MENDESCOIN'};
-SF.TIPO={e:'Selfie na frente da empresa',c:'Selfie com o cliente',n:'Cliente novo',x:'Ponto extra',r:'Check-in da reunião',f:'Faltou o check-in',a:'Cliente novo (assistente)'};
+SF.TIPO={e:'Selfie na frente da empresa',c:'Selfie com o cliente',n:'Cliente novo',x:'Ponto extra',r:'Check-in da reunião',f:'Faltou o check-in',a:'Cliente novo (assistente)',h:'Home office',o:'Escritório',v:'Sem visita, home office ou escritório'};
 SF.NOME='Champions Mendes';
 SF.APROVA={n:1,x:1}; // só contam depois que o gestor confere
 SF.CATS=['Home Center','Tinteiro','MRO','Atacado','Varejo','Outro'];
@@ -68,6 +68,7 @@ SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({
   for(const f of L){f.pts=0;f.rep=false;f.bon=0;f.pend=false;f.reuOk=false;if(f.st==='nao')continue;const tp=SF.tipo(f);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
     if(tp==='r'){const R0=SF.reu(camp),d0=SF.dia(f.t),kk=f.u+'|'+d0+'|r';f.late=!(R0.on&&SF.ehDiaReu(camp,d0)&&f.t>=SF.reuAbre(camp,d0)&&f.t<SF.reuFecha(camp,d0));
       if(!f.late&&!ja[kk]){ja[kk]=1;f.reuOk=true;if(f.susp&&f.st!=='ok')f.pend=true;else f.pts=R0.p;}else f.rep=!f.late;continue;}
+    if(tp==='h'||tp==='o'){f.just=true;f.virtual=true;continue;} /* justificativa do dia (sem foto) */
     if(f.la==null||f.lo==null){f.semGps=true;continue;}
     if(f.susp&&f.st!=='ok'){f.pend=true;continue;}
     if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=SF.PTS[tp];continue;}
@@ -104,13 +105,13 @@ SF.ptsQuiz=(q,ok)=>q.pr?0:ok*(Number(q.p)||10)-(q.Q.length-ok)*(Number(q.e)||0);
 SF.quizzes=camp=>Object.keys((camp&&camp.qz)||{}).map(id=>{const q=Object.assign({id},camp.qz[id]);try{const j=JSON.parse(q.qs||'[]');if(Array.isArray(j))q.Q=j;else{q.Q=Array.isArray(j&&j.Q)?j.Q:[];if(j&&j.pr)q.pr=String(j.pr);}}catch(e){q.Q=[];}return q;}).sort((a,b)=>b.ini-a.ini);
 SF.quizNoAr=(camp,T)=>{T=T||SF.agora();return SF.quizzes(camp).filter(q=>T>=q.ini&&T<q.fim);};
 SF.quizRank=(q,resp,time)=>{const R0=(resp&&resp[q.id])||{};time=time||{};
-  const L=Object.keys(R0).filter(u=>R0[u]&&R0[u].fim&&time[u]).map(u=>{const r=R0[u];let ok=0;q.Q.forEach((x,i)=>{if(String(r.a||'')[i]===String(x.c))ok++;});return {u,n:time[u].n,l:time[u].l||'',ok,ms:r.fim-r.st,fim:r.fim};});
+  const L=Object.keys(R0).filter(u=>R0[u]&&R0[u].fim&&time[u]&&!SF.obs(time[u])).map(u=>{const r=R0[u];let ok=0;q.Q.forEach((x,i)=>{if(String(r.a||'')[i]===String(x.c))ok++;});return {u,n:time[u].n,l:time[u].l||'',ok,ms:r.fim-r.st,fim:r.fim};});
   L.sort((a,b)=>b.ok-a.ok||a.ms-b.ms);L.forEach((x,i)=>x.pos=i+1);return L;};
 SF.quizItens=(camp,resp,time,T)=>{T=T||SF.agora();const out=[];
   for(const q of SF.quizzes(camp)){if(q.pr)continue;const L=SF.quizRank(q,resp,time);const p=Number(q.p)||10;
     const e=Number(q.e)||0,ab=Number(q.ab)||0;
     L.forEach(x=>{const pts=x.ok*p-(q.Q.length-x.ok)*e;if(pts)out.push({id:'qz-'+q.id+'-'+x.u,u:x.u,t:x.fim,tp:'q',pts,virtual:true,qz:q.tit,ok:x.ok,err:q.Q.length-x.ok});});
-    if(ab&&T>=q.fim){const fez={};L.forEach(x=>fez[x.u]=1);for(const u in time){if(fez[u]||(time[u].t||0)>q.fim)continue;out.push({id:'qa-'+q.id+'-'+u,u,t:q.fim,tp:'qa',pts:-ab,virtual:true,qz:q.tit});}}
+    if(ab&&T>=q.fim){const fez={};L.forEach(x=>fez[x.u]=1);for(const u in time){if(fez[u]||(time[u].t||0)>q.fim||SF.obs(time[u]))continue;out.push({id:'qa-'+q.id+'-'+u,u,t:q.fim,tp:'qa',pts:-ab,virtual:true,qz:q.tit});}}
     if(T>=q.fim)L.filter(x=>x.ok>0).slice(0,3).forEach((x,i)=>out.push({id:'qb-'+q.id+'-'+x.u,u:x.u,t:q.fim,tp:'qb',pts:SF.PODIO[i],virtual:true,qz:q.tit,pos:i+1}));}
   return out;};
 SF.fmtMs=ms=>{const s=Math.max(0,Math.round(ms/100)/10);return s<60?String(s).replace('.',',')+' s':Math.floor(s/60)+' min '+Math.round(s%60)+' s';};
@@ -138,7 +139,7 @@ SF.SOBRE_RE=/^(cidade|filho|comida|apelido|time|viagem|hobby|emprego|musica|film
 SF.sobreN=p=>Object.values((p&&p.eu)||{}).filter(v=>{v=String(v||'').trim();return v&&v!=='-';}).length;
 SF.sobreFalta=p=>SF.SOBRE.filter(([k])=>!((p&&p.eu)||{})[k]);
 SF.quemEQuem=(time,n,seed)=>{const r=SF.rnd(seed),ids=Object.keys(time||{}),pool=[];
-  ids.forEach(u=>{const eu=(time[u]||{}).eu||{};SF.SOBRE.forEach(([k,,f])=>{const a=String(eu[k]||'').trim();if(a.length>=2&&!SF.SEM_RESP.test(SF.norm(a)))pool.push({u,k,a,f});});});
+  ids.forEach(u=>{if(SF.obs(time[u]))return;const eu=(time[u]||{}).eu||{};SF.SOBRE.forEach(([k,,f])=>{const a=String(eu[k]||'').trim();if(a.length>=2&&!SF.SEM_RESP.test(SF.norm(a)))pool.push({u,k,a,f});});});
   const out=[];for(const x of SF.embaralha(pool,r)){if(out.length>=n)break;
     const outros=SF.embaralha(ids.filter(v=>v!==x.u&&SF.norm(((time[v]||{}).eu||{})[x.k])!==SF.norm(x.a)&&SF.norm(time[v].n)!==SF.norm(time[x.u].n)),r);
     const nomes=[time[x.u].n];for(const v of outros){if(nomes.length>=4)break;if(!nomes.some(m=>SF.norm(m)===SF.norm(time[v].n)))nomes.push(time[v].n);}
@@ -231,7 +232,18 @@ SF.junta=(time,fotos,resp)=>{const T0=time||{},al={};
   return {time:tm,fotos:fo,resp:rs,alias:al};};
 SF.tudo=(fotosObj,time,camp,T,resp)=>{SF.usaCamp(camp);const L=SF.calcula(fotosObj,camp);
   const A=L.filter(f=>SF.tipo(f)==='n'&&f.pts>0&&f.as&&f.as!==f.u).map(f=>({id:'as-'+f.id,u:f.as,t:f.t,tp:'a',pts:SF.PTS.n,cli:f.cli,de:f.u,virtual:true}));
-  return L.concat(A,SF.faltas(L,time,camp,T),SF.quizItens(camp,resp,time,T)).sort((a,b)=>a.t-b.t);};
+  const out=L.concat(A,SF.faltas(L,time,camp,T),SF.semVisita(L,time,camp,T),SF.quizItens(camp,resp,time,T)).sort((a,b)=>a.t-b.t);
+  out.forEach(f=>{if(time&&time[f.u]&&SF.obs(time[f.u])){f.pts=0;f.bon=0;f.obs=true;}});return out;};
+/* 🚗 visita do vendedor (pedido do Áthila 17/12): todo dia útil o vendedor registra visita (foto e/c/n/x) OU marca 🏠 home office OU 🏢 escritório.
+   Sem nenhum dos três até 23h59 = −sv.p (100) automático, sem abono. camp.sv {on,p,ini} */
+SF.sv=c=>{const v=Object.assign({on:false,p:100,ini:''},(c&&c.sv)||{});v.p=Number(v.p);if(!Number.isFinite(v.p))v.p=100;return v;};
+SF.fazSv=p=>SF.papel(p)==='v'&&!SF.obs(p);
+SF.diaVis=(lista,u,d)=>{let r=null;for(const f of lista){if(f.u!==u||SF.dia(f.t)!==d||f.st==='nao')continue;const tp=SF.tipo(f);if(tp==='e'||tp==='c'||tp==='n'||tp==='x')return 'vis';if(tp==='h'||tp==='o')r=tp;}return r;};
+SF.semVisita=(lista,time,camp,T)=>{T=T||SF.agora();const V=SF.sv(camp);if(!V.on||!V.ini||!V.p)return [];const out=[],hoje=SF.dia(T);
+  for(const u in (time||{})){if(!SF.fazSv(time[u]))continue;let d=V.ini;const ent=SF.dia(time[u].t||0);if(ent>d)d=ent;
+    for(let i=0;i<400&&d<hoje;i++,d=SF.prox(d)){if(!SF.diaUtil(camp,d))continue;if(SF.diaVis(lista,u,d))continue;
+      out.push({id:'sv-'+u+'-'+d,u,t:SF.ini(SF.prox(d))-1,tp:'v',pts:-V.p,virtual:true});}}
+  return out;};
 SF.mes=t=>SF.dia(t).slice(0,7);
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 SF.nomeMes=m=>MESES[Number(m.slice(5,7))-1]+(m.slice(0,4)!==SF.mes(SF.agora()).slice(0,4)?' de '+m.slice(0,4):'');
@@ -278,10 +290,12 @@ SF.GRP_DEF={on:true,ini:'2026-12-14',vis:300,dias:2,reu:300,rf:100,meta:500,mm:2
 SF.GRP_SEMANA=false;
 SF.grp=c=>{const g=Object.assign({},SF.GRP_DEF,(c&&c.grp)||{});['vis','dias','reu','rf','meta','mm','pv'].forEach(k=>{g[k]=Number(g[k]);if(!Number.isFinite(g[k]))g[k]=SF.GRP_DEF[k];});if(!SF.GRP_SEMANA)g.meta=0;if(SF.SEM_PERDA){g.rf=0;g.vis=0;}return g;};
 SF.moeda=v=>'M$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* função "Teste (não pontua)": vê tudo como jogador, mas nada conta (ranking, metas, disputas, check-in, visitas) */
+SF.obs=p=>/^teste/.test(SF.norm(p&&p.l));
 SF.papel=p=>{const l=SF.norm(p&&p.l);return /televend/.test(l)?'tv':/vend/.test(l)?'v':/promot/.test(l)?'p':/assist/.test(l)?'a':'o';};
 SF.GRP_VIS={v:1,p:1};SF.GRP_REU={v:1,a:1};
 /* check-in da reunião (individual e de grupo): só Vendas e Assistentes. Promotor, gerência e outros não fazem */
-SF.fazReu=p=>!!SF.GRP_REU[SF.papel(p)];
+SF.fazReu=p=>!!SF.GRP_REU[SF.papel(p)]&&!SF.obs(p);
 SF.feriados=c=>String(SF.reu(c).sem||'').split(',').map(s=>s.trim()).filter(Boolean);
 SF.diaSem=d=>new Date(SF.ini(d)+12*3600e3).getUTCDay();
 SF.diaUtil=(c,d)=>{const n=SF.diaSem(d);return n>=1&&n<=5&&!SF.feriados(c).includes(d);};
@@ -360,15 +374,16 @@ SF.noPeriodo=(t,w)=>typeof w==='string'?SF.semana(t)===w:w.dia?SF.dia(t)===w.dia
 SF.placar=(lista,time,w)=>{time=time||{};const P={};
   for(const f of lista){if(!SF.noPeriodo(f.t,w))continue;const p=P[f.u]||(P[f.u]={u:f.u,pts:0,fotos:0,com:0,bon:0,reu:0,falta:0,novo:0,extra:0,ult:0});
     if(f.tp==='f'){p.pts+=f.pts;p.falta++;continue;}
+    if(f.tp==='v'){p.pts+=f.pts;p.sv=(p.sv||0)+1;continue;}
     if(f.tp==='a'){p.pts+=f.pts;p.novo++;p.ult=Math.max(p.ult,f.t);continue;}
     if(f.tp==='qa'){p.pts+=f.pts;p.aus=(p.aus||0)+1;continue;}
     if(f.tp==='q'||f.tp==='qb'){p.pts+=f.pts;p.quiz=(p.quiz||0)+(f.tp==='q'?1:0);p.ult=Math.max(p.ult,f.t);continue;}
     if(f.pts>0){p.pts+=f.pts;const ty=SF.tipo(f);if(ty==='r')p.reu++;else if(ty==='n')p.novo++;else if(ty==='x')p.extra++;else{p.fotos++;if(SF.tipo(f)==='c')p.com++;}p.bon+=f.bon||0;p.ult=Math.max(p.ult,f.t);}}
-  const L=Object.values(P).filter(p=>p.pts!==0&&time[p.u]).map(p=>Object.assign(p,{n:time[p.u].n,l:time[p.u].l||''}));
+  const L=Object.values(P).filter(p=>p.pts!==0&&time[p.u]&&!SF.obs(time[p.u])).map(p=>Object.assign(p,{n:time[p.u].n,l:time[p.u].l||''}));
   L.sort((a,b)=>b.pts-a.pts||(a.ult||9e15)-(b.ult||9e15)||String(a.n).localeCompare(b.n));
   let pos=0,prev=null;L.forEach((x,i)=>{if(x.pts!==prev){pos=i+1;prev=x.pts;}x.pos=pos;});
   return L;};
-SF.descr=p=>[p.aus?'🚫 '+p.aus+' disputa'+(p.aus>1?'s':'')+' sem jogar':'',p.quiz?'🧠 '+p.quiz+' disputa'+(p.quiz>1?'s':''):'',p.novo?'🆕 '+p.novo+' cliente'+(p.novo>1?'s':'')+' novo'+(p.novo>1?'s':''):'',p.extra?'📍 '+p.extra+' ponto'+(p.extra>1?'s':'')+' extra':'',p.fotos?p.fotos+' foto'+(p.fotos>1?'s':''):'',p.com?p.com+' com cliente':'',p.reu?'⏰ '+p.reu+' check-in':'',p.falta?'❌ '+p.falta+' falta':''].filter(Boolean).join(' · ');
+SF.descr=p=>[p.sv?'🚗 '+p.sv+' dia'+(p.sv>1?'s':'')+' sem visita':'',p.aus?'🚫 '+p.aus+' disputa'+(p.aus>1?'s':'')+' sem jogar':'',p.quiz?'🧠 '+p.quiz+' disputa'+(p.quiz>1?'s':''):'',p.novo?'🆕 '+p.novo+' cliente'+(p.novo>1?'s':'')+' novo'+(p.novo>1?'s':''):'',p.extra?'📍 '+p.extra+' ponto'+(p.extra>1?'s':'')+' extra':'',p.fotos?p.fotos+' foto'+(p.fotos>1?'s':''):'',p.com?p.com+' com cliente':'',p.reu?'⏰ '+p.reu+' check-in':'',p.falta?'❌ '+p.falta+' falta':''].filter(Boolean).join(' · ');
 /* campeões das semanas já apuradas (a mais nova primeiro). Empate: quem chegou primeiro na pontuação. */
 SF.campeoes=(lista,time,T)=>{T=T||SF.agora();const ws=[...new Set(lista.map(f=>SF.semana(f.t)))].filter(w=>SF.fechada(w,T)).sort().reverse();
   return ws.map(w=>{const p=SF.placar(lista,time,w).filter(x=>x.pts>0);return p.length?{w,c:p[0],seg:p[1]||null}:null;}).filter(Boolean);};

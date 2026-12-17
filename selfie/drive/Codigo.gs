@@ -67,6 +67,7 @@ function buscarFotos() {
     const ids = Object.keys(fotos).filter(id => fotos[id].t >= limite).sort((a, b) => fotos[a].t - fotos[b].t);
     for (const id of ids) {
       const f = fotos[id], tp = f.tg || f.tp;
+      if (tp === 'h' || tp === 'o') continue;   // home office / escritório: não tem foto
       if (f.st === 'nao') { if (temos[id]) { temos[id].setTrashed(true); tiradas++; } continue; }   // recusada pelo gestor sai da pasta
       if (temos[id] || novas >= MAX_POR_VEZ) continue;
       const img = db_('img/' + L.c + '/' + id, tok); if (!img) continue;
