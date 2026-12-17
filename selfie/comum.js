@@ -76,7 +76,9 @@ SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({
     if(d){f.bon=Number(d.b)||0;f.pts=(SF.PTS[tp]||0)+f.bon;f.rep=false;}}
   return L;};
 /* ---------- check-in da reunião diária (print da tela até o horário + tolerância) ---------- */
-SF.reu=c=>Object.assign({on:false,h:'08:10',tol:6,ab:0,dias:'12345',p:5,pf:10,ini:'',sem:''},(c&&c.reu)||{});
+/* 17/12 (pedido do Áthila): ninguém perde pontos por falta no check-in nem por dias sem visita, e não existe mais abono. Quem não faz só não ganha. */
+SF.SEM_PERDA=true;
+SF.reu=c=>{const r=Object.assign({on:false,h:'08:10',tol:6,ab:0,dias:'12345',p:5,pf:10,ini:'',sem:''},(c&&c.reu)||{});if(SF.SEM_PERDA)r.pf=0;return r;};
 SF.ehDiaReu=(c,d)=>{const R0=SF.reu(c);const n=Math.round((SF.ini(d)-SF.ini(SF.semana(SF.ini(d)+12*3600e3)))/864e5)+1;
   return R0.dias.includes(String(n))&&!String(R0.sem||'').split(',').map(s=>s.trim()).includes(d);};
 SF.reuHora=(c,d)=>Date.parse(d+'T'+SF.reu(c).h+':00-03:00');
@@ -84,7 +86,7 @@ SF.reuAbre=(c,d)=>SF.reuHora(c,d)-SF.reu(c).ab*6e4;
 /* "até 08:16" vale o minuto 08:16 inteiro (até 08:16:59) */
 SF.reuFecha=(c,d)=>SF.reuHora(c,d)+(SF.reu(c).tol+1)*6e4-1;
 /* faltas: em cada dia de reunião (desde o início do check-in e desde que a pessoa entrou), sem check-in no horário = -p */
-SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on||!R0.ini)return [];const out=[];
+SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on||!R0.ini||!R0.pf)return [];const out=[];
   const ok={};fotos.forEach(f=>{if(SF.tipo(f)==='r'&&(f.pts>0||f.reuOk))ok[f.u+'|'+SF.dia(f.t)]=1;});
   const hoje=SF.dia(T);
   for(const u in (time||{})){if(!SF.fazReu(time[u]))continue;let d=R0.ini;const ent=SF.dia(time[u].t||0);if(ent>d)d=ent;
@@ -222,7 +224,7 @@ SF.loginNome=async(c,n,pin)=>{const lg=SF.slug(n);if(!lg)throw {code:'nome'};
 SF.junta=(time,fotos,resp)=>{const T0=time||{},al={};
   for(const u in T0){const p=T0[u]||{};if(p.j&&p.j!==u)al[u]=p.j;if(p.de&&p.de!==u)al[p.de]=u;}
   const fim=u=>{let k=0;while(al[u]&&k++<10)u=al[u];return u;};for(const u in al)al[u]=fim(u);
-  const tm={};for(const u in T0)if(!al[u])tm[u]=T0[u];
+  const tm={};for(const u in T0)if(!al[u]&&!/^pre-/.test(u))tm[u]=T0[u]; /* pre-<nome> = convidado pelo gestor que ainda não entrou (não conta em nada) */
   if(!Object.keys(al).length)return {time:tm,fotos:fotos||{},resp:resp||{},alias:al};
   const fo={};for(const id in (fotos||{})){const f=fotos[id];fo[id]=(al[f.u]||(f.as&&al[f.as]))?Object.assign({},f,al[f.u]?{u:al[f.u]}:{},f.as&&al[f.as]?{as:al[f.as]}:{}):f;}
   const rs={};for(const q in (resp||{})){rs[q]={};const R0=resp[q]||{};for(const u in R0){const t=al[u]||u;if(!rs[q][t]||(R0[u].st||0)<(rs[q][t].st||0))rs[q][t]=R0[u];}}
@@ -274,7 +276,7 @@ SF.checaFoto=async file=>{const ex=await SF.exif(file);const hoje=SF.dia(SF.agor
 SF.GRP_DEF={on:true,ini:'2026-12-14',vis:300,dias:2,reu:300,rf:100,meta:500,mm:2000,pv:500};
 /* meta SEMANAL do time desligada por decisão dele (11/12): prêmio só pela meta do mês. Para religar: SF.GRP_SEMANA=true */
 SF.GRP_SEMANA=false;
-SF.grp=c=>{const g=Object.assign({},SF.GRP_DEF,(c&&c.grp)||{});['vis','dias','reu','rf','meta','mm','pv'].forEach(k=>{g[k]=Number(g[k]);if(!Number.isFinite(g[k]))g[k]=SF.GRP_DEF[k];});if(!SF.GRP_SEMANA)g.meta=0;return g;};
+SF.grp=c=>{const g=Object.assign({},SF.GRP_DEF,(c&&c.grp)||{});['vis','dias','reu','rf','meta','mm','pv'].forEach(k=>{g[k]=Number(g[k]);if(!Number.isFinite(g[k]))g[k]=SF.GRP_DEF[k];});if(!SF.GRP_SEMANA)g.meta=0;if(SF.SEM_PERDA){g.rf=0;g.vis=0;}return g;};
 SF.moeda=v=>'M$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 SF.papel=p=>{const l=SF.norm(p&&p.l);return /televend/.test(l)?'tv':/vend/.test(l)?'v':/promot/.test(l)?'p':/assist/.test(l)?'a':'o';};
 SF.GRP_VIS={v:1,p:1};SF.GRP_REU={v:1,a:1};

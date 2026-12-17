@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117b"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117c"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -132,6 +132,11 @@ button:disabled{opacity:.45;cursor:default}
         <p class="sub">Cole o link da galeria do <b>Muse</b> (muse.ai): as fotos editadas da pasta do Drive aparecem <b>dentro do jogo</b>, em Feed e Stories, e o time salva no celular sem sair. A lista de fotos se atualiza sozinha. O time vê o botão <b>✨ Fotos editadas do time</b> na tela inicial e no Mural.</p>
         <input id="edUrl" type="text" inputmode="url" maxlength="500" placeholder="https://...">
         <div class="row"><button class="sm" id="edSalva">💾 Salvar link</button><a class="btn gh sm" id="edAbre" target="_blank" rel="noopener" hidden>Abrir</a><button class="gh sm" id="edTira" hidden>Tirar do jogo</button></div><p class="err" id="edErr"></p></div>
+      <div id="drvBox" hidden style="border:2px solid var(--ok);border-radius:14px;padding:12px;display:grid;gap:8px"><b>📁 Fotos no Drive sozinhas</b>
+        <p class="sub" style="margin:0">Toda foto do jogo (visitas e prints do check-in) cai sozinha numa pasta do <b>seu Google Drive</b>, a cada 10 minutos, e fica lá para sempre, mesmo depois de zerar. As que já estão no jogo vão também. O time continua vendo tudo no jogo.</p>
+        <p class="sub" style="margin:0"><b>Uma vez só (uns 3 minutos):</b><br>1. Toque em <b>📋 Copiar o código</b>.<br>2. Toque em <b>Abrir o Google</b>, entre na sua conta e toque em <b>Novo projeto</b>, se pedir.<br>3. Apague o que estiver escrito, cole e toque em 💾 Salvar.<br>4. Em cima, escolha <b>instalar</b> e toque em <b>▶ Executar</b>. Na autorização: sua conta → Avançado → Acessar → Permitir.<br>No iPhone, se a tela ficar pequena, use "Solicitar site para computador" (aA na barra do Safari).</p>
+        <div class="row"><button class="sm" id="drvCopia">📋 Copiar o código</button><a class="btn gh sm" id="drvAbre" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Abrir o Google</a></div><p class="sub" id="drvInfo" style="margin:0"></p>
+        <p class="sub" style="margin:0">A pasta se chama <b>Champions Mendes - Fotos do time</b>, com uma pasta por mês.</p></div>
       <div id="galBox" hidden style="border:2px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:8px"><b>📤 Link de todas as fotos (para a IA do Instagram)</b>
         <p class="sub">Só você vê. Quem tiver o link vê e baixa as fotos de visita (sem os prints da reunião e sem as recusadas), com nome, cliente e horário. Não mande no grupo do time. Se o link vazar, toque em Trocar link: o antigo para de funcionar.</p>
         <p class="sub" id="galLink" style="word-break:break-all;font-weight:700"></p>
@@ -190,11 +195,16 @@ button:disabled{opacity:.45;cursor:default}
       <div class="rk" id="dLista"></div></div>
     <div class="box" id="t-hall" hidden><h2>👑 Campeões das semanas</h2><div class="rk" id="hLista"></div><h2>💰 Conta do time</h2><div id="hConta"></div></div>
 
-    <div class="box" id="t-time" hidden><h2>Time</h2><p class="sub">Quem entrou no jogo. Remover tira a pessoa do ranking (as fotos ficam guardadas).</p><div class="rk" id="tLista"></div>
+    <div class="box" id="t-time" hidden><h2>Time</h2><p class="sub">Quem entrou no jogo. Remover tira a pessoa do ranking (as fotos ficam guardadas).</p><details id="tAdd" style="border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px"><summary style="font-weight:900;cursor:pointer">➕ Adicionar pessoa</summary>
+        <p class="sub">Cadastre quem ainda não entrou e mande o convite. Quando a pessoa entrar com esse nome, ela cria o login dela (nome + 4 números).</p>
+        <div class="grid2"><label>Nome e sobrenome<input id="tNome" type="text" maxlength="30" placeholder="Ex.: Ligiane Mendes"></label><label>Função<select id="tFun" class="sel"><option>Vendas</option><option>Assistente</option><option>Promotor</option><option>Gerência</option><option>Outro</option></select></label></div>
+        <div class="row" style="margin-top:8px"><button id="tAddBtn">➕ Adicionar</button></div><p class="err" id="tAddErr"></p></details>
+      <div class="rk" id="tLista"></div>
+      <div hidden><!-- 17/12: abonos saíram (ninguém perde pontos por falta) -->
       <h2 style="margin-top:10px">🏖️ Abonos (não contam nas metas de grupo)</h2><p class="sub">Férias, folga, atestado, feriado ou dia interno: a pessoa não conta na regra de visitas nem no check-in desses dias.</p>
       <div class="grid2 nums2"><label style="grid-column:1/-1">Pessoa<select id="aU" class="sel"></select></label><label>De<input id="aDe" type="date"></label><label>Até<input id="aAte" type="date"></label>
       <label style="grid-column:1/-1">Motivo<select id="aM" class="sel"><option>Férias</option><option>Folga</option><option>Atestado</option><option>Feriado</option><option>Dia interno</option><option>Outro</option></select></label></div>
-      <div class="row"><button id="aSalva">Abonar</button></div><p class="err" id="aErr"></p><div class="rk" id="aLista"></div></div>
+      <div class="row"><button id="aSalva">Abonar</button></div><p class="err" id="aErr"></p><div class="rk" id="aLista"></div></div></div>
 
     <div class="box" id="t-cfg" hidden>
       <p class="sub" style="margin:0">Toque num bloco para abrir.</p>
@@ -212,15 +222,15 @@ button:disabled{opacity:.45;cursor:default}
         <p class="sub">Contam só no placar do time (não mexem nos pontos de cada pessoa nem no campeão). Placar do time = pontos de todo mundo na semana + ganhos − perdas de grupo. Prêmio do mês: o placar do time somar a meta do mês.</p>
         <label class="row" style="font-weight:800"><input id="gOn" type="checkbox" style="width:22px;height:22px"> Ligar as metas de grupo</label>
         <div class="grid2 nums2"><label style="grid-column:1/-1">Começa a valer em<input id="gIni" type="date"></label><label hidden>Meta do time na semana (pontos)<input id="gMeta" type="text" inputmode="numeric"></label><label>Meta do time no mês (pontos)<input id="gMm" type="text" inputmode="numeric"></label>
-        <label>Prêmio do mês na conta (M$)<input id="gPv" type="text" inputmode="decimal"></label><label>Semana com todos no check-in (+)<input id="gReu" type="text" inputmode="numeric"></label><label>Dia com falta no check-in (−)<input id="gRf" type="text" inputmode="numeric"></label>
-        <label>Dias úteis sem visita para perder<input id="gDias" type="text" inputmode="numeric"></label><label>Perda por dia sem visita (pontos)<input id="gVis" type="text" inputmode="numeric"></label></div>
+        <label>Prêmio do mês na conta (M$)<input id="gPv" type="text" inputmode="decimal"></label><label>Semana com todos no check-in (+)<input id="gReu" type="text" inputmode="numeric"></label><label hidden>Dia com falta no check-in (−)<input id="gRf" type="text" inputmode="numeric"></label>
+        <label hidden>Dias úteis sem visita para perder<input id="gDias" type="text" inputmode="numeric"></label><label hidden>Perda por dia sem visita (pontos)<input id="gVis" type="text" inputmode="numeric"></label></div>
         <p class="sub" style="font-size:14px">Visitas: vendas e promotores. Check-in: vendas e assistentes (usa o horário da Missão Check-in abaixo). Dia útil = segunda a sexta, menos os feriados abaixo. Férias, folga e atestado: abone na aba Time.</p>
         <div class="row"><button id="gSalva">Salvar metas de grupo</button></div><p class="err" id="gErr"></p>
         </div></details>
         <details class="dob" id="dtReu"><summary>⏰ Missão Check-in da reunião</summary><div class="dobC">
         <p class="sub">Postou o print da reunião até o horário + tolerância: ganha os pontos. Não postou ou atrasou: perde os pontos sozinho (a partir do dia de início).</p>
         <label class="row" style="font-weight:800"><input id="rOn" type="checkbox" style="width:22px;height:22px"> Ligar o check-in</label>
-        <div class="grid2 nums2"><label>Hora da reunião<input id="rH" type="time"></label><label>Check-in abre às<input id="rAb" type="time"></label><label style="grid-column:1/-1">Vale até (o minuto inteiro)<input id="rAte" type="time"></label><label>Ganha no horário (+)<input id="rP" type="text" inputmode="numeric"></label><label>Perde sem check-in (−)<input id="rPf" type="text" inputmode="numeric"></label><label style="grid-column:1/-1">Começa a valer em<input id="rIni" type="date"></label></div>
+        <div class="grid2 nums2"><label>Hora da reunião<input id="rH" type="time"></label><label>Check-in abre às<input id="rAb" type="time"></label><label style="grid-column:1/-1">Vale até (o minuto inteiro)<input id="rAte" type="time"></label><label>Ganha no horário (+)<input id="rP" type="text" inputmode="numeric"></label><label hidden>Perde sem check-in (−)<input id="rPf" type="text" inputmode="numeric"></label><label style="grid-column:1/-1">Começa a valer em<input id="rIni" type="date"></label></div>
         <div><p class="sub" style="font-weight:800">Dias com reunião</p><div class="row" id="rDias"></div></div>
         <label>Feriados e dias sem reunião (também não contam nas visitas), separados por vírgula<input id="rSem" type="text" placeholder="2026-12-25, 2027-01-01"></label>
         <div class="row"><button id="rSalva">Salvar check-in</button></div><p class="err" id="rErr2"></p>
@@ -231,11 +241,11 @@ button:disabled{opacity:.45;cursor:default}
         <p class="sub">Trocar o código do time: todos precisam entrar de novo com o código novo (pontos e fotos continuam).</p>
       </div>
       <div id="zBox" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px"><p style="margin:0;font-weight:900">🧹 Começar do zero <span class="sub">(só o dono vê)</span></p>
-        <div id="aBox" style="display:grid;gap:8px;padding:12px;border:2px solid var(--ok);border-radius:14px"><p style="margin:0;font-weight:900">📦 1º passo: guardar tudo</p>
-          <p class="sub" style="margin:0">Junta <b>todas as fotos</b> (com os prints do check-in), o <b>ranking</b>, os <b>campeões</b> e os <b>pontos de cada pessoa</b> num arquivo .zip. No celular, escolha <b>Drive</b> para guardar direto numa pasta do seu Google Drive (ou "Salvar em Arquivos").</p>
+        <div id="aBox" style="display:grid;gap:8px;padding:12px;border:2px solid var(--ok);border-radius:14px"><p style="margin:0;font-weight:900">📦 Antes de zerar: guardar o ranking (recomendado)</p>
+          <p class="sub" style="margin:0">Junta o <b>ranking</b>, os <b>campeões</b>, os <b>pontos de cada pessoa</b> e as fotos num arquivo .zip. (Com o 📁 Fotos no Drive ligado, as fotos já ficam guardadas sozinhas.) No celular, escolha <b>Drive</b> para guardar direto numa pasta do seu Google Drive (ou "Salvar em Arquivos").</p>
           <div class="row"><button id="aBtn" style="background:var(--ok);color:#06210f">📦 Guardar tudo (fotos + ranking)</button></div><div class="row" id="aOut"></div><p class="sub" id="aInfo" style="margin:0"></p></div>
-        <p style="margin:0;font-weight:900">🧹 2º passo: zerar</p>
-        <p class="sub">Apaga <b>todas as fotos, pontos, check-ins, disputas, respostas, quiz ao vivo, desafios, campeões, abonos e a conta do time</b> daqui do jogo (o que você guardou no 1º passo fica com você). Fica: o time, o código, a logo, as configurações e os catálogos. O check-in volta a contar a partir do próximo dia útil.</p>
+        <p style="margin:0;font-weight:900">🧹 Zerar</p>
+        <p class="sub">Apaga <b>todas as fotos, pontos, check-ins, disputas, respostas, quiz ao vivo, desafios, campeões, abonos e a conta do time</b> daqui do jogo (as fotos no seu Drive e o arquivo .zip ficam com você). Fica: o time, o código, a logo, as configurações e os catálogos. O check-in volta a contar a partir do próximo dia útil.</p>
         <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="zPes" style="width:22px;height:22px"> Apagar também as pessoas do time (todos entram de novo com o código e criam login)</label>
         <div class="row"><input id="zTxt" type="text" placeholder="Escreva ZERAR" style="max-width:180px"><button class="bad" id="zBtn">🧹 Zerar tudo</button></div><p class="err" id="zErr"></p></div>
       <div id="cExc" hidden style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px"><p class="sub">Excluir este time e todas as fotos. Escreva EXCLUIR para confirmar.</p>
@@ -249,7 +259,7 @@ button:disabled{opacity:.45;cursor:default}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117b"></script>
+<script src="../comum.js?v=1117c"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -380,6 +390,20 @@ async function cardConvite(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),L=[['🏪 Self
   L.push(['🏆 Campeão da semana',SF.premio(CAMP)]);
   if(G.on)L.push(['🎯 Meta do time: '+SF.num(G.mm)+' pts no mês',SF.moeda(G.pv)]);
   return SF.cardInfo({selo:'📣 VOCÊ FOI CONVIDADO!',img:await logoCard(),titulo:SF.titulo(CAMP).split(' · ')[0],sub:CAMP.nome||'',linhas:L,caixa:{rot:'Código do time',val:TCOD||'—',qr:qrUrl(linkTime())},rodape:'Aponte a câmera para o QR ou toque no link da mensagem'});}
+/* convite individual: cada pessoa sem login recebe card + link com o nome dela já preenchido */
+const linkPessoa=p=>base()+'?c='+encodeURIComponent(C)+'#k='+(TCOD||'')+'&n='+encodeURIComponent(p.n||'');
+const primeiro=n=>String(n||'').trim().split(/\s+/)[0]||'';
+async function cardPessoa(p){return SF.cardInfo({selo:'🔑 CRIE O SEU LOGIN',img:await logoCard(),titulo:'Oi, '+primeiro(p.n)+'!',sub:'Seu convite para o '+SF.titulo(CAMP).split(' · ')[0],
+  linhas:[['1️⃣ Toque no link da mensagem','abre o jogo'],['2️⃣ Seu nome',p.n],['3️⃣ Crie 4 números só seus','🔑'],['✅ Entra em qualquer celular','seus pontos vão junto']],caixa:{rot:'Código do time',val:TCOD||'—',qr:qrUrl(linkPessoa(p))},rodape:'O link está logo abaixo do card 👇'});}
+function textoPessoa(p){return 'Oi, '+primeiro(p.n)+'! 👋\n\nVocê precisa criar o seu login no *'+SF.titulo(CAMP).split(' · ')[0]+'*. É obrigatório e leva 1 minuto:\n\n1️⃣ Toque no link: '+linkPessoa(p)+'\n2️⃣ Confira o seu nome: *'+p.n+'*\n3️⃣ Código do time: *'+(TCOD||'')+'*\n4️⃣ Crie *4 números só seus* e guarde. Com eles você entra em qualquer celular.\n\nSeus pontos e fotos continuam com você. 🏆';}
+/* convite: deixa o login novo dessa pessoa ligado a esta entrada (rz = mesmo caminho do "Zerar 4 números"); ao entrar com o nome e 4 números novos, ela assume os pontos e as fotos */
+async function preparaLogin(u){const p=TALL[u];if(!p||p.lg)return;const lg=SF.slug(p.n);if(!lg)return;
+  try{const at=await SF.S.get(R+'/rz/'+C+'/'+lg).catch(()=>null);if(at&&at.u===u)return;await SF.S.set(R+'/rz/'+C+'/'+lg,Object.assign({n:((at&&at.n)||0)+1,u},p.l?{l:String(p.l).slice(0,40)}:{}));}catch(e){}}
+$('tAddBtn').onclick=async()=>{$('tAddErr').textContent='';const n=$('tNome').value.trim().replace(/\s+/g,' ').slice(0,30),l=$('tFun').value,sl=SF.slug(n);
+  if(!sl||n.split(' ').length<2){$('tAddErr').textContent='Escreva nome e sobrenome (ex.: Ligiane Mendes).';return;}
+  const ja=Object.keys(TALL).find(u=>!ALIAS[u]&&SF.slug(TALL[u].n)===sl);if(ja){$('tAddErr').textContent=TALL[ja].n+' já está no time.';return;}
+  try{await SF.S.set(R+'/time/'+C+'/pre-'+sl,{n,l,k:TCOD||'',t:Date.now()});TALL['pre-'+sl]={n,l};await preparaLogin('pre-'+sl);$('tNome').value='';$('tAdd').open=false;await carrega();abaTime();toast('✅ '+n+' está na lista. Toque em 📲 Convidar.',4000);}
+  catch(e){$('tAddErr').textContent='Não salvou: '+erroTxt(e);}};
 $('rWhats').onclick=()=>mandaCard($('rWhats'),cardConvite,convite(),'convite-time.png');
 const copia=(t,msg)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg||'Copiado!'),()=>{prompt('Copie:',t);});};
 $('rCopia').onclick=()=>copia(convite(),'Convite copiado!');$('gCopia').onclick=()=>copia(linkGestor(),'Link do gestor copiado!');
@@ -389,12 +413,17 @@ async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=awa
 $('fPend').onclick=()=>{SOPEND=true;abaFotos();};$('fTodas').onclick=()=>{SOPEND=false;abaFotos();};
 let GALK=null;
 const linkGal=()=>GALK?location.origin+location.pathname.replace(/painel\/.*$/,'galeria/')+'?c='+encodeURIComponent(C)+'#k='+GALK:'';
-async function pintaGal(){$('galBox').hidden=!MASTER;if(!MASTER)return;if(GALK===null){try{GALK=DEMO?(localStorage.getItem('sf-galk-demo')||''):(await SF.S.get(R+'/galk/'+C)||'');}catch(e){GALK='';}}
+let DRVCOD='';
+async function pintaGal(){$('galBox').hidden=$('drvBox').hidden=!MASTER;if(!MASTER)return;if(!DRVCOD)fetch('../drive/Codigo.gs?v='+Date.now()).then(r=>r.ok?r.text():'').then(t=>{DRVCOD=t;}).catch(()=>{});if(GALK===null){try{GALK=DEMO?(localStorage.getItem('sf-galk-demo')||''):(await SF.S.get(R+'/galk/'+C)||'');}catch(e){GALK='';}}
   const l=linkGal();$('galLink').textContent=l||'Ainda não tem link.';$('galGera').hidden=!!l;$('galCopia').hidden=$('galAbre').hidden=$('galTroca').hidden=!l;if(l)$('galAbre').href=DEMO?l.replace('?c=demo','?demo=1'):l;}
 async function novaGal(){const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(24));const k=Array.from(r,x=>a[x%a.length]).join('');
   if(DEMO)localStorage.setItem('sf-galk-demo',k);else await SF.S.set(R+'/galk/'+C,k);GALK=k;pintaGal();}
 $('galGera').onclick=async()=>{try{await novaGal();toast('🔗 Link criado!');}catch(e){toast('Erro: '+erroTxt(e));}};
 $('galTroca').onclick=function(){duas(this,async()=>{try{await novaGal();toast('🎲 Link trocado. O antigo não abre mais.');}catch(e){toast('Erro: '+erroTxt(e));}});};
+$('drvCopia').onclick=async()=>{$('drvInfo').textContent='';
+  if(!linkGal()){try{await novaGal();}catch(e){$('drvInfo').textContent='Erro: '+erroTxt(e);return;}$('drvInfo').textContent='✅ Link das fotos criado. Toque de novo em 📋 Copiar o código.';return;}
+  if(!DRVCOD){$('drvInfo').textContent='Carregando o código… toque de novo em 1 segundo.';fetch('../drive/Codigo.gs?v='+Date.now()).then(r=>r.text()).then(t=>{DRVCOD=t;});return;}
+  const cod=DRVCOD.replace('COLE_AQUI_O_LINK_DAS_FOTOS',linkGal());copia(cod,'📋 Código copiado! Agora toque em Abrir o Google.');$('drvInfo').textContent='✅ Código copiado (já com o seu link). Agora toque em Abrir o Google e cole.';};
 $('galCopia').onclick=()=>copia(linkGal(),'Link das fotos copiado!');
 function pintaEd(){const u=(CAMP&&CAMP.ed)||'';if(document.activeElement!==$('edUrl'))$('edUrl').value=u;$('edAbre').hidden=$('edTira').hidden=!u;if(u)$('edAbre').href=u;}
 $('edSalva').onclick=async()=>{$('edErr').textContent='';const u=$('edUrl').value.trim();if(!/^https:\/\/[^\s"'<>]+$/.test(u)||u.length>500){$('edErr').textContent='Cole um link que comece com https://';return;}
@@ -600,7 +629,9 @@ function abaTime(){pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(
   const dup=Object.values(grupos).filter(g=>g.length>1);
   let h=dup.map(g=>{const m=g.slice().sort((a,b)=>(TIME[b].lg?1:0)-(TIME[a].lg?1:0)||nf(b)-nf(a))[0];
     return '<div class="dupl"><span class="md">⚠️</span><span><b>'+SF.esc(TIME[m].n)+' aparece '+g.length+' vezes</b><em>Mesma pessoa entrando de novo? Junte numa só: pontos e fotos somam na conta '+(TIME[m].lg?'com login':'com mais fotos')+'.</em></span><button class="sm" data-junta="'+g.join(',')+'" data-m="'+m+'">🔗 Juntar numa só</button></div>';}).join('');
-  h+=ids.length?ids.map(u=>{const p=TIME[u];return '<div><span class="md">👤</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l||'')+' · '+nf(u)+' foto(s)'+(p.k!==TCOD?' · precisa entrar com o código novo':'')+' · '+(p.lg?'🔑 tem login':'sem login ainda (cria ao abrir o jogo)')+'</em></span>'+'<span class="tBts"><button class="gh sm" data-ed="'+u+'">✏️ Editar</button>'+'<button class="gh sm" data-rz="'+u+'">🔑 Zerar 4 números</button>'+'<button class="gh sm" data-u="'+u+'">Remover</button></span></div>'+(TED===u?edForm(u,ids):'');}).join(''):'<p class="sub">Ninguém entrou ainda. Mande o link do time.</p>';
+  h+=ids.length?ids.map(u=>{const p=TIME[u];return '<div><span class="md">👤</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l||'')+' · '+nf(u)+' foto(s)'+(p.k!==TCOD?' · precisa entrar com o código novo':'')+' · '+(p.lg?'🔑 tem login':'sem login ainda (cria ao abrir o jogo)')+'</em></span>'+'<span class="tBts">'+(p.lg?'':'<button class="sm" data-cv="'+u+'">📲 Convidar</button>')+'<button class="gh sm" data-ed="'+u+'">✏️ Editar</button>'+'<button class="gh sm" data-rz="'+u+'">🔑 Zerar 4 números</button>'+'<button class="gh sm" data-u="'+u+'">Remover</button></span></div>'+(TED===u?edForm(u,ids):'');}).join(''):'<p class="sub">Ninguém entrou ainda. Mande o link do time.</p>';
+  const pre=Object.keys(TALL).filter(u=>/^pre-/.test(u)&&!ALIAS[u]).sort((a,b)=>String(TALL[a].n).localeCompare(TALL[b].n));
+  if(pre.length)h+='<p class="sub" style="margin-top:12px;font-weight:800">✉️ Convidados (ainda não entraram)</p>'+pre.map(u=>'<div><span class="md">✉️</span><span><b>'+SF.esc(TALL[u].n)+'</b><em>'+SF.esc(TALL[u].l||'')+' · ainda não criou o login</em></span><span class="tBts"><button class="sm" data-cv="'+u+'">📲 Convidar</button><button class="gh sm" data-u="'+u+'">Remover</button></span></div>').join('');
   const jun=Object.keys(ALIAS).filter(u=>TALL[u]);
   if(jun.length)h+='<p class="sub" style="margin-top:12px;font-weight:800">🔗 Entradas juntadas</p>'+jun.map(u=>'<div><span class="md">🔗</span><span><b>'+SF.esc(TALL[u].n)+'</b><em>'+(TALL[u].j?'juntada em ':'conta antiga de ')+SF.esc((TIME[ALIAS[u]]||TALL[ALIAS[u]]||{}).n||'?')+'</em></span>'+(TALL[u].j?'<button class="gh sm" data-sep="'+u+'">Separar</button>':'')+'</div>').join('');
   $('tLista').innerHTML=h;
@@ -614,6 +645,7 @@ function abaTime(){pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(
     if(!Object.keys(up).length){TED=null;abaTime();return;}
     try{await SF.S.update(R,up);TED=null;await carrega();abaTime();toast(j?'🔗 Juntado em '+((TIME[j]||{}).n||''):'✅ Salvo');}catch(err){er.textContent='Não salvou: '+erroTxt(err);}});
   $('tLista').querySelectorAll('[data-sep]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/time/'+C+'/'+b.dataset.sep+'/j');await carrega();abaTime();}catch(e){toast('Erro: '+erroTxt(e));}}));
+  $('tLista').querySelectorAll('[data-cv]').forEach(b=>b.onclick=async()=>{const u=b.dataset.cv,p=TALL[u];if(!p)return;await preparaLogin(u);mandaCard(b,()=>cardPessoa(p),textoPessoa(p),'convite-'+(SF.slug(p.n)||'pessoa')+'.png');});
   $('tLista').querySelectorAll('[data-rz]').forEach(b=>b.onclick=()=>duas(b,async()=>{const u=b.dataset.rz,lg=TIME[u].lg||SF.slug(TIME[u].n);if(!lg)return;
     try{const at=await SF.S.get(R+'/rz/'+C+'/'+lg).catch(()=>null);await SF.S.set(R+'/rz/'+C+'/'+lg,Object.assign({n:((at&&at.n)||0)+1,u},TIME[u].l?{l:String(TIME[u].l).slice(0,40)}:{}));
       toast('🔑 Zerado! '+TIME[u].n+' abre o jogo, escreve o nome "'+TIME[u].n+'" e cria 4 números novos. Os pontos continuam.',6000);}catch(e){toast('Erro: '+erroTxt(e));}}));}
@@ -673,7 +705,6 @@ $('cTrocaT').onclick=function(){duas(this,async()=>{try{let n;for(let i=0;i<30;i
   await SF.S.set(R+'/idx/'+n,C);await SF.S.set(R+'/tcod/'+C,n);if(TCOD)await SF.S.remove(R+'/idx/'+TCOD);TCOD=n;toast('Código novo do time: '+n);abaCfg();}catch(e){$('cErr').textContent=erroTxt(e);}});};
 $('cTrocaG').onclick=function(){duas(this,async()=>{try{GCOD=novoG();await SF.S.set(R+'/cod/'+C,GCOD);toast('Código novo do gestor: '+fmtCod(GCOD));}catch(e){$('cErr').textContent=erroTxt(e);}});};
 $('zBtn').onclick=async()=>{const b=$('zBtn');if(!MASTER)return;$('zErr').textContent='';const zt=$('zTxt').value.trim().toUpperCase().replace(/\s+/g,' ');if(zt!=='ZERAR'&&zt!=='ZERAR SEM GUARDAR'){$('zErr').textContent='Escreva ZERAR para confirmar.';return;}
-  if(zt==='ZERAR'&&!arqFeito()){$('zErr').textContent='Primeiro guarde tudo no 📦 1º passo (fotos + ranking). Se não quiser guardar, escreva ZERAR SEM GUARDAR.';return;}
   if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Toque de novo: apaga tudo';setTimeout(()=>{delete b.dataset.sure;b.textContent='🧹 Zerar tudo';},4000);return;}
   b.disabled=true;b.textContent='Apagando…';const pes=$('zPes').checked;
   try{const fo=await SF.S.get(R+'/fotos/'+C)||{};const ps=[];Object.keys(fo).forEach(id=>{ps.push('fotos/'+C+'/'+id,'img/'+C+'/'+id,'mini/'+C+'/'+id);});
@@ -726,7 +757,7 @@ $('aBtn').onclick=async()=>{const b=$('aBtn');if(!MASTER||b.disabled)return;b.di
     arqs.push({nome:base+'/LEIA-ranking-e-pontos.html',d:te.encode(relatorio(L,fotosNome,ini,fim))});
     arqs.push({nome:base+'/dados-completos.json',d:te.encode(JSON.stringify({gerado:new Date().toISOString(),time:C,camp:CAMP,pessoas:TALL,fotos:fo||{},respostas:qr||{},grupo:gx||{}}))});
     const blob=fazZip(arqs),file=new File([blob],base+'.zip',{type:'application/zip'}),mb=(blob.size/1048576).toFixed(1).replace('.',',');
-    const marca=()=>{try{localStorage.setItem(ARQK(),String(Date.now()));}catch(e){}$('aInfo').innerHTML='✅ Arquivo pronto ('+fotosNome.length+' fotos, '+mb+' MB)'+(falta?' · '+falta+' foto(s) antiga(s) já tinham sido apagadas (mais de 35 dias)':'')+'. Guarde no Drive e depois faça o 2º passo.';};
+    const marca=()=>{try{localStorage.setItem(ARQK(),String(Date.now()));}catch(e){}$('aInfo').innerHTML='✅ Arquivo pronto ('+fotosNome.length+' fotos, '+mb+' MB)'+(falta?' · '+falta+' foto(s) antiga(s) já tinham sido apagadas (mais de 35 dias)':'')+'. Guarde no Drive.';};
     const a=document.createElement('a');a.className='btn gh';a.textContent='⬇️ Baixar o .zip';a.href=URL.createObjectURL(blob);a.download=file.name;a.onclick=marca;$('aOut').append(a);
     if(navigator.canShare&&navigator.canShare({files:[file]})){const sh=document.createElement('button');sh.textContent='📤 Salvar no Drive';sh.style.cssText='background:var(--ok);color:#06210f';sh.onclick=async()=>{try{await navigator.share({files:[file],title:file.name});marca();}catch(e){if(e.name!=='AbortError')$('aInfo').textContent='Não deu para compartilhar: use ⬇️ Baixar.';}};$('aOut').prepend(sh);}
     $('aInfo').textContent='✅ Pronto: '+fotosNome.length+' fotos, ranking e pontos ('+mb+' MB). Toque em '+(navigator.canShare&&navigator.canShare({files:[file]})?'📤 Salvar no Drive':'⬇️ Baixar o .zip')+'.';}
