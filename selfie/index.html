@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117x"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117y"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -73,7 +73,7 @@ button:disabled{opacity:.5;cursor:default}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .tabs button{min-width:0;padding:.55em .1em;font-size:clamp(12px,3.4vw,15px);letter-spacing:-.01em;background:var(--card2);color:var(--ink);border:1px solid var(--line);display:grid;justify-items:center;gap:2px;line-height:1.1;white-space:nowrap}.tabs button i{font-style:normal;font-size:23px}
 .tabs button.on{background:var(--roxo);border-color:var(--roxo);color:#fff}
-.rk{display:grid;gap:6px}.rk div{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card2)}
+.rk{display:grid;gap:6px}.rk div{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card2)}
 .rk div.eu{outline:2px solid var(--signal)}
 .rk .md{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:900;font-size:15px;background:var(--line);color:var(--ink)}
 .rk .p1 .md{background:#ffc400;color:#181311}.rk .p2 .md{background:#d5d8e8;color:#181311}.rk .p3 .md{background:#e09a5b;color:#181311}
@@ -180,6 +180,11 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 #evPop .ic{font-size:40px}#evPop .t{font-size:21px}.evL{display:grid;gap:6px;margin-top:6px;text-align:left}
 .evP{display:grid!important;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;background:var(--card2,rgba(255,255,255,.06))!important;color:var(--ink)!important;border:2px solid var(--line)!important;border-radius:12px;padding:8px 12px!important;width:100%;text-align:left;font-weight:800}
 .evP.eu{border-color:var(--signal,#FB6A03)!important}.evP>b{font-size:18px;color:var(--signal,#FB6A03)}.evP em{display:block;font-style:normal;font-size:13px;color:var(--muted);font-weight:600}.evP strong{font-size:20px}
+.onbPrev{display:grid;place-items:center;margin:8px 0}.onbCrop{position:relative;width:220px;height:220px;border-radius:50%;overflow:hidden;border:6px solid #ffc400;background:#33427a;touch-action:none;cursor:grab}.onbCrop img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.onbZ{display:grid;gap:4px;margin:4px auto;max-width:280px}.btnF{display:block;text-align:center;background:var(--signal,#FB6A03);color:#fff;border-radius:14px;padding:14px;font-weight:900;font-size:17px;cursor:pointer;margin-top:8px}
+.evI{display:grid;gap:8px;border-radius:16px}.evI.on{background:rgba(251,106,3,.10);padding:0 0 10px;outline:2px solid var(--signal,#FB6A03)}
+.evB.on{background:var(--signal,#FB6A03)!important;border-color:var(--signal,#FB6A03)!important;color:#fff!important}.evB.on em,.evB.on i{color:#fff!important}
+.evDet{display:grid;gap:6px;padding:0 10px;text-align:left}
 </style></head>
 <body>
 <header class="topo"><div id="tstTag" hidden>🧪 <b>Jogador de teste</b> · você vê tudo, mas não pontua</div><div class="lg" id="lg"><img id="lgI" src="../marca/eitah-live-games.svg" alt="EITAH Live Games"></div><button id="tema" type="button">☀️ Claro</button></header>
@@ -203,6 +208,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
   <a class="testar" href="?demo=1" style="display:block;text-align:center;margin-top:12px;font-weight:800;color:var(--muted)">🧪 Só quero testar (não entra no ranking)</a>
 </section>
 
+<section class="box" id="onb" hidden></section>
 <section id="app" hidden style="display:grid;gap:14px">
   <div id="desafio"></div>
   <div class="box" id="reuBox" hidden></div>
@@ -274,7 +280,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1117x"></script>
+<script src="comum.js?v=1117y"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -286,7 +292,7 @@ const MINI={};
 SF.tema();
 try{if(window.top!==window){$('tema').style.visibility='hidden';}}catch(e){}
 SF.toast=(t,ms)=>toast(t,ms);function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms||2600);}
-function mostra(id){for(const s of ['carregando','entrar','app'])$(s).hidden=s!==id;$('premio').style.display=id==='app'?'none':'';}
+function mostra(id){for(const s of ['carregando','entrar','app','onb'])$(s).hidden=s!==id;$('premio').style.display=id==='app'?'none':'';}
 function relTxt(){const T=SF.agora();return '🏆 Campeão da semana ganha '+SF.premio(CAMP)+' · fecha domingo 23h59 (faltam '+SF.falta(SF.fimSem(SF.semana(T))-T)+')';}
 const guarda=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
 const lido=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}};
@@ -387,10 +393,12 @@ $('eBtn').onclick=entrar;$('ePin').addEventListener('input',()=>{$('ePin').value
 /* grava a foto; se as regras do Firebase ainda não têm o campo novo (ap), grava sem ele */
 async function gravaFoto(id,f,img,mi){const up=x=>SF.S.update(SF.R,{['fotos/'+C+'/'+id]:x,['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});
   try{await up(f);}catch(e){if(f.ap&&/permission/i.test(e.code||e.message||'')){const g=Object.assign({},f);delete g.ap;await up(g);}else throw e;}}
-async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null)]);
-  if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();}
+async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx,avs]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null),SF.S.get(SF.R+'/av/'+C).catch(()=>null)]);AVS=avs;
+  if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();
+  SF.AV=Object.assign({},AVS||{});for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}
+  if(UID&&!SF.AV[UID]){try{const l=localStorage.getItem('amd-sf-av-'+C+'-'+UID);if(l)SF.AV[UID]=l;}catch(e){}}}
 function pintaTst(){const t=$('tstTag');if(!t)return;const on=!!(EU&&SF.obs(EU));t.hidden=!on;t.parentNode.classList.toggle('tst',on);}
-let ALIAS={};
+let ALIAS={},AVS={};
 function pedeLogin(){if(DEMO||!SF.auth||!SF.auth.currentUser||!SF.auth.currentUser.isAnonymous||!EU||EU.lg)return false;try{if(sessionStorage.getItem('amd-sf-sem-login'))return false;}catch(e){}
   $('lgNome').value=EU.n||'';$('lgPin').value='';$('lgErr').textContent='';$('lgPop').hidden=false;return true;}
 $('lgPin').addEventListener('input',()=>{$('lgPin').value=$('lgPin').value.replace(/\D/g,'').slice(0,4);});
@@ -404,12 +412,48 @@ $('lgOk').onclick=async()=>{const n=$('lgNome').value.trim(),pin=$('lgPin').valu
     guarda({c:C,n,l:EU.l,e:n,k:EU.k});sesAbre();$('lgPop').hidden=true;toast('🔑 Login salvo! Nome + 4 números em qualquer celular.',3500);await abre();}
   catch(e){if(/operation-not-allowed|admin-restricted/.test(e&&e.code||'')){try{sessionStorage.setItem('amd-sf-sem-login','1');}catch(x){}$('lgPop').hidden=true;}else $('lgErr').textContent=erroLogin(e);}
   b.disabled=false;b.textContent='Salvar meu login';};
+/* ---------- ENTRADA OBRIGATÓRIA (pedido do Áthila 17/12): responder as perguntas que faltam + foto de perfil, antes de jogar ---------- */
+const AVK=()=>'amd-sf-av-'+C+'-'+UID;
+const onbSemFoto=()=>!SF.AV[UID]&&!(()=>{try{return localStorage.getItem(AVK());}catch(e){return null;}})();
+function onbFalta(){if(DEMO||!EU)return false;try{if(Q.get('db')&&!localStorage.getItem('e2e-onb'))return false;}catch(e){}return SF.sobreFalta(EU).length>0||onbSemFoto();}
+function mostraOnb(){mostra('onb');const b=$('onb'),f=SF.sobreFalta(EU),e=SF.esc;
+  if(f.length){b.innerHTML='<h2>👋 Antes de jogar: 1º passo de 2</h2><p class="sub">Responda as perguntas que faltam sobre você. Elas viram perguntas no quiz do time. <b>Faltam '+f.length+'.</b></p>'+
+      f.map(([k,t])=>'<label>'+t+'<input type="text" maxlength="40" data-k="'+k+'" autocomplete="off">'+(k==='filho'?'<button type="button" class="gh sm" data-nao="'+k+'" style="width:auto;margin-top:6px">Não tenho</button>':'')+'</label>').join('')+
+      '<button type="button" id="onbOk">Continuar ›</button><p class="err" id="onbErr"></p>';
+    b.querySelectorAll('[data-nao]').forEach(x=>x.onclick=()=>{const i=b.querySelector('[data-k="'+x.dataset.nao+'"]');i.value='Não tenho';i.dataset.nao='1';});
+    $('onbOk').onclick=async()=>{const o={};let falta=null;b.querySelectorAll('[data-k]').forEach(i=>{const v=i.value.trim().slice(0,40);if(i.dataset.nao&&v==='Não tenho')o[i.dataset.k]='-';else if(v.length>=2)o[i.dataset.k]=v;else if(!falta)falta=i;});
+      if(falta){$('onbErr').textContent='Responda todas para continuar.';falta.focus();return;}
+      const bt=$('onbOk');bt.disabled=true;bt.textContent='Salvando…';
+      try{await SF.S.update(SF.R+'/time/'+C+'/'+UID+'/eu',o);EU.eu=Object.assign({},EU.eu||{},o);mostraOnb();}catch(err){$('onbErr').textContent='Não salvou: '+(err.message||err.code);bt.disabled=false;bt.textContent='Continuar ›';}};
+    return;}
+  b.innerHTML='<h2>📸 Antes de jogar: '+(SF.sobreN(EU)?'2º passo de 2':'último passo')+'</h2><p class="sub">Tire uma selfie de rosto. Ela vira o seu <b>jogador</b> no ranking.</p>'+
+    '<div class="onbPrev"><span id="onbB">'+SF.boneco(UID,EU.n,1,150)+'</span><div class="onbCrop" id="onbCrop" hidden><img id="onbImg" alt=""></div></div>'+
+    '<label class="onbZ" id="onbZl" hidden>🔍 Aproximar<input type="range" id="onbZ" min="30" max="110" value="68"></label><p class="sub" id="onbDica" hidden style="text-align:center;margin:0">Arraste a foto para o rosto ficar no meio do círculo.</p>'+
+    '<label class="btnF" id="onbTira">📸 Tirar a minha foto<input type="file" accept="image/*" capture="user" id="onbArq" hidden></label>'+
+    '<button type="button" id="onbUsa" hidden>✅ Usar esta foto e entrar</button><p class="err" id="onbErr"></p>';
+  let IM=null,R0=null;
+  const pinta=()=>{if(!IM)return;const W=IM.naturalWidth||IM.width,H=IM.naturalHeight||IM.height;SF.rostoLim(R0,W,H);const box=$('onbCrop').clientWidth||220,sc=box/(R0.s*W);const im=$('onbImg');
+    im.style.width=(W*sc)+'px';im.style.height=(H*sc)+'px';im.style.left=(box/2-R0.cx*W*sc)+'px';im.style.top=(box/2-R0.cy*H*sc)+'px';};
+  $('onbArq').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;$('onbErr').textContent='';
+    try{const P=await SF.prepara(f);IM=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=P.img;});R0=await SF.rostoAuto(IM);
+      $('onbImg').src=P.img;$('onbCrop').hidden=false;$('onbB').hidden=true;$('onbZl').hidden=false;$('onbDica').hidden=false;$('onbZ').value=Math.round((1.3-R0.s)*100);$('onbUsa').hidden=false;$('onbTira').firstChild.textContent='🔄 Tirar outra';pinta();}
+    catch(err){$('onbErr').textContent='Não consegui abrir a foto. Tente de novo.';}ev.target.value='';};
+  $('onbZ').oninput=()=>{if(R0){R0.s=1.3-Number($('onbZ').value)/100;pinta();}};
+  {let dr=null;const cr=$('onbCrop');cr.onpointerdown=ev=>{if(!R0)return;dr={x:ev.clientX,y:ev.clientY,cx:R0.cx,cy:R0.cy};try{cr.setPointerCapture(ev.pointerId);}catch(e){}};
+   cr.onpointermove=ev=>{if(!dr||!IM)return;const W=IM.naturalWidth,H=IM.naturalHeight,box=cr.clientWidth,sc=box/(R0.s*W);R0.cx=Math.max(0,Math.min(1,dr.cx-(ev.clientX-dr.x)/sc/W));R0.cy=Math.max(0,Math.min(1,dr.cy-(ev.clientY-dr.y)/sc/H));pinta();};
+   cr.onpointerup=cr.onpointercancel=()=>{dr=null;};}
+  $('onbUsa').onclick=async()=>{if(!IM)return;const bt=$('onbUsa');bt.disabled=true;bt.textContent='Salvando…';let du;
+    try{du=SF.rostoCorta(IM,R0);}catch(err){$('onbErr').textContent=err.message||err;bt.disabled=false;bt.textContent='✅ Usar esta foto e entrar';return;}
+    try{await SF.S.set(SF.R+'/av/'+C+'/'+UID,du);SF.AV[UID]=du;}
+    catch(err){/* regra nova ainda não colada no Firebase: guarda neste aparelho e deixa entrar */if(/permission/i.test(err.code||err.message||'')){try{localStorage.setItem(AVK(),du);}catch(x){}SF.AV[UID]=du;}else{$('onbErr').textContent='Não salvou: '+(err.message||err.code);bt.disabled=false;bt.textContent='✅ Usar esta foto e entrar';return;}}
+    toast('⚽ Pronto! Esse é o seu jogador.',2500);await abre();};}
 async function abre(){mostra('carregando');const lento=setTimeout(()=>{const el=$('carregando');if(el&&!el.hidden)el.innerHTML='<p class="sub">Carregando… a internet está lenta.</p><button class="gh" onclick="location.reload()">🔄 Tentar de novo</button>';},12000);
   try{await carrega();clearTimeout(lento);}catch(e){const eu=lido();if(eu){$('eNome').value=eu.n||'';}$('eErr').textContent='O código do time mudou. Peça o código novo ao gestor.';mostra('entrar');return;}
   if(!EU){if(ALIAS[UID]&&SF.auth){try{await SF.auth.signOut();}catch(e){}$('eErr').textContent='A sua conta mudou. Entre com o seu nome e os seus 4 números.';$('eFunBox').hidden=true;}mostra('entrar');return;}
   if(!CAMP)CAMP=await SF.S.get(SF.R+'/camp/'+C);pintaCamp();
   $('postar').hidden=CAMP&&CAMP.ativo===false;
   try{const cu=SF.auth&&SF.auth.currentUser,pre='cm-'+String(C).toLowerCase()+'-';if(!DEMO&&cu&&!cu.isAnonymous&&EU&&!EU.lg&&cu.email&&cu.email.startsWith(pre)){const lg=cu.email.slice(pre.length).split('@')[0].replace(/\.\d+$/,'');if(/^[a-z0-9-]{1,40}$/.test(lg))SF.S.update(SF.R+'/time/'+C+'/'+UID,{lg}).then(()=>{EU.lg=lg;},()=>{});}}catch(e){}
+  if(onbFalta()){mostraOnb();return;}
   mostra('app');desenha();aoLiga();const cv=camVolta();if(pedeLogin())return;if(cv)return;{const T=SF.agora();if(!popQuiz(T)){popOntem(T);if($('ontem').hidden)popSobre();}}}
 
 /* ---------- telas ---------- */
@@ -525,7 +569,7 @@ function aba(t){if(t==='minhas'){MUV='meus';t='mural';}if(t==='hall')t='rank';TA
 function sbLink(){if(!EU||SF.sobreN(EU)<SF.SOBRE.length)return;$('t-minhas').insertAdjacentHTML('beforeend','<button class="gh sm" type="button" id="sbEd2" style="margin-top:6px">✏️ Minhas respostas do Quem é quem?</button>');$('sbEd2').onclick=()=>{pintaSobre(true);$('sobreBox').scrollIntoView({behavior:'smooth',block:'start'});};}
 $('muSeg').onclick=e=>{const b=e.target.closest('button');if(b){MUV=b.dataset.v;aba('mural');}};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)aba(b.dataset.t);};
-function linhaRk(p){return '<div data-ext="'+SF.esc(p.u)+'" style="cursor:pointer" class="p'+p.pos+(p.u===UID?' eu':'')+'"><span class="md">'+p.pos+'º</span><span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l?p.l+' · ':'')+SF.descr(p)+'</em></span><strong>'+p.pts+'</strong></div>';}
+function linhaRk(p){return '<div data-ext="'+SF.esc(p.u)+'" style="cursor:pointer" class="p'+p.pos+(p.u===UID?' eu':'')+'">'+SF.boneco(p.u,p.n,p.pos,54)+'<span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l?p.l+' · ':'')+SF.descr(p)+'</em></span><strong>'+p.pts+'</strong></div>';}
 /* pedido do Áthila (17/12): o jogador só vê rankings que valem prêmio = semana + cada desafio/disputa (Hoje/Quinzena/Mês saíram) */
 const PERS=[['sem','Semana']];let PER='sem';
 function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:w;const P=SF.placar(FOTOS,TIME,per);
@@ -533,7 +577,7 @@ function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:
   $('t-rank').innerHTML=(PERS.length<2?'<div id="per" hidden></div>':'<div class="seg" id="per">'+PERS.map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div>')+'<h2>'+tit+'</h2>'+evHtml(per,T)+(P.length?'<p class="sub" style="margin:-4px 0 8px">👆 Toque num nome para ver de onde vieram os pontos.</p><div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
   $('t-rank').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:tit.replace(' (vale o prêmio)',''),mini,big:async id=>(await SF.S.get(SF.R+'/img/'+C+'/'+id).catch(()=>null))||mini(id)}));
-  $('t-rank').querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>abreEv(x.dataset.ev));
+  $('t-rank').querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>abreEv(x.dataset.ev));evLiga();
   $('per').onclick=e=>{const b=e.target.closest('button');if(b){PER=b.dataset.p;abaRank();}};}
 /* desafios com bônus e disputas de quiz do período (pedido do Áthila 17/12): o jogador escolhe e vê como fechou cada um */
 function evLista(per,T){const L=[];
@@ -543,16 +587,16 @@ function evLista(per,T){const L=[];
 let EVS=[];
 function evHtml(per,T){EVS=evLista(per,T);if(!EVS.length)return '';
   return '<div class="evBox"><b class="evT">⚡ Desafios e disputas '+(PER==='dia'?'de hoje':PER==='sem'?'da semana':PER==='q'?'da quinzena':'do mês')+'</b>'+EVS.map((e,i)=>{const no=T<e.fim;const L=e.k==='d'?SF.desRank(e.o,FOTOS,TIME):SF.quizRank(e.o,RESP,TIME);const g=L[0];
-    return '<button type="button" class="evB" data-ev="'+i+'"><span class="ic">'+(e.k==='d'?'⚡':'🧠')+'</span><span><b>'+SF.esc(e.tit)+'</b><em>'+(no?'🟢 No ar até '+SF.hora(e.fim):'Encerrado · '+SF.quando(e.ini)+' às '+SF.hora(e.fim))+'</em><em>'+(g?(no?'Na frente: ':'🏆 ')+SF.esc(g.n)+' · '+SF.pl(L.length,'pessoa','pessoas'):'Ninguém pontuou ainda')+'</em></span><i>›</i></button>';}).join('')+'</div>';}
-function abreEv(i){const e=EVS[i];if(!e)return;const T=SF.agora(),no=T<e.fim,es=SF.esc;let d=$('evPop');if(d)d.remove();d=document.createElement('div');d.id='evPop';
-  let rows='';
-  if(e.k==='d'){const L=SF.desRank(e.o,FOTOS,TIME);rows=L.map(x=>'<button type="button" class="evP'+(x.u===UID?' eu':'')+'" data-u="'+es(x.u)+'"><b>'+x.pos+'º</b><span>'+es(x.n)+'<em>'+SF.pl(x.f,'foto','fotos')+' com bônus · +'+SF.num(x.b)+' de bônus</em></span><strong>'+SF.num(x.p)+'</strong></button>').join('');}
-  else{const q=e.o,L=SF.quizRank(q,RESP,TIME);rows=L.map(x=>'<div class="evP'+(x.u===UID?' eu':'')+'"><b>'+x.pos+'º</b><span>'+es(x.n)+'<em>'+SF.pl(x.ok,'certa','certas')+' de '+q.Q.length+' · '+SF.fmtMs(x.ms)+'</em></span><strong>'+(q.pr?(x.pos===1?'🏆':''):SF.num(SF.ptsQuiz(q,x.ok)))+'</strong></div>').join('');}
+    const on=EV_ON.has(e.k+e.id);return '<div class="evI'+(on?' on':'')+'"><button type="button" class="evB'+(on?' on':'')+'" data-ev="'+i+'" aria-expanded="'+on+'"><span class="ic">'+(e.k==='d'?'⚡':'🧠')+'</span><span><b>'+SF.esc(e.tit)+'</b><em>'+(no?'🟢 No ar até '+SF.hora(e.fim):'Encerrado · '+SF.quando(e.ini)+' às '+SF.hora(e.fim))+'</em><em>'+(g?(no?'Na frente: ':'🏆 ')+SF.esc(g.n)+' · '+SF.pl(L.length,'pessoa','pessoas'):'Ninguém pontuou ainda')+'</em></span><i>'+(on?'▾':'›')+'</i></button>'+(on?evDet(e):'')+'</div>';}).join('')+'</div>';}
+let EV_ON=new Set();
+function evDet(e){const T=SF.agora(),no=T<e.fim,es=SF.esc;let rows='';
+  if(e.k==='d'){const L=SF.desRank(e.o,FOTOS,TIME);rows=L.map(x=>'<button type="button" class="evP'+(x.u===UID?' eu':'')+'" data-u="'+es(x.u)+'" data-evk="'+e.k+e.id+'">'+SF.boneco(x.u,x.n,x.pos,40)+'<span>'+es(x.n)+'<em>'+SF.pl(x.f,'foto','fotos')+' com bônus · +'+SF.num(x.b)+' de bônus</em></span><strong>'+SF.num(x.p)+'</strong></button>').join('');}
+  else{const q=e.o,L=SF.quizRank(q,RESP,TIME);rows=L.map(x=>'<div class="evP'+(x.u===UID?' eu':'')+'">'+SF.boneco(x.u,x.n,x.pos,40)+'<span>'+es(x.n)+'<em>'+SF.pl(x.ok,'certa','certas')+' de '+q.Q.length+' · '+SF.fmtMs(x.ms)+'</em></span><strong>'+(q.pr?(x.pos===1?'🏆':''):SF.num(SF.ptsQuiz(q,x.ok)))+'</strong></div>').join('');}
   const info=e.k==='d'?'Selfie com cliente das '+SF.hora(e.ini)+' às '+SF.hora(e.fim)+' · +'+e.o.b+' de bônus por foto':SF.pl(e.o.Q.length,'pergunta','perguntas')+(e.o.pr?' · 🏆 prêmio: '+es(e.o.pr)+' para o 1º':' · +'+(e.o.p||10)+' por acerto');
-  d.innerHTML='<div class="in"><button type="button" class="x" aria-label="Fechar">✕</button><span class="ic">'+(e.k==='d'?'⚡':'🧠')+'</span><b class="t">'+es(e.tit)+'</b><p class="sub" style="margin:0">'+(no?'🟢 No ar até '+SF.hora(e.fim)+' · resultado até agora':'Encerrado · '+SF.quando(e.ini)+' às '+SF.hora(e.fim))+'</p><p class="sub" style="margin:0">'+info+'</p>'+
-    (rows?(e.k==='d'?'<p class="sub" style="margin:0">👆 Toque num nome para ver as fotos.</p>':'')+'<div class="evL">'+rows+'</div>':'<p class="sub">Ninguém pontuou ainda.</p>')+'</div>';
-  document.body.append(d);const fecha=()=>d.remove();d.querySelector('.x').onclick=fecha;d.onclick=ev=>{if(ev.target===d)fecha();};
-  if(e.k==='d')d.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS.filter(f=>f.bon&&f.t>=e.ini&&f.t<e.fim),time:TIME,u:x.dataset.u,per:{ini:e.ini,fim:e.fim},periodo:'⚡ '+e.tit+' · '+SF.hora(e.ini)+' às '+SF.hora(e.fim),mini,big:async id=>(await SF.S.get(SF.R+'/img/'+C+'/'+id).catch(()=>null))||mini(id)}));}
+  return '<div class="evDet"><p class="sub" style="margin:0">'+(no?'🟢 Resultado até agora · ':'')+info+'</p>'+(rows?(e.k==='d'?'<p class="sub" style="margin:0">👆 Toque num nome para ver as fotos.</p>':'')+'<div class="evL">'+rows+'</div>':'<p class="sub" style="margin:0">Ninguém pontuou ainda.</p>')+'</div>';}
+function abreEv(i){const e=EVS[i];if(!e)return;const k=e.k+e.id;if(EV_ON.has(k))EV_ON.delete(k);else EV_ON.add(k);abaRank();}
+function evLiga(){document.querySelectorAll('#t-rank [data-evk]').forEach(x=>x.onclick=()=>{const e=EVS.find(z=>z.k+z.id===x.dataset.evk);if(!e)return;
+    SF.abreExtrato({lista:FOTOS.filter(f=>f.bon&&f.t>=e.ini&&f.t<e.fim),time:TIME,u:x.dataset.u,per:{ini:e.ini,fim:e.fim},periodo:'⚡ '+e.tit+' · '+SF.hora(e.ini)+' às '+SF.hora(e.fim),mini,big:async id=>(await SF.S.get(SF.R+'/img/'+C+'/'+id).catch(()=>null))||mini(id)});});}
 async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=await SF.S.get(SF.R+'/mini/'+C+'/'+id)||'';}catch(e){MINI[id]='';}return MINI[id];}
 const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//,ED_MUSE=/^https:\/\/(www\.)?muse\.ai\//;
 const edDentro=u=>ED_SCRIPT.test(u)||ED_MUSE.test(u);

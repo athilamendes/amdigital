@@ -187,6 +187,32 @@ SF.rotItem=(f,time)=>{const t=SF.tipo(f);
   if(f.tp==='a')return ['🆕','Cliente novo (assistente): '+(f.cli||''),'Com '+(((time||{})[f.de]||{}).n||'o vendedor')];
   if(t==='r')return ['⏰','Check-in da reunião',''];
   return [{e:'🏪',c:'🤝',n:'🆕',x:'📍'}[t]||'📸',(SF.TIPO[t]||'Foto')+(f.cli?': '+f.cli:''),(f.cat||'')+(f.bon?(f.cat?' · ':'')+'⚡ +'+f.bon+' de bônus':'')];};
+/* ---------- BONEQUINHO do jogador (pedido do Áthila 17/12): rosto da foto de perfil sobre a camisa do time, com a posição no peito ----------
+   foto em selfie/av/<time>/<uid> (dataURL 240x240); sem foto = iniciais */
+SF.AV={};
+SF.iniciais=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase()||'?';
+SF.bncCss=()=>{if(document.getElementById('sfBncCss'))return;const st=document.createElement('style');st.id='sfBncCss';st.textContent=`.bnc{position:relative;display:inline-block;flex:none;width:var(--t,48px);height:calc(var(--t,48px)*1.18);vertical-align:middle}
+.bnc svg{position:absolute;left:0;bottom:0;width:100%;height:100%;overflow:visible}
+.bnc .fc{position:absolute;left:15%;top:-4%;width:70%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:calc(var(--t,48px)*.05) solid var(--rg,#c9d3f5);background:#33427a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:calc(var(--t,48px)*.22);box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.35);font-family:inherit;letter-spacing:-.02em}
+.bnc.p1{--rg:#ffc400}.bnc.p2{--rg:#d5d8e8}.bnc.p3{--rg:#e09a5b}`;document.head.append(st);};
+SF.boneco=(u,n,pos,t)=>{SF.bncCss();const src=SF.AV[u],e=SF.esc,num=pos!=null?String(pos):'';
+  const fs=num.length>2?22:num.length>1?27:32;
+  return '<span class="bnc'+(pos>=1&&pos<=3?' p'+pos:'')+'" style="--t:'+(t||48)+'px" aria-hidden="true"><svg viewBox="0 0 100 118"><path d="M16 118V97L3 103L0 83C5 72 17 66 33 63l8-2c4 7 14 7 18 0l8 2c16 3 28 9 33 20l-3 20-13-6v21z" fill="#0d1b3e"/><path d="M1 92l2 11 13-6-1-9zM99 92l-2 11-13-6 1-9z" fill="#f5b800"/><path d="M41 61c4 9 14 9 18 0" fill="none" stroke="#f5b800" stroke-width="4" stroke-linecap="round"/>'+
+    (num?'<text x="50" y="'+(108+(32-fs)/3)+'" text-anchor="middle" font-size="'+fs+'" font-weight="900" fill="#fff" font-family="Montserrat,Arial,sans-serif">'+num+'</text>':'')+'</svg>'+
+    (src?'<img class="fc" src="'+src+'" alt="">':'<b class="fc">'+e(SF.iniciais(n))+'</b>')+'</span>';};
+/* acha o rosto: FaceDetector (Android/Chrome) ou o centro dos tons de pele (iPhone); devolve centro e tamanho (fração da largura) */
+SF.rostoAuto=async im=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+  try{if(window.FaceDetector){const fs=await new FaceDetector({fastMode:true,maxDetectedFaces:3}).detect(im);if(fs&&fs.length){const b=fs.sort((a,b)=>b.boundingBox.width-a.boundingBox.width)[0].boundingBox;return {cx:(b.x+b.width/2)/W,cy:(b.y+b.height*.45)/H,s:Math.min(1,b.width*1.9/W)};}}}catch(e){}
+  try{const w=60,h=Math.max(8,Math.round(60*H/W)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let sx=0,sy=0,n=0,top=h;
+    for(let y=0;y<Math.round(h*.75);y++)for(let q=0;q<w;q++){const i=(y*w+q)*4,R=d[i],G=d[i+1],B=d[i+2];if(R>95&&G>40&&B>20&&R>G&&R>B&&R-Math.min(G,B)>15&&Math.abs(R-G)>15){sx+=q;sy+=y;n++;if(y<top)top=y;}}
+    if(n>w*h*.01){const xs=[],ys=[];for(let y=0;y<Math.round(h*.75);y++)for(let q=0;q<w;q++){const i=(y*w+q)*4,R=d[i],G=d[i+1],B=d[i+2];if(R>95&&G>40&&B>20&&R>G&&R>B&&R-Math.min(G,B)>15&&Math.abs(R-G)>15){xs.push(q);ys.push(y);}}
+      xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const pc=(A,p)=>A[Math.min(A.length-1,Math.floor(A.length*p))];const fw=(pc(xs,.92)-pc(xs,.08))/w,fh=(pc(ys,.92)-pc(ys,.08))/h*h/w;
+      return {cx:sx/n/w,cy:Math.min(sy/n/h,(top/h)+.25),s:Math.max(.35,Math.min(1,Math.max(fw,fh)*1.45))};}}catch(e){}
+  return {cx:.5,cy:.4,s:.7};};
+SF.rostoLim=(r,W,H)=>{r.s=Math.max(.2,Math.min(r.s,1,H/W));const hx=r.s/2,hy=r.s*W/H/2;r.cx=Math.max(hx,Math.min(1-hx,r.cx));r.cy=Math.max(hy,Math.min(1-hy,r.cy));return r;};
+SF.rostoCorta=(im,r,lado)=>{SF.rostoLim(r,im.naturalWidth||im.width,im.naturalHeight||im.height);lado=lado||240;const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,L=Math.max(20,r.s*W);
+  const c=document.createElement('canvas');c.width=c.height=lado;const x=c.getContext('2d');x.fillStyle='#33427a';x.fillRect(0,0,lado,lado);
+  x.drawImage(im,r.cx*W-L/2,r.cy*H-L/2,L,L,0,0,lado,lado);return SF._jpeg(c,30000,.82);};
 SF.abreExtrato=({lista,time,u,per,periodo,mini,big})=>{const p=(time||{})[u]||{},L=SF.itensPessoa(lista,u,per),tot=L.reduce((s,f)=>s+(f.pts||0),0),e=SF.esc;
   let d=document.getElementById('sfExt');if(d)d.remove();
   if(!document.getElementById('sfExtCss')){const st=document.createElement('style');st.id='sfExtCss';st.textContent=`#sfExt{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:grid;place-items:end center}
@@ -199,7 +225,7 @@ SF.abreExtrato=({lista,time,u,per,periodo,mini,big})=>{const p=(time||{})[u]||{}
 #sfExt .pt{font-weight:900;font-size:18px;color:var(--ok,#19c37d)}#sfExt .pt.neg{color:var(--bad,#e33)}
 #sfExt .tot{display:flex;justify-content:space-between;font-weight:900;font-size:20px;padding-top:12px}`;document.head.append(st);}
   d=document.createElement('div');d.id='sfExt';
-  d.innerHTML='<div class="in" role="dialog" aria-label="Extrato de '+e(p.n||'')+'"><div class="hd"><div><b>'+e(p.n||'(saiu do time)')+'</b><em>'+e(periodo||'')+' · '+L.length+' ite'+(L.length===1?'m':'ns')+'</em></div>'+(big&&L.some(f=>!f.virtual&&!SF.CONTA_TP[f.tp])?'<button class="gh es" type="button">☑️ Escolher</button>':'')+'<button class="gh x" aria-label="Fechar">✕</button></div>'+
+  d.innerHTML='<div class="in" role="dialog" aria-label="Extrato de '+e(p.n||'')+'"><div class="hd">'+SF.boneco(u,p.n,null,46)+'<div><b>'+e(p.n||'(saiu do time)')+'</b><em>'+e(periodo||'')+' · '+L.length+' ite'+(L.length===1?'m':'ns')+'</em></div>'+(big&&L.some(f=>!f.virtual&&!SF.CONTA_TP[f.tp])?'<button class="gh es" type="button">☑️ Escolher</button>':'')+'<button class="gh x" aria-label="Fechar">✕</button></div>'+
     (L.length?L.map(f=>{const [ic,t1,t2]=SF.rotItem(f,time),foto=!f.virtual&&!SF.CONTA_TP[f.tp];return '<div class="it"'+(foto&&big?' data-sel data-f="'+e(f.id)+'"':'')+'><span class="ic"'+(foto?' data-m="'+e(f.id)+'"':'')+'>'+ic+'</span><span class="tx"><b>'+e(t1)+'</b><em>'+SF.quando(f.t)+(t2?' · '+e(t2):'')+'</em></span><span class="pt'+(f.pts<0?' neg':'')+'">'+(f.pts>0?'+':'')+f.pts+'</span></div>';}).join(''):'<p class="sub">Nada pontuou neste período.</p>')+
     '<div class="tot"><span>Total</span><span>'+tot+'</span></div></div>';
   const byId={};L.forEach(f=>byId[f.id]=f);const MN={};const pm=id=>MN[id]||(MN[id]=Promise.resolve(mini?mini(id):'').catch(()=>''));
