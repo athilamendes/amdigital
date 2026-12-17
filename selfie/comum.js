@@ -214,7 +214,10 @@ SF.loginNome=async(c,n,pin)=>{const lg=SF.slug(n);if(!lg)throw {code:'nome'};
     catch(e){if(!/email-already-in-use|credential-already-in-use/.test(e.code||''))throw e;}}
   let ant=null;if(u0&&u0.isAnonymous){try{const t=await SF.S.get(SF.R+'/time/'+c+'/'+u0.uid);if(t){await SF.S.update(SF.R+'/time/'+c+'/'+u0.uid,{pj:lg});ant=u0.uid;}}catch(e){}}
   try{const r=await SF.auth.signInWithEmailAndPassword(email,pass);return {uid:r.user.uid,lg,novo:false,ant};}
-  catch(e){if(/wrong-password|invalid-credential|invalid-login|user-not-found/.test(e.code||''))throw {code:'nome-em-uso'};throw e;}};
+  catch(e){if(!/wrong-password|invalid-credential|invalid-login|user-not-found/.test(e.code||''))throw e;
+    /* ainda não existe login com esse nome (ex.: o gestor zerou os 4 números e o celular estava em outra conta): cria agora */
+    try{const r=await SF.auth.createUserWithEmailAndPassword(email,pass);return {uid:r.user.uid,lg,novo:true,de:rz&&rz.u||null,dl:rz&&rz.l||'',ant};}
+    catch(e2){if(/email-already-in-use/.test(e2.code||''))throw {code:'nome-em-uso'};throw e2;}}};
 /* junta entradas: j = "esta entrada foi juntada em X" (gestor ou a própria pessoa ao entrar); de = conta nova depois de zerar os números */
 SF.junta=(time,fotos,resp)=>{const T0=time||{},al={};
   for(const u in T0){const p=T0[u]||{};if(p.j&&p.j!==u)al[u]=p.j;if(p.de&&p.de!==u)al[p.de]=u;}
