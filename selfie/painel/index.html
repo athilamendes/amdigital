@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1117r"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1117s"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -38,7 +38,7 @@ button:disabled{opacity:.45;cursor:default}
 .cod{font-size:40px;font-weight:900;letter-spacing:.2em;color:var(--signal);line-height:1}
 .link{font:700 13.5px ui-monospace,monospace;word-break:break-all;background:var(--card2);padding:8px 10px;border-radius:10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid2{grid-template-columns:1fr}.grid2.nums2{grid-template-columns:1fr 1fr}}.grid2 label{min-width:0}.grid2 input,.grid2 select{min-width:0}
-.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat div{background:var(--card2);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:28px;font-weight:900;color:var(--signal)}.stat small{color:var(--muted);font-weight:800;font-size:12px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat div,.stat button{background:var(--card2);border-radius:12px;padding:10px;text-align:center}.stat button{width:100%;border:2px solid var(--line);color:var(--ink);cursor:pointer;font:inherit;display:block}.stat button:active{transform:scale(.97)}.stat button i{display:block;font-style:normal;font-size:12px;font-weight:900;color:var(--roxo);margin-top:4px}html:not([data-tema=claro]) .stat button i{color:#c9a8ff}.stat b{display:block;font-size:28px;font-weight:900;color:var(--signal)}.stat small{color:var(--muted);font-weight:800;font-size:12px}
 .qr{background:#fff;border-radius:12px;padding:10px;justify-self:start}.qr canvas,.qr img{display:block;width:170px;height:170px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:8px}
 .ft{background:var(--card2);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;align-content:start;border:2px solid transparent}
@@ -115,7 +115,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
     <div class="box" id="t-resumo">
       <div id="rPendAv"></div>
       <div class="atalhos"><button data-ir="qz"><i>🧠</i>Lançar disputa de quiz</button><button class="b2" data-ir="des"><i>⚡</i>Agendar desafio com bônus</button></div>
-      <div class="stat"><div><b id="sFotos">0</b><small>fotos na semana</small></div><div><b id="sGente">0</b><small>pessoas postando</small></div><div><b id="sPend">0</b><small>a conferir</small></div></div>
+      <div class="stat"><button type="button" id="sBtF"><b id="sFotos">0</b><small>fotos na semana</small><i>Ver fotos ›</i></button><button type="button" id="sBtG"><b id="sGente">0</b><small>pessoas postando</small><i>Ver ranking ›</i></button><button type="button" id="sBtP"><b id="sPend">0</b><small>a conferir</small><i>Conferir ›</i></button></div>
       <div id="rBanner"></div>
       <div class="grid2">
         <div style="display:grid;gap:8px"><h2>Link do time</h2><p class="sub">Mande para o time. Cada um entra uma vez com o código.</p>
@@ -273,7 +273,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1117r"></script>
+<script src="../comum.js?v=1117s"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -386,6 +386,10 @@ function abaResumo(){const w=SF.semana(SF.agora());const L=daSemana(w);
   $('rQr').innerHTML='';try{const q=qrcode(0,'M');q.addData(linkTime());q.make();$('rQr').innerHTML=q.createImgTag(5,8);}catch(e){}
   $('rGestor').hidden=!MASTER||!GCOD;if(MASTER&&GCOD)$('gLink').textContent=linkGestor()+'   (código '+fmtCod(GCOD)+')';}
 /* aviso no topo do Resumo: fotos esperando conferência (semana atual e a anterior, se ainda não fechou) */
+const vaiTab=(t,fn)=>{if(fn)fn();aba(t);$('tabs').scrollIntoView({behavior:'smooth'});};
+$('sBtF').onclick=()=>vaiTab('fotos',()=>{SEMV=SF.semana(SF.agora());SOPEND=false;});
+$('sBtG').onclick=()=>vaiTab('rank',()=>{SEMV=SF.semana(SF.agora());PER='sem';});
+$('sBtP').onclick=()=>{const b=$('rPendBt');if(b)b.click();else vaiTab('fotos',()=>{SEMV=SF.semana(SF.agora());SOPEND=true;});};
 function pintaPendAv(){const T=SF.agora(),w=SF.semana(T),wp=SF.addSem(w,-1);const pw=daSemana(w).filter(f=>!f.st).length,pp=SF.fechada(wp,T)?0:daSemana(wp).filter(f=>!f.st).length,n=pw+pp;
   $('rPendAv').innerHTML=n?'<button type="button" class="pendAv" id="rPendBt"><span>📸 <b>'+n+'</b> foto'+(n>1?'s':'')+' para conferir</span><span>Conferir agora ›</span></button>':'<p class="pendOk">✅ Nenhuma foto esperando conferência.</p>';
   const b=$('rPendBt');if(b)b.onclick=()=>{SEMV=pp&&!pw?wp:w;SOPEND=true;aba('fotos');$('tabs').scrollIntoView({behavior:'smooth'});};}
