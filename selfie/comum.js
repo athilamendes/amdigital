@@ -30,12 +30,20 @@ SF.semana=t=>{const d=new Date(t-SPO);const back=(d.getUTCDay()+6)%7;return iso(
 SF.ini=w=>Date.parse(w+'T00:00:00-03:00');
 SF.fimSem=w=>SF.ini(w)+7*864e5;               // segunda seguinte, 00h
 SF.APU=480; // minutos depois do fim da semana (segunda 00h): 480 = segunda às 8h. Configurável em camp.apu
-SF.usaCamp=camp=>{const v=camp&&Number(camp.apu);SF.APU=Number.isFinite(v)&&v>=0&&v<7*1440?v:480;Object.assign(SF.PTS,SF.ptsEm(camp,SF.agora()));};
+SF.usaCamp=camp=>{const v=camp&&Number(camp.apu);SF.APU=Number.isFinite(v)&&v>=0&&v<7*1440?v:480;Object.assign(SF.PTS,SF.ptsEm(camp,SF.agora()));SF.usaRegras(camp);};
+/* ➕ regras próprias (17/12, pedido do Áthila): camp.rg/<k> = {n,ic,d,p,ap,t}, k = 'k1', 'k2'... (x:true = apagada). Funcionam como foto no cliente:
+   nome do cliente + GPS, 1 por pessoa por cliente por dia. ap = só vale depois do Ok do gestor. Desligar = colocar k em camp.off. */
+SF.ICO={e:'🏪',c:'🤝',n:'🆕',x:'📍',r:'⏰'};
+SF.ehRg=tp=>/^k[0-9]{1,3}$/.test(String(tp||''));
+SF.regras=camp=>Object.keys((camp&&camp.rg)||{}).filter(SF.ehRg).map(k=>Object.assign({k},camp.rg[k])).filter(r=>r&&r.n).sort((a,b)=>(a.t||0)-(b.t||0));
+SF.regrasVivas=camp=>SF.regras(camp).filter(r=>!r.x); /* x = apagada: some do painel e do jogo, mas as fotos antigas guardam o nome e os pontos */
+SF.usaRegras=camp=>{for(const r of SF.regras(camp)){SF.TIPO[r.k]=r.n;SF.ICO[r.k]=r.ic||'⭐';if(r.ap)SF.APROVA[r.k]=1;else delete SF.APROVA[r.k];}};
 /* pontos de cada regra (17/12, pedido do Áthila): o gestor aumenta ou diminui no painel. camp.pts/<id> = {t,e,c,n,x}.
    Cada mudança vale a partir da hora em que foi salva: fotos de antes continuam com o valor da época (semanas fechadas não mudam). */
 SF.PTS0={e:5,c:10,n:50,x:50};SF.PTS_K=['e','c','n','x'];
 SF.ptsHist=camp=>Object.values((camp&&camp.pts)||{}).filter(o=>o&&typeof o.t==='number').sort((a,b)=>a.t-b.t);
-SF.ptsEm=(camp,t)=>{const P=Object.assign({},SF.PTS0);for(const o of SF.ptsHist(camp)){if(o.t>t)break;for(const k of SF.PTS_K){const v=Number(o[k]);if(Number.isFinite(v)&&v>=0)P[k]=v;}}return P;};
+SF.ptsEm=(camp,t)=>{const P=Object.assign({},SF.PTS0);for(const r of SF.regras(camp)){const v=Number(r.p);P[r.k]=Number.isFinite(v)&&v>=0?v:0;}
+  for(const o of SF.ptsHist(camp)){if(o.t>t)break;for(const k in o){if(k==='t'||!(SF.PTS_K.includes(k)||SF.ehRg(k)))continue;const v=Number(o[k]);if(Number.isFinite(v)&&v>=0)P[k]=v;}}return P;};
 SF.apura=w=>SF.fimSem(w)+SF.APU*6e4;
 SF.DIA_APU=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
 SF.horaTxt=m=>{const h=Math.floor(m/60)%24,mi=m%60;return h+'h'+(mi?String(mi).padStart(2,'0'):'');};
@@ -69,7 +77,7 @@ SF.suspeitas=L=>{const porDia={};for(const f of L){delete f.susp;const d=SF.dia(
 SF.suspTxt=(f,time)=>{const s=f.susp;if(!s)return '';const n=((time||{})[s.u]||{}).n||'outra pessoa';return s.m==='ap'?'mesmo celular que '+n+' usou hoje':'mesmo lugar que '+n+' ('+s.d+' m, '+s.min+' min de diferença)';};
 SF.aparelho=()=>{try{let a=localStorage.getItem('amd-selfie-ap');if(!a||!/^[a-z0-9]{6,16}$/.test(a)){a=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-6);a=a.replace(/[^a-z0-9]/g,'').slice(0,16);localStorage.setItem('amd-selfie-ap',a);}return a;}catch(e){return '';}};
 SF.MESMO_LUGAR=150;
-SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({id},fotos[id])).sort((a,b)=>a.t-b.t);
+SF.calcula=(fotos,camp)=>{SF.usaRegras(camp);const L=Object.keys(fotos||{}).map(id=>Object.assign({id},fotos[id])).sort((a,b)=>a.t-b.t);
   const ja={};SF.suspeitas(L);
   for(const f of L){f.pts=0;f.rep=false;f.bon=0;f.pend=false;f.reuOk=false;if(f.st==='nao')continue;const tp=SF.tipo(f),P=SF.ptsEm(camp,f.t);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
     if(tp==='r'){const R0=SF.reu(camp),d0=SF.dia(f.t),kk=f.u+'|'+d0+'|r';f.late=!(R0.on&&SF.ehDiaReu(camp,d0)&&f.t>=SF.reuAbre(camp,d0)&&f.t<SF.reuFecha(camp,d0));
@@ -191,7 +199,7 @@ SF.rotItem=(f,time)=>{const t=SF.tipo(f);
   if(f.tp==='qb')return [['🥇','🥈','🥉'][(f.pos||1)-1]||'🏅','Pódio: '+(f.qz||''),''];
   if(f.tp==='a')return ['🆕','Cliente novo (assistente): '+(f.cli||''),'Com '+(((time||{})[f.de]||{}).n||'o vendedor')];
   if(t==='r')return ['⏰','Check-in da reunião',''];
-  return [{e:'🏪',c:'🤝',n:'🆕',x:'📍'}[t]||'📸',(SF.TIPO[t]||'Foto')+(f.cli?': '+f.cli:''),(f.cat||'')+(f.bon?(f.cat?' · ':'')+'⚡ +'+f.bon+' de bônus':'')];};
+  return [SF.ICO[t]||'📸',(SF.TIPO[t]||'Foto')+(f.cli?': '+f.cli:''),(f.cat||'')+(f.bon?(f.cat?' · ':'')+'⚡ +'+f.bon+' de bônus':'')];};
 /* ---------- BONEQUINHO do jogador (pedido do Áthila 17/12): rosto da foto de perfil sobre a camisa do time, com a posição no peito ----------
    foto em selfie/av/<time>/<uid> (dataURL 240x240); sem foto = iniciais */
 SF.AV={};SF.CB={};
@@ -360,7 +368,7 @@ SF.tudo=(fotosObj,time,camp,T,resp)=>{SF.usaCamp(camp);const L=SF.calcula(fotosO
    Sem nenhum dos três até 23h59 = −sv.p (100) automático, sem abono. camp.sv {on,p,ini} */
 SF.sv=c=>{const v=Object.assign({on:false,p:100,ini:''},(c&&c.sv)||{});v.p=Number(v.p);if(!Number.isFinite(v.p))v.p=100;return v;};
 SF.fazSv=p=>SF.papel(p)==='v'&&!SF.obs(p);
-SF.diaVis=(lista,u,d)=>{let r=null;for(const f of lista){if(f.u!==u||SF.dia(f.t)!==d||f.st==='nao')continue;const tp=SF.tipo(f);if(tp==='e'||tp==='c'||tp==='n'||tp==='x')return 'vis';if(tp==='h'||tp==='o')r=tp;}return r;};
+SF.diaVis=(lista,u,d)=>{let r=null;for(const f of lista){if(f.u!==u||SF.dia(f.t)!==d||f.st==='nao')continue;const tp=SF.tipo(f);if(tp==='e'||tp==='c'||tp==='n'||tp==='x'||SF.ehRg(tp))return 'vis';if(tp==='h'||tp==='o')r=tp;}return r;};
 SF.semVisita=(lista,time,camp,T)=>{T=T||SF.agora();const V=SF.sv(camp);if(!V.on||!V.ini||!V.p)return [];const out=[],hoje=SF.dia(T);
   for(const u in (time||{})){if(!SF.fazSv(time[u]))continue;let d=V.ini;const ent=SF.dia(time[u].t||0);if(ent>d)d=ent;
     for(let i=0;i<400&&d<hoje;i++,d=SF.prox(d)){if(!SF.diaUtil(camp,d))continue;if(SF.diaVis(lista,u,d))continue;
@@ -882,7 +890,7 @@ SF.edCasa=(fotos,time,eds)=>{const out={};if(!eds||!eds.length)return out;
   const unid=[];Object.values(U).forEach(u=>{const n=Math.max(u.f.length,u.s.length);u.f.sort((a,b)=>a.t-b.t);u.s.sort((a,b)=>a.t-b.t);
     for(let i=0;i<n;i++){const tk=u.tk;unid.push({dia:u.dia,tk,f:u.f[i]||u.f[0],s:u.s[i]||u.s[0],t:(u.f[i]||u.s[i]||{}).t||0,
       tp:tk.includes('fachada')?'e':tk.includes('extra')?'x':tk.includes('novo')?'n':tk.includes('cliente')?'c':'',hh:tk.find(x=>/^\d{4}$/.test(x))||''});}});
-  const orig=(fotos||[]).filter(f=>!f.virtual&&f.st!=='nao'&&['e','c','x','n'].includes(SF.tipo(f)));
+  const orig=(fotos||[]).filter(f=>!f.virtual&&f.st!=='nao'&&(['e','c','x','n'].includes(SF.tipo(f))||SF.ehRg(SF.tipo(f))));
   const par=[];unid.forEach((u,ui)=>{orig.forEach(o=>{if(SF.dia(o.t)!==u.dia)return;const tp=SF.tipo(o);if(u.tp&&u.tp!==tp)return;
     const id=String(o.id).toLowerCase();let sc=0;if(u.tk.includes(id)||u.tk.includes(id.slice(-4)))sc=100;
     else{if(u.hh){const hm=SF.hora(o.t).split(':'),dm=Math.abs((+u.hh.slice(0,2)*60+ +u.hh.slice(2))-(+hm[0]*60+ +hm[1]));if(dm<=2)sc+=10-dm;else return;}

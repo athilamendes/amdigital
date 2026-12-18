@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 #admTag{position:sticky;top:0;z-index:6;box-sizing:border-box;margin:0 -14px;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;height:calc(env(safe-area-inset-top,0px) + 34px);background:#b3001e;color:#fff;font-weight:800;font-size:15px;text-align:center;letter-spacing:.3px;box-shadow:0 2px 8px rgba(0,0,0,.25)}#admTag b{color:#fff;font-weight:900}
 body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 
-.ptL{display:grid;gap:8px}.ptL>div{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px}.ptL>div.mud{border-color:var(--signal)}.ptL span{flex:1;min-width:0;font-weight:800;font-size:15px}.ptL small{display:block;color:var(--muted);font-weight:600;font-size:12px}.ptL button{width:44px;height:44px;padding:0;font-size:24px;line-height:1;border-radius:12px;flex:none}.ptL input{width:70px;flex:none;text-align:center;font:900 20px Montserrat,system-ui,sans-serif;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.ptL{display:grid;gap:8px}.ptL .hd{display:flex;align-items:center;gap:8px;width:100%}.ptL .hd span{flex:1}.ptL .bx{flex-direction:column;align-items:stretch}.ptL .ln{display:flex;align-items:center;gap:8px}.ptL .ln small{flex:1}.ptL .bx.off{opacity:.6}.ptL .bx.off .ln button,.ptL .bx.off .ln input{display:none}.ptL button.liga{width:auto;height:auto;font-size:12px;font-weight:900;border-radius:99px;padding:6px 11px;background:#2fd36d;color:#08220f;border:0}.ptL .off button.liga{background:var(--line);color:var(--muted)}.ptL .ed{display:flex;gap:6px}.ptL .ed button{width:auto;height:auto;font-size:13px;padding:6px 10px}.rgF{display:grid;gap:10px;background:var(--card);border:2px solid var(--signal);border-radius:14px;padding:12px}.rgIc{display:flex;flex-wrap:wrap;gap:6px}.rgIc button{width:44px;height:44px;padding:0;font-size:22px;border-radius:12px}.rgIc button.on{outline:3px solid var(--signal);outline-offset:1px}.ptL>div{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px}.ptL>div.mud{border-color:var(--signal)}.ptL span{flex:1;min-width:0;font-weight:800;font-size:15px}.ptL small{display:block;color:var(--muted);font-weight:600;font-size:12px}.ptL button{width:44px;height:44px;padding:0;font-size:24px;line-height:1;border-radius:12px;flex:none}.ptL input{width:70px;flex:none;text-align:center;font:900 20px Montserrat,system-ui,sans-serif;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .tpBox{display:grid;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.tpBox b{font-size:18px}
 .tpL{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tpL button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:14px;padding:12px;font-weight:800;font-size:15px;text-align:left;border:2px solid #2fd36d;background:rgba(47,211,109,.14);color:var(--ink)}
 .tpL button i{font-style:normal;font-size:12px;font-weight:900;border-radius:99px;padding:3px 9px;background:#2fd36d;color:#08220f;white-space:nowrap}.tpL button.off{border-color:var(--line);background:transparent;color:var(--muted)}.tpL button.off i{background:var(--line);color:var(--muted)}
@@ -230,8 +230,19 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
       <div class="row"><button id="aSalva">Abonar</button></div><p class="err" id="aErr"></p><div class="rk" id="aLista"></div></div></div>
 
     <div class="box" id="t-cfg" hidden>
-      <div class="tpBox"><b>📸 Tipos de foto no jogo</b><span class="sub">Um toque liga ou desliga. Desligado, o cartão some do jogo do time.</span><div class="tpL" id="tpL"></div><p class="err" id="tpErr"></p></div>
-      <div class="tpBox" id="ptBox"><b>🎯 Pontos de cada regra</b><span class="sub">Aumente ou diminua com − e +, depois toque em Salvar. O time vê a regra nova na hora. Vale a partir de agora: fotos de antes continuam com o valor da época.</span><div class="ptL" id="ptL"></div><div class="row"><button type="button" id="ptSalva">💾 Salvar pontos</button><button type="button" class="gh" id="ptPadrao">Voltar ao padrão</button></div><p class="err" id="ptErr"></p></div>
+      <div class="tpBox" id="rgBox"><b>🎯 Regras do jogo</b><span class="sub">Um toque em LIGADO/DESLIGADO tira ou volta a regra no jogo do time. Para mudar os pontos use − e + e toque em Salvar pontos: vale a partir de agora, as fotos de antes continuam com o valor da época.</span>
+        <div class="ptL" id="ptL"></div>
+        <div class="row"><button type="button" id="ptSalva">💾 Salvar pontos</button><button type="button" class="gh" id="ptPadrao">Voltar ao padrão</button></div><p class="err" id="ptErr"></p>
+        <button type="button" class="gh" id="rgNova">➕ Nova regra</button>
+        <div class="rgF" id="rgForm" hidden><b id="rgFTit">➕ Nova regra</b>
+          <label>Nome da regra<input id="rgN" type="text" maxlength="30" placeholder="Ex.: Gôndola arrumada"></label>
+          <span class="sub" style="margin-bottom:-4px">Ícone</span><div class="rgIc" id="rgIc"></div>
+          <label>Explicação curta (aparece no cartão do time)<input id="rgD" type="text" maxlength="60" placeholder="Ex.: foto da gôndola depois de arrumar"></label>
+          <label id="rgPL">Pontos<input id="rgP" type="text" inputmode="numeric" maxlength="4" value="10"></label>
+          <label class="row" style="font-weight:800;flex-wrap:nowrap"><input id="rgAp" type="checkbox" style="width:22px;height:22px;flex:none"> Só vale depois do meu Ok (fica ⏳ até eu conferir)</label>
+          <p class="sub" style="margin:0">Funciona como as outras fotos: o vendedor escreve o cliente, a localização entra sozinha e vale 1 por cliente por dia.</p>
+          <div class="row"><button type="button" id="rgSalva">Salvar regra</button><button type="button" class="gh" id="rgCancela">Cancelar</button></div><p class="err" id="rgErr"></p></div>
+      </div>
       <p class="sub" style="margin:0">Toque num bloco para abrir.</p>
       <details class="dob" id="dtCfg"><summary>🏷️ Nome, prêmio, divulgação do campeão e logo</summary><div class="dobC">
       <label>Nome da empresa<input id="cNome" type="text" maxlength="40"></label>
@@ -290,7 +301,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1119p"></script>
+<script src="../comum.js?v=1120p"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -475,7 +486,7 @@ async function abaFotos(){pintaEd();pintaGal();pintaSem();const fech=SF.fechada(
   $('fTudoOk').hidden=fech||!todas.some(f=>!f.st);
   $('fLista').innerHTML=L.length?L.map(f=>{const tp=SF.tipo(f);const pes=TIME[f.u]||{};
     return '<div class="ft '+(f.st||'')+'" data-id="'+f.id+'"><div class="im"><img alt=""><span class="tg '+(f.st==='nao'?'x':tp)+'">'+(f.st==='nao'?'recusada':f.pend?'⏳ a conferir':f.pts+' pts')+'</span></div>'+
-    '<div class="tx"><b>'+SF.esc(pes.n||'(saiu do time)')+'</b><span>'+(tp==='r'?'⏰ Print da reunião'+(f.late?' (fora do horário)':''):SF.esc(f.cli)+(f.cat?' · '+SF.esc(f.cat):''))+'</span><em>'+({r:'',c:'🤝 Com o cliente',e:'🏪 Na frente da empresa',n:'🆕 Cliente novo'+(f.as?' + '+SF.esc((TIME[f.as]||{}).n||'assistente'):''),x:'📍 Ponto extra'})[tp]+(f.pend&&f.st!=='nao'?' · ⏳ vale '+SF.PTS[tp]+' ao conferir':'')+(f.tg?' (corrigido)':'')+' · '+SF.quando(f.t)+'</em>'+
+    '<div class="tx"><b>'+SF.esc(pes.n||'(saiu do time)')+'</b><span>'+(tp==='r'?'⏰ Print da reunião'+(f.late?' (fora do horário)':''):SF.esc(f.cli)+(f.cat?' · '+SF.esc(f.cat):''))+'</span><em>'+(({r:'',c:'🤝 Com o cliente',e:'🏪 Na frente da empresa',n:'🆕 Cliente novo'+(f.as?' + '+SF.esc((TIME[f.as]||{}).n||'assistente'):''),x:'📍 Ponto extra'})[tp]||((SF.ICO[tp]||'📸')+' '+SF.esc(SF.TIPO[tp]||'Foto')))+(f.pend&&f.st!=='nao'?' · ⏳ vale '+SF.PTS[tp]+' ao conferir':'')+(f.tg?' (corrigido)':'')+' · '+SF.quando(f.t)+'</em>'+
     (f.susp&&f.st!=='nao'?'<em class="susp">'+(f.st==='ok'?'✅ Liberada: ':'⚠️ Suspeita: ')+SF.esc(SF.suspTxt(f,TIME))+(f.st==='ok'?'':'. Só vale depois do seu Ok.')+'</em>':'')+(f.rep&&f.st!=='nao'?'<em>'+(f.repLugar?'📍 Mesmo lugar de outra foto já pontuada hoje (nome escrito diferente): não soma':'Já pontuou neste cliente hoje: não soma')+'</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
     (fech?'':'<div class="bt">'+(f.st!=='ok'?'<button class="ok" data-a="ok">✅ Ok</button>':'')+(tp!=='c'&&tp!=='e'?'':'<button class="gh" data-a="tp">'+(tp==='c'?'Vale 5':'Vale 10')+'</button>')+(f.st==='nao'?'<button class="gh" data-a="volta">↩ Aceitar</button>':'<button class="bad" data-a="nao">✖ Recusar</button>')+'</div>')+'</div>';}).join(''):'<p class="sub">'+(SOPEND?'Nada para conferir. 👍':'Nenhuma foto nesta semana.')+'</p>';
   for(const f of L){const s=await mini(f.id);const im=$('fLista').querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
@@ -780,31 +791,62 @@ $('svSalva').onclick=async()=>{$('svErr').textContent='';const V={on:$('svOn').c
   try{await SF.S.set(R+'/camp/'+C+'/sv',V);CAMP.sv=V;await carrega();toast(V.on?'✅ Visita do vendedor ligada: −'+V.p+' por dia útil sem visita, home office ou escritório, a partir de '+SF.fmtD(V.ini):'Visita do vendedor desligada');}catch(e){$('svErr').textContent=/permission/i.test(e.code||e.message||'')?'O Firebase recusou: cole as regras novas (página Regras) e salve de novo.':'Não salvou: '+erroTxt(e);}};
 $('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').checked,h:$('rH').value||'08:10',tol:Math.max(0,Math.min(30,mins($('rAte').value||'08:16')-mins($('rH').value||'08:10'))),ab:Math.max(0,Math.min(180,mins($('rH').value||'08:10')-mins($('rAb').value||$('rH').value||'08:10'))),dias:RD,p:Math.max(1,Math.min(100,parseInt($('rP').value,10)||5)),pf:Math.max(0,Math.min(100,parseInt($('rPf').value,10)||0)),ini:$('rIni').value||SF.dia(SF.agora()),sem:$('rSem').value.replace(/[^0-9,\- ]/g,'').slice(0,400)};
   try{await SF.S.set(R+'/camp/'+C+'/reu',R0);await carrega();abaCfg();toast('Check-in salvo!');}catch(e){$('rErr2').textContent='Não salvou: '+erroTxt(e);}};
-function pintaTp(){const off=SF.tpOff(CAMP);$('tpL').innerHTML=SF.TIPOS_FOTO.map(([k,n])=>'<button type="button" data-tp="'+k+'" class="'+(off.has(k)?'off':'')+'"><span>'+n+'</span><i>'+(off.has(k)?'DESLIGADO':'LIGADO')+'</i></button>').join('');}
-$('tpL').onclick=async e=>{const b=e.target.closest('[data-tp]');if(!b||b.disabled)return;$('tpErr').textContent='';const off=SF.tpOff(CAMP),k=b.dataset.tp,nome=b.querySelector('span').textContent;if(off.has(k))off.delete(k);else off.add(k);
-  const v=[...off].join(',');b.disabled=true;
-  try{try{await SF.S.set(R+'/camp/'+C+'/off',v);CAMP.off=v;}catch(err){if(!/permission/i.test(err.code||err.message||''))throw err;await SF.S.set(R+'/camp/'+C+'/pass','off:'+v);CAMP.pass='off:'+v;delete CAMP.off;}
-    pintaTp();toast((off.has(k)?'⚪ Desligado: ':'🟢 Ligado: ')+nome);}catch(err){$('tpErr').textContent='Não salvou: '+erroTxt(err);b.disabled=false;}};
-/* 🎯 pontos de cada regra (17/12, pedido do Áthila): − / + e Salvar. Foto: camp.pts/<id>; check-in: camp.reu.p */
-const PT_N={e:'🏪 Selfie na fachada',c:'🤝 Selfie com o cliente',n:'⭐ Cliente novo',x:'➕ Ponto extra',r:'⏰ Check-in da reunião'};
-let PT0={},PTK=[];
+/* 🎯 regras do jogo (17/12, pedido do Áthila): um cartão por regra com liga/desliga, pontos (− / +) e regras próprias.
+   Liga/desliga foto: camp.off ("e,x,k2"); check-in: camp.reu.on. Pontos: camp.pts/<id> {t,e,c,n,x,k1...}; check-in: camp.reu.p. Regras próprias: camp.rg/<k> */
+const PT_N={e:'🏪 Selfie na fachada',c:'🤝 Selfie com o cliente',n:'🆕 Cliente novo',x:'📍 Ponto extra',r:'⏰ Check-in da reunião'};
+const RG_IC=['⭐','🛒','📦','🧾','💰','🎯','🔥','🏆','🚚','🧹','📣','🎁','🤳','💡','📊','🛠️'];
+let PT0={},PTK=[],RG_ED=null,RG_ICV='⭐';
+const nomeK=k=>PT_N[k]||((SF.ICO[k]||'⭐')+' '+(SF.TIPO[k]||'Regra'));
 const ptLim=k=>k==='r'?[1,100]:[0,1000];
 const ptVal=k=>{const [a,b]=ptLim(k);const v=parseInt(($('pt-'+k)||{}).value,10);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):PT0[k];};
 const ptMarca=()=>PTK.forEach(k=>{const d=$('ptL').querySelector('[data-k="'+k+'"]');if(d)d.classList.toggle('mud',ptVal(k)!==PT0[k]);});
-function pintaPts(){if(!CAMP)return;const P=SF.ptsEm(CAMP,SF.agora());PT0=Object.assign({},P);PTK=SF.PTS_K.slice();if(CAMP.reu){PTK.push('r');PT0.r=SF.reu(CAMP).p;}$('ptErr').textContent='';
-  $('ptL').innerHTML=PTK.map(k=>'<div data-k="'+k+'"><span>'+PT_N[k]+'<small>Agora vale '+PT0[k]+' pts</small></span><button type="button" class="gh" data-d="-1" aria-label="Diminuir">−</button><input id="pt-'+k+'" type="text" inputmode="numeric" maxlength="4" value="'+PT0[k]+'" aria-label="Pontos: '+PT_N[k].replace(/^\S+ /,'')+'"><button type="button" class="gh" data-d="1" aria-label="Aumentar">+</button></div>').join('');}
-$('ptL').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.closest('[data-k]').dataset.k,v=ptVal(k),st=v<10||(v===10&&b.dataset.d==='-1')?1:5,[a,z]=ptLim(k);$('pt-'+k).value=Math.max(a,Math.min(z,v+st*Number(b.dataset.d)));ptMarca();};
+function pintaPts(){if(!CAMP)return;SF.usaRegras(CAMP);const P=SF.ptsEm(CAMP,SF.agora()),off=SF.tpOff(CAMP),RG=SF.regrasVivas(CAMP);PT0=Object.assign({},P);
+  PTK=SF.PTS_K.concat(RG.map(r=>r.k));if(CAMP.reu){PTK.push('r');PT0.r=SF.reu(CAMP).p;}$('ptErr').textContent='';
+  const ehOff=k=>k==='r'?!SF.reu(CAMP).on:off.has(k);
+  $('ptL').innerHTML=PTK.map(k=>{const o=ehOff(k),rg=SF.ehRg(k),r=rg&&RG.find(x=>x.k===k);
+    return '<div class="bx'+(o?' off':'')+'" data-k="'+k+'"><div class="hd"><span>'+SF.esc(nomeK(k))+(r&&r.ap?' <small>⏳ com Ok</small>':'')+'</span><button type="button" class="liga" data-liga="'+k+'">'+(o?'DESLIGADO':'LIGADO')+'</button></div>'+
+    '<div class="ln"><small>'+(o?'Fora do jogo do time':'Agora vale '+PT0[k]+' pts')+'</small><button type="button" class="gh" data-d="-1" aria-label="Diminuir">−</button><input id="pt-'+k+'" type="text" inputmode="numeric" maxlength="4" value="'+PT0[k]+'" aria-label="Pontos"><button type="button" class="gh" data-d="1" aria-label="Aumentar">+</button></div>'+
+    (rg?'<div class="ed"><button type="button" class="gh" data-edita="'+k+'">✏️ Editar</button><button type="button" class="gh" data-apaga="'+k+'">🗑️ Apagar</button></div>':'')+'</div>';}).join('');}
+async function gravaOff(off){const v=[...off].join(',');try{await SF.S.set(R+'/camp/'+C+'/off',v);CAMP.off=v;}catch(err){if(!/permission/i.test(err.code||err.message||'')||/k/.test(v))throw err;await SF.S.set(R+'/camp/'+C+'/pass','off:'+v);CAMP.pass='off:'+v;delete CAMP.off;}}
+const precisaRegras=er=>{er.innerHTML='Falta publicar as regras novas do Firebase (uma vez só): <a href="../../painel/regras/" target="_blank" rel="noopener">abra esta página</a>, copie e publique. Depois tente de novo.';};
+const trataErr=(er,err)=>{if(/permission/i.test(err.code||err.message||''))precisaRegras(er);else er.textContent='Não salvou: '+erroTxt(err);};
+$('ptL').onclick=async e=>{const er=$('ptErr');
+  const lg=e.target.closest('[data-liga]');if(lg){if(lg.disabled)return;er.textContent='';const k=lg.dataset.liga,nome=nomeK(k);lg.disabled=true;
+    try{let liga;if(k==='r'){liga=!SF.reu(CAMP).on;await SF.S.update(R+'/camp/'+C+'/reu',{on:liga});CAMP.reu.on=liga;}
+      else{const off=SF.tpOff(CAMP);liga=off.has(k);if(liga)off.delete(k);else off.add(k);await gravaOff(off);}
+      pintaPts();toast((liga?'🟢 Ligado: ':'⚪ Desligado: ')+nome);}catch(err){trataErr(er,err);lg.disabled=false;}return;}
+  const ed=e.target.closest('[data-edita]');if(ed){abreRg(ed.dataset.edita);return;}
+  const ap=e.target.closest('[data-apaga]');if(ap){duas(ap,async()=>{er.textContent='';try{await SF.S.update(R+'/camp/'+C+'/rg/'+ap.dataset.apaga,{x:true});await carrega();abaCfg();toast('🗑️ Regra apagada. As fotos antigas continuam valendo.');}catch(err){trataErr(er,err);}},'Toque de novo: apagar');return;}
+  const b=e.target.closest('[data-d]');if(!b)return;const k=b.closest('[data-k]').dataset.k,v=ptVal(k),st=v<10||(v===10&&b.dataset.d==='-1')?1:5,[a,z]=ptLim(k);$('pt-'+k).value=Math.max(a,Math.min(z,v+st*Number(b.dataset.d)));ptMarca();};
 $('ptL').oninput=ptMarca;
-$('ptPadrao').onclick=()=>{PTK.forEach(k=>{$('pt-'+k).value=k==='r'?5:SF.PTS0[k];});ptMarca();toast('Valores padrão na tela: toque em Salvar');};
+$('ptPadrao').onclick=()=>{PTK.forEach(k=>{if(SF.ehRg(k))return;$('pt-'+k).value=k==='r'?5:SF.PTS0[k];});ptMarca();toast('Valores padrão na tela: toque em Salvar');};
 $('ptSalva').onclick=async function(){const er=$('ptErr');er.textContent='';const V={};PTK.forEach(k=>V[k]=ptVal(k));
-  const mudF=SF.PTS_K.some(k=>V[k]!==PT0[k]),mudR=PTK.includes('r')&&V.r!==PT0.r;if(!mudF&&!mudR){toast('Nada mudou');return;}
+  const KF=PTK.filter(k=>k!=='r'),mudF=KF.some(k=>V[k]!==PT0[k]),mudR=PTK.includes('r')&&V.r!==PT0.r;if(!mudF&&!mudR){toast('Nada mudou');return;}
   this.disabled=true;
-  try{if(mudF)await SF.S.set(R+'/camp/'+C+'/pts/'+SF.S.chave(),{t:SF.agora(),e:V.e,c:V.c,n:V.n,x:V.x});
+  try{if(mudF){const o={t:SF.agora()};KF.forEach(k=>o[k]=V[k]);await SF.S.set(R+'/camp/'+C+'/pts/'+SF.S.chave(),o);}
     if(mudR)await SF.S.update(R+'/camp/'+C+'/reu',{p:V.r});
     await carrega();abaCfg();toast('✅ Pontos salvos! O time já vê a regra nova.');}
-  catch(err){if(/permission/i.test(err.code||err.message||''))er.innerHTML='Falta publicar as regras novas do Firebase (uma vez só): <a href="../../painel/regras/" target="_blank" rel="noopener">abra esta página</a>, copie e publique. Depois toque em Salvar de novo.';else er.textContent='Não salvou: '+erroTxt(err);}
+  catch(err){trataErr(er,err);}
   this.disabled=false;};
-function abaCfg(){pintaTp();pintaPts();SF.usaCamp(CAMP);{const V=SF.sv(CAMP);$('svOn').checked=V.on;$('svP').value=V.p;$('svIni').value=V.ini||SF.dia(SF.agora()+864e5);}$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rAb').value=hm(mins(R0.h)-R0.ab);$('rAte').value=hm(mins(R0.h)+R0.tol);$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
+/* ➕ nova regra / editar */
+function pintaIc(){$('rgIc').innerHTML=RG_IC.map(i=>'<button type="button" class="gh'+(i===RG_ICV?' on':'')+'" data-ic="'+i+'">'+i+'</button>').join('');}
+$('rgIc').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;RG_ICV=b.dataset.ic;pintaIc();};
+function abreRg(k){RG_ED=k||null;const r=k?SF.regras(CAMP).find(x=>x.k===k):null;$('rgErr').textContent='';
+  $('rgFTit').textContent=r?'✏️ Editar regra':'➕ Nova regra';$('rgN').value=r?r.n:'';$('rgD').value=r?(r.d||''):'';$('rgAp').checked=!!(r&&r.ap);$('rgP').value=r?'':'10';$('rgPL').hidden=!!r;
+  RG_ICV=r?(r.ic||'⭐'):'⭐';pintaIc();$('rgForm').hidden=false;$('rgNova').hidden=true;setTimeout(()=>{try{$('rgForm').scrollIntoView({behavior:'smooth',block:'center'});$('rgN').focus();}catch(e){}},50);}
+const fechaRg=()=>{$('rgForm').hidden=true;$('rgNova').hidden=false;RG_ED=null;};
+$('rgNova').onclick=()=>abreRg(null);
+$('rgCancela').onclick=fechaRg;
+$('rgSalva').onclick=async function(){const er=$('rgErr');er.textContent='';const n=$('rgN').value.trim().slice(0,30),d=$('rgD').value.trim().slice(0,60);
+  if(n.length<2){er.textContent='Escreva o nome da regra.';$('rgN').focus();return;}
+  this.disabled=true;
+  try{if(RG_ED){await SF.S.update(R+'/camp/'+C+'/rg/'+RG_ED,{n,ic:RG_ICV,d,ap:$('rgAp').checked});}
+    else{const p=Math.max(0,Math.min(1000,parseInt($('rgP').value,10)||0));let i=1;const ks=Object.keys(CAMP.rg||{});while(ks.includes('k'+i))i++;
+      await SF.S.set(R+'/camp/'+C+'/rg/k'+i,{n,ic:RG_ICV,d,p,ap:$('rgAp').checked,t:SF.agora()});}
+    const ed=!!RG_ED;fechaRg();await carrega();abaCfg();toast(ed?'✅ Regra salva':'✅ Regra criada! Já aparece no jogo do time.');}
+  catch(err){trataErr(er,err);}
+  this.disabled=false;};
+function abaCfg(){pintaPts();SF.usaCamp(CAMP);{const V=SF.sv(CAMP);$('svOn').checked=V.on;$('svP').value=V.p;$('svIni').value=V.ini||SF.dia(SF.agora()+864e5);}$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rAb').value=hm(mins(R0.h)-R0.ab);$('rAte').value=hm(mins(R0.h)+R0.tol);$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
   $('cPausa').textContent=CAMP.ativo===false?'▶️ Retomar o jogo':'⏸️ Pausar o jogo';$('cTrocaG').hidden=!MASTER;$('cExc').hidden=!MASTER;$('zBox').hidden=!MASTER;$('cErr').textContent='';}
 $('cLogo').onchange=async()=>{const f=$('cLogo').files[0];if(!f)return;try{LOGO=await SF.comprimir(f,480,200000,.85);$('cLogoS').textContent='✅ Logo escolhida: toque em Salvar';toast('Logo pronta: toque em Salvar');}catch(e){$('cErr').textContent=e.message;}};
 $('cSalva').onclick=async()=>{const o={nome:$('cNome').value.trim()||CAMP.nome,tit:$('cTit2').value.trim()||SF.titulo(CAMP),premio:$('cPremio').value.trim()||SF.PREMIO};{const hm=($('cApuH').value||'08:00').split(':');o.apu=(parseInt($('cApuD').value,10)||0)*1440+(parseInt(hm[0],10)||0)*60+(parseInt(hm[1],10)||0);}if(LOGO)o.logo=LOGO;
