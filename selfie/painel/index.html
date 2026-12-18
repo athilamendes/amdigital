@@ -74,6 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 #admTag{position:sticky;top:0;z-index:6;box-sizing:border-box;margin:0 -14px;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;height:calc(env(safe-area-inset-top,0px) + 34px);background:#b3001e;color:#fff;font-weight:800;font-size:15px;text-align:center;letter-spacing:.3px;box-shadow:0 2px 8px rgba(0,0,0,.25)}#admTag b{color:#fff;font-weight:900}
 body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 
+.ptL{display:grid;gap:8px}.ptL>div{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px}.ptL>div.mud{border-color:var(--signal)}.ptL span{flex:1;min-width:0;font-weight:800;font-size:15px}.ptL small{display:block;color:var(--muted);font-weight:600;font-size:12px}.ptL button{width:44px;height:44px;padding:0;font-size:24px;line-height:1;border-radius:12px;flex:none}.ptL input{width:70px;flex:none;text-align:center;font:900 20px Montserrat,system-ui,sans-serif;padding:8px 4px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .tpBox{display:grid;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.tpBox b{font-size:18px}
 .tpL{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tpL button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:14px;padding:12px;font-weight:800;font-size:15px;text-align:left;border:2px solid #2fd36d;background:rgba(47,211,109,.14);color:var(--ink)}
 .tpL button i{font-style:normal;font-size:12px;font-weight:900;border-radius:99px;padding:3px 9px;background:#2fd36d;color:#08220f;white-space:nowrap}.tpL button.off{border-color:var(--line);background:transparent;color:var(--muted)}.tpL button.off i{background:var(--line);color:var(--muted)}
@@ -230,6 +231,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 
     <div class="box" id="t-cfg" hidden>
       <div class="tpBox"><b>📸 Tipos de foto no jogo</b><span class="sub">Um toque liga ou desliga. Desligado, o cartão some do jogo do time.</span><div class="tpL" id="tpL"></div><p class="err" id="tpErr"></p></div>
+      <div class="tpBox" id="ptBox"><b>🎯 Pontos de cada regra</b><span class="sub">Aumente ou diminua com − e +, depois toque em Salvar. O time vê a regra nova na hora. Vale a partir de agora: fotos de antes continuam com o valor da época.</span><div class="ptL" id="ptL"></div><div class="row"><button type="button" id="ptSalva">💾 Salvar pontos</button><button type="button" class="gh" id="ptPadrao">Voltar ao padrão</button></div><p class="err" id="ptErr"></p></div>
       <p class="sub" style="margin:0">Toque num bloco para abrir.</p>
       <details class="dob" id="dtCfg"><summary>🏷️ Nome, prêmio, divulgação do campeão e logo</summary><div class="dobC">
       <label>Nome da empresa<input id="cNome" type="text" maxlength="40"></label>
@@ -288,7 +290,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1118p"></script>
+<script src="../comum.js?v=1119p"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -783,7 +785,26 @@ $('tpL').onclick=async e=>{const b=e.target.closest('[data-tp]');if(!b||b.disabl
   const v=[...off].join(',');b.disabled=true;
   try{try{await SF.S.set(R+'/camp/'+C+'/off',v);CAMP.off=v;}catch(err){if(!/permission/i.test(err.code||err.message||''))throw err;await SF.S.set(R+'/camp/'+C+'/pass','off:'+v);CAMP.pass='off:'+v;delete CAMP.off;}
     pintaTp();toast((off.has(k)?'⚪ Desligado: ':'🟢 Ligado: ')+nome);}catch(err){$('tpErr').textContent='Não salvou: '+erroTxt(err);b.disabled=false;}};
-function abaCfg(){pintaTp();SF.usaCamp(CAMP);{const V=SF.sv(CAMP);$('svOn').checked=V.on;$('svP').value=V.p;$('svIni').value=V.ini||SF.dia(SF.agora()+864e5);}$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rAb').value=hm(mins(R0.h)-R0.ab);$('rAte').value=hm(mins(R0.h)+R0.tol);$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
+/* 🎯 pontos de cada regra (17/12, pedido do Áthila): − / + e Salvar. Foto: camp.pts/<id>; check-in: camp.reu.p */
+const PT_N={e:'🏪 Selfie na fachada',c:'🤝 Selfie com o cliente',n:'⭐ Cliente novo',x:'➕ Ponto extra',r:'⏰ Check-in da reunião'};
+let PT0={},PTK=[];
+const ptLim=k=>k==='r'?[1,100]:[0,1000];
+const ptVal=k=>{const [a,b]=ptLim(k);const v=parseInt(($('pt-'+k)||{}).value,10);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):PT0[k];};
+const ptMarca=()=>PTK.forEach(k=>{const d=$('ptL').querySelector('[data-k="'+k+'"]');if(d)d.classList.toggle('mud',ptVal(k)!==PT0[k]);});
+function pintaPts(){if(!CAMP)return;const P=SF.ptsEm(CAMP,SF.agora());PT0=Object.assign({},P);PTK=SF.PTS_K.slice();if(CAMP.reu){PTK.push('r');PT0.r=SF.reu(CAMP).p;}$('ptErr').textContent='';
+  $('ptL').innerHTML=PTK.map(k=>'<div data-k="'+k+'"><span>'+PT_N[k]+'<small>Agora vale '+PT0[k]+' pts</small></span><button type="button" class="gh" data-d="-1" aria-label="Diminuir">−</button><input id="pt-'+k+'" type="text" inputmode="numeric" maxlength="4" value="'+PT0[k]+'" aria-label="Pontos: '+PT_N[k].replace(/^\S+ /,'')+'"><button type="button" class="gh" data-d="1" aria-label="Aumentar">+</button></div>').join('');}
+$('ptL').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.closest('[data-k]').dataset.k,v=ptVal(k),st=v<10||(v===10&&b.dataset.d==='-1')?1:5,[a,z]=ptLim(k);$('pt-'+k).value=Math.max(a,Math.min(z,v+st*Number(b.dataset.d)));ptMarca();};
+$('ptL').oninput=ptMarca;
+$('ptPadrao').onclick=()=>{PTK.forEach(k=>{$('pt-'+k).value=k==='r'?5:SF.PTS0[k];});ptMarca();toast('Valores padrão na tela: toque em Salvar');};
+$('ptSalva').onclick=async function(){const er=$('ptErr');er.textContent='';const V={};PTK.forEach(k=>V[k]=ptVal(k));
+  const mudF=SF.PTS_K.some(k=>V[k]!==PT0[k]),mudR=PTK.includes('r')&&V.r!==PT0.r;if(!mudF&&!mudR){toast('Nada mudou');return;}
+  this.disabled=true;
+  try{if(mudF)await SF.S.set(R+'/camp/'+C+'/pts/'+SF.S.chave(),{t:SF.agora(),e:V.e,c:V.c,n:V.n,x:V.x});
+    if(mudR)await SF.S.update(R+'/camp/'+C+'/reu',{p:V.r});
+    await carrega();abaCfg();toast('✅ Pontos salvos! O time já vê a regra nova.');}
+  catch(err){if(/permission/i.test(err.code||err.message||''))er.innerHTML='Falta publicar as regras novas do Firebase (uma vez só): <a href="../../painel/regras/" target="_blank" rel="noopener">abra esta página</a>, copie e publique. Depois toque em Salvar de novo.';else er.textContent='Não salvou: '+erroTxt(err);}
+  this.disabled=false;};
+function abaCfg(){pintaTp();pintaPts();SF.usaCamp(CAMP);{const V=SF.sv(CAMP);$('svOn').checked=V.on;$('svP').value=V.p;$('svIni').value=V.ini||SF.dia(SF.agora()+864e5);}$('cApuD').value=String(Math.floor(SF.APU/1440));$('cApuH').value=String(Math.floor(SF.APU%1440/60)).padStart(2,'0')+':'+String(SF.APU%60).padStart(2,'0');const R0=SF.reu(CAMP);$('rOn').checked=R0.on;$('rH').value=R0.h;$('rAb').value=hm(mins(R0.h)-R0.ab);$('rAte').value=hm(mins(R0.h)+R0.tol);$('rP').value=R0.p;$('rPf').value=R0.pf;$('rIni').value=R0.ini||SF.dia(SF.agora()+864e5);$('rSem').value=R0.sem||'';RD=R0.dias;pintaDias();$('cNome').value=CAMP.nome||'';$('cTit2').value=SF.titulo(CAMP);$('cPremio').value=SF.premio(CAMP);pintaGrpCfg();$('cLogo').value='';LOGO=undefined;$('cTiraLogo').hidden=!CAMP.logo;
   $('cPausa').textContent=CAMP.ativo===false?'▶️ Retomar o jogo':'⏸️ Pausar o jogo';$('cTrocaG').hidden=!MASTER;$('cExc').hidden=!MASTER;$('zBox').hidden=!MASTER;$('cErr').textContent='';}
 $('cLogo').onchange=async()=>{const f=$('cLogo').files[0];if(!f)return;try{LOGO=await SF.comprimir(f,480,200000,.85);$('cLogoS').textContent='✅ Logo escolhida: toque em Salvar';toast('Logo pronta: toque em Salvar');}catch(e){$('cErr').textContent=e.message;}};
 $('cSalva').onclick=async()=>{const o={nome:$('cNome').value.trim()||CAMP.nome,tit:$('cTit2').value.trim()||SF.titulo(CAMP),premio:$('cPremio').value.trim()||SF.PREMIO};{const hm=($('cApuH').value||'08:00').split(':');o.apu=(parseInt($('cApuD').value,10)||0)*1440+(parseInt(hm[0],10)||0)*60+(parseInt(hm[1],10)||0);}if(LOGO)o.logo=LOGO;

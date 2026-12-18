@@ -30,7 +30,12 @@ SF.semana=t=>{const d=new Date(t-SPO);const back=(d.getUTCDay()+6)%7;return iso(
 SF.ini=w=>Date.parse(w+'T00:00:00-03:00');
 SF.fimSem=w=>SF.ini(w)+7*864e5;               // segunda seguinte, 00h
 SF.APU=480; // minutos depois do fim da semana (segunda 00h): 480 = segunda às 8h. Configurável em camp.apu
-SF.usaCamp=camp=>{const v=camp&&Number(camp.apu);SF.APU=Number.isFinite(v)&&v>=0&&v<7*1440?v:480;};
+SF.usaCamp=camp=>{const v=camp&&Number(camp.apu);SF.APU=Number.isFinite(v)&&v>=0&&v<7*1440?v:480;Object.assign(SF.PTS,SF.ptsEm(camp,SF.agora()));};
+/* pontos de cada regra (17/12, pedido do Áthila): o gestor aumenta ou diminui no painel. camp.pts/<id> = {t,e,c,n,x}.
+   Cada mudança vale a partir da hora em que foi salva: fotos de antes continuam com o valor da época (semanas fechadas não mudam). */
+SF.PTS0={e:5,c:10,n:50,x:50};SF.PTS_K=['e','c','n','x'];
+SF.ptsHist=camp=>Object.values((camp&&camp.pts)||{}).filter(o=>o&&typeof o.t==='number').sort((a,b)=>a.t-b.t);
+SF.ptsEm=(camp,t)=>{const P=Object.assign({},SF.PTS0);for(const o of SF.ptsHist(camp)){if(o.t>t)break;for(const k of SF.PTS_K){const v=Number(o[k]);if(Number.isFinite(v)&&v>=0)P[k]=v;}}return P;};
 SF.apura=w=>SF.fimSem(w)+SF.APU*6e4;
 SF.DIA_APU=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
 SF.horaTxt=m=>{const h=Math.floor(m/60)%24,mi=m%60;return h+'h'+(mi?String(mi).padStart(2,'0'):'');};
@@ -66,18 +71,18 @@ SF.aparelho=()=>{try{let a=localStorage.getItem('amd-selfie-ap');if(!a||!/^[a-z0
 SF.MESMO_LUGAR=150;
 SF.calcula=(fotos,camp)=>{const L=Object.keys(fotos||{}).map(id=>Object.assign({id},fotos[id])).sort((a,b)=>a.t-b.t);
   const ja={};SF.suspeitas(L);
-  for(const f of L){f.pts=0;f.rep=false;f.bon=0;f.pend=false;f.reuOk=false;if(f.st==='nao')continue;const tp=SF.tipo(f);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
+  for(const f of L){f.pts=0;f.rep=false;f.bon=0;f.pend=false;f.reuOk=false;if(f.st==='nao')continue;const tp=SF.tipo(f),P=SF.ptsEm(camp,f.t);const k=f.u+'|'+SF.norm(f.cli)+'|'+SF.dia(f.t)+'|'+tp;
     if(tp==='r'){const R0=SF.reu(camp),d0=SF.dia(f.t),kk=f.u+'|'+d0+'|r';f.late=!(R0.on&&SF.ehDiaReu(camp,d0)&&f.t>=SF.reuAbre(camp,d0)&&f.t<SF.reuFecha(camp,d0));
       if(!f.late&&!ja[kk]){ja[kk]=1;f.reuOk=true;if(f.susp&&f.st!=='ok')f.pend=true;else f.pts=R0.p;}else f.rep=!f.late;continue;}
     if(tp==='h'||tp==='o'){f.just=true;f.virtual=true;continue;} /* justificativa do dia (sem foto) */
     if(f.la==null||f.lo==null){f.semGps=true;continue;}
     if(f.susp&&f.st!=='ok'){f.pend=true;continue;}
-    if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=SF.PTS[tp];continue;}
+    if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=P[tp];continue;}
     const d=tp==='c'?SF.desafioEm(camp,f.t):null;
     /* 17/12 (decisão do Áthila): fora do desafio, nome escrito diferente no MESMO LUGAR (até SF.MESMO_LUGAR m) e mesmo dia = repetida */
     const kl=f.u+'|'+SF.dia(f.t)+'|'+tp,perto=(ja[kl]||[]).some(q=>SF.distM(q,f)<=SF.MESMO_LUGAR);
-    if(!ja[k]&&!perto){ja[k]=1;f.pts=SF.PTS[tp]||0;(ja[kl]=ja[kl]||[]).push({la:f.la,lo:f.lo});}else{f.rep=true;if(!ja[k]&&perto)f.repLugar=true;}
-    if(d){f.bon=Number(d.b)||0;f.pts=(SF.PTS[tp]||0)+f.bon;f.rep=false;}}
+    if(!ja[k]&&!perto){ja[k]=1;f.pts=P[tp]||0;(ja[kl]=ja[kl]||[]).push({la:f.la,lo:f.lo});}else{f.rep=true;if(!ja[k]&&perto)f.repLugar=true;}
+    if(d){f.bon=Number(d.b)||0;f.pts=(P[tp]||0)+f.bon;f.rep=false;}}
   return L;};
 /* ---------- check-in da reunião diária (print da tela até o horário + tolerância) ---------- */
 /* 17/12 (pedido do Áthila): ninguém perde pontos por falta no check-in nem por dias sem visita, e não existe mais abono. Quem não faz só não ganha. */
@@ -348,7 +353,7 @@ SF.junta=(time,fotos,resp)=>{const T0=time||{},al={};
   const rs={};for(const q in (resp||{})){rs[q]={};const R0=resp[q]||{};for(const u in R0){const t=al[u]||u;if(!rs[q][t]||(R0[u].st||0)<(rs[q][t].st||0))rs[q][t]=R0[u];}}
   return {time:tm,fotos:fo,resp:rs,alias:al};};
 SF.tudo=(fotosObj,time,camp,T,resp)=>{SF.usaCamp(camp);const L=SF.calcula(fotosObj,camp);
-  const A=L.filter(f=>SF.tipo(f)==='n'&&f.pts>0&&f.as&&f.as!==f.u).map(f=>({id:'as-'+f.id,u:f.as,t:f.t,tp:'a',pts:SF.PTS.n,cli:f.cli,de:f.u,virtual:true}));
+  const A=L.filter(f=>SF.tipo(f)==='n'&&f.pts>0&&f.as&&f.as!==f.u).map(f=>({id:'as-'+f.id,u:f.as,t:f.t,tp:'a',pts:SF.ptsEm(camp,f.t).n,cli:f.cli,de:f.u,virtual:true}));
   const out=L.concat(A,SF.faltas(L,time,camp,T),SF.semVisita(L,time,camp,T),SF.quizItens(camp,resp,time,T)).sort((a,b)=>a.t-b.t);
   out.forEach(f=>{if(time&&time[f.u]&&SF.obs(time[f.u])){f.pts=0;f.bon=0;f.obs=true;}});return out;};
 /* 🚗 visita do vendedor (pedido do Áthila 17/12): todo dia útil o vendedor registra visita (foto e/c/n/x) OU marca 🏠 home office OU 🏢 escritório.
