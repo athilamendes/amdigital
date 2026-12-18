@@ -169,6 +169,9 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 <section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p><p class="sub" id="inapp" hidden>Abriu pelo Instagram ou outro app? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
 <div id="app" hidden style="gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
+  <section class="box" id="scli"><details id="scD"><summary class="scS">🔑 Senhas dos clientes</summary>
+    <p class="sub">Jogos de cliente aparecem no portal, mas só abrem com a senha de 4 números. Toque em Trocar para mudar: quem já usava a senha antiga vai ter que digitar a nova.</p>
+    <div id="scLista" style="display:grid;gap:8px"><p class="msg">Carregando…</p></div><p class="err" id="scErr"></p></details></section>
   <section class="box" id="int"><h2>🔒 Campanhas internas</h2>
     <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que o jogador escolha "Com link para jogar".</p>
     <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"></div>
@@ -630,7 +633,7 @@ function lgAcao(a,b,box,id,falhou){
 
 /* 18/12 (pedido dele): campanhas encerradas ficam recolhidas num grupo no fim; cada uma abre só no toque */
 let encG=false;const encAb=new Set();
-function desenhaInt(){const ids=Object.keys(IP).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
+function desenhaInt(){const ids=Object.keys(IP).filter(k=>!k.startsWith('cli-')).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
   const html=id=>{const c=IP[id],G=rkInt(id),n=G.reduce((a,g)=>a+g.L.length,0),nA=G.reduce((a,g)=>a+g.A.length,0),on=c.ativo!==false;
     return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Encerrada'}</span></h3>
     <div class="cgrid"><div class="codbox"><div class="lab">Código de acesso</div><div class="cod">${esc(IC[id]||'----')}</div><button class="gh" data-act="troca">Trocar código</button><button class="bad" data-act="zera" type="button" style="margin-top:6px">🔄 Nova rodada: zerar tudo e novo código</button>
@@ -717,4 +720,28 @@ const arq=b=>b+'-'+rotulo().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 $('csvC').onclick=()=>csv(arq('contatos'),[['Data','Nome','Cargo','Empresa ou loja','WhatsApp','Link WhatsApp','Marca','Jogo','Resultado','Autorização']].concat(filtraC().map(c=>{const p=partes(c.jogo);return [dt(c.t),c.n,c.c,c.l,zap(c.w),'https://wa.me/'+c.w,p.marca,p.desafio,c.x,c.autorizou];})));
 $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];chavesR().forEach(k=>{const p=infoK(k);const A=lista(k),L=rkUm(A);A.forEach(e=>rows.push([p.marca,p.desafio,rkPos(L,e),e.n,e.c,e.l,e.x||e.s,dt(e.t)]));});csv(arq('ranking'),rows);};
 </script>
+<script id="senhas-cli">
+/* 18/12 (pedido do Áthila): 🔑 Senhas dos clientes. Lê os clientes com senha do próprio portal (SENHA_CLI no ../index.html).
+   Senha guardada em internas/cod/cli-<id> (só o dono lê) + internas/pub/cli-<id> {nome,ativo,t} (marca que a senha online vale).
+   Na 1ª vez, descobre a senha atual do portal pelo SHA-256 e grava no Firebase. Sem regra nova no Firebase. */
+(function(){const $=id=>document.getElementById(id);let CL=[],SC={};const escS=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const hx=async(id,v)=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('amd-cli-'+id+'-'+v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');};
+ async function acha(id,h){for(let i=0;i<10000;i++){const v=String(i).padStart(4,'0');if(await hx(id,v)===h)return v;}return null;}
+ const grava=(c,v)=>{const up={};up['internas/cod/cli-'+c.id]=v;up['internas/pub/cli-'+c.id]={nome:('Senha '+c.nome).slice(0,40),ativo:true,t:Date.now()};return firebase.database().ref().update(up);};
+ const sorteia=v=>{let c;do{c=String(Math.floor(Math.random()*10000)).padStart(4,'0');}while(c===v||/^(\d)\1{3}$/.test(c)||'0123456789'.includes(c)||'9876543210'.includes(c));return c;};
+ function desenha(){$('scLista').innerHTML=CL.length?CL.map(c=>`<div class="scR" data-id="${escS(c.id)}"><span class="scN">${escS(c.nome)}</span><b class="scV">${escS(SC[c.id]||'…')}</b><button class="gh" data-a="sort">🎲 Trocar</button><button class="gh" data-a="dig">✏️ Digitar</button></div>`).join(''):'<p class="msg">Nenhum cliente com senha no portal.</p>';}
+ async function carrega(){try{$('scErr').textContent='';const t=await fetch('../index.html',{cache:'no-store'}).then(r=>r.text());const m=t.match(/const SENHA_CLI=(\{[^}]*\})/);const H=m?JSON.parse(m[1]):{};
+   CL=Object.keys(H).map(id=>{const n=t.match(new RegExp("\\{id:'"+id+"'[^\\n]*?name:'([^']*)'"));return{id,nome:n?n[1]:id,h:H[id]};});desenha();
+   const cod=(await firebase.database().ref('internas/cod').once('value')).val()||{};
+   for(const c of CL){let v=cod['cli-'+c.id];if(!v){v=await acha(c.id,c.h);if(v)await grava(c,v);}SC[c.id]=v||'????';desenha();}
+  }catch(e){$('scErr').textContent='Não consegui ler as senhas. Confira a internet e se entrou com a sua conta.';}}
+ $('scLista').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.scR').dataset.id,c=CL.find(x=>x.id===id);let v;
+   if(b.dataset.a==='sort')v=sorteia(SC[id]);else{v=(prompt('Nova senha de 4 números para '+c.nome+':','')||'').replace(/\D/g,'');if(!v)return;if(v.length!==4){alert('A senha precisa ter 4 números.');return;}}
+   if(!confirm('Trocar a senha de '+c.nome+' para '+v+'?\nQuem usava a senha antiga vai ter que digitar a nova.'))return;
+   b.disabled=true;try{await grava(c,v);SC[id]=v;desenha();}catch(er){$('scErr').textContent='Não deu para salvar. Confira a internet.';b.disabled=false;}});
+ let foi=false;$('scD').addEventListener('toggle',()=>{if($('scD').open&&!foi){foi=true;carrega();}});
+})();
+</script>
+<style id="scli-css">#scli details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}#scli details>summary.scS::before{content:"▸ "}#scli details[open]>summary.scS::before{content:"▾ "}#scli details[open]>summary.scS{color:#f28c1e}
+.scR{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:8px 10px}.scN{flex:1 1 140px;font-weight:700}.scV{font-size:1.5rem;letter-spacing:.18em;font-variant-numeric:tabular-nums;min-width:4.6em}.scR button{padding:.45em .8em}</style>
 </body></html>
