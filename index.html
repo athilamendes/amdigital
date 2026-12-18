@@ -843,6 +843,8 @@ function cadastroLiga(trocar){if(!naLiga()||(!trocar&&euLiga())||!document.body)
 
 /* campanha com jogos escolhidos: o cardápio mostra só esses jogos; jogo de fora aberto pelo link avisa */
 const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl)||INT.jogos.some(x=>x.startsWith(sl+'/'));
+/* 18/12 (pedido dele): quem entrou pelo código da campanha interna não precisa da senha do cliente (o bloco SENHA-CLIENTE lê isto) */
+window.amdNaInt=naInt;
 /* jogos de dentro de uma marca (ex.: desafios-3m/pega-fita): a campanha pode liberar só alguns */
 const subNome=el=>{const b=(el.querySelector('b,h3,strong')||el).cloneNode(true);b.querySelectorAll('.nv,small,.tag,.badge').forEach(x=>x.remove());return limpa(b.textContent).replace(/^jogo\s*\d+\s*[·.:-]\s*/i,'').trim();};
 const subItens=doc=>[...doc.querySelectorAll('.mode,button.g[data-i],a.j')].filter(e=>!e.closest('[hidden]'));
@@ -1847,8 +1849,8 @@ function decode(id){const b=atob($(id).textContent.trim());const u=new Uint8Arra
 const cache={};
 /*SENHA-CLIENTE*/
 /* 18/12 (pedido do Áthila): jogos de CLIENTE aparecem no portal, mas só abrem com a senha de 4 números do cliente.
-   Jogos de indústria ficam livres. A senha fica guardada no aparelho depois do 1º acerto. Campanha interna que libera o jogo
-   (código do time) já vale como senha. Senhas guardadas como SHA-256 de 'amd-cli-<id>-<senha>'. Trava simples, não é segurança forte. */
+   Jogos de indústria ficam livres. A senha fica guardada no aparelho depois do 1º acerto. Quem entrou pelo código de uma campanha
+   interna (window.amdNaInt, exposto pelo ranking) não precisa da senha do cliente. Senhas guardadas como SHA-256 de 'amd-cli-<id>-<senha>'. Trava simples, não é segurança forte. */
 const SENHA_CLI={"cm": "df02d2ea3fb997e69204b535baed5fa027014cbf282d9bb5bfe7ab20542119fb", "ni": "76a5590226c07dda0f42b451e7113605e411cec2c176e7ec9f7e28d8b3906bd4"};
 async function hashCli(id,s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('amd-cli-'+id+'-'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 /* 18/12 (pedido dele): senha editável no Painel dos Jogos > 🔑 Senhas dos clientes. Quando existe internas/pub/cli-<id>, a senha vale a do
@@ -1862,10 +1864,10 @@ async function cliConfere(id,v){const on=await cliOnline(id);if(on){const r=awai
   return (await hashCli(id,v))===SENHA_CLI[id];}
 function cliGuardada(id){try{return localStorage.getItem('amd-clis-'+id)||'';}catch(e){return '';}}
 function cliLiberado(id){if(!SENHA_CLI[id])return true;try{if(window.parent!==window&&/\/(painel|painel-geral|status)\//.test(parent.location.pathname))return true;}catch(e){}if(cliGuardada(id))return true;try{if(localStorage.getItem('amd-cli-'+id)===SENHA_CLI[id])return true;}catch(e){}
-  try{const b=BRAND.find(x=>x.id===id);if(typeof naInt==='function'&&naInt()&&typeof liberado==='function'&&INT.jogos&&liberado(slug(b.name)))return true;}catch(e){}return false;}
+  try{if(window.amdNaInt&&window.amdNaInt())return true;}catch(e){}return false;}
 /* confere de novo a senha guardada no aparelho (se ele trocou a senha no painel, pede a nova) */
 async function cliReconfere(id){try{if(!SENHA_CLI[id]||(window.parent!==window&&/\/(painel|painel-geral|status)\//.test(parent.location.pathname)))return;}catch(e){}
-  try{const b=BRAND.find(x=>x.id===id);if(typeof naInt==='function'&&naInt()&&typeof liberado==='function'&&INT.jogos&&liberado(slug(b.name)))return;}catch(e){}
+  try{if(window.amdNaInt&&window.amdNaInt())return;}catch(e){}
   const g=cliGuardada(id);const on=await cliOnline(id);if(!on)return;
   if(g){const r=await cliGet('internas/rank/cli-'+id+'/'+g+'.json?shallow=true');if(r.ok||!(r.st===401||r.st===403))return;}
   try{localStorage.removeItem('amd-clis-'+id);localStorage.removeItem('amd-cli-'+id);}catch(e){}
