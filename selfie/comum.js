@@ -265,6 +265,13 @@ SF.cabecaCorta=async(im,R)=>{const W=im.naturalWidth||im.width,H=im.naturalHeigh
   for(let i=0;i<N*N;i++){const yy=Math.floor(i/N),xx=i%N;let a=m?Math.min(1,Math.max(0,(m[i]-0.4)/0.25)):1;const dy=(yy-ocy)/(yy<ocy?ryT:ryB),dx=(xx-fx)/rx,ee=Math.sqrt(dx*dx+dy*dy);a*=Math.min(1,Math.max(0,(1-ee)/(m?0.07:0.04)));d.data[i*4+3]=Math.round(a*255);}
   x.putImageData(d,0,0);const B=fr*2.9,o=document.createElement('canvas');o.width=o.height=200;o.getContext('2d').drawImage(c,fx-B/2,fy-B*0.52,B,B,0,0,200,200);
   let du=o.toDataURL('image/webp',0.82);if(!du.startsWith('data:image/webp'))du=o.toDataURL('image/png');return {du,ia:!!m};};
+/* cabeção a partir da foto de perfil que já existe (18/12, pedido do Áthila: ninguém precisa tirar outra) */
+SF.cabecaDeAv=async du=>{const im=await SF.carregaImg(du);if(!im)throw new Error('foto');return SF.cabecaCorta(im,{cx:.5,cy:.52,s:.8});};
+/* gera e grava o cabeção de quem tem foto e ainda não tem recorte (1 por vez; uids = lista de quem pode gravar) */
+let CB_RODANDO=false;
+SF.cabecaMigra=async(c,uids)=>{if(CB_RODANDO||SF.demo||SF.OFF||!c)return 0;CB_RODANDO=true;let n=0;
+  try{for(const u of uids){if(!SF.AV[u]||SF.CB[u])continue;try{const r=await SF.cabecaDeAv(SF.AV[u]);await SF.S.set(R+'/cb/'+c+'/'+u,r.du);SF.CB[u]=r.du;n++;}catch(e){if(/permission/i.test((e&&(e.code||e.message))||''))break;}}}
+  finally{CB_RODANDO=false;}return n;};
 SF.rostoCorta=(im,r,lado)=>{SF.rostoLim(r,im.naturalWidth||im.width,im.naturalHeight||im.height);lado=lado||240;const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,L=Math.max(20,r.s*W);
   const c=document.createElement('canvas');c.width=c.height=lado;const x=c.getContext('2d');x.fillStyle='#33427a';x.fillRect(0,0,lado,lado);
   x.drawImage(im,r.cx*W-L/2,r.cy*H-L/2,L,L,0,0,lado,lado);return SF._jpeg(c,30000,.82);};
