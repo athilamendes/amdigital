@@ -399,6 +399,11 @@ const fkey=k=>String(k).replace(/[.#$\[\]\/:]/g,'_');
    Firebase: internas/pub/<id> {nome,ativo} (público), internas/cod/<id> (só o dono lê), internas/rank/<id>/<código>/<jogo> (só abre com o código certo). */
 const INT={id:null,cod:null,nome:'',jogos:null,cor:'',fundo:'',logo:'',liga:null}; /* jogos: lista de jogos liberados (nome do jogo no link, ex. toque-turbo); null = todos */
 const naInt=()=>!!(INT.id&&INT.cod);
+/* prêmio da campanha (18/12): imagem + texto mostrados na tela do código, na faixa do topo, no ranking e no card. Campanha nova com prêmio: pôr aqui e a imagem em premios/ */
+const PREMIOS={'televendas-nilo-maia-x-mundial-pri':{t:'50 MENDESCOIN',img:'premios/mendescoin-50.jpg'}};
+const premioDe=id=>{const p=id&&PREMIOS[id];if(!p)return null;let u=p.img;try{u=location.origin===new URL(SITE).origin?SITE+p.img:p.img;}catch(e){}return {t:p.t,img:u};};
+const premio=()=>naInt()?premioDe(INT.id):null;
+const premioHtml=(pr,cl)=>pr?`<div class="amdpremio${cl?' '+cl:''}"><img alt="${esc(pr.t)}" src="${esc(pr.img)}"><span><small>🏆 O campeão leva</small><b>${esc(pr.t)}</b></span></div>`:'';
 const ck=k=>naInt()?'@'+INT.id+'/'+k:k;
 const rpath=k=>naInt()?`internas/rank/${INT.id}/${INT.cod}/${fkey(k)}`:'ranking/'+fkey(k);
 /* ---------- online (Firebase REST, sem biblioteca) ---------- */
@@ -431,6 +436,11 @@ const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(12,9
 #amdrk .bx{width:min(100%,420px);background:#181311;color:#fff;border-radius:20px;padding:18px 16px 16px;box-shadow:0 14px 50px rgba(0,0,0,.55);display:grid;gap:10px;text-align:center;border:2px solid rgba(255,255,255,.14);animation:amdrkin .35s ease-out}
 #amdrk .tt,.amdrkf .tt{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#ffc933}
 #amdrk .jg{font-size:15px;font-weight:700;color:#c2b5ad;margin-top:-6px}
+.amdpremio{display:flex;align-items:center;gap:10px;justify-content:center;margin:2px auto;padding:8px 10px;border-radius:14px;border:2px solid #ffc933;background:linear-gradient(135deg,rgba(255,201,51,.22),rgba(251,106,3,.16));color:#fff;font-family:Inter,system-ui,sans-serif;width:min(100%,420px);box-sizing:border-box;text-align:left}
+.amdpremio img{width:46%;max-width:190px;height:auto;border-radius:8px;display:block;box-shadow:0 3px 10px rgba(0,0,0,.35);flex:none}
+.amdpremio span{display:grid;gap:1px;line-height:1.1}.amdpremio small{font-size:12.5px;font-weight:800;color:#ffc933;text-transform:uppercase;letter-spacing:.06em}.amdpremio b{font-size:19px;font-weight:900}
+.amdpremio.p{padding:5px 8px;gap:8px}.amdpremio.p img{max-width:120px}.amdpremio.p b{font-size:16px}
+#amdint-topo .amdpremio{flex-basis:100%;color:inherit}
 #amdrk .ms{font-size:21px;font-weight:900;color:#3ddc84;line-height:1.2}
 #amdrk .ms.n{color:#fff;font-size:17px}
 .amdrkf{display:grid;gap:9px;margin:0;width:min(100%,420px);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -592,11 +602,17 @@ async function imagem(o){const W=1080,H=1920,c=document.createElement('canvas');
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#181311');g.addColorStop(1,'#2a1650');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;for(let i=0;i<=W;i+=90){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}for(let j=0;j<=H;j+=90){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
   x.textAlign='center';x.textBaseline='alphabetic';let y=120;
-  const lg=await carrega(o.logo);if(lg){const mh=170,mw=640;let w=lg.naturalWidth,h=lg.naturalHeight;const k=Math.min(mw/w,mh/h);w*=k;h*=k;
-    x.fillStyle='#ffffff';const bw=w+80,bh=h+56;x.beginPath();x.roundRect?x.roundRect((W-bw)/2,y,bw,bh,36):x.rect((W-bw)/2,y,bw,bh);x.fill();x.drawImage(lg,(W-w)/2,y+28,w,h);y+=bh+80;}else{x.font='200px system-ui, sans-serif';x.fillText('🏆',W/2,y+200);y+=300;}
+  const pr=o.premio&&o.camp?o.premio:null,pim=pr?await carrega(pr.img):null;
+  const lg=await carrega(o.logo);if(lg){const mh=pim?110:170,mw=640;let w=lg.naturalWidth,h=lg.naturalHeight;const k=Math.min(mw/w,mh/h);w*=k;h*=k;
+    x.fillStyle='#ffffff';const bw=w+80,bh=h+56;x.beginPath();x.roundRect?x.roundRect((W-bw)/2,y,bw,bh,36):x.rect((W-bw)/2,y,bw,bh);x.fill();x.drawImage(lg,(W-w)/2,y+28,w,h);y+=bh+80;}else if(pim){x.font='130px system-ui, sans-serif';x.fillText('🏆',W/2,y+120);y+=200;}else{x.font='200px system-ui, sans-serif';x.fillText('🏆',W/2,y+200);y+=300;}
   x.fillStyle='#fb6a03';x.font='900 40px Inter, system-ui, sans-serif';x.fillText('MEU RESULTADO',W/2,y);y+=78;
   x.fillStyle='#c2b5ad';x.font='700 46px Inter, system-ui, sans-serif';quebra(x,o.jogo||'',W-160).slice(0,2).forEach(l=>{x.fillText(l,W/2,y);y+=58;});
-  if(o.camp){x.fillStyle='#3ddc84';cabe(x,'Campanha '+o.camp,'800',40,W-160);x.fillText('Campanha '+o.camp,W/2,y+6);y+=58;}y+=170;
+  if(o.camp){x.fillStyle='#3ddc84';cabe(x,'Campanha '+o.camp,'800',40,W-160);x.fillText('Campanha '+o.camp,W/2,y+6);y+=58;}
+  if(pim){/* faixa do prêmio: imagem + "O campeão leva ..." */const bh=200,iw=Math.round(pim.naturalWidth*(bh-30)/pim.naturalHeight),bx=80,bw=W-160;y+=6;
+    const pg=x.createLinearGradient(bx,0,bx+bw,0);pg.addColorStop(0,'rgba(255,201,51,.28)');pg.addColorStop(1,'rgba(251,106,3,.22)');x.fillStyle=pg;x.beginPath();x.roundRect?x.roundRect(bx,y,bw,bh,30):x.rect(bx,y,bw,bh);x.fill();
+    x.strokeStyle='#ffc933';x.lineWidth=4;x.stroke();x.drawImage(pim,bx+16,y+15,iw,bh-30);
+    const tx=bx+16+iw+24,tw=bx+bw-24-tx,cx=tx+tw/2;x.fillStyle='#ffc933';cabe(x,'O CAMPEÃO LEVA','900',36,tw);x.fillText('O CAMPEÃO LEVA',cx,y+bh/2-12);
+    x.fillStyle='#ffffff';cabe(x,pr.t,'900',52,tw);x.fillText(pr.t,cx,y+bh/2+50);y+=bh+190;}else y+=170;
   x.fillStyle='#fb6a03';cabe(x,o.texto,'900',190,W-120);x.fillText(o.texto,W/2,y);y+=150;
   if(o.pos>=0&&o.pos<3){const cor=['#ffc933','#d5d8e8','#e09a5b'][o.pos];x.fillStyle=cor;x.beginPath();x.roundRect?x.roundRect(170,y-70,W-340,104,52):x.rect(170,y-70,W-340,104);x.fill();
     x.fillStyle='#181311';x.font='900 56px Inter, system-ui, sans-serif';x.fillText(`${o.pos+1}º LUGAR NO RANKING`,W/2,y+4);y+=150;}else y+=20;
@@ -639,7 +655,7 @@ function botoes(box,o){poeCss(box.ownerDocument);const d=box.ownerDocument.creat
   d.innerHTML='<div class="op" role="group" aria-label="O que vai no card"><button type="button" data-o="link">🔗 Com link para jogar</button><button type="button" data-o="sem">🖼️ Só o resultado</button><small></small></div>'+
     '<button class="sh" type="button">📸 Postar meu resultado</button><button class="gh" type="button">⬇ Baixar imagem</button><div class="dica" hidden></div>';
   /* a imagem já fica pronta antes do toque (no iPhone o compartilhar precisa sair logo depois do toque) */
-  let pre=null;const prepara=()=>{const dd=Object.assign({link:linkDe(),am:amLogo(),sem,camp:naInt()?(INT.nome||INT.id):''},o());if(!dd.logo&&naInt()&&INT.logo)dd.logo=INT.logo;pre={dd,img:imagem(dd)};return pre;};setTimeout(()=>{if(!pre&&d.isConnected)prepara();},80);
+  let pre=null;const prepara=()=>{const dd=Object.assign({link:linkDe(),am:amLogo(),sem,camp:naInt()?(INT.nome||INT.id):'',premio:premio()},o());if(!dd.logo&&naInt()&&INT.logo)dd.logo=INT.logo;pre={dd,img:imagem(dd)};return pre;};setTimeout(()=>{if(!pre&&d.isConnected)prepara();},80);
   const dica=d.querySelector('.dica'),op=d.querySelector('.op'),ops=op.querySelectorAll('button');
   const pinta=()=>{ops.forEach(b=>{const on=(b.dataset.o==='sem')===sem;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
     op.querySelector('small').textContent=sem?'O card sai sem QR Code e sem link.':'O card leva QR Code e link: quem vê já joga.';};pinta();
@@ -656,7 +672,7 @@ function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isF
   const w=document.createElement('div');w.id='amdrk';w.dataset.t=Date.now();
   ['keydown','keyup','keypress'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
   ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
-  const head=`<div class="tt">🏆 Ranking · Top 3${naInt()?`<span class="amdint-tag">🔒 Campanha ${esc(INT.nome||INT.id)}</span>`:''}</div>${o.jogo?`<div class="jg">${esc(o.jogo)}</div>`:''}`;let eu=null,meuPos=-1;
+  const head=`<div class="tt">🏆 Ranking · Top 3${naInt()?`<span class="amdint-tag">🔒 Campanha ${esc(INT.nome||INT.id)}</span>`:''}</div>${o.jogo?`<div class="jg">${esc(o.jogo)}</div>`:''}${premioHtml(premio(),'p')}`;let eu=null,meuPos=-1;
   const show=(hl,msg)=>{const b=w.querySelector('.bx');const L=lista(k,menor);b.innerHTML=head+(hl>=0?`<div class="ms">${hl+1}º lugar no ranking!</div>`:msg?`<div class="ms n">${esc(msg)}</div>`:'')+`<div class="rk">${rows(L,hl)}</div>`+
       (DB?`<div class="on">${naInt()?'Ranking só de quem tem o código da campanha':'Ranking de todos os jogadores'}</div>`:'');
     botoes(b,()=>({jogo:o.jogo,texto:String(o.texto!=null?o.texto:v),pos:meuPos,e:eu,logo:o.logo}));
@@ -705,7 +721,7 @@ function portao(id,motivo){if(!DB||!document.body)return;const v=document.getEle
   const nome0=ls.get('amd-int-nome',{})[id]||'';let logo0='';try{logo0=localStorage.getItem('amd-int-logo-'+id)||'';}catch(e){}
   let jogos0=null,vis0=null,logoN=null;
   getJ(`internas/logo/${id}.json`).then(r=>{if(r.ok&&typeof r.d==='string'&&/^data:image\//.test(r.d)&&w.isConnected){logoN=r.d;const b=q('.lg');b.querySelector('img').src=r.d;b.hidden=false;}else if(r.ok&&!r.d)logoN='';});
-  w.innerHTML=`<div class="bx"><div class="lg"${logo0?'':' hidden'}><img alt="" src="${esc(logo0)}"></div><div class="tt">🔒 Campanha interna</div><div class="nm">${esc(nome0)||'…'}</div>
+  w.innerHTML=`<div class="bx"><div class="lg"${logo0?'':' hidden'}><img alt="" src="${esc(logo0)}"></div><div class="tt">🔒 Campanha interna</div><div class="nm">${esc(nome0)||'…'}</div>${premioHtml(premioDe(id))}
     <p class="tx">${motivo==='mudou'?'O código desta campanha mudou. Digite o código novo.':'Digite o código de 4 números que você recebeu da sua equipe.'}</p>
     <input class="cod" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="••••" aria-label="Código de 4 números">
     <div class="er"></div><button class="ok" type="button">Entrar na campanha</button>
@@ -844,7 +860,7 @@ function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.class
   if(naInt()){const mn=document.getElementById('menu'),g=document.getElementById('g-brand')||document.getElementById('g-quick'),sec=g&&g.closest('section');
     if(mn&&(!topo||topo.parentNode!==mn)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';mn.prepend(topo);}
     else if(!mn&&sec&&(!topo||topo.nextElementSibling!==sec)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';sec.before(topo);}
-    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'jogo liberado':'jogos liberados'}`:''}</span>${naLiga()?`<button type="button" class="pl">📊 Placar das lojas${euLiga()?' · '+esc(euLiga().l):''}</button>`:''}<button type="button" class="sai">Sair da campanha</button>`;
+    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'jogo liberado':'jogos liberados'}`:''}</span>${naLiga()?`<button type="button" class="pl">📊 Placar das lojas${euLiga()?' · '+esc(euLiga().l):''}</button>`:''}<button type="button" class="sai">Sair da campanha</button>`+premioHtml(premio(),'p');
       if(topo.dataset.t!==t){topo.dataset.t=t;topo.innerHTML=t;topo.querySelector('.sai').onclick=sai;const pl=topo.querySelector('.pl');if(pl)pl.onclick=abrePlacar;}}}
   else if(topo)topo.remove();
   /* jogo aberto que não está na campanha */

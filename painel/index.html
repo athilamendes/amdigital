@@ -356,7 +356,7 @@ $('iLista').addEventListener('change',e=>{const i=e.target.closest('[data-ev]');
   else{r[i.dataset.ev]=i.value;box.querySelector('.evbox').innerHTML=evHtml(id);}});
 /* convite com imagem: arte 1080x1350 com o ambiente da campanha (brasão, cores, jogos liberados) + texto */
 function txtConvite(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
-  return `*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
+  return `*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}${premioTxt(id)}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
 const carregaImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
 const svgImg=svg=>{if(!svg)return Promise.resolve(null);if(!/xmlns=/.test(svg))svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return carregaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));};
 function rr(x,X,Y,W,H,R){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H);}
@@ -429,11 +429,14 @@ const quando=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR',{day:'2
 const posTxt=i=>['🥇','🥈','🥉'][i]||(i+1)+'º';
 /* campanha encerrada (não aceita mais jogadas): o card vira Resultado final e parabeniza os ganhadores */
 const encerrada=id=>!!IP[id]&&IP[id].ativo===false;
+/* prêmio da campanha (18/12): igual ao PREMIOS do rank.js do portal; imagem em ../premios/ */
+const PREMIOS={'televendas-nilo-maia-x-mundial-pri':{t:'50 MENDESCOIN',img:'premios/mendescoin-50.jpg'}};
+const premioTxt=id=>PREMIOS[id]?`🏆 O campeão ${encerrada(id)?'levou':'leva'} *${PREMIOS[id].t}*\n`:'';
 function txtRkParcial(id,g,top,t){const L=g.L.slice(0,top),lin=L.map((e,i)=>`${posTxt(i)} ${e.n}${e.l?' ('+e.l+')':''} · *${e.x||e.s}*`).join('\n');
   if(encerrada(id)){const pod=L.slice(0,3).map(e=>e.n),nm=pod.length>1?pod.slice(0,-1).join(', ')+' e '+pod[pod.length-1]:pod[0];
-    return `*🏆 Resultado final · ${IP[id].nome}*\n🎮 ${g.j}\n_Campanha encerrada_\n\n`+lin+
+    return `*🏆 Resultado final · ${IP[id].nome}*\n🎮 ${g.j}\n${premioTxt(id)}_Campanha encerrada_\n\n`+lin+
     `\n\n🎉 Parabéns, ${nm}! ${pod.length>1?'Vocês mandaram':'Você mandou'} muito bem.\n👏 Obrigado a todo o time que jogou e fez essa campanha acontecer!\n_EITAH Live Games_`;}
-  return `*🏆 Ranking parcial · ${IP[id].nome}*\n🎮 ${g.j}\n_Atualizado em ${quando(t)}_\n\n`+lin+
+  return `*🏆 Ranking parcial · ${IP[id].nome}*\n🎮 ${g.j}\n${premioTxt(id)}_Atualizado em ${quando(t)}_\n\n`+lin+
     `\n\nAinda dá tempo de subir no ranking! Jogue de novo:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
 async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
   const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',L=g.L.slice(0,top),N=L.length,fim=encerrada(id);
@@ -450,7 +453,7 @@ async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createEl
   x.fillStyle='#ffffff';cabeTxt(x,g.j,'900',58,W-140);x.fillText(g.j,W/2,y);y+=50;
   x.fillStyle='rgba(255,255,255,.78)';const sub=IP[id].nome+(fim?' · campanha encerrada':' · atualizado em '+quando(t));cabeTxt(x,sub,'700',28,W-140);x.fillText(sub,W/2,y);y+=40;
   /* linhas */
-  const LB=H-150,gap=N>8?10:14,rh=Math.min(N<=3?150:N<=5?120:104,(LB-y-gap*(N-1))/Math.max(N,1)),X=70,RW=W-140;
+  const PR=PREMIOS[id],pim=PR?await carregaImg(new URL('../'+PR.img,location.href).href):null,LB=H-150-(pim?190:0),gap=N>8?10:14,rh=Math.min(N<=3?150:N<=5?120:104,(LB-y-gap*(N-1))/Math.max(N,1)),X=70,RW=W-140;
   const y0=y+Math.max(0,(LB-y-(N*rh+gap*(N-1)))/2)*.6;
   const MED=[['#ffd35c','#f0a81c'],['#eef0f7','#b9bfd0'],['#f2b07a','#c47436']];
   L.forEach((e,i)=>{const Y=y0+i*(rh+gap),top3=i<3;
@@ -468,6 +471,10 @@ async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createEl
     x.fillStyle='#ffffff';cabeTxt(x,e.n,'900',Math.round(rh*(i===0?.34:.3)),nW);x.fillText(e.n,tx0,info?cy-rh*.02:cy+rh*.11);
     if(info){x.fillStyle='rgba(255,255,255,.75)';cabeTxt(x,info,'700',Math.round(rh*.19),nW);x.fillText(info,tx0,cy+rh*.27);}
     x.textAlign='center';});
+  if(pim){/* faixa do prêmio */const bh=164,by=H-118-24-bh,bx=70,bw=W-140,iw=Math.round(pim.naturalWidth*(bh-28)/pim.naturalHeight);
+    const pg=x.createLinearGradient(bx,0,bx+bw,0);pg.addColorStop(0,'rgba(255,201,51,.26)');pg.addColorStop(1,'rgba(251,106,3,.2)');x.fillStyle=pg;rr(x,bx,by,bw,bh,28);x.fill();x.strokeStyle='#ffc933';x.lineWidth=4;x.stroke();
+    x.drawImage(pim,bx+14,by+14,iw,bh-28);const tx=bx+14+iw+24,tw=bx+bw-24-tx,cx=tx+tw/2;
+    x.fillStyle='#ffc933';const t1=fim?'O CAMPEÃO LEVOU':'O CAMPEÃO LEVA';cabeTxt(x,t1,'900',34,tw);x.fillText(t1,cx,by+66);x.fillStyle='#ffffff';cabeTxt(x,PR.t,'900',50,tw);x.fillText(PR.t,cx,by+124);}
   /* rodapé */
   const rod=fim?(N>1?'🎉 Parabéns aos campeões!':'🎉 Parabéns ao campeão!'):'🎮 Ainda dá tempo de subir! Jogue de novo';
   if(fim){const fg=x.createLinearGradient(70,0,W-70,0);fg.addColorStop(0,'#f0a81c');fg.addColorStop(.5,LAR);fg.addColorStop(1,ROXO);x.fillStyle=fg;}else x.fillStyle=LAR;
@@ -497,7 +504,7 @@ async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old
     if(b.dataset.c==='env'){copia();try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});ok('✓ Enviado');return;}}catch(err){if(err&&err.name==='AbortError')return;}
       baixa();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');}});}
 function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
-  const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
+  const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}${premioTxt(id)}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
 /* ---------- Liga das Lojas (disputa entre filiais): internas/pub/<id>/liga {lojas:'A|B|…', regra:'soma'|'media', fases:{0:{n,t},…}} ----------
    Mesma conta de pontos do rank.js (placarLiga): em cada jogo de cada fase o melhor resultado vale 100 e os outros valem proporcional. */
 /* ---------- Liga das Lojas: disputa entre filiais de uma rede, dentro de uma campanha interna ----------
