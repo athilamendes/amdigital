@@ -203,7 +203,7 @@ SF.rotItem=(f,time)=>{const t=SF.tipo(f);
 /* ---------- BONEQUINHO do jogador (pedido do Áthila 17/12): rosto da foto de perfil sobre a camisa do time, com a posição no peito ----------
    foto em selfie/av/<time>/<uid> (dataURL 240x240); sem foto = iniciais */
 SF.AV={};SF.CB={};
-SF.iniciais=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase()||'?';
+SF.iniciais=n=>String(n||'?').replace(/\([^)]*\)/g,' ').replace(/[^\p{L}\s]/gu,' ').trim().split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase()||'?';
 SF.bncCss=()=>{if(document.getElementById('sfBncCss'))return;const st=document.createElement('style');st.id='sfBncCss';st.textContent=`.bnc{position:relative;display:inline-block;flex:none;width:var(--t,48px);height:calc(var(--t,48px)*1.18);vertical-align:middle}
 .bnc svg{position:absolute;left:0;bottom:0;width:100%;height:100%;overflow:visible}
 .bnc .fc{position:absolute;left:15%;top:-4%;width:70%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:calc(var(--t,48px)*.05) solid var(--rg,#c9d3f5);background:#33427a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:calc(var(--t,48px)*.22);box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.35);font-family:inherit;letter-spacing:-.02em}
@@ -326,7 +326,7 @@ SF.aoCss=()=>{if(document.getElementById('aoCss'))return;const st=document.creat
 .aoT .aoRod{text-align:center;font-weight:900;color:#fb6a03;font-size:15px}
 .aoT .neve{position:fixed;top:-20px;pointer-events:none;animation:aoNeve linear forwards;font-size:22px;z-index:46}@keyframes aoNeve{to{transform:translateY(110vh) rotate(360deg)}}
 @media (max-width:560px){.aoT .aoOps{grid-template-columns:1fr}}`;document.head.appendChild(st);};
-SF.aoPlHtml=(L,max,eu,ult)=>'<div class="aoPl">'+L.slice(0,max||5).map(p=>'<div class="'+(p.u===eu?'eu':'')+'"><span>'+p.pos+'º</span><span>'+SF.esc(p.n)+'</span>'+(ult&&p.ult?'<small>+'+p.ult+'</small>':'')+'<b>'+SF.num(p.pts)+'</b></div>').join('')+'</div>';
+SF.aoPlHtml=(L,max,eu,ult)=>'<div class="aoPl">'+L.slice(0,max||5).map(p=>'<div class="'+(p.u===eu?'eu':'')+'"><span>'+p.pos+'º</span><span>'+SF.boneco(p.u,p.n,null,30)+' '+SF.esc(p.n)+'</span>'+(ult&&p.ult?'<small>+'+p.ult+'</small>':'')+'<b>'+SF.num(p.pts)+'</b></div>').join('')+'</div>';
 SF.aoPrHtml=L=>L.length?'<div class="aoPr">'+L.map(x=>'<div><span>'+x.t+(x.n?': <span style="color:#fff">'+SF.esc(x.n)+'</span>':'')+(x.x?' <small style="color:#d9cfc9">('+x.x+')</small>':'')+'</span><b>M$ '+SF.num(x.v)+'</b></div>').join('')+'</div>':'';
 SF.aoNeve=()=>{for(let i=0;i<30;i++){const d=document.createElement('div');d.className='neve';d.textContent=['❄️','🎉','⭐','🎄','🦃'][i%5];d.style.left=Math.random()*100+'vw';d.style.animationDuration=(2+Math.random()*2.5)+'s';document.body.append(d);setTimeout(()=>d.remove(),5000);}};
 SF.lePerguntas=txt=>{const B=String(txt||'').split(/\n\s*\n/).map(b=>b.split('\n').map(s=>s.trim()).filter(Boolean)).filter(b=>b.length>=3);
