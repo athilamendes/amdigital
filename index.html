@@ -1835,7 +1835,7 @@ const cache={};
    (código do time) já vale como senha. Senhas guardadas como SHA-256 de 'amd-cli-<id>-<senha>'. Trava simples, não é segurança forte. */
 const SENHA_CLI={"cm": "df02d2ea3fb997e69204b535baed5fa027014cbf282d9bb5bfe7ab20542119fb", "ni": "76a5590226c07dda0f42b451e7113605e411cec2c176e7ec9f7e28d8b3906bd4"};
 async function hashCli(id,s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('amd-cli-'+id+'-'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
-function cliLiberado(id){if(!SENHA_CLI[id])return true;try{if(localStorage.getItem('amd-cli-'+id)===SENHA_CLI[id])return true;}catch(e){}
+function cliLiberado(id){if(!SENHA_CLI[id])return true;try{if(window.parent!==window&&/\/(painel|painel-geral|status)\//.test(parent.location.pathname))return true;}catch(e){}try{if(localStorage.getItem('amd-cli-'+id)===SENHA_CLI[id])return true;}catch(e){}
   try{const b=BRAND.find(x=>x.id===id);if(typeof naInt==='function'&&naInt()&&typeof liberado==='function'&&INT.jogos&&liberado(slug(b.name)))return true;}catch(e){}return false;}
 function pedeSenhaCli(id,ok){const b=BRAND.find(x=>x.id===id)||{};let w=document.getElementById('amdcli');if(w)w.remove();w=document.createElement('div');w.id='amdcli';
   w.innerHTML=`<div class="bx"><div class="lg"><img src="${b.logo||''}" alt=""></div><b>🔒 ${esc(b.name||'')}</b><p>Jogos exclusivos do cliente. Digite a senha de 4 números.</p>
