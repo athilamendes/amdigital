@@ -832,9 +832,12 @@ SF.fvCss=()=>{if(document.getElementById('sfFvCss'))return;const st=document.cre
 #sfFv{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.95);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 60px) 14px calc(env(safe-area-inset-bottom,0px) + 16px)}
 #sfFv .vx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:auto;border:1px solid #555;background:#222;color:#fff;border-radius:12px;font-weight:900;font-size:16px;padding:.5em .9em;cursor:pointer}
 #sfFv .nr{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);right:16px;font-weight:800;color:#bbb}
-#sfFv img{max-width:100%;max-height:62vh;max-height:62dvh;border-radius:12px;object-fit:contain;-webkit-touch-callout:default;touch-action:pan-y}
+#sfFv img{max-width:100%;max-height:56vh;max-height:56dvh;border-radius:12px;object-fit:contain;-webkit-touch-callout:default;touch-action:pan-y}
 #sfFv p{margin:0;font-weight:700;text-align:center;line-height:1.3}#sfFv p small{display:block;color:#bbb;font-weight:600}
 #sfFv .vs{display:flex;gap:6px;background:#222;border-radius:12px;padding:4px}#sfFv .vs button{width:auto;border:0;background:transparent;color:#ccc;font-weight:800;font-size:14px;border-radius:9px;padding:.45em .9em;cursor:pointer}#sfFv .vs button.on{background:#fff;color:#111}
+#sfFv .sl{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:420px}#sfFv .sl b{font-size:13px;color:#bbb;margin-right:2px}#sfFv .sl em{width:100%;text-align:center;font-style:normal;font-size:12.5px;font-weight:800;color:#f5c000}
+#sfFv .sl button{width:46px;height:40px;flex:none;border:2px solid #333;background:#0d1b3e;border-radius:9px;padding:3px;cursor:pointer;display:flex;align-items:center;justify-content:center}#sfFv .sl button.on{border-color:#f5c000;box-shadow:0 0 0 2px rgba(245,192,0,.35)}
+#sfFv .sl img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:0;object-fit:contain}
 #sfFv .bt{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;align-items:center;max-width:100%}
 #sfFv .bt button{width:auto;flex:none;border:0;background:#fb6a03;color:#fff;font-weight:900;font-size:16px;border-radius:14px;padding:.8em 1em;cursor:pointer;white-space:nowrap}
 #sfFv .bt button.sv{background:transparent;border:2px solid #666}#sfFv .bt button.ar{background:#222;border:1px solid #555;padding:.8em 1em}#sfFv .bt button:disabled{opacity:.5}
@@ -846,13 +849,14 @@ SF.fvCss=()=>{if(document.getElementById('sfFvCss'))return;const st=document.cre
 .sfSelOn [data-sel].sel{outline:3px solid #fb6a03;outline-offset:-3px}`;document.head.append(st);};
 /* itens: [{src (prévia), big: async()=>src grande, arq: async()=>File, tit, sub}] */
 SF.fotoVer=(itens,i)=>{SF.fvCss();let d=document.getElementById('sfFv');if(d)d.remove();d=document.createElement('div');d.id='sfFv';
-  d.innerHTML='<button class="vx" type="button">‹ Voltar</button><span class="nr"></span><img alt=""><p></p><div class="vs" hidden><button type="button" data-v="f" class="on">Feed 4:5</button><button type="button" data-v="s">Story 9:16</button></div><div class="bt"><button class="ar ant" type="button" aria-label="Anterior">‹</button><button class="cp" type="button">📤 Compartilhar</button><button class="sv" type="button">⬇️ Salvar</button><button class="ar prx" type="button" aria-label="Próxima">›</button></div>';
-  document.body.append(d);const im=d.querySelector('img'),P=d.querySelector('p'),cp=d.querySelector('.cp'),sv=d.querySelector('.sv'),VS=d.querySelector('.vs'),ARQ={};let V='f';
-  const arq=k=>{const kk=k+'|'+V,v=V;return ARQ[kk]||(ARQ[kk]=Promise.resolve().then(()=>itens[k].arq(v)).catch(e=>{delete ARQ[kk];throw e;}));};
+  d.innerHTML='<button class="vx" type="button">‹ Voltar</button><span class="nr"></span><img alt=""><p></p><div class="vs" hidden><button type="button" data-v="f" class="on">Feed 4:5</button><button type="button" data-v="s">Story 9:16</button></div><div class="sl" hidden><b>Valor:</b>'+SF.SELOS.map((x,k)=>'<button type="button" data-s="'+k+'" title="'+SF.esc(x[1])+'" aria-label="'+SF.esc(x[1])+'"><img alt="" src="'+SF.seloSrc(k)+'"></button>').join('')+'<em></em></div><div class="bt"><button class="ar ant" type="button" aria-label="Anterior">‹</button><button class="cp" type="button">📤 Compartilhar</button><button class="sv" type="button">⬇️ Salvar</button><button class="ar prx" type="button" aria-label="Próxima">›</button></div>';
+  document.body.append(d);const im=d.querySelector('img'),P=d.querySelector('p'),cp=d.querySelector('.cp'),sv=d.querySelector('.sv'),VS=d.querySelector('.vs'),SL=d.querySelector('.sl'),ARQ={};let V='f';
+  const arq=k=>{const kk=k+'|'+V+'|'+(itens[k].selo?itens[k].selo.de():''),v=V;return ARQ[kk]||(ARQ[kk]=Promise.resolve().then(()=>itens[k].arq(v)).catch(e=>{delete ARQ[kk];throw e;}));};
+  SL.onclick=e=>{const b=e.target.closest('[data-s]'),it=itens[i];if(!b||!it.selo)return;it.selo.poe(+b.dataset.s);pinta();};
   VS.onclick=e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===V)return;V=b.dataset.v;VS.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pinta();};
   const pinta=()=>{const it=itens[i];im.src=it.src||'';P.innerHTML=SF.esc(it.tit||'')+(it.sub?'<small>'+SF.esc(it.sub)+'</small>':'');d.querySelector('.nr').textContent=itens.length>1?(i+1)+' de '+itens.length:'';
     d.querySelector('.ant').hidden=d.querySelector('.prx').hidden=itens.length<2;cp.disabled=sv.disabled=false;cp.textContent='📤 Compartilhar';sv.textContent='⬇️ Salvar';
-    VS.hidden=!it.vers;const g=it.vers?it.vers[V]:it.big;const k=i,v0=V;if(g)Promise.resolve(g()).then(s=>{if(s&&k===i&&v0===V&&d.isConnected)im.src=s;}).catch(()=>{});arq(k).catch(()=>{});};
+    VS.hidden=!it.vers;SL.hidden=!it.selo;if(it.selo){const sk=it.selo.de();SL.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===sk));SL.querySelector('em').textContent=SF.SELOS[sk][1];}const g=it.vers?it.vers[V]:it.big;const k=i,v0=V;if(g)Promise.resolve(g()).then(s=>{if(s&&k===i&&v0===V&&d.isConnected)im.src=s;}).catch(()=>{});arq(k).catch(()=>{});};
   const vai=n=>{i=(i+n+itens.length)%itens.length;pinta();};
   const fecha=()=>{d.remove();document.removeEventListener('keydown',tk);},tk=e=>{if(e.key==='Escape')fecha();else if(e.key==='ArrowLeft')vai(-1);else if(e.key==='ArrowRight')vai(1);};
   document.addEventListener('keydown',tk);d.querySelector('.vx').onclick=fecha;d.querySelector('.ant').onclick=()=>vai(-1);d.querySelector('.prx').onclick=()=>vai(1);
@@ -922,13 +926,20 @@ SF.edBig=id=>{const e=SF.edDe(id);return e&&e.f?SF.edImg(e.f.id,1600):e&&e.s?SF.
 SF.itemFoto=(f,time,big,src)=>{const p=(time||{})[f.u]||{},[,t1]=SF.rotItem(f,time),ed=SF.editavel(f);
   const nome=v=>SF.dia(f.t)+'_'+(p.n||'')+'_'+(f.cli||t1||'foto')+'_'+String(f.id).slice(-4)+(ed?(v==='s'?'_story':'_feed'):'');
   const arte=v=>async()=>{const r=await big();return ed&&r?SF.arteUrl(f,time,r,v,1080):r;};
-  return {src:src||'',big:arte('f'),vers:ed?{f:arte('f'),s:arte('s')}:null,arq:async v=>SF.srcArq(await arte(v||'f')(),nome(v||'f')),tit:t1,sub:(p.n||'')+' · '+SF.quando(f.t)};};
+  return {src:src||'',big:arte('f'),vers:ed?{f:arte('f'),s:arte('s')}:null,selo:ed?{de:()=>SF.seloDe(f),poe:k=>SF.seloPoe(f.id,k)}:null,arq:async v=>SF.srcArq(await arte(v||'f')(),nome(v||'f')),tit:t1,sub:(p.n||'')+' · '+SF.quando(f.t)};};
 /* miniatura com a arte (feed) */
 SF.miniArte=async(f,time,raw)=>raw&&SF.editavel(f)?SF.arteUrl(f,time,raw,'f',360):raw;
 /* ---------- ARTE "Time Áthila Mendes em campo" feita no próprio aparelho (17/12, pedido do Áthila: tirar a edição do Muse) ----------
    Mesmo layout das editadas do Muse: foto em cima, faixa azul-escura, selo Dividir = Crescer e rodapé Áthila Mendes | @athilamendes.
    A foto bruta continua guardada; a arte é desenhada na hora (miniatura, foto grande, compartilhar), então vale também para as fotos antigas. */
 SF.EDITA_TP={e:1,c:1,x:1,n:1};
+/* 18/12 (pedido do Áthila): os 6 valores se alternam nas artes (cada foto o seu, fixo) e dá para trocar na foto aberta antes de compartilhar/salvar. Arquivos em arte/valores/ (selos transparentes do Drive "Valores Áthila Mendes", clareados para a faixa azul). */
+SF.SELOS=[['dividir-crescer','Dividir = Crescer'],['visao-longo-prazo','Visão de longo prazo'],['lucratividade','Lucratividade'],['inovacao-criatividade','Inovação e criatividade'],['proatividade','Proatividade'],['autorresponsabilidade','Autorresponsabilidade']];
+SF._seloEsc=()=>{try{return JSON.parse(localStorage.getItem('amd-cm-selo')||'{}')||{};}catch(e){return {};}};
+SF.seloDe=f=>{const id=String((f&&f.id)||''),e=SF._seloEsc()[id];if(e!=null&&SF.SELOS[e])return +e;let h=7;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return h%SF.SELOS.length;};
+SF.seloPoe=(id,k)=>{const m=SF._seloEsc();m[id]=k;try{localStorage.setItem('amd-cm-selo',JSON.stringify(m));}catch(e){}};
+SF._seloImg={};SF.seloSrc=k=>SF.BASE+'arte/valores/'+SF.SELOS[k][0]+'.webp';
+SF.seloImg=k=>SF._seloImg[k]||(SF._seloImg[k]=SF._img(SF.seloSrc(k)).catch(()=>{delete SF._seloImg[k];return null;}));
 SF.editavel=f=>!!(f&&!f.virtual&&SF.EDITA_TP[SF.tipo(f)]);
 SF.arteFrase=(f)=>{const c=String(f.cli||'').trim(),tp=SF.tipo(f);return tp==='e'?c:tp==='c'?'Cliente: '+c:tp==='x'?'Ponto extra: '+c:tp==='n'?'Cliente novo: '+c:c;};
 SF._img=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src;});
@@ -953,7 +964,7 @@ SF._pessoas=async im=>{if(SF.PESSOAS.has(im))return SF.PESSOAS.get(im);let r=nul
 SF._encaixa=(w0,h0,W,FH,bx)=>{/* 17/12 (padrão dele): sempre preenche a largura (sem faixa azul); centro das pessoas um pouco abaixo do meio para sobrar espaço acima das cabeças */
   const r=Math.max(W/w0,FH/h0),w=w0*r,h=h0*r;const cy=bx&&bx.cy!=null?bx.cy:0.45;
   let y=FH*.55-cy*h;if(bx&&bx.rosto&&bx.ft!=null&&bx.ft*h+y<0)y=-bx.ft*h;y=Math.min(0,Math.max(FH-h,y));return {x:(W-w)/2,y,w,h};};
-SF.arteFoto=async(src,f,nome,k,larg)=>{const [[logo,selo],im]=await Promise.all([SF.arteAssets(),SF._img(src)]);
+SF.arteFoto=async(src,f,nome,k,larg)=>{const [[logo,selo0],im,selo1]=await Promise.all([SF.arteAssets(),SF._img(src),SF.seloImg(SF.seloDe(f))]);const selo=selo1||selo0;
   /* medidas: foto maior (pessoas em destaque) e faixa de texto mais compacta (17/12) */
   const M=k==='s'?{H:1920,FY:1320,bar:28,tf:39,tl:2.4,nf:64,nw:650,sf:34,sl:44,sx:771,sy:130,ss:254,ry:1770,lh:46,af:40}
                  :{H:1350,FY:940,bar:22,tf:34,tl:2,nf:56,nw:640,sf:30,sl:38,sx:816,sy:48,ss:200,ry:1282,lh:40,af:35};
@@ -974,13 +985,13 @@ SF.arteFoto=async(src,f,nome,k,larg)=>{const [[logo,selo],im]=await Promise.all(
   x.fillStyle='#fff';let y=ty+fs*1.2;ln.slice(0,3).forEach(t=>{x.fillText(t,L,y);y+=fs*1.18;});
   x.font='500 '+M.sf+'px ArteMont, Montserrat, Arial, sans-serif';x.fillStyle='rgba(235,238,245,.92)';const fr=SF._linhas(x,SF.arteFrase(f),M.nw+10).slice(0,2);y+=-fs*1.18+M.sl+4;fr.forEach(t=>{x.fillText(t,L,y);y+=M.sl;});
   /* selo */
-  if(selo)x.drawImage(selo,M.sx,FY+M.sy,M.ss,M.ss*251/254);
+  if(selo){const rx=M.sx+M.ss,bw=Math.min(M.ss*1.3,rx-(L+M.nw)-16),bh=M.ss,q=Math.min(bw/selo.width,bh/selo.height),w=selo.width*q,h=selo.height*q;x.drawImage(selo,rx-w,FY+M.sy+(bh-h)/2,w,h);}
   /* rodapé */
   if(logo){const lh=M.lh,lw=logo.width*lh/logo.height;x.drawImage(logo,L,M.ry,lw,lh);x.fillStyle='#f5c000';x.fillRect(L+lw+22,M.ry+5,4,lh-10);
     x.font='800 '+M.af+'px ArteMont, Montserrat, Arial, sans-serif';x.fillText('@athilamendes',L+lw+46,M.ry+lh*.86);}
   return cv;};
 SF.ARTE=new Map();
 /* devolve URL (blob) da arte; cache por foto/formato/tamanho */
-SF.arteUrl=(f,time,src,k,larg)=>{const key=f.id+'|'+k+'|'+larg+'|'+(src||'').length;if(SF.ARTE.has(key))return SF.ARTE.get(key);
+SF.arteUrl=(f,time,src,k,larg)=>{const key=f.id+'|'+k+'|'+larg+'|'+(src||'').length+'|'+SF.seloDe(f);if(SF.ARTE.has(key))return SF.ARTE.get(key);
   const p=(async()=>{if(!src)return '';const cv=await SF.arteFoto(src,f,((time||{})[f.u]||{}).n||'',k,larg);const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',larg>=1000?.9:.8));return URL.createObjectURL(b);})().catch(()=>src);
   SF.ARTE.set(key,p);return p;};
