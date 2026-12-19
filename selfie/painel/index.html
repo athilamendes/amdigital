@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1120y"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1120z"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -240,11 +240,11 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
           <label>Nome da regra<input id="rgN" type="text" maxlength="30" placeholder="Ex.: Gôndola arrumada"></label>
           <span class="sub" style="margin-bottom:-4px">Ícone</span><div class="rgIc" id="rgIc"></div>
           <label>Explicação curta (aparece no cartão do time)<input id="rgD" type="text" maxlength="60" placeholder="Ex.: foto da gôndola depois de arrumar"></label>
-          <div class="row" style="flex-wrap:nowrap;gap:10px"><label style="flex:1">⏰ Vale a partir de<input id="rgDe" type="time" step="60"></label><label style="flex:1">⏰ Vale até<input id="rgAte" type="time" step="60"></label></div>
+          <div class="row" id="rgHor" style="flex-wrap:nowrap;gap:10px"><label style="flex:1">⏰ Vale a partir de<input id="rgDe" type="time" step="60"></label><label style="flex:1">⏰ Vale até<input id="rgAte" type="time" step="60"></label></div>
           <p class="sub" style="margin:-4px 0 0">Horário limite (opcional). Vazio = vale o dia todo. Ex.: só “Vale até” 08:30.</p>
           <label id="rgPL">Pontos<input id="rgP" type="text" inputmode="numeric" maxlength="4" value="10"></label>
-          <label class="row" style="font-weight:800;flex-wrap:nowrap"><input id="rgAp" type="checkbox" style="width:22px;height:22px;flex:none"> Só vale depois do meu Ok (fica ⏳ até eu conferir)</label>
-          <p class="sub" style="margin:0">Funciona como as outras fotos: o vendedor escreve o cliente, a localização entra sozinha e vale 1 por cliente por dia.</p>
+          <label class="row" id="rgApL" style="font-weight:800;flex-wrap:nowrap"><input id="rgAp" type="checkbox" style="width:22px;height:22px;flex:none"> Só vale depois do meu Ok (fica ⏳ até eu conferir)</label>
+          <p class="sub" style="margin:0" id="rgFNota">Funciona como as outras fotos: o vendedor escreve o cliente, a localização entra sozinha e vale 1 por cliente por dia.</p>
           <div class="row"><button type="button" id="rgSalva">Salvar regra</button><button type="button" class="gh" id="rgCancela">Cancelar</button></div><p class="err" id="rgErr"></p></div>
       </div>
       <p class="sub" style="margin:0">Toque num bloco para abrir.</p>
@@ -305,7 +305,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1120y"></script>
+<script src="../comum.js?v=1120z"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -802,17 +802,18 @@ $('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').ch
 const PT_N={e:'🏪 Selfie na fachada',c:'🤝 Selfie no cliente',n:'🆕 Cliente novo',x:'📍 Ponto extra',r:'⏰ Check-in da reunião'};
 const RG_IC=['⭐','🛒','📦','🧾','💰','🎯','🔥','🏆','🚚','🧹','📣','🎁','🤳','💡','📊','🛠️'];
 let PT0={},PTK=[],RG_ED=null,RG_ICV='⭐';
-const nomeK=k=>PT_N[k]||((SF.ICO[k]||'⭐')+' '+(SF.TIPO[k]||'Regra'));
+const nomeK=k=>(SF.BASE_K.includes(k)&&(SF.rb(CAMP,k).n||SF.rb(CAMP,k).ic)?(SF.ICO[k]||'⭐')+' '+SF.TIPO[k]:PT_N[k])||((SF.ICO[k]||'⭐')+' '+(SF.TIPO[k]||'Regra'));
 const ptLim=k=>k==='r'?[1,100]:[0,1000];
 const ptVal=k=>{const [a,b]=ptLim(k);const v=parseInt(($('pt-'+k)||{}).value,10);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):PT0[k];};
 const ptMarca=()=>PTK.forEach(k=>{const d=$('ptL').querySelector('[data-k="'+k+'"]');if(d)d.classList.toggle('mud',ptVal(k)!==PT0[k]);});
 function pintaPts(){if(!CAMP)return;SF.usaRegras(CAMP);const P=SF.ptsEm(CAMP,SF.agora()),off=SF.tpOff(CAMP),RG=SF.regrasVivas(CAMP);PT0=Object.assign({},P);
-  PTK=SF.PTS_K.filter(k=>!(SF.SEM_FACHADA&&k==='e')).concat(RG.map(r=>r.k));if(CAMP.reu){PTK.push('r');PT0.r=SF.reu(CAMP).p;}$('ptErr').textContent='';
+  PTK=SF.PTS_K.filter(k=>!(SF.SEM_FACHADA&&k==='e')&&!SF.rb(CAMP,k).x).concat(RG.map(r=>r.k));if(CAMP.reu&&!SF.rb(CAMP,'r').x){PTK.push('r');PT0.r=SF.reu(CAMP).p;}$('ptErr').textContent='';
   const ehOff=k=>k==='r'?!SF.reu(CAMP).on:off.has(k);
   $('ptL').innerHTML=PTK.map(k=>{const o=ehOff(k),rg=SF.ehRg(k),r=rg&&RG.find(x=>x.k===k);
-    return '<div class="bx'+(o?' off':'')+'" data-k="'+k+'"><div class="hd"><span>'+SF.esc(nomeK(k))+(r&&r.ap?' <small>⏳ com Ok</small>':'')+(r&&SF.rgHora(r)?' <small>⏰ '+SF.esc(SF.rgHoraTxt(SF.rgHora(r)))+'</small>':'')+'</span><button type="button" class="liga" data-liga="'+k+'">'+(o?'DESLIGADO':'LIGADO')+'</button></div>'+
+    return '<div class="bx'+(o?' off':'')+'" data-k="'+k+'"><div class="hd"><span>'+SF.esc(nomeK(k))+(r&&r.ap?' <small>⏳ com Ok</small>':'')+(()=>{const q=r||(SF.BASE_K.includes(k)&&k!=='r'?SF.rb(CAMP,k):null),hh=q&&SF.rgHora(q);return hh?' <small>⏰ '+SF.esc(SF.rgHoraTxt(hh))+'</small>':'';})()+'</span><button type="button" class="liga" data-liga="'+k+'">'+(o?'DESLIGADO':'LIGADO')+'</button></div>'+
     '<div class="ln"><small>'+(o?'Fora do jogo do time':'Agora vale '+PT0[k]+' pts')+'</small><button type="button" class="gh" data-d="-1" aria-label="Diminuir">−</button><input id="pt-'+k+'" type="text" inputmode="numeric" maxlength="4" value="'+PT0[k]+'" aria-label="Pontos"><button type="button" class="gh" data-d="1" aria-label="Aumentar">+</button></div>'+
-    (rg?'<div class="ed"><button type="button" class="gh" data-edita="'+k+'">✏️ Editar</button><button type="button" class="gh" data-apaga="'+k+'">🗑️ Apagar</button></div>':'')+'</div>';}).join('');}
+    (rg||SF.BASE_K.includes(k)?'<div class="ed"><button type="button" class="gh" data-edita="'+k+'">✏️ Editar</button><button type="button" class="gh" data-apaga="'+k+'">🗑️ Apagar</button></div>':'')+'</div>';}).join('')
+  {const ap=SF.BASE_K.filter(k=>SF.rb(CAMP,k).x);if(ap.length)$('ptL').innerHTML+='<div class="bx off"><div class="hd"><span>🗑️ Regras apagadas</span></div><div class="ed">'+ap.map(k=>'<button type="button" class="gh" data-volta="'+k+'">♻️ Voltar: '+SF.esc(SF.TIPO[k])+'</button>').join('')+'</div></div>';}}
 async function gravaOff(off){const v=[...off].join(',');try{await SF.S.set(R+'/camp/'+C+'/off',v);CAMP.off=v;}catch(err){if(!/permission/i.test(err.code||err.message||'')||/k/.test(v))throw err;await SF.S.set(R+'/camp/'+C+'/pass','off:'+v);CAMP.pass='off:'+v;delete CAMP.off;}}
 const precisaRegras=er=>{er.innerHTML='Falta publicar as regras novas do Firebase (uma vez só): <a href="../../painel/regras/" target="_blank" rel="noopener">abra esta página</a>, copie e publique. Depois tente de novo.';};
 const trataErr=(er,err)=>{if(/permission/i.test(err.code||err.message||''))precisaRegras(er);else er.textContent='Não salvou: '+erroTxt(err);};
@@ -822,7 +823,8 @@ $('ptL').onclick=async e=>{const er=$('ptErr');
       else{const off=SF.tpOff(CAMP);liga=off.has(k);if(liga)off.delete(k);else off.add(k);await gravaOff(off);}
       pintaPts();toast((liga?'🟢 Ligado: ':'⚪ Desligado: ')+nome);}catch(err){trataErr(er,err);lg.disabled=false;}return;}
   const ed=e.target.closest('[data-edita]');if(ed){abreRg(ed.dataset.edita);return;}
-  const ap=e.target.closest('[data-apaga]');if(ap){duas(ap,async()=>{er.textContent='';try{await SF.S.update(R+'/camp/'+C+'/rg/'+ap.dataset.apaga,{x:true});await carrega();abaCfg();toast('🗑️ Regra apagada. As fotos antigas continuam valendo.');}catch(err){trataErr(er,err);}},'Toque de novo: apagar');return;}
+  const vt=e.target.closest('[data-volta]');if(vt){er.textContent='';try{await SF.S.update(R+'/camp/'+C+'/rb/'+vt.dataset.volta,{x:null});await carrega();abaCfg();toast('♻️ Regra de volta no jogo');}catch(err){trataErr(er,err);}return;}
+  const ap=e.target.closest('[data-apaga]');if(ap){duas(ap,async()=>{er.textContent='';try{await SF.S.update(R+'/camp/'+C+'/'+(SF.BASE_K.includes(ap.dataset.apaga)?'rb':'rg')+'/'+ap.dataset.apaga,{x:true});await carrega();abaCfg();toast('🗑️ Regra apagada. As fotos antigas continuam valendo.');}catch(err){trataErr(er,err);}},'Toque de novo: apagar');return;}
   const b=e.target.closest('[data-d]');if(!b)return;const k=b.closest('[data-k]').dataset.k,v=ptVal(k),st=v<10||(v===10&&b.dataset.d==='-1')?1:5,[a,z]=ptLim(k);$('pt-'+k).value=Math.max(a,Math.min(z,v+st*Number(b.dataset.d)));ptMarca();};
 $('ptL').oninput=ptMarca;
 $('ptPadrao').onclick=()=>{PTK.forEach(k=>{if(SF.ehRg(k))return;$('pt-'+k).value=k==='r'?5:SF.PTS0[k];});ptMarca();toast('Valores padrão na tela: toque em Salvar');};
@@ -837,11 +839,12 @@ $('ptSalva').onclick=async function(){const er=$('ptErr');er.textContent='';cons
 /* ➕ nova regra / editar */
 function pintaIc(){$('rgIc').innerHTML=RG_IC.map(i=>'<button type="button" class="gh'+(i===RG_ICV?' on':'')+'" data-ic="'+i+'">'+i+'</button>').join('');}
 $('rgIc').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;RG_ICV=b.dataset.ic;pintaIc();};
-function abreRg(k){RG_ED=k||null;const r=k?SF.regras(CAMP).find(x=>x.k===k):null;$('rgErr').textContent='';
+function abreRg(k){RG_ED=k||null;const base=!!k&&SF.BASE_K.includes(k);const r=!k?null:base?Object.assign({n:SF.TIPO0[k],ic:SF.ICO0?SF.ICO0[k]:SF.ICO[k],ap:!!SF.APROVA0[k]},SF.rb(CAMP,k)):SF.regras(CAMP).find(x=>x.k===k);$('rgErr').textContent='';
+  $('rgHor').hidden=k==='r';$('rgApL').hidden=k==='r';$('rgFNota').textContent=k==='r'?'O horário do check-in fica em “⏰ Check-in da reunião diária”, mais abaixo.':'Funciona como as outras fotos: o vendedor escreve o cliente, a localização entra sozinha e vale 1 por cliente por dia.';
   $('rgFTit').textContent=r?'✏️ Editar regra':'➕ Nova regra';$('rgN').value=r?r.n:'';$('rgD').value=r?(r.d||''):'';$('rgAp').checked=!!(r&&r.ap);{const h=SF.rgHora(r);$('rgDe').value=h?h.de:'';$('rgAte').value=h?h.ate:'';if(r)$('rgD').value=SF.rgDesc(r);}$('rgP').value=r?'':'10';$('rgPL').hidden=!!r;
   RG_ICV=r?(r.ic||'⭐'):'⭐';pintaIc();$('rgForm').hidden=false;$('rgNova').hidden=true;setTimeout(()=>{try{$('rgForm').scrollIntoView({behavior:'smooth',block:'center'});$('rgN').focus();}catch(e){}},50);}
 const fechaRg=()=>{$('rgForm').hidden=true;$('rgNova').hidden=false;RG_ED=null;};
-$('rgNova').onclick=()=>abreRg(null);
+$('rgNova').onclick=()=>{abreRg(null);$('rgHor').hidden=false;$('rgApL').hidden=false;};
 $('rgCancela').onclick=fechaRg;
 $('rgSalva').onclick=async function(){const er=$('rgErr');er.textContent='';const n=$('rgN').value.trim().slice(0,30),d=$('rgD').value.trim().slice(0,60);
   if(n.length<2){er.textContent='Escreva o nome da regra.';$('rgN').focus();return;}
@@ -852,6 +855,8 @@ $('rgSalva').onclick=async function(){const er=$('rgErr');er.textContent='';cons
   const grava=async comH=>{const o={n,ic:RG_ICV,ap:$('rgAp').checked};if(comH){o.d=d;if(h)o.h=h;}else o.d=h?(d.slice(0,60-h.length-3).trim()+' ⏰ '+h).trim():d;
     if(RG_ED){const r0=(CAMP.rg||{})[RG_ED]||{};if(comH&&!h&&r0.h!=null)o.h=null;await SF.S.update(R+'/camp/'+C+'/rg/'+RG_ED,o);return;}
     o.p=Math.max(0,Math.min(1000,parseInt($('rgP').value,10)||0));o.t=SF.agora();let i=1;const ks=Object.keys(CAMP.rg||{});while(ks.includes('k'+i))i++;await SF.S.set(R+'/camp/'+C+'/rg/k'+i,o);};
+  if(RG_ED&&SF.BASE_K.includes(RG_ED)){const k=RG_ED,o={n,ic:RG_ICV,d,h:k==='r'?null:(h||null)};if(k!=='r')o.ap=$('rgAp').checked;
+    try{await SF.S.update(R+'/camp/'+C+'/rb/'+k,o);fechaRg();await carrega();abaCfg();toast('✅ Regra salva');}catch(err){trataErr(er,err);}this.disabled=false;return;}
   try{try{await grava(true);}catch(e1){if(!h||!/permission/i.test(e1.code||e1.message||''))throw e1;await grava(false);}
     const ed=!!RG_ED;fechaRg();await carrega();abaCfg();toast(ed?'✅ Regra salva':'✅ Regra criada! Já aparece no jogo do time.');}
   catch(err){trataErr(er,err);}

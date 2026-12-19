@@ -44,7 +44,15 @@ SF.rgHora=r=>{if(!r)return null;let m=null;if(typeof r.h==='string')m=r.h.match(
 SF.rgDesc=r=>String((r&&r.d)||'').replace(SF.RG_HM,'').trim();
 SF.rgHoraTxt=h=>!h?'':h.de&&h.ate?'das '+h.de+' às '+h.ate:h.ate?'até as '+h.ate:'a partir das '+h.de;
 SF.rgNoHorario=(r,t)=>{const h=SF.rgHora(r);if(!h)return true;const x=SF.hora(t);return (!h.de||x>=h.de)&&(!h.ate||x<=h.ate);};
-SF.usaRegras=camp=>{for(const r of SF.regras(camp)){SF.TIPO[r.k]=r.n;SF.ICO[r.k]=r.ic||'⭐';if(r.ap)SF.APROVA[r.k]=1;else delete SF.APROVA[r.k];}};
+/* ✏️ regras de fábrica editáveis (19/12, pedido do Áthila): camp.rb/<c|n|x|r> = {n,ic,d,h,ap,x}. n/ic/d trocam nome, ícone e explicação; h = horário (igual às regras novas);
+   ap = só vale com Ok (c/n/x); x:true = apagada (some do jogo e do painel; check-in apagado = desligado). Sem campo = como sempre foi. */
+SF.BASE_K=['c','n','x','r'];SF.TIPO0=Object.assign({},SF.TIPO);SF.ICO0=null;SF.APROVA0=Object.assign({},SF.APROVA);
+SF.DESC0={c:'com o cliente ou o time',n:'vendedor + assistente',x:'promotor',r:'print da reunião diária'};
+SF.rb=(camp,k)=>((camp&&camp.rb)||{})[k]||{};
+SF.regraDe=(camp,k)=>SF.ehRg(k)?(((camp&&camp.rg)||{})[k]||null):(SF.BASE_K.includes(k)?SF.rb(camp,k):null);
+SF.usaRegras=camp=>{if(!SF.ICO0)SF.ICO0=Object.assign({},SF.ICO);for(const k of SF.BASE_K){const b=SF.rb(camp,k);SF.TIPO[k]=b.n||SF.TIPO0[k];SF.ICO[k]=b.ic||SF.ICO0[k];
+    if(k!=='r'){if(typeof b.ap==='boolean'){if(b.ap)SF.APROVA[k]=1;else delete SF.APROVA[k];}else if(SF.APROVA0[k])SF.APROVA[k]=1;else delete SF.APROVA[k];}}
+  for(const r of SF.regras(camp)){SF.TIPO[r.k]=r.n;SF.ICO[r.k]=r.ic||'⭐';if(r.ap)SF.APROVA[r.k]=1;else delete SF.APROVA[r.k];}};
 /* pontos de cada regra (17/12, pedido do Áthila): o gestor aumenta ou diminui no painel. camp.pts/<id> = {t,e,c,n,x}.
    Cada mudança vale a partir da hora em que foi salva: fotos de antes continuam com o valor da época (semanas fechadas não mudam). */
 SF.PTS0={e:5,c:10,n:50,x:50};SF.PTS_K=['e','c','n','x'];
@@ -92,7 +100,7 @@ SF.calcula=(fotos,camp)=>{SF.usaRegras(camp);const L=Object.keys(fotos||{}).map(
     if(tp==='h'||tp==='o'){f.just=true;f.virtual=true;continue;} /* justificativa do dia (sem foto) */
     if(f.la==null||f.lo==null){f.semGps=true;continue;}
     if(f.susp&&f.st!=='ok'){f.pend=true;continue;}
-    if(SF.ehRg(tp)){const rg=((camp&&camp.rg)||{})[tp];if(rg&&!SF.rgNoHorario(rg,f.t)){f.foraH=true;continue;}}
+    {const rg=SF.regraDe(camp,tp);if(rg&&!SF.rgNoHorario(rg,f.t)){f.foraH=true;continue;}}
     if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=P[tp];continue;}
     const d=tp==='c'?SF.desafioEm(camp,f.t):null;
     /* 17/12 (decisão do Áthila): fora do desafio, nome escrito diferente no MESMO LUGAR (até SF.MESMO_LUGAR m) e mesmo dia = repetida */
@@ -103,7 +111,7 @@ SF.calcula=(fotos,camp)=>{SF.usaRegras(camp);const L=Object.keys(fotos||{}).map(
 /* ---------- check-in da reunião diária (print da tela até o horário + tolerância) ---------- */
 /* 17/12 (pedido do Áthila): ninguém perde pontos por falta no check-in nem por dias sem visita, e não existe mais abono. Quem não faz só não ganha. */
 SF.SEM_PERDA=true;
-SF.reu=c=>{const r=Object.assign({on:false,h:'08:10',tol:6,ab:0,dias:'12345',p:5,pf:10,ini:'',sem:''},(c&&c.reu)||{});if(SF.SEM_PERDA)r.pf=0;return r;};
+SF.reu=c=>{const r=Object.assign({on:false,h:'08:10',tol:6,ab:0,dias:'12345',p:5,pf:10,ini:'',sem:''},(c&&c.reu)||{});if(SF.SEM_PERDA)r.pf=0;if(c&&c.rb&&c.rb.r&&c.rb.r.x)r.on=false;return r;};
 SF.ehDiaReu=(c,d)=>{const R0=SF.reu(c);const n=Math.round((SF.ini(d)-SF.ini(SF.semana(SF.ini(d)+12*3600e3)))/864e5)+1;
   return R0.dias.includes(String(n))&&!String(R0.sem||'').split(',').map(s=>s.trim()).includes(d);};
 SF.reuHora=(c,d)=>Date.parse(d+'T'+SF.reu(c).h+':00-03:00');
@@ -403,7 +411,7 @@ SF.metaVal=c=>Number(c&&c.meta)||1000;
 SF.TIPOS_FOTO=[['c','Selfie no cliente'],['n','Cliente novo'],['x','Ponto extra']];
 /* 19/12 (pedido do Áthila): acabou a selfie na fachada; fica só a "Selfie no cliente" (vale 1 vez por cliente por dia; no desafio com bônus vale repetida). Fotos antigas de fachada continuam valendo. */
 SF.SEM_FACHADA=true;
-SF.tpOff=c=>{const v=c?(c.off!=null?String(c.off):(/^off:/.test(c.pass||'')?String(c.pass).slice(4):'')):'';const o=new Set(v.split(',').filter(Boolean));if(SF.SEM_FACHADA)o.add('e');return o;};
+SF.tpOff=c=>{const v=c?(c.off!=null?String(c.off):(/^off:/.test(c.pass||'')?String(c.pass).slice(4):'')):'';const o=new Set(v.split(',').filter(Boolean));if(SF.SEM_FACHADA)o.add('e');for(const k of ['c','n','x'])if(SF.rb(c,k).x)o.add(k);return o;};
 SF.premioAssist=c=>(c&&c.pass)||'100,00 MENDESCOIN';
 /* meta do time no mês: soma dos pontos de vendas e promotores (assistentes não contam) */
 SF.metaMes=(lista,time,m)=>lista.reduce((s,f)=>s+(SF.mes(f.t)===m&&!SF.ehAssist((time||{})[f.u])?f.pts:0),0);

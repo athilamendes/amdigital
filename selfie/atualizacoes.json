@@ -1,5 +1,27 @@
 [
  {
+  "d": "2026-12-19d",
+  "tit": "19 de dezembro (parte 4)",
+  "img": "atualizacoes/2026-12-19d.jpg",
+  "itens": [
+   {
+    "t": "Editar todas as regras",
+    "antes": "Só as regras novas tinham ✏️ Editar",
+    "depois": "Todas têm: Selfie no cliente, Cliente novo, Ponto extra e Check-in"
+   },
+   {
+    "t": "O que dá para mudar",
+    "antes": "Nome e texto fixos",
+    "depois": "Nome, ícone, explicação, ⏰ horário e se precisa do Ok"
+   },
+   {
+    "t": "Apagar regra",
+    "antes": "As de fábrica só desligavam",
+    "depois": "🗑️ Apagar em todas, e ♻️ Voltar se mudar de ideia"
+   }
+  ]
+ },
+ {
   "d": "2026-12-19c",
   "tit": "19 de dezembro (parte 3)",
   "img": "atualizacoes/2026-12-19c.jpg",
