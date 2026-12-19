@@ -41,7 +41,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .pax .mala{position:absolute;right:-34px;bottom:4px;width:70px;height:46px;background:#fff;border:3px solid #2a2a35;border-radius:8px;display:grid;place-items:center;padding:4px;box-shadow:0 4px 8px #0004}
 .pax .mala::before{content:'';position:absolute;top:-11px;left:50%;width:24px;height:10px;border:3px solid #2a2a35;border-bottom:0;border-radius:8px 8px 0 0;transform:translateX(-50%)}
 .mala.esc{background:#0d1b3e}.mala img{max-width:100%;max-height:100%;object-fit:contain}
-#procura .plq{flex:none;width:96px;height:62px;position:relative}#procura .plq .mala{position:absolute;inset:8px 0 0;background:#fff;border:3px solid #fb6a03;border-radius:10px;display:grid;place-items:center;padding:5px}#procura .plq .mala.esc{background:#0d1b3e}
+#procura .plq{flex:none;width:96px;height:62px;position:relative}#procura .plq .mala{position:absolute;inset:8px 0 0;background:#fff;border:3px solid #fb6a03;border-radius:10px;display:grid;place-items:center;padding:5px}#procura .plq .mala.esc{background:#0d1b3e}#procura .plq .mala.q{font:900 34px Mont,system-ui;color:#fb6a03}.mala img{transition:filter .1s}
 /* labirinto da caneca */
 #lab{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;padding:48px 8px 8px;gap:8px;background:radial-gradient(circle at 50% 0,#2b3a6b,#0d1b3e 75%)}
 #lbz{position:relative;touch-action:none;min-height:0}
@@ -144,10 +144,10 @@ function relogio(seg,onFim){const b=document.createElement('div');b.className='b
  (function f(){if(!vivo)return;const r=1-(performance.now()-t0)/(seg*1000);b.style.width=Math.max(0,r*100)+'%';if(r<=0){vivo=false;onFim&&onFim();return;}requestAnimationFrame(f);})();
  return {para:()=>{vivo=false;},resta:()=>Math.max(0,seg-(performance.now()-t0)/1000)};}
 /* ---------- ETAPA 1: aeroporto ---------- */
-async function fase1(){await intro(0,'Receba o <em>gerente</em> no aeroporto','O gerente da fábrica está chegando. Os passageiros vão passar pelo saguão: <b>toque no gerente da marca certa</b>: ele carrega a mala com a logo da marca. Errou, perde pontos. São 3 voos, cada um mais rápido.','✈️');
+async function fase1(){await intro(0,'Receba o <em>gerente</em> no aeroporto','O gerente da fábrica está chegando. Os passageiros vão passar pelo saguão: <b>toque no gerente da marca certa</b>: ele carrega a mala com a logo da marca, mas as logos estão <b>borradas</b>: raspe a mala com o dedo para descobrir. Errou, perde pontos. São 3 voos, cada um mais rápido.','✈️');
  let tot=0;const lin=[];
  for(let v=0;v<3;v++){const r=await voo(v);tot+=r.p;lin.push(['Voo '+(v+1)+(r.ok?' ✔':' ✖'),(r.p>=0?'+':'')+r.p]);}
- tot=Math.max(0,tot);await fim(0,tot,lin);}
+ M.onpointerdown=M.onpointermove=M.onpointerup=null;tot=Math.max(0,tot);await fim(0,tot,lin);}
 const MARCAS=[['3m','3M'],['atlas','Atlas'],['bsf','Bracol'],['casterine','Casterine'],['durafix','Durafix'],['marchezan','Marchezan'],['mundial','Mundial Prime'],['nh','Novo Horizonte'],['polyfort','PolyFort'],['roco','Roco'],['romazi','Romazi'],['wd40','WD-40']];
 const malaH=m=>'<div class="mala'+(m[0]==='nh'?' esc':'')+'"><img src="../quiz/logo/'+m[0]+'.png" alt="'+m[1]+'"></div>';
 let MJA=[];
@@ -157,14 +157,21 @@ function voo(v){return new Promise(ok=>{
  const outras=MARCAS.filter(m=>m!==alvoM);
  const N=7+v*2,L=[];for(let i=0;i<N;i++)L.push({o:{pele:pick(PELE),cab:pick(CAB),roupa:pick(ROUPA),grav:rnd()<.5?pick(['#c0392b','#1f6fd1','#f1c40f']):null,ocu:rnd()<.4,cabelo:pick(['curto','careca','longo'])},m:pick(outras)});
  const ia=Math.floor(rnd()*N);L.splice(ia,0,{o:{pele:pick(PELE),cab:pick(CAB),roupa:pick(ROUPA),grav:pick(['#c0392b','#1f6fd1','#f1c40f']),ocu:rnd()<.5,cabelo:pick(['curto','careca'])},m:alvoM});
- M.innerHTML='<div id="aero"><div class="piso"></div><div class="painel">CHEGADAS · VOO '+(101+v)+' · DESEMBARQUE</div><div class="portao">PORTÃO '+(v+3)+'</div></div><div class="hud"><span class="pill">✈️ Voo '+(v+1)+' de 3</span><span class="pill" id="pPts">+0</span></div>'+
-  '<div id="procura"><div class="plq">'+malaH(alvoM)+'</div><div><b>Gerente da '+alvoM[1]+'</b><span>Toque no passageiro com a mala da <b style="display:inline;color:#fff">'+alvoM[1]+'</b>.</span></div></div>';
- const A=$('#aero'),W=A.clientWidth,H=A.clientHeight,seg=10-v*2;let acabou=false,erros=0;
+ M.onpointerdown=M.onpointermove=M.onpointerup=null;M.innerHTML='<div id="aero"><div class="piso"></div><div class="painel">CHEGADAS · VOO '+(101+v)+' · DESEMBARQUE</div><div class="portao">PORTÃO '+(v+3)+'</div></div><div class="hud"><span class="pill">✈️ Voo '+(v+1)+' de 3</span><span class="pill" id="pPts">+0</span></div>'+
+  '<div id="procura"><div class="plq"><div class="mala q">?</div></div><div><b>Gerente da '+alvoM[1]+'</b><span>As logos das malas estão borradas: <b style="display:inline;color:#fff">raspe a mala com o dedo</b> para ver a marca e toque no gerente.</span></div></div>';
+ const A=$('#aero'),W=A.clientWidth,H=A.clientHeight,seg=14-v*2;let acabou=false,erros=0;
  const els=L.map((x,i)=>{const d=document.createElement('div');d.className='pax';d.innerHTML=pessoa(x.o)+malaH(x.m);const fila=i%3;d.style.top=(H*.22+fila*H*.205)+'px';d.dataset.x=W+40+i*(W*.85/ (N+1))*1.4+rnd()*30;d.style.left=d.dataset.x+'px';d.dataset.v=(W+L.length*60)/seg*(0.85+rnd()*.3);d.style.zIndex=10+fila;A.append(d);
-   d.onpointerdown=()=>{if(acabou||d.classList.contains('errou'))return;if(i===ia){acabou=true;d.classList.add('achou');const p=Math.round(60+40*rl.resta()/seg)-erros*20;rl.para();vibra(40);toast('Achou! +'+p,true);setTimeout(()=>ok({p,ok:true}),900);}
-     else{erros++;d.classList.add('errou');vibra([30,40,30]);toast('Esse é da '+x.m[1]+'! −20',false);$('#pPts').textContent='−'+erros*20;}};return d;});
+   d.esc=function(){if(acabou||d.classList.contains('errou'))return;if(i===ia){acabou=true;d.classList.add('achou');d.querySelector('.mala img').style.filter='none';const p=Math.round(60+40*rl.resta()/seg)-erros*20;rl.para();vibra(40);toast('Achou! +'+p,true);setTimeout(()=>ok({p,ok:true}),900);}
+     else{erros++;d.classList.add('errou');d.querySelector('.mala img').style.filter='none';vibra([30,40,30]);toast('Esse é da '+x.m[1]+'! −20',false);$('#pPts').textContent='−'+erros*20;}};d.rasp=0;return d;});
+ /* logos borradas: raspar (passar o dedo) na mala limpa; tocar sem arrastar escolhe */
+ const BL=8,blur=d=>{const b=Math.max(0,BL-d.rasp/14);const im=d.querySelector('.mala img');im.style.filter=b>0.3?'blur('+b.toFixed(1)+'px)':'none';};els.forEach(blur);
+ let pd=null;A.parentNode.style.touchAction='none';
+ const sob=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('.pax');};
+ M.onpointerdown=e=>{pd={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,mv:0,alvo:sob(e)};};
+ M.onpointermove=e=>{if(!pd||acabou)return;const dd=Math.hypot(e.clientX-pd.lx,e.clientY-pd.ly);pd.mv+=dd;pd.lx=e.clientX;pd.ly=e.clientY;const el=document.elementFromPoint(e.clientX,e.clientY),mm=el&&el.closest('.mala');if(mm){const d=mm.closest('.pax');if(d){d.rasp+=dd;blur(d);}}};
+ M.onpointerup=e=>{if(!pd)return;const t=pd.mv<14&&(sob(e)||pd.alvo);pd=null;if(t&&t.esc)t.esc();};
  let t0=performance.now();(function anda(t){if(acabou)return;const dt=(t-t0)/1000;t0=t;els.forEach(d=>{d.dataset.x=Number(d.dataset.x)-Number(d.dataset.v)*dt;d.style.left=d.dataset.x+'px';});requestAnimationFrame(anda);})(t0);
- const rl=relogio(seg+2,()=>{if(acabou)return;acabou=true;els[ia].classList.add('achou');toast('Ele passou! 😬',false);setTimeout(()=>ok({p:-erros*20,ok:false}),1100);});});}
+ const rl=relogio(seg+2,()=>{if(acabou)return;acabou=true;els[ia].classList.add('achou');els[ia].querySelector('.mala img').style.filter='none';toast('Ele passou! 😬',false);setTimeout(()=>ok({p:-erros*20,ok:false}),1100);});});}
 /* estação de trabalho: pessoa sentada digitando atrás da mesa; .de-pe levanta e bate palma */
 function estacao(o){o=Object.assign({pele:PELE[0],cab:CAB[0],roupa:ROUPA[0],cabelo:'curto'},o);
  const cab=o.cabelo==='longo'?'<path d="M32 44q0-20 18-20t18 20v22h-6V42q-12-5-24 0v24h-6z" fill="'+o.cab+'"/>':'<path d="M33 42q1-17 17-17t17 17q-8-7-17-6t-17 6z" fill="'+o.cab+'"/>';
