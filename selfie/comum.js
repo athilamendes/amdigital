@@ -258,15 +258,16 @@ let IA_SEG=null;
 SF.iaSeg=async()=>{if(IA_SEG)return IA_SEG;IA_SEG=(async()=>{const m=await import(SF.IA_BASE+'vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(SF.IA_BASE+'wasm');
   return await m.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:SF.IA_MODELO},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});})();
   try{return await IA_SEG;}catch(e){IA_SEG=null;throw e;}};
-SF.cabecaCorta=async(im,R)=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,F=Math.max(20,R.s*W);const S=Math.min(W,H,F*3.2),x0=Math.max(0,Math.min(W-S,R.cx*W-S/2)),y0=Math.max(0,Math.min(H-S,R.cy*H-S*0.45)),N=Math.max(256,Math.min(512,Math.round(S)));
-  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,x0,y0,S,S,0,0,N,N);
+SF.cabecaCorta=async(im,R)=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,F=Math.max(20,R.s*W);/* 19/12: o quadrado pode passar da borda da foto (selfie bem de perto): o que sobra fica transparente, então não corta cabelo nem barba */
+  const S=F*3.2,x0=R.cx*W-S/2,y0=R.cy*H-S*0.5,N=Math.max(256,Math.min(512,Math.round(Math.min(S,Math.max(W,H)))));
+  const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});const kk=N/S;x.drawImage(im,-x0*kk,-y0*kk,W*kk,H*kk);
   let m=null;try{const seg=await Promise.race([SF.iaSeg(),new Promise((_,no)=>setTimeout(()=>no(new Error('lento')),20000))]);const r=seg.segment(c);m=r.confidenceMasks[0].getAsFloat32Array();}catch(e){m=null;}
-  const d=x.getImageData(0,0,N,N),sc=N/S,fy=(R.cy*H-y0)*sc,fx=(R.cx*W-x0)*sc,fr=F*sc/2,ocy=fy-fr*0.12,rx=fr*1.22,ryT=fr*1.45,ryB=fr*1.22;
-  for(let i=0;i<N*N;i++){const yy=Math.floor(i/N),xx=i%N;let a=m?Math.min(1,Math.max(0,(m[i]-0.4)/0.25)):1;const dy=(yy-ocy)/(yy<ocy?ryT:ryB),dx=(xx-fx)/rx,ee=Math.sqrt(dx*dx+dy*dy);a*=Math.min(1,Math.max(0,(1-ee)/(m?0.07:0.04)));d.data[i*4+3]=Math.round(a*255);}
-  x.putImageData(d,0,0);const B=fr*2.9;
+  const d=x.getImageData(0,0,N,N),sc=N/S,fy=(R.cy*H-y0)*sc,fx=(R.cx*W-x0)*sc,fr=F*sc/2,ocy=fy-fr*0.12,rx=fr*1.22,ryT=fr*1.45,ryB=fr*1.42;
+  for(let i=0;i<N*N;i++){const yy=Math.floor(i/N),xx=i%N;let a=m?Math.min(1,Math.max(0,(m[i]-0.55)/0.2)):1;const dy=(yy-ocy)/(yy<ocy?ryT:ryB),dx=(xx-fx)/rx,ee=Math.sqrt(dx*dx+dy*dy);a*=Math.min(1,Math.max(0,(1-ee)/(m?0.07:0.04)));d.data[i*4+3]=Math.round(a*255);}
+  x.putImageData(d,0,0);const B=fr*3.0;
   /* 19/12: o maior tamanho que cabe na regra (até 400 px), em vez de 200 fixo */
   const mx=Math.max(200,Math.min(400,Math.round(B*1.15)));let du='';
-  for(const [t,q] of [[mx,.86],[Math.min(mx,360),.8],[Math.min(mx,320),.76],[Math.min(mx,280),.72],[200,.8],[200,.6]]){const o=document.createElement('canvas');o.width=o.height=t;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,fx-B/2,fy-B*0.52,B,B,0,0,t,t);
+  for(const [t,q] of [[mx,.86],[Math.min(mx,360),.8],[Math.min(mx,320),.76],[Math.min(mx,280),.72],[200,.8],[200,.6]]){const o=document.createElement('canvas');o.width=o.height=t;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,fx-B/2,fy-B*0.49,B,B,0,0,t,t);
     du=o.toDataURL('image/webp',q);if(!du.startsWith('data:image/webp'))du=o.toDataURL('image/png');if(du.length<=59000)break;}
   return {du,ia:!!m};};
 /* cabeção a partir da foto de perfil que já existe (18/12, pedido do Áthila: ninguém precisa tirar outra) */
