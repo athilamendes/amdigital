@@ -258,13 +258,17 @@ let IA_SEG=null;
 SF.iaSeg=async()=>{if(IA_SEG)return IA_SEG;IA_SEG=(async()=>{const m=await import(SF.IA_BASE+'vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(SF.IA_BASE+'wasm');
   return await m.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:SF.IA_MODELO},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});})();
   try{return await IA_SEG;}catch(e){IA_SEG=null;throw e;}};
-SF.cabecaCorta=async(im,R)=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,F=Math.max(20,R.s*W);const S=Math.min(W,H,F*3.2),x0=Math.max(0,Math.min(W-S,R.cx*W-S/2)),y0=Math.max(0,Math.min(H-S,R.cy*H-S*0.45)),N=256;
+SF.cabecaCorta=async(im,R)=>{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,F=Math.max(20,R.s*W);const S=Math.min(W,H,F*3.2),x0=Math.max(0,Math.min(W-S,R.cx*W-S/2)),y0=Math.max(0,Math.min(H-S,R.cy*H-S*0.45)),N=Math.max(256,Math.min(512,Math.round(S)));
   const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,x0,y0,S,S,0,0,N,N);
   let m=null;try{const seg=await Promise.race([SF.iaSeg(),new Promise((_,no)=>setTimeout(()=>no(new Error('lento')),20000))]);const r=seg.segment(c);m=r.confidenceMasks[0].getAsFloat32Array();}catch(e){m=null;}
   const d=x.getImageData(0,0,N,N),sc=N/S,fy=(R.cy*H-y0)*sc,fx=(R.cx*W-x0)*sc,fr=F*sc/2,ocy=fy-fr*0.12,rx=fr*1.22,ryT=fr*1.45,ryB=fr*1.22;
   for(let i=0;i<N*N;i++){const yy=Math.floor(i/N),xx=i%N;let a=m?Math.min(1,Math.max(0,(m[i]-0.4)/0.25)):1;const dy=(yy-ocy)/(yy<ocy?ryT:ryB),dx=(xx-fx)/rx,ee=Math.sqrt(dx*dx+dy*dy);a*=Math.min(1,Math.max(0,(1-ee)/(m?0.07:0.04)));d.data[i*4+3]=Math.round(a*255);}
-  x.putImageData(d,0,0);const B=fr*2.9,o=document.createElement('canvas');o.width=o.height=200;o.getContext('2d').drawImage(c,fx-B/2,fy-B*0.52,B,B,0,0,200,200);
-  let du=o.toDataURL('image/webp',0.82);if(!du.startsWith('data:image/webp'))du=o.toDataURL('image/png');return {du,ia:!!m};};
+  x.putImageData(d,0,0);const B=fr*2.9;
+  /* 19/12: o maior tamanho que cabe na regra (até 400 px), em vez de 200 fixo */
+  const mx=Math.max(200,Math.min(400,Math.round(B*1.15)));let du='';
+  for(const [t,q] of [[mx,.86],[Math.min(mx,360),.8],[Math.min(mx,320),.76],[Math.min(mx,280),.72],[200,.8],[200,.6]]){const o=document.createElement('canvas');o.width=o.height=t;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,fx-B/2,fy-B*0.52,B,B,0,0,t,t);
+    du=o.toDataURL('image/webp',q);if(!du.startsWith('data:image/webp'))du=o.toDataURL('image/png');if(du.length<=59000)break;}
+  return {du,ia:!!m};};
 /* cabeção a partir da foto de perfil que já existe (18/12, pedido do Áthila: ninguém precisa tirar outra) */
 SF.cabecaDeAv=async du=>{const im=await SF.carregaImg(du);if(!im)throw new Error('foto');return SF.cabecaCorta(im,{cx:.5,cy:.52,s:.8});};
 /* gera e grava o cabeção de quem tem foto e ainda não tem recorte (1 por vez; uids = lista de quem pode gravar) */
@@ -670,22 +674,27 @@ window.SF=SF;
 
 /* ---------- card do ranking (imagem 1080x1350 para o WhatsApp) ---------- */
 SF.carregaImg=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});
-SF.cardRanking=async({P,titulo,periodo,final,premio,atual,todos,un})=>{
+/* 19/12 (pedido do Áthila): cada período tem a sua cor no card, para ninguém confundir hoje/semana/quinzena/mês */
+SF.TEMAS={dia:{bg:'#0c1a14',g:['rgba(22,193,114,.45)','rgba(0,210,200,.28)','rgba(120,220,60,.24)'],ac:'#22d37f',nm:'HOJE'},
+  sem:{bg:'#181311',g:['rgba(122,44,240,.42)','rgba(251,106,3,.30)','rgba(229,0,94,.28)'],ac:'#FB6A03',nm:'SEMANA'},
+  q:{bg:'#0b1430',g:['rgba(47,128,255,.48)','rgba(0,200,255,.28)','rgba(90,60,255,.26)'],ac:'#3d9bff',nm:'QUINZENA'},
+  mes:{bg:'#1f0a0d',g:['rgba(230,30,60,.45)','rgba(255,140,0,.26)','rgba(160,0,90,.30)'],ac:'#ff4d5e',nm:'MÊS'}};
+SF.cardRanking=async({P,titulo,periodo,final,premio,atual,todos,un,tema})=>{const TM=SF.TEMAS[tema]||SF.TEMAS.sem;
   try{await Promise.all(['900 80px Montserrat','800 40px Montserrat','600 30px Montserrat'].map(f=>document.fonts.load(f)));}catch(e){}
   const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const F=(w,s)=>w+' '+s+'px Montserrat, system-ui, sans-serif';
-  x.fillStyle='#181311';x.fillRect(0,0,W,H);
+  x.fillStyle=TM.bg;x.fillRect(0,0,W,H);
   const glow=(cx,cy,r,c)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);};
-  glow(540,520,640,'rgba(122,44,240,.42)');glow(1040,40,420,'rgba(251,106,3,.30)');glow(40,1320,460,'rgba(229,0,94,.28)');
+  glow(540,520,640,TM.g[0]);glow(1040,40,420,TM.g[1]);glow(40,1320,460,TM.g[2]);if(tema){x.fillStyle=TM.ac;x.fillRect(0,0,W,16);x.fillRect(0,H-16,W,16);}
   x.strokeStyle='rgba(255,255,255,.045)';x.lineWidth=2;for(let i=0;i<=W;i+=72){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}for(let j=0;j<=H;j+=72){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
   const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();};
   const corta=(t,max)=>{if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…';};
   x.textAlign='center';x.textBaseline='alphabetic';
   const logo=await SF.carregaImg(SF.BASE+'../marca/eitah-live-games.svg');if(logo){const lw=300,lh=lw*logo.height/logo.width;x.drawImage(logo,(W-lw)/2,52,lw,lh);}
   // selo
-  const selo=final?'🏆 RESULTADO FINAL':'⏱ PARCIAL';x.font=F(900,34);const sw=x.measureText(selo).width+80;rr((W-sw)/2,196,sw,66,33);x.fillStyle=final?'#ffc400':'#fa285c';x.fill();
-  x.fillStyle=final?'#181311':'#fff';x.fillText(selo,W/2,241);
+  const selo=(final?'🏆 RESULTADO FINAL':'⏱ PARCIAL')+(tema?' · '+TM.nm:'');x.font=F(900,34);const sw=x.measureText(selo).width+80;rr((W-sw)/2,196,sw,66,33);x.fillStyle=final?'#ffc400':tema?TM.ac:'#fa285c';x.fill();
+  x.fillStyle=final||tema==='dia'?'#181311':'#fff';x.fillText(selo,W/2,241);
   x.font=F(900,82);x.fillStyle='#fff';x.fillText(corta(titulo,W-100),W/2,352);
-  x.font=F(800,40);x.fillStyle='#FB6A03';x.fillText(corta(periodo,W-120),W/2,412);
+  x.font=F(800,40);x.fillStyle=TM.ac;x.fillText(corta(periodo,W-120),W/2,412);
   // linhas
   const L=P.filter(p=>todos||p.pts!==0).slice(0,8),top=456,rowH=Math.min(132,Math.floor(700/Math.max(L.length,1)));
   if(!L.length){x.font=F(800,44);x.fillStyle='#fff';x.fillText('Ninguém pontuou ainda.',W/2,640);x.font=F(600,32);x.fillStyle='#cdbfe0';x.fillText('Bora pra cima, time! 🚀',W/2,700);}
@@ -697,7 +706,7 @@ SF.cardRanking=async({P,titulo,periodo,final,premio,atual,todos,un})=>{
     else{x.textAlign='center';x.fillStyle=i<3?'#181311':'#fff';x.font=F(900,Math.round(r*0.95));x.fillText(p.pos+'º',80+28+r,cy+r*0.34);}
     x.textAlign='left';const nx=80+28+2*r+24;x.fillStyle='#fff';x.font=F(800,Math.round(h*0.36));x.fillText(corta(p.n,560),nx,cy+(p.l?-2:h*0.12));
     if(p.l){x.font=F(600,Math.round(h*0.24));x.fillStyle='#b9aca5';x.fillText(corta(p.l,520),nx,cy+h*0.32);}
-    x.textAlign='right';x.font=F(900,Math.round(h*0.44));x.fillStyle=p.pts<0?'#ff8a8d':'#FB6A03';x.fillText(String(p.pts),W-110,cy+h*0.16);x.font=F(700,22);x.fillStyle='#b9aca5';x.fillText(un||'pts',W-110,cy+h*0.40);});
+    x.textAlign='right';x.font=F(900,Math.round(h*0.44));x.fillStyle=p.pts<0?'#ff8a8d':TM.ac;x.fillText(String(p.pts),W-110,cy+h*0.16);x.font=F(700,22);x.fillStyle='#b9aca5';x.fillText(un||'pts',W-110,cy+h*0.40);});
   x.textAlign='center';let y2=top+Math.max(L.length,1)*rowH+(L.length?20:140);
   const resto=P.filter(p=>todos||p.pts!==0).length-L.length;if(resto>0){x.font=F(600,28);x.fillStyle='#b9aca5';x.fillText('+ '+resto+' no ranking',W/2,y2);y2+=48;}
   if(premio){x.font=F(800,32);x.fillStyle='#fff';x.fillText(corta((final?'🏆 Levou ':'🏆 Campeão da semana leva ')+premio,W-120),W/2,Math.min(y2+10,1190));}
@@ -757,7 +766,7 @@ SF.compartilhaImg=async(blob,nome,txt)=>{const f=new File([blob],nome,{type:'ima
   try{await navigator.clipboard.writeText(txt);}catch(e){}return 'download';};
 SF.periodoTxt=(PER,T,w)=>PER==='dia'?'Hoje, '+SF.fmtD(SF.dia(T)):PER==='mes'?'Mês de '+SF.nomeMes(SF.mes(T)):PER==='q'?SF.nomeQuinz(SF.quinzena(T)).replace(/^./,c=>c.toUpperCase()):'Semana '+SF.fmtSem(w);
 SF.geraCard=async({P,camp,PER,w,link})=>{const T=SF.agora(),final=PER==='sem'&&SF.fechada(w,T),periodo=SF.periodoTxt(PER,T,w);
-  const blob=await SF.cardRanking({P,titulo:SF.titulo(camp).split(' · ')[0],periodo,final,premio:PER==='sem'?SF.premio(camp):'',atual:(final?'Apurado em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?SF.apura(w):T)});
+  const blob=await SF.cardRanking({P,tema:PER||'sem',titulo:SF.titulo(camp).split(' · ')[0],periodo,final,premio:PER==='sem'?SF.premio(camp):'',atual:(final?'Apurado em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?SF.apura(w):T)});
   const txt=(final?'🏆 *Resultado final*':'⏱ *Ranking parcial*')+' · *'+SF.titulo(camp)+'*\n'+periodo+'\n\n'+P.filter(p=>p.pts!==0).slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+p.pts+' pts').join('\n')+(final?'\n\nParabéns, campeões! 👏':'\n\nAinda dá tempo de virar o jogo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
   return SF.compartilhaImg(blob,'ranking-'+(PER==='sem'?w:PER)+'.png',txt);};
 /* card do campeão de um desafio com bônus (pedido do Áthila 17/12) */
@@ -1070,3 +1079,40 @@ SF.albumItens=({lista,time,camp})=>{const T=SF.agora(),P=SF.placar(lista||[],tim
   const it=[{src:'',big:()=>url('time',()=>SF.cardFotoTime({L,camp})),arq:async()=>SF.srcArq(await url('time',()=>SF.cardFotoTime({L,camp})),'foto-do-time'),tit:'📸 Foto do time',sub:L.length+' jogadores · arraste para ver as figurinhas'}];
   L.forEach(p=>it.push({src:'',big:()=>url(p.u,()=>SF.cardFigurinha({p,camp})),arq:async()=>SF.srcArq(await url(p.u,()=>SF.cardFigurinha({p,camp})),'figurinha_'+p.n),tit:'🃏 Figurinha: '+p.n,sub:(p.l||'')+(p.pos?' · '+p.pos+'º no mês':'')}));
   return it;};
+
+/* ---------- TROCAR FOTO DO JOGADOR (19/12, pedido do Áthila): foto da galeria ou câmera, ajusta o rosto, recorta o cabeção maior. Painel: qualquer jogador; jogo: a própria ---------- */
+SF.trocaFoto=({u,n,c,R})=>new Promise(fim=>{const e=SF.esc;let d=document.getElementById('sfTf');if(d)d.remove();
+  if(!document.getElementById('sfTfCss')){const st=document.createElement('style');st.id='sfTfCss';st.textContent=`#sfTf{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}
+#sfTf .in{background:var(--card,#fff);color:inherit;border-radius:20px;padding:16px;width:min(420px,100%);max-height:96dvh;overflow:auto;display:grid;gap:10px;text-align:center}
+#sfTf h3{margin:0;font-size:19px}#sfTf .sub{margin:0;font-size:14px;opacity:.8}
+#sfTf .pv{display:grid;place-items:center;min-height:170px}#sfTf .cr{position:relative;width:220px;height:220px;border-radius:50%;overflow:hidden;border:6px solid #ffc400;background:#33427a;touch-action:none;cursor:grab}
+#sfTf .cr img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#sfTf .bt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sfTf .bt2>*{margin:0;width:100%;display:flex;align-items:center;justify-content:center;border-radius:12px;font-weight:900;padding:.75em .4em;cursor:pointer;font-size:15px;border:0}
+#sfTf .gal{background:#fb6a03;color:#fff}#sfTf .cam{background:#2e2420;color:#fff}#sfTf .sx button{background:#eee;color:#111}#sfTf .sx button.on{background:#7a2cf0;color:#fff}
+#sfTf .ok{background:#16a34a;color:#fff}#sfTf .no{background:transparent;border:2px solid #999!important;color:inherit}#sfTf input[type=range]{width:100%}#sfTf .err{color:#e11d48;font-weight:800;margin:0;min-height:1em}`;document.head.append(st);}
+  d=document.createElement('div');d.id='sfTf';let SX=SF.sexo(u)||'',IM=null,R0=null;
+  d.innerHTML='<div class="in" role="dialog" aria-label="Trocar foto"><h3>📷 Trocar foto de '+e(n||'')+'</h3><p class="sub">Use uma foto nítida, de frente e com boa luz. O cabeção é recortado sozinho.</p>'+
+   '<div class="pv"><span class="bo">'+SF.boneco(u,n,1,150)+'</span><div class="cr" hidden><img alt=""></div></div>'+
+   '<label class="zl" hidden>🔍 Aproximar<input type="range" min="30" max="110" value="68"></label><p class="sub dc" hidden>Arraste a foto para o rosto ficar no meio do círculo.</p>'+
+   '<div class="bt2"><label class="gal">🖼️ Da galeria<input type="file" accept="image/*" hidden></label><label class="cam">📸 Tirar agora<input type="file" accept="image/*" capture="user" hidden></label></div>'+
+   '<div class="bt2 sx"><button type="button" data-sx="m" class="'+(SX==='m'?'on':'')+'">👨 Masculino</button><button type="button" data-sx="f" class="'+(SX==='f'?'on':'')+'">👩 Feminino</button></div>'+
+   '<div class="bt2"><button type="button" class="ok" disabled>✅ Salvar</button><button type="button" class="no">Cancelar</button></div><p class="err"></p></div>';
+  document.body.append(d);const q=s=>d.querySelector(s),cr=q('.cr'),im=q('.cr img'),er=q('.err'),ok=q('.ok');
+  const fecha=v=>{d.remove();fim(v);};q('.no').onclick=()=>fecha(false);d.onclick=ev=>{if(ev.target===d)fecha(false);};
+  const pinta=()=>{if(!IM)return;const W=IM.naturalWidth||IM.width,H=IM.naturalHeight||IM.height;SF.rostoLim(R0,W,H);const box=cr.clientWidth||220,sc=box/(R0.s*W);
+    im.style.width=(W*sc)+'px';im.style.height=(H*sc)+'px';im.style.left=(box/2-R0.cx*W*sc)+'px';im.style.top=(box/2-R0.cy*H*sc)+'px';};
+  d.querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;er.textContent='';
+    try{const bm=await SF._decod(new Blob([await f.arrayBuffer()],{type:f.type||'image/jpeg'})),W0=bm.naturalWidth||bm.width,H0=bm.naturalHeight||bm.height,k=Math.min(1,1600/Math.max(W0,H0)),cv=document.createElement('canvas');cv.width=Math.round(W0*k);cv.height=Math.round(H0*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);if(bm.close)try{bm.close();}catch(x){}
+      const P={img:cv.toDataURL('image/jpeg',.92)};IM=await new Promise((a,b)=>{const i=new Image();i.onload=()=>a(i);i.onerror=b;i.src=P.img;});R0=await SF.rostoAuto(IM);
+      im.src=P.img;cr.hidden=false;q('.bo').hidden=true;q('.zl').hidden=false;q('.dc').hidden=false;q('.zl input').value=Math.round((1.3-R0.s)*100);ok.disabled=false;pinta();}
+    catch(err){er.textContent='Não consegui abrir a foto. Tente outra.';}});
+  q('.zl input').oninput=ev=>{if(R0){R0.s=1.3-Number(ev.target.value)/100;pinta();}};
+  {let dr=null;cr.onpointerdown=ev=>{if(!R0)return;dr={x:ev.clientX,y:ev.clientY,cx:R0.cx,cy:R0.cy};try{cr.setPointerCapture(ev.pointerId);}catch(x){}};
+   cr.onpointermove=ev=>{if(!dr||!IM)return;const W=IM.naturalWidth,H=IM.naturalHeight,sc=cr.clientWidth/(R0.s*W);R0.cx=Math.max(0,Math.min(1,dr.cx-(ev.clientX-dr.x)/sc/W));R0.cy=Math.max(0,Math.min(1,dr.cy-(ev.clientY-dr.y)/sc/H));pinta();};
+   cr.onpointerup=cr.onpointercancel=()=>{dr=null;};}
+  d.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{SX=b.dataset.sx;d.querySelectorAll('[data-sx]').forEach(y=>y.classList.toggle('on',y===b));if(!IM)q('.bo').innerHTML=SF.boneco(u,n,1,150,SX);er.textContent='';});
+  ok.onclick=async()=>{if(!IM)return;if(!SX){er.textContent='Escolha: masculino ou feminino.';return;}ok.disabled=true;ok.textContent='✂️ Recortando…';
+    try{const du=SF.avSx(SF.rostoCorta(IM,R0),SX);let cb=null;try{cb=(await SF.cabecaCorta(IM,R0)).du;}catch(x){}
+      ok.textContent='Salvando…';await SF.S.set(R+'/av/'+c+'/'+u,du);SF.AV[u]=du;if(cb){await SF.S.set(R+'/cb/'+c+'/'+u,cb);SF.CB[u]=cb;}
+      if(SF.toast)SF.toast('⚽ Foto nova salva!');fecha(true);}
+    catch(err){er.textContent='Não salvou: '+((err&&(err.message||err.code))||err);ok.disabled=false;ok.textContent='✅ Salvar';}};});
