@@ -51,10 +51,21 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 #lbz .cup{position:absolute;left:0;top:0;display:grid;place-items:center;font-size:24px;transition:transform .07s linear;z-index:3;filter:drop-shadow(0 0 6px #fff8)}
 .setas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.setas button{font:900 24px Mont,system-ui;border:0;border-radius:14px;padding:12px 0;background:#fb6a03;color:#fff;box-shadow:0 4px 0 #a94400;touch-action:manipulation}.setas button:active{transform:translateY(2px);box-shadow:0 2px 0 #a94400}
 /* fase 2: escritório (estações de trabalho) */
-#escr{position:absolute;inset:0;background:linear-gradient(#e9e2d6 0 46%,#b9a48d 46% 47%,#9c8670 47% 100%);overflow:hidden}
+#escr{position:absolute;inset:0;background:linear-gradient(#15295a 0 46%,#0b1838 46% 47%,#9c8670 47% 100%);overflow:hidden}
+/* parede azul do escritório: logo branca + os 6 valores (19/12, pedido do Áthila) */
+#escr .logo{position:absolute;left:50%;top:22px;width:min(44%,190px);transform:translateX(-50%);display:block;z-index:1}
+#escr .vals{position:absolute;top:12%;bottom:55.5%;width:calc(50% - 72px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:6px}
+#escr .vals.e{left:8px}#escr .vals.d{right:8px}
+#escr .vals .q{flex:1;min-height:0;width:100%;max-width:120px;border:3px solid #fff;border-radius:6px;display:grid;place-items:center;padding:3px;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#escr .vals .q{position:relative}#escr .vals .q img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;display:block}
+#escr .entra{position:absolute;left:50%;bottom:54%;width:80px;margin-left:-40px;z-index:2;opacity:0;pointer-events:none;transition:bottom .9s cubic-bezier(.4,0,.3,1),width .9s cubic-bezier(.4,0,.3,1),margin-left .9s cubic-bezier(.4,0,.3,1),opacity .25s}
+#escr .entra svg{width:100%;height:auto;display:block}
+#escr .entra.vem{opacity:1;bottom:calc(30% + 26px);width:124px;margin-left:-62px}#escr .entra.vem svg{animation:anda .22s 4 alternate}
+#escr .entra.sai{opacity:0}
+@keyframes anda{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
 #escr .jan{position:absolute;top:64px;width:22%;height:20%;background:linear-gradient(#bfe3ff,#e3f3ff);border:5px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 2px #cfc4b6}
 #escr .jan.e{left:5%}#escr .jan.d{right:5%}#escr .jan::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:4px solid #fff}
-#escr .porta{position:absolute;left:50%;top:74px;width:110px;bottom:52%;min-height:150px;transform:translateX(-50%);background:#3b2a20;border:6px solid #2a1c14;border-bottom:0;overflow:hidden;border-radius:4px 4px 0 0}
+#escr .porta{position:absolute;left:50%;top:12%;width:110px;bottom:52%;min-height:150px;transform:translateX(-50%);background:#3b2a20;border:6px solid #2a1c14;border-bottom:0;overflow:hidden;border-radius:4px 4px 0 0}
 #escr .porta .fol{position:absolute;inset:0;background:linear-gradient(90deg,#8a5d3f,#7a5238);transform-origin:left;transition:transform .35s}#escr .porta .fol::after{content:'';position:absolute;right:10px;top:52%;width:8px;height:8px;border-radius:50%;background:#e8c35a}
 #escr .porta.ab .fol{transform:perspective(300px) rotateY(82deg)}
 #escr .porta .quem{position:absolute;left:50%;bottom:0;width:72%;transform:translateX(-50%)}#escr .porta .quem svg{width:100%;height:auto;display:block}
@@ -191,15 +202,15 @@ function estacao(o){o=Object.assign({pele:PELE[0],cab:CAB[0],roupa:ROUPA[0],cabe
 function palmas(){const r=$('#escr').getBoundingClientRect();for(let i=0;i<7;i++){const d=document.createElement('div');d.className='clap';d.textContent='👏';d.style.left=(8+Math.random()*80)+'%';d.style.top=(40+Math.random()*35)+'%';d.style.animationDelay=(i*80)+'ms';$('#escr').append(d);setTimeout(()=>d.remove(),1400);}}
 /* ---------- ETAPA 2: escritório ---------- */
 async function fase2(){await intro(1,'O time <em>aplaude</em> de pé','Leve o gerente ao escritório. Quando <b>ele</b> entrar pela porta, toque em <b>LEVANTAR E APLAUDIR</b> o mais rápido possível. Se entrar outra pessoa, não toque!','👏');
- M.innerHTML='<div id="escr"><div class="jan e"></div><div class="jan d"></div><div class="placa">ÁTHILA MENDES REPRESENTAÇÕES</div><div class="porta" id="porta"><div class="quem" id="quem"></div><div class="fol"></div></div><div class="fila tras" id="fT"></div><div class="fila frente" id="fF"></div><div class="dica" id="dica">Fique de olho na porta…</div></div><div class="hud"><span class="pill" id="pRod">🚪 1 de 5</span><span class="pill" id="pPts">+0</span></div><button class="bt" id="aplaude">👏 LEVANTAR E APLAUDIR</button>';
+ M.innerHTML='<div id="escr"><img class="logo" src="../arte/logo-athila-branca.png" alt="Áthila Mendes Representações">'+'<div class="vals e">'+VAL.slice(0,3).map((v,i)=>'<div class="q" style="background:'+['#586682','#eebd1f','#e81f27'][i]+'"><img src="../arte/valores/'+v[0]+'.webp" alt="'+v[1]+'"></div>').join('')+'</div><div class="vals d">'+VAL.slice(3).map((v,i)=>'<div class="q" style="background:'+['#e81f27','#586682','#eebd1f'][i]+'"><img src="../arte/valores/'+v[0]+'.webp" alt="'+v[1]+'"></div>').join('')+'</div>'+'<div class="porta" id="porta"><div class="fol"></div></div><div class="fila tras" id="fT"></div><div class="entra" id="entra"></div><div class="fila frente" id="fF"></div><div class="dica" id="dica">Fique de olho na porta…</div></div><div class="hud"><span class="pill" id="pRod">🚪 1 de 5</span><span class="pill" id="pPts">+0</span></div><button class="bt" id="aplaude">👏 LEVANTAR E APLAUDIR</button>';
  const ROU=['#0d1b3e','#f0a020','#2a5bd7','#f0a020','#0d1b3e','#d83a3a'],st=i=>'<div class="p">'+estacao({pele:PELE[i%4],cab:CAB[(i+1)%5],roupa:ROU[i],cabelo:i%2?'longo':'curto'})+'</div>';
  $('#fT').innerHTML=[0,2].map(st).join('');$('#fF').innerHTML=[3,4,5].map(st).join('');
  const GER={pele:PELE[1],cab:CAB[4],roupa:'#333',grav:'#c0392b',ocu:true,mala:null,cabelo:'curto'};
  const OUT=[['🧹 Limpeza',{roupa:'#16a085',cab:CAB[0],pele:PELE[2]}],['📦 Entregador',{roupa:'#f39c12',cab:CAB[1],pele:PELE[0]}],['☕ Copa',{roupa:'#e9e9e9',cab:CAB[2],pele:PELE[3],cabelo:'longo'}]];
  const ordem=mist([1,1,1,0,0]);let tot=0,ok=0,erro=0,tempos=[];const lin=[];
- for(let r=0;r<5;r++){$('#pRod').textContent='🚪 '+(r+1)+' de 5';$('#escr').classList.remove('de-pe');$('#porta').classList.remove('ab');$('#dica').textContent='Fique de olho na porta…';
+ for(let r=0;r<5;r++){$('#pRod').textContent='🚪 '+(r+1)+' de 5';$('#escr').classList.remove('de-pe');$('#porta').classList.remove('ab');$('#entra').className='entra';$('#dica').textContent='Fique de olho na porta…';
   await sleep(900+rnd()*2200);const ehG=ordem[r]===1,o=ehG?GER:pick(OUT);
-  $('#quem').innerHTML=pessoa(ehG?GER:Object.assign({grav:null,ocu:false},o[1]));$('#porta').classList.add('ab');const t0=performance.now();
+  $('#entra').innerHTML=pessoa(ehG?GER:Object.assign({grav:null,ocu:false},o[1]));$('#porta').classList.add('ab');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#entra').classList.add('vem')));const t0=performance.now();
   $('#dica').textContent=ehG?'Chegou o gerente!':o[0]+'… não é o gerente';
   const res=await new Promise(res=>{const lim=ehG?2200:1600;const to=setTimeout(()=>res(null),lim);$('#aplaude').onclick=()=>{clearTimeout(to);res(performance.now()-t0);};});
   $('#aplaude').onclick=null;
@@ -207,7 +218,7 @@ async function fase2(){await intro(1,'O time <em>aplaude</em> de pé','Leve o ge
   else if(ehG){toast('Demorou! 😴',false);}
   else if(res!=null){tot-=30;erro++;$('#escr').classList.add('de-pe');toast('Não era ele! −30',false);vibra([30,40,30]);}
   else{tot+=10;toast('Boa! +10',true);}
-  $('#pPts').textContent=(tot>=0?'+':'')+tot;await sleep(1300);}
+  $('#pPts').textContent=(tot>=0?'+':'')+tot;await sleep(1300);$('#entra').classList.add('sai');await sleep(250);}
  tot=Math.max(0,tot);const md=tempos.length?(tempos.reduce((a,b)=>a+b,0)/tempos.length/1000).toFixed(2).replace('.',',')+' s':'–';
  await fim(1,tot,[['Aplausos na hora certa',ok+' de 3'],['Tempo médio',md],['Aplausos para a pessoa errada',String(erro)]]);}
 /* ---------- ETAPA 3: caneca e valores ---------- */
