@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1120s"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1120t"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie na frente da empresa: 5 pontos. Selfie com o cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -288,7 +288,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1120s"></script>
+<script src="comum.js?v=1120t"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -616,7 +616,8 @@ function linhaRk(p){return '<div data-ext="'+SF.esc(p.u)+'" style="cursor:pointe
 const PERS=[['sem','Semana']];let PER='sem';
 function abaRank(){const T=SF.agora(),w=SF.semana(T);const per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:w;const P=SF.placar(FOTOS,TIME,per);
   const tit=PER==='dia'?'Ranking de hoje':PER==='mes'?'Ranking de '+SF.nomeMes(SF.mes(T)):PER==='q'?'Ranking da '+SF.nomeQuinz(SF.quinzena(T)):'Ranking da semana '+SF.fmtSem(w)+' (vale o prêmio)';
-  $('t-rank').innerHTML=(PERS.length<2?'<div id="per" hidden></div>':'<div class="seg" id="per">'+PERS.map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div>')+'<h2>'+tit+'</h2>'+evHtml(per,T)+(P.length?'<p class="sub" style="margin:-4px 0 8px">👆 Toque num nome para ver de onde vieram os pontos.</p><div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button></div>';
+  $('t-rank').innerHTML=(PERS.length<2?'<div id="per" hidden></div>':'<div class="seg" id="per">'+PERS.map(([k,n])=>'<button data-p="'+k+'" class="'+(PER===k?'on':'')+'">'+n+'</button>').join('')+'</div>')+'<h2>'+tit+'</h2>'+evHtml(per,T)+(P.length?'<p class="sub" style="margin:-4px 0 8px">👆 Toque num nome para ver de onde vieram os pontos.</p><div class="rk">'+P.map(linhaRk).join('')+'</div>':'<p class="sub">Ninguém pontuou ainda. Saia na frente!</p>')+'<div class="row" style="margin-top:10px"><button class="gh" id="rkCard" style="width:auto">📲 Mandar o ranking no grupo</button><button class="gh" id="rkAlb" style="width:auto">📸 Foto do time e figurinhas</button></div>';
+  $('rkAlb').onclick=()=>SF.fotoVer(SF.albumItens({lista:FOTOS,time:TIME,camp:CAMP}),0);
   $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';try{const r=await SF.geraCard({P,camp:CAMP,PER,w,link:location.origin+location.pathname+'?c='+C});if(r==='download')toast('Card baixado e texto copiado!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;};
   $('t-rank').querySelectorAll('[data-ext]').forEach(x=>x.onclick=()=>SF.abreExtrato({lista:FOTOS,time:TIME,u:x.dataset.ext,per,periodo:tit.replace(' (vale o prêmio)',''),mini,big:async id=>(await SF.S.get(SF.R+'/img/'+C+'/'+id).catch(()=>null))||mini(id)}));
   $('t-rank').querySelectorAll('[data-ev]').forEach(x=>x.onclick=()=>abreEv(x.dataset.ev));evLiga();

@@ -995,3 +995,78 @@ SF.ARTE=new Map();
 SF.arteUrl=(f,time,src,k,larg)=>{const key=f.id+'|'+k+'|'+larg+'|'+(src||'').length+'|'+SF.seloDe(f);if(SF.ARTE.has(key))return SF.ARTE.get(key);
   const p=(async()=>{if(!src)return '';const cv=await SF.arteFoto(src,f,((time||{})[f.u]||{}).n||'',k,larg);const b=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',larg>=1000?.9:.8));return URL.createObjectURL(b);})().catch(()=>src);
   SF.ARTE.set(key,p);return p;};
+/* ---------- ÁLBUM DO TIME (18/12, pedido do Áthila): figurinha de cada jogador (estilo cromo de álbum de Copa, desenho próprio) e FOTO DO TIME posada como time de futebol ---------- */
+SF.albumMembros=time=>Object.entries(time||{}).filter(([u,p])=>p&&p.n&&!/^pre-/.test(u)&&!p.j&&!SF.obs(p)).map(([u,p])=>({u,n:p.n,l:p.l||''}));
+SF._alb={rr:(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();},
+  F:(w,s)=>w+' '+s+'px Montserrat, system-ui, sans-serif',
+  fit:(x,t,w0,s,max)=>{let f=s;x.font=SF._alb.F(w0,f);while(f>14&&x.measureText(t).width>max){f-=2;x.font=SF._alb.F(w0,f);}return f;},
+  fontes:async()=>{try{await Promise.all(['900 80px Montserrat','800 40px Montserrat','700 30px Montserrat','600 30px Montserrat'].map(f=>document.fonts.load(f)));}catch(e){}},
+  escudo:async(x,cx,cy,r,camp)=>{const A=SF._alb;x.save();x.beginPath();x.moveTo(cx-r,cy-r*.9);x.lineTo(cx+r,cy-r*.9);x.lineTo(cx+r,cy+r*.15);x.quadraticCurveTo(cx+r*.9,cy+r*.85,cx,cy+r*1.15);x.quadraticCurveTo(cx-r*.9,cy+r*.85,cx-r,cy+r*.15);x.closePath();
+    x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=14;x.fill();x.shadowColor='transparent';x.lineWidth=r*.09;x.strokeStyle='#f5c000';x.stroke();x.clip();
+    const lg=camp&&camp.logo?await SF.carregaImg(camp.logo):null;
+    if(lg){const s=Math.min(r*1.6/lg.width,r*1.5/lg.height);x.drawImage(lg,cx-lg.width*s/2,cy-lg.height*s/2+r*.05,lg.width*s,lg.height*s);}
+    else{x.fillStyle='#0d1b3e';x.fillRect(cx-r,cy-r,r*2,r*.55);x.fillStyle='#f5c000';x.font=A.F(900,r*.32);x.textAlign='center';x.fillText('★ ★ ★',cx,cy-r*.55);x.fillStyle='#0d1b3e';x.font=A.F(900,r*.72);x.fillText('CM',cx,cy+r*.55);}
+    x.restore();},
+  pontinhos:(x,a,b,w,h,c)=>{x.save();x.fillStyle=c;for(let j=b;j<b+h;j+=22)for(let i=a+((j/22)%2?11:0);i<a+w;i+=22){x.beginPath();x.arc(i,j,3.2,0,7);x.fill();}x.restore();}};
+/* p: {u,n,l,pos,pts,fotos,com}  -> canvas 1080x1350 */
+SF.cardFigurinha=async({p,camp,ano})=>{const A=SF._alb;await A.fontes();const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textAlign='center';
+  ano=ano||String(new Date(SF.agora()).getFullYear());
+  x.fillStyle='#ece6da';x.fillRect(0,0,W,H);A.rr(x,24,24,W-48,H-48,44);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;x.fill();x.shadowColor='transparent';
+  const I=58,IW=W-I*2,IH=H-I*2;x.save();A.rr(x,I,I,IW,IH,30);x.clip();
+  let g=x.createLinearGradient(0,I,0,I+IH);g.addColorStop(0,'#1f3a8a');g.addColorStop(.62,'#0d1b3e');g.addColorStop(1,'#0a1430');x.fillStyle=g;x.fillRect(I,I,IW,IH);
+  x.save();x.translate(W/2,520);x.rotate(-.32);x.fillStyle='#f5c000';x.fillRect(-900,-150,1800,300);x.fillStyle='#e5005e';x.fillRect(-900,150,1800,40);x.restore();
+  A.pontinhos(x,I,I,IW,860,'rgba(255,255,255,.07)');
+  const gl=x.createRadialGradient(W/2,560,40,W/2,560,520);gl.addColorStop(0,'rgba(255,255,255,.28)');gl.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gl;x.fillRect(I,I,IW,IH);
+  /* jogador */
+  const bi=await SF.bonecoImg(p.u,p.n,700);const im=bi?await SF.carregaImg(bi):null;const PY=968;
+  if(im){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.shadowOffsetY=12;x.drawImage(im,(W-700)/2,PY-910+10,700,910);x.restore();}
+  /* número na camisa */
+  if(p.pos){x.font=A.F(900,92);x.fillStyle='#f5c000';x.strokeStyle='#0d1b3e';x.lineWidth=8;x.strokeText(String(p.pos),W/2,PY-34);x.fillText(String(p.pos),W/2,PY-34);}
+  /* topo: selo e escudo */
+  x.textAlign='left';x.fillStyle='#fff';x.font=A.F(900,34);x.fillText('CHAMPIONS',I+34,I+66);x.fillText('MENDES',I+34,I+104);x.fillStyle='#f5c000';x.font=A.F(800,30);x.fillText(ano,I+34,I+142);
+  await A.escudo(x,W-I-96,I+104,66,camp);x.textAlign='center';
+  /* placa do nome */
+  const PL=PY;x.fillStyle='#fff';x.fillRect(I,PL,IW,150);x.fillStyle='#e5005e';x.fillRect(I,PL,IW,10);
+  const nm=String(p.n||'').toUpperCase();A.fit(x,nm,900,78,IW-80);x.fillStyle='#0d1b3e';x.fillText(nm,W/2,PL+92);
+  x.font=A.F(800,32);x.fillStyle='#e5005e';x.fillText(String(p.l||'Jogador').toUpperCase()+' · '+(camp&&camp.nome?String(camp.nome).toUpperCase():'TIME'),W/2,PL+136);
+  /* números */
+  const st=[['PONTOS NO MÊS',p.pts],['POSIÇÃO',p.pos?p.pos+'º':'—'],['FOTOS',p.fotos||0],['COM CLIENTE',p.com||0]],bw=(IW-60-3*14)/4,by=PL+178;
+  st.forEach(([t,v],i)=>{const bx=I+30+i*(bw+14);A.rr(x,bx,by,bw,118,18);x.fillStyle='rgba(255,255,255,.09)';x.fill();x.strokeStyle='rgba(245,192,0,.55)';x.lineWidth=2;x.stroke();
+    x.fillStyle='#f5c000';x.font=A.F(900,48);x.fillText(String(v==null?0:v),bx+bw/2,by+60);x.fillStyle='rgba(255,255,255,.8)';A.fit(x,t,700,19,bw-14);x.fillText(t,bx+bw/2,by+96);});
+  x.restore();
+  x.fillStyle='#9a8f7f';x.font=A.F(700,22);x.fillText('FIGURINHA OFICIAL DO TIME · @eitahlive',W/2,H-30);
+  return cv;};
+/* foto do time posada: até 3 fileiras, a de trás em pé e maior. L = [{u,n,l,pos}] */
+SF.cardFotoTime=async({L,camp,ano,titulo})=>{const A=SF._alb;await A.fontes();const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textAlign='center';
+  ano=ano||String(new Date(SF.agora()).getFullYear());
+  /* arquibancada + gramado */
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1430');g.addColorStop(.45,'#1f3a8a');g.addColorStop(.46,'#2f8f3a');g.addColorStop(1,'#1d6b2a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.05)';for(let r=0;r<9;r++){const y=250+r*30;x.fillRect(0,y,W,14);}
+  for(let i=0;i<70;i++){x.fillStyle=['#f5c000','#e5005e','#fff','#7a2cf0'][i%4];x.globalAlpha=.25;x.beginPath();x.arc((i*157)%W,255+((i*61)%260),6,0,7);x.fill();}x.globalAlpha=1;
+  const sp=(cx)=>{const r=x.createRadialGradient(cx,0,10,cx,0,420);r.addColorStop(0,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,W,H);};sp(120);sp(W-120);
+  for(let i=0;i<8;i++){x.fillStyle=i%2?'rgba(255,255,255,.04)':'rgba(0,0,0,.05)';x.beginPath();const y0=621+i*90;x.moveTo(0,y0);x.lineTo(W,y0);x.lineTo(W,y0+90);x.lineTo(0,y0+90);x.fill();}
+  /* título */
+  x.fillStyle='#fff';const tt=String(titulo||(camp&&camp.nome)||'Nosso time').toUpperCase();A.fit(x,tt,900,76,W-120);x.fillText(tt,W/2,112);
+  x.fillStyle='#f5c000';x.font=A.F(800,32);x.fillText('FOTO OFICIAL · CHAMPIONS MENDES '+ano,W/2,160);
+  await A.escudo(x,W/2,215,34,camp);
+  /* fileiras: a da frente (melhores do mês) maior e embaixo; as de trás sobem e diminuem um pouco */
+  const n=L.length,porFila=n<=5?n:n<=12?Math.ceil(n/2):Math.ceil(n/3),filas=[];for(let i=0;i<n;i+=porFila)filas.push(L.slice(i,i+porFila));
+  const NF=filas.length,imgs=await Promise.all(L.map(p=>SF.bonecoImg(p.u,p.n,400).then(s=>s?SF.carregaImg(s):null)));const idx=new Map(L.map((p,i)=>[p,i]));
+  const geo=[];let y=1110;filas.forEach((fl,f)=>{const bw=Math.min(340*(1-f*.1),(W-40)/fl.length*1.42),bh=bw*1.3;geo.push({fl,bw,bh,y});y-=bh*(NF>2?.42:.52);});
+  for(let f=NF-1;f>=0;f--){const {fl,bw,bh,y}=geo[f],esp=fl.length>1?Math.min(bw*.8,(W-40-bw)/(fl.length-1)):0,x0=W/2-esp*(fl.length-1)/2;
+    fl.forEach((p,i)=>{const cx=x0+i*esp,im=imgs[idx.get(p)];x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(cx,y+2,bw*.34,bw*.06,0,0,7);x.fill();if(im)x.drawImage(im,cx-bw/2,y-bh,bw,bh);});}
+  /* bola na frente */
+  x.fillStyle='#fff';x.font='64px system-ui, "Apple Color Emoji","Segoe UI Emoji",sans-serif';x.fillText('⚽',W/2,1165);
+  /* legenda com os nomes, como nas fotos oficiais */
+  const nomes=fl=>fl.map(p=>(p.pos===1?'⭐ ':'')+String(p.n||'').split(/\s+/)[0]).join(' · ');
+  const leg=NF===1?[['',nomes(filas[0])]]:filas.map((fl,f)=>[f===0?'Frente: ':f===NF-1?'Atrás: ':'Meio: ',nomes(fl)]).reverse();
+  const LH=40,LY=H-30-leg.length*LH-24;A.rr(x,40,LY,W-80,leg.length*LH+30,18);x.fillStyle='rgba(10,20,48,.82)';x.fill();
+  leg.forEach(([r,t],i)=>{const tx=r+t;A.fit(x,tx,700,27,W-130);x.fillStyle='#fff';x.fillText(tx,W/2,LY+44+i*LH);});
+  return cv;};
+/* itens do visualizador: 1º a foto do time, depois uma figurinha por jogador (ordem do ranking do mês) */
+SF.albumItens=({lista,time,camp})=>{const T=SF.agora(),P=SF.placar(lista||[],time,{mes:SF.mes(T)}),M=new Map(P.map(p=>[p.u,p]));
+  const L=SF.albumMembros(time).map(m=>Object.assign({},m,M.get(m.u)||{pts:0,fotos:0,com:0})).sort((a,b)=>(a.pos||999)-(b.pos||999)||String(a.n).localeCompare(b.n));
+  const cache={};const url=(k,fn)=>cache[k]||(cache[k]=fn().then(cv=>new Promise(ok=>cv.toBlob(b=>ok(URL.createObjectURL(b)),'image/jpeg',.92))));
+  const it=[{src:'',big:()=>url('time',()=>SF.cardFotoTime({L,camp})),arq:async()=>SF.srcArq(await url('time',()=>SF.cardFotoTime({L,camp})),'foto-do-time'),tit:'📸 Foto do time',sub:L.length+' jogadores · arraste para ver as figurinhas'}];
+  L.forEach(p=>it.push({src:'',big:()=>url(p.u,()=>SF.cardFigurinha({p,camp})),arq:async()=>SF.srcArq(await url(p.u,()=>SF.cardFigurinha({p,camp})),'figurinha_'+p.n),tit:'🃏 Figurinha: '+p.n,sub:(p.l||'')+(p.pos?' · '+p.pos+'º no mês':'')}));
+  return it;};

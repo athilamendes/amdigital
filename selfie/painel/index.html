@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1120s"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1120t"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -169,7 +169,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
     <div class="box" id="t-rank" hidden>
       <div class="sem"><button class="gh sm" data-s="-1">‹</button><b class="semTxt"></b><button class="gh sm" data-s="1">›</button></div>
       <div class="seg" id="per"></div><div id="rkBan"></div><div class="rk" id="rkLista"></div>
-      <div class="row"><button class="sm" id="rkCard">📲 Card do ranking (WhatsApp)</button><button class="gh sm" id="rkCsv">⬇️ Planilha da semana</button></div>
+      <div class="row"><button class="sm" id="rkCard">📲 Card do ranking (WhatsApp)</button><button class="gh sm" id="rkAlb">📸 Foto do time e figurinhas</button><button class="gh sm" id="rkCsv">⬇️ Planilha da semana</button></div>
     </div>
 
     <div class="box" id="t-qz" hidden><h2>🎯 Desafios do time</h2>
@@ -303,7 +303,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1120s"></script>
+<script src="../comum.js?v=1120t"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -511,6 +511,7 @@ $('zoom').onclick=()=>{$('zoom').hidden=true;};
 /* ---------- ranking, campeões, time ---------- */
 function linha(p){return '<div data-ext="'+SF.esc(p.u)+'" style="cursor:pointer" class="p'+p.pos+'">'+SF.boneco(p.u,p.n,p.pos,50)+'<span><b>'+SF.esc(p.n)+'</b><em>'+SF.esc(p.l?p.l+' · ':'')+SF.descr(p)+'</em></span><strong>'+p.pts+'</strong></div>';}
 let PER='sem';
+$('rkAlb').onclick=()=>SF.fotoVer(SF.albumItens({lista:FOTOS,time:TIME,camp:CAMP}),0);
 $('rkCard').onclick=async()=>{const b=$('rkCard'),o=b.textContent;b.textContent='Gerando o card…';b.disabled=true;
   try{const T=SF.agora(),per=PER==='dia'?{dia:SF.dia(T)}:PER==='mes'?{mes:SF.mes(T)}:PER==='q'?{q:SF.quinzena(T)}:SEMV;const r=await SF.geraCard({P:SF.placar(FOTOS,TIME,per),camp:CAMP,PER,w:SEMV,link:linkTime()});
     if(r==='download')toast('Card baixado e texto copiado. Mande no grupo!');}catch(e){toast('Não consegui gerar o card.');}b.textContent=o;b.disabled=false;};
