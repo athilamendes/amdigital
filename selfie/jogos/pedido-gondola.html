@@ -38,6 +38,10 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .pax svg{width:100%;height:100%;overflow:visible}.pax.errou{filter:grayscale(1) brightness(.6)}.pax.achou{filter:drop-shadow(0 0 12px #2fd36d)}
 #procura{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(13,27,62,.94);border:2px solid var(--sig);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center;z-index:3;text-align:left}
 #procura svg{width:54px;height:90px;flex:none;background:#fff1;border-radius:10px}#procura b{font-size:15px;display:block}#procura span{font-size:13.5px;color:#c9d3ef;font-weight:700;line-height:1.35}
+.pax .mala{position:absolute;right:-34px;bottom:4px;width:70px;height:46px;background:#fff;border:3px solid #2a2a35;border-radius:8px;display:grid;place-items:center;padding:4px;box-shadow:0 4px 8px #0004}
+.pax .mala::before{content:'';position:absolute;top:-11px;left:50%;width:24px;height:10px;border:3px solid #2a2a35;border-bottom:0;border-radius:8px 8px 0 0;transform:translateX(-50%)}
+.mala.esc{background:#0d1b3e}.mala img{max-width:100%;max-height:100%;object-fit:contain}
+#procura .plq{flex:none;width:96px;height:62px;position:relative}#procura .plq .mala{position:absolute;inset:8px 0 0;background:#fff;border:3px solid #fb6a03;border-radius:10px;display:grid;place-items:center;padding:5px}#procura .plq .mala.esc{background:#0d1b3e}
 /* fase 2: escritório (estações de trabalho) */
 #escr{position:absolute;inset:0;background:linear-gradient(#e9e2d6 0 46%,#b9a48d 46% 47%,#9c8670 47% 100%);overflow:hidden}
 #escr .jan{position:absolute;top:64px;width:22%;height:20%;background:linear-gradient(#bfe3ff,#e3f3ff);border:5px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 2px #cfc4b6}
@@ -130,23 +134,25 @@ function relogio(seg,onFim){const b=document.createElement('div');b.className='b
  (function f(){if(!vivo)return;const r=1-(performance.now()-t0)/(seg*1000);b.style.width=Math.max(0,r*100)+'%';if(r<=0){vivo=false;onFim&&onFim();return;}requestAnimationFrame(f);})();
  return {para:()=>{vivo=false;},resta:()=>Math.max(0,seg-(performance.now()-t0)/1000)};}
 /* ---------- ETAPA 1: aeroporto ---------- */
-async function fase1(){await intro(0,'Receba o <em>gerente</em> no aeroporto','O gerente da fábrica está chegando. Os passageiros vão passar pelo saguão: <b>toque no gerente certo</b> pela descrição. Errou, perde pontos. São 3 voos, cada um mais rápido.','✈️');
+async function fase1(){await intro(0,'Receba o <em>gerente</em> no aeroporto','O gerente da fábrica está chegando. Os passageiros vão passar pelo saguão: <b>toque no gerente da marca certa</b>: ele carrega a mala com a logo da marca. Errou, perde pontos. São 3 voos, cada um mais rápido.','✈️');
  let tot=0;const lin=[];
  for(let v=0;v<3;v++){const r=await voo(v);tot+=r.p;lin.push(['Voo '+(v+1)+(r.ok?' ✔':' ✖'),(r.p>=0?'+':'')+r.p]);}
  tot=Math.max(0,tot);await fim(0,tot,lin);}
+const MARCAS=[['3m','3M'],['atlas','Atlas'],['bsf','Bracol'],['casterine','Casterine'],['durafix','Durafix'],['marchezan','Marchezan'],['mundial','Mundial Prime'],['nh','Novo Horizonte'],['polyfort','PolyFort'],['roco','Roco'],['romazi','Romazi'],['wd40','WD-40']];
+const malaH=m=>'<div class="mala'+(m[0]==='nh'?' esc':'')+'"><img src="../quiz/logo/'+m[0]+'.png" alt="'+m[1]+'"></div>';
+let MJA=[];
 function voo(v){return new Promise(ok=>{
- const alvo={pele:pick(PELE),cab:pick(CAB),roupa:pick(ROUPA),grav:pick(['#c0392b','#1f6fd1','#f1c40f']),ocu:rnd()<.5,mala:pick(MALA),cabelo:pick(['curto','careca'])};
- const N=7+v*2,L=[];for(let i=0;i<N;i++){let o;do{o={pele:pick(PELE),cab:pick(CAB),roupa:pick(ROUPA),grav:rnd()<.5?pick(['#c0392b','#1f6fd1','#f1c40f']):null,ocu:rnd()<.5,mala:rnd()<.8?pick(MALA):null,cabelo:pick(['curto','careca','longo'])};
-   /* parecido com o gerente em algumas coisas, mas nunca igual */
-   if(rnd()<.5)o.roupa=alvo.roupa;if(rnd()<.4)o.mala=alvo.mala;}while(o.roupa===alvo.roupa&&o.mala===alvo.mala&&!!o.grav===!!alvo.grav&&o.ocu===alvo.ocu);L.push(o);}
- const ia=Math.floor(rnd()*N);L.splice(ia,0,alvo);
- const corN={'#2a5bd7':'azul','#d83a3a':'vermelho','#2f9d5a':'verde','#7a2cf0':'roxo','#f0a020':'laranja','#333':'preto','#e9e9e9':'branco'},malN={'#1f6fd1':'azul','#c0392b':'vermelha','#16a085':'verde','#8e44ad':'roxa','#f39c12':'laranja','#222':'preta'},gN={'#c0392b':'vermelha','#1f6fd1':'azul','#f1c40f':'amarela'};
+ /* gerente de uma marca nossa: cada voo uma marca diferente; os outros passageiros carregam malas de outras marcas */
+ let alvoM;do{alvoM=pick(MARCAS);}while(MJA.includes(alvoM));MJA.push(alvoM);
+ const outras=MARCAS.filter(m=>m!==alvoM);
+ const N=7+v*2,L=[];for(let i=0;i<N;i++)L.push({o:{pele:pick(PELE),cab:pick(CAB),roupa:pick(ROUPA),grav:rnd()<.5?pick(['#c0392b','#1f6fd1','#f1c40f']):null,ocu:rnd()<.4,cabelo:pick(['curto','careca','longo'])},m:pick(outras)});
+ const ia=Math.floor(rnd()*N);L.splice(ia,0,{o:{pele:pick(PELE),cab:pick(CAB),roupa:pick(ROUPA),grav:pick(['#c0392b','#1f6fd1','#f1c40f']),ocu:rnd()<.5,cabelo:pick(['curto','careca'])},m:alvoM});
  M.innerHTML='<div id="aero"><div class="piso"></div><div class="painel">CHEGADAS · VOO '+(101+v)+' · DESEMBARQUE</div><div class="portao">PORTÃO '+(v+3)+'</div></div><div class="hud"><span class="pill">✈️ Voo '+(v+1)+' de 3</span><span class="pill" id="pPts">+0</span></div>'+
-  '<div id="procura">'+pessoa(Object.assign({},alvo,{placa:null}))+'<div><b>Procure o gerente da fábrica</b><span>Terno '+corN[alvo.roupa]+', gravata '+gN[alvo.grav]+', mala '+malN[alvo.mala]+(alvo.ocu?', de óculos':', sem óculos')+'</span></div></div>';
+  '<div id="procura"><div class="plq">'+malaH(alvoM)+'</div><div><b>Gerente da '+alvoM[1]+'</b><span>Toque no passageiro com a mala da <b style="display:inline;color:#fff">'+alvoM[1]+'</b>.</span></div></div>';
  const A=$('#aero'),W=A.clientWidth,H=A.clientHeight,seg=10-v*2;let acabou=false,erros=0;
- const els=L.map((o,i)=>{const d=document.createElement('div');d.className='pax';d.innerHTML=pessoa(o);const fila=i%3;d.style.top=(H*.30+fila*H*.17)+'px';d.dataset.x=W+40+i*(W*.85/ (N+1))*1.4+rnd()*30;d.style.left=d.dataset.x+'px';d.dataset.v=(W+L.length*60)/seg*(0.85+rnd()*.3);d.style.zIndex=10+fila;A.append(d);
+ const els=L.map((x,i)=>{const d=document.createElement('div');d.className='pax';d.innerHTML=pessoa(x.o)+malaH(x.m);const fila=i%3;d.style.top=(H*.22+fila*H*.205)+'px';d.dataset.x=W+40+i*(W*.85/ (N+1))*1.4+rnd()*30;d.style.left=d.dataset.x+'px';d.dataset.v=(W+L.length*60)/seg*(0.85+rnd()*.3);d.style.zIndex=10+fila;A.append(d);
    d.onpointerdown=()=>{if(acabou||d.classList.contains('errou'))return;if(i===ia){acabou=true;d.classList.add('achou');const p=Math.round(60+40*rl.resta()/seg)-erros*20;rl.para();vibra(40);toast('Achou! +'+p,true);setTimeout(()=>ok({p,ok:true}),900);}
-     else{erros++;d.classList.add('errou');vibra([30,40,30]);toast('Não é ele! −20',false);$('#pPts').textContent='−'+erros*20;}};return d;});
+     else{erros++;d.classList.add('errou');vibra([30,40,30]);toast('Esse é da '+x.m[1]+'! −20',false);$('#pPts').textContent='−'+erros*20;}};return d;});
  let t0=performance.now();(function anda(t){if(acabou)return;const dt=(t-t0)/1000;t0=t;els.forEach(d=>{d.dataset.x=Number(d.dataset.x)-Number(d.dataset.v)*dt;d.style.left=d.dataset.x+'px';});requestAnimationFrame(anda);})(t0);
  const rl=relogio(seg+2,()=>{if(acabou)return;acabou=true;els[ia].classList.add('achou');toast('Ele passou! 😬',false);setTimeout(()=>ok({p:-erros*20,ok:false}),1100);});});}
 /* estação de trabalho: pessoa sentada digitando atrás da mesa; .de-pe levanta e bate palma */
