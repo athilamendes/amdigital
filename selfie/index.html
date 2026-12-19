@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1120w"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1120x"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie no cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -57,6 +57,7 @@ button:disabled{opacity:.5;cursor:default}
 .chips button.on{background:var(--signal);border-color:var(--signal);color:#fff}
 .foto{display:grid;place-items:center;gap:6px;border:3px solid var(--signal);border-radius:18px;padding:22px 16px;cursor:pointer;font-weight:900;color:#fff;background:var(--signal);font-size:21px;text-align:center;box-shadow:0 8px 24px rgba(251,106,3,.35);animation:pulsa 1.6s ease-in-out infinite}.foto.tem{background:transparent;color:var(--ink);animation:none;box-shadow:none;font-size:17px}
 @keyframes pulsa{50%{transform:scale(1.025)}}
+.regra2{margin:0 0 8px;font-size:13.5px;font-weight:700;line-height:1.35;background:rgba(250,22,82,.12);border:1px solid rgba(250,22,82,.45);border-radius:10px;padding:6px 9px}.prazo{margin:0;padding:9px 12px;border-radius:12px;font-size:15px;font-weight:800;line-height:1.35;background:rgba(251,106,3,.14);border:2px solid var(--signal)}.prazo.venceu{background:rgba(255,80,80,.16);border-color:#ff6b6b}
 #form{scroll-margin-top:84px}.geo{margin:0;padding:12px 14px;border-radius:14px;font-size:15px;line-height:1.45;background:rgba(255,80,80,.14);border:2px solid #ff6b6b}.geo{display:grid;gap:8px}.geo>span,.geo small{display:block}.geo small{font-size:13px;opacity:.85}
 .geo.pede{background:rgba(255,193,7,.12);border-color:#f5b400}
 .geoBt{width:100%;border:0;border-radius:14px;background:#22c55e;color:#06210f;font-weight:900;font-size:19px;padding:.85em .6em;cursor:pointer;box-shadow:0 6px 18px rgba(34,197,94,.35);animation:pulsa 1.6s ease-in-out infinite}
@@ -98,6 +99,8 @@ button:disabled{opacity:.5;cursor:default}
 .edV{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;color:#fff}
 .edV>button{position:absolute;top:14px;left:14px;background:#222;color:#fff}.edV img{max-width:100%;max-height:70vh;max-height:70dvh;border-radius:12px;object-fit:contain;-webkit-touch-callout:default}
 .edV p{margin:0;font-weight:700;text-align:center}.edVb button{border:0;background:var(--signal);color:#fff;font-weight:900;font-size:18px;border-radius:14px;padding:.8em 1.6em;cursor:pointer}.edVb button:disabled{opacity:.6}.edVb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.edVb button.sv{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.atu{padding:0;overflow:hidden}.atu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:900;font-size:17px}.atu>summary::-webkit-details-marker{display:none}.atu>summary small{display:block;font-weight:700;font-size:13px;color:var(--muted)}.atu>summary>span{flex:1}.atu>summary::after{content:'▾';color:var(--muted);font-size:18px}.atu[open]>summary{background:var(--signal);color:#fff}.atu[open]>summary small{color:#fff}.atu[open]>summary::after{content:'▴';color:#fff}
+.atu .nv{flex:0 0 auto;background:#fa1652;color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;border-radius:99px;padding:3px 8px}.atu .ab{padding:10px 12px 12px;display:grid;gap:8px}.atu .ai{background:var(--card2);border-radius:12px;padding:9px 11px;display:grid;gap:4px}.atu .ai b{font-size:15.5px}.atu .ai p{margin:0;font-size:14.5px;line-height:1.3;display:flex;gap:7px;align-items:baseline}.atu .ai em{flex:0 0 62px;font-style:normal;font-weight:900;font-size:11px;letter-spacing:.05em;text-align:center;border-radius:6px;padding:2px 0}.atu .ai .an em{background:rgba(255,107,112,.18);color:var(--bad)}.atu .ai .an{color:var(--muted)}.atu .ai .dp em{background:rgba(47,211,109,.18);color:var(--ok)}.atu .ab button{font:900 15px Montserrat,system-ui,sans-serif;padding:.65em;border-radius:12px;border:0;background:var(--roxo);color:#fff;cursor:pointer}.atu details{border-top:1px solid var(--line)}.atu details summary{cursor:pointer;font-weight:800;font-size:14.5px;padding:8px 2px;color:var(--muted)}.atu details[open] summary{color:var(--signal)}
 button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:left}
 .edBtn{display:flex;gap:12px;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:linear-gradient(135deg,#7a2bf0,#fa285c);border-radius:16px;padding:14px 16px;font-weight:900;font-size:18px;margin:0 0 12px;box-shadow:0 8px 24px rgba(122,43,240,.35)}.edBtn small{display:block;font-weight:700;font-size:13px;opacity:.9}.edBtn i{font-style:normal;font-size:30px}
 .mural{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -226,13 +229,14 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
   <div class="box" id="svBox" hidden></div>
   <div class="box" id="qzBox" hidden></div>
   <div class="box" id="postar">
-    <h2>📸 Missão Selfie Premiada</h2><p class="passos">Toque no tipo › tire a foto › escreva o cliente</p>
+    <h2>📸 Missão Selfie Premiada</h2><p class="passos">Toque no tipo › tire a foto › escreva o cliente</p><p class="regra2">📍 Só vale com a <b>localização ligada</b> · ⏱️ Envie em até <b>15 min</b> depois da foto</p>
     <div class="acoes">
     </div>
     <div id="form" hidden style="display:grid;gap:12px">
       <label class="foto" id="fFoto"><input id="fArq" type="file" accept="image/*" capture="user"><span class="ic">📷</span><span id="fFotoTxt">Tirar a foto agora</span></label>
       <p class="camAv" id="camAv" hidden></p>
       <label class="foto2" id="fFoto2"><input id="fArq2" type="file" accept="image/*">🖼️ <span>A câmera fechou o jogo? Tire pela câmera do celular e <b>escolha a foto aqui</b> (até 15 min)</span></label>
+      <p class="prazo" id="fPrazo" hidden></p>
       <p class="geo" id="fGeo" hidden></p>
       <div id="fDados" hidden style="display:grid;gap:12px">
       <label>Nome do cliente<input id="fCli" type="text" maxlength="60" list="meusClis" placeholder="Ex.: Loja do Zé, Atacadão Central"><datalist id="meusClis"></datalist></label>
@@ -252,6 +256,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
     <div class="meta" id="meta"></div>
   </div>
   <div id="edHome"></div>
+  <details class="box atu" id="atuHome" hidden></details>
   <div class="box sobre" id="sobreBox" hidden></div>
 
   <div class="tabs" id="tabs"><button data-t="rank" class="on"><i>🏆</i>Ranking</button><button data-t="mural"><i>🖼️</i>Fotos e pontos</button><button data-t="pg"><i>💰</i>Prêmios</button><button data-t="regras"><i>📋</i>Regras</button></div>
@@ -288,7 +293,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1120w"></script>
+<script src="comum.js?v=1120x"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -645,6 +650,19 @@ async function mini(id){if(MINI[id]!==undefined)return MINI[id];try{MINI[id]=awa
 const ED_SCRIPT=/^https:\/\/script\.google(usercontent)?\.com\/macros\//,ED_MUSE=/^https:\/\/(www\.)?muse\.ai\//;
 const edDentro=u=>ED_SCRIPT.test(u)||ED_MUSE.test(u);
 const edFonte=()=>ED_SCRIPT.test(CAMP.ed)?CAMP.ed+(CAMP.ed.includes('?')?'&':'?')+'v='+Date.now():'editadas.json?v='+Date.now();
+/* ---------- ATUALIZAÇÕES (19/12, pedido do Áthila): o que mudou, ANTES e DEPOIS, na tela inicial. Dados em atualizacoes.json ---------- */
+const ATUK='amd-cm-atu';
+function atuItens(a){return a.itens.map(x=>'<div class="ai"><b>'+SF.esc(x.t)+'</b><p class="an"><em>ANTES</em><span>'+SF.esc(x.antes)+'</span></p><p class="dp"><em>DEPOIS</em><span>'+SF.esc(x.depois)+'</span></p></div>').join('')+(a.img?'<button type="button" data-atuimg="'+SF.esc(a.img)+'" data-atud="'+SF.esc(a.d)+'">🖼️ Ver o card desta atualização</button>':'');}
+async function atuPinta(){const box=$('atuHome');if(!box)return;let L;try{L=await (await fetch('atualizacoes.json?v='+(document.querySelector('meta[name=sf-v]')||{}).content,{cache:'no-cache'})).json();}catch(e){return;}
+  if(!Array.isArray(L)||!L.length)return;L.sort((a,b)=>String(b.d).localeCompare(String(a.d)));const ult=L[0],dt=d=>d.slice(8,10)+'/'+d.slice(5,7);
+  let visto='';try{visto=localStorage.getItem(ATUK)||'';}catch(e){}
+  box.innerHTML='<summary><i>🔔</i><span>Atualizações do jogo<small>O que mudou em '+dt(ult.d)+' · toque para ver</small></span>'+(visto<ult.d?'<b class="nv">NOVO</b>':'')+'</summary><div class="ab">'+atuItens(ult)+
+    (L.length>1?'<details><summary>Atualizações anteriores · '+(L.length-1)+'</summary><div class="ab" style="padding:0">'+L.slice(1).map(a=>'<details><summary>'+dt(a.d)+' · '+SF.esc(a.tit||'')+'</summary><div class="ab" style="padding:0 0 8px">'+atuItens(a)+'</div></details>').join('')+'</div></details>':'')+'</div>';
+  box.hidden=false;
+  box.addEventListener('toggle',()=>{if(box.open){try{localStorage.setItem(ATUK,ult.d);}catch(e){}const n=box.querySelector('.nv');if(n)n.remove();}});
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-atuimg]');if(!b)return;const src=b.dataset.atuimg,d=b.dataset.atud;
+    SF.fotoVer([{src,arq:()=>SF.srcArq(src,'atualizacoes-champions-mendes-'+d),tit:'🔔 Atualizações do Champions Mendes',sub:dt(d)}],0);});}
+atuPinta();
 function edBtn(){const u=CAMP&&CAMP.ed;if(!u||!/^https:\/\//.test(u))return '';const tx='<i>✨</i><span>Fotos editadas do time<small>Ver e baixar as fotos prontas para postar</small></span>';
   return edDentro(u)?'<button type="button" class="edBtn" data-edg="1">'+tx+'</button>':'<a class="edBtn" href="'+SF.esc(u)+'" target="_blank" rel="noopener">'+tx+'</a>';}
 /* ---------- fotos editadas (pasta do Drive do Muse, lida por um Apps Script) dentro do jogo ---------- */
@@ -732,8 +750,10 @@ async function usaFoto(file){camLimpa();$('camAv').hidden=true;$('fErr').textCon
   const ck=await SF.checaFoto(file);if(!ck.ok){ARQ=null;$('fEnviar').disabled=true;foraRegra(ck.msg);FARQ.value='';return;}
   EX=ck.ex||{};ARQ=file;ARQP=SF.prepara(file);ARQP.catch(()=>{});const u=URL.createObjectURL(file);$('fFoto').classList.add('tem');FARQ.remove();$('fFoto').innerHTML='';const im=new Image();im.src=u;$('fFoto').append(im);
   const sp=document.createElement('span');sp.textContent='Toque para tirar outra';$('fFoto').append(sp);$('fFoto').append(FARQ);
-  $('fDados').hidden=false;$('fEnviar').disabled=false;if(!GEO)pedeGeo();else pintaGeo();avisoRep();setTimeout(()=>{try{$('fDados').scrollIntoView({behavior:'smooth',block:'center'});$('fCli').focus();}catch(e){}},300);}
-let GEO_T=0;
+  $('fDados').hidden=false;$('fEnviar').disabled=false;GEO=null;pedeGeo();FTM=(EX&&EX.ts)||file.lastModified||Date.now();pintaPrazo();avisoRep();setTimeout(()=>{try{$('fDados').scrollIntoView({behavior:'smooth',block:'center'});$('fCli').focus();}catch(e){}},300);}
+let GEO_T=0,FTM=0,FTI=0;
+/* prazo de 15 min bem visível (pedido do Áthila 19/12) */
+function pintaPrazo(){const e=$('fPrazo');clearInterval(FTI);if(!ARQ||!FTM){e.hidden=true;return;}const f=()=>{const fim=FTM+SF.MAX_IDADE,rest=fim-Date.now();e.hidden=false;if(rest<=0){e.className='prazo venceu';e.innerHTML='🚫 Passaram 15 minutos desta foto: <b>ela não vale mais</b>. Tire uma nova.';clearInterval(FTI);return;}const m=Math.ceil(rest/60e3);e.className='prazo';e.innerHTML='⏱️ Envie até <b>'+SF.hora(fim)+'</b> (falta'+(m>1?'m ':' ')+m+' min). Depois de 15 minutos da foto, não vale.';};f();FTI=setInterval(f,15e3);}
 function pintaGeo(){const g=$('fGeo');if(GEO){g.className='geo ok';g.textContent='📍 Localização registrada.';g.hidden=!ARQ;return;}
   if(GEO_T){g.className='geo';g.textContent='📍 Buscando a sua localização…';g.hidden=false;return;}
   g.className='geo';g.hidden=false;
@@ -751,19 +771,20 @@ function geoGuia(){const ua=navigator.userAgent,ch=/CriOS/.test(ua),sam=/Samsung
     :'<li>Toque no <b>aA</b> ao lado do endereço, lá embaixo ou em cima.</li><li>Toque em <b>Ajustes do Site</b> › <b>Localização</b> › <b>Permitir</b>.</li><li>Não apareceu? Em <b>Ajustes › Privacidade e Segurança › Serviços de Localização › Sites do Safari</b>, escolha <b>Durante o Uso</b>.</li><li>Volte aqui e toque no botão verde.</li>')+'</ol>';
   if(SO==='a')return '<b>📍 A localização está bloqueada para o jogo</b><span>Libere assim (leva 20 segundos):</span>'+barra(sam?'🔒':'⚙️')+'<ol class="geoP"><li>Toque no ícone <b>'+(sam?'🔒 cadeado':'ao lado do endereço')+'</b>, lá em cima.</li><li>Toque em <b>Permissões</b> (ou <b>Configurações do site</b>).</li><li>Em <b>Localização</b>, escolha <b>Permitir</b>.</li><li>Volte aqui e toque no botão verde.</li></ol><small>Confira também se a Localização do celular está ligada (barra do topo › Localização).</small>';
   return SF.GEO_AJUDA;}
-function pedeGeo(){if(GEO_T)return;GEO_T=1;pintaGeo();SF.local().then(g=>{GEO_T=0;GEO_TENTOU=true;if(g){GEO=g;try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}}pintaGeo();});}
+function pedeGeo(){if(GEO_T)return;GEO_T=1;pintaGeo();SF.local().then(g=>{GEO_T=0;GEO_TENTOU=true;if(g){GEO=Object.assign({},g,{tm:Date.now()});try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}}pintaGeo();});}
 function avisoRep(){const cli=SF.norm($('fCli').value);const hoje=SF.dia(SF.agora());
   if(TP==='n'){const jn=cli&&FOTOS.find(f=>SF.tipo(f)==='n'&&f.st!=='nao'&&SF.norm(f.cli)===cli);$('fAviso').hidden=!jn;if(jn)$('fAviso').textContent=jn.cli+' já foi registrado como cliente novo por '+((TIME[jn.u]||{}).n||'alguém do time')+'.';return;}
   const ja=cli&&TP&&!(TP==='c'&&SF.desafioEm(CAMP,SF.agora()))&&FOTOS.find(f=>f.u===UID&&f.st!=='nao'&&SF.norm(f.cli)===cli&&SF.dia(f.t)===hoje&&SF.tipo(f)===TP);
   $('fAviso').hidden=!ja;if(ja)$('fAviso').textContent='Você já pontuou com '+({c:'selfie no cliente',e:'a fachada',x:'ponto extra'})[TP]+' em '+ja.cli+' hoje. Pode mandar a foto, mas ela não soma de novo.';}
 $('fCli').addEventListener('input',avisoRep);
-function limpaForm(){ARQ=null;ARQP=null;$('fDados').hidden=true;$('fGeo').hidden=true;TP=null;CAT='';$('fCli').value='';$('form').hidden=true;$('fAviso').hidden=true;$('fEnviar').disabled=true;
+function limpaForm(){ARQ=null;ARQP=null;FTM=0;clearInterval(FTI);$('fPrazo').hidden=true;$('fDados').hidden=true;$('fGeo').hidden=true;TP=null;CAT='';$('fCli').value='';$('form').hidden=true;$('fAviso').hidden=true;$('fEnviar').disabled=true;
   document.querySelectorAll('.acao,#fCat button').forEach(x=>x.classList.remove('on'));
   FARQ.remove();$('fFoto').classList.remove('tem');$('fFoto').innerHTML='<span class="ic">📷</span><span id="fFotoTxt">Tirar a foto agora</span>';$('fFoto').prepend(FARQ);FARQ.value='';}
 $('fEnviar').onclick=async()=>{const cli=$('fCli').value.trim();$('fErr').textContent='';
   if(!TP){$('fErr').textContent='Escolha o tipo de foto.';return;}
   if(!cli){$('fErr').textContent='Escreva o nome do cliente.';$('fCli').focus();return;}
   if(!ARQ){$('fErr').textContent='Tire a foto.';return;}
+  if(GEO&&Date.now()-GEO.tm>10*60e3){GEO=null;}
   if(!GEO){if(GEO_T){$('fErr').textContent='Aguarde: buscando a localização…';return;}$('fErr').textContent='A foto só vale com a localização liberada. Veja como liberar logo acima.';pedeGeo();return;}
   if(TP==='n'&&!$('fAs').value){$('fErr').textContent='Escolha a assistente da marca (ou Nenhuma).';return;}
   {const ck=await SF.checaFoto(ARQ);if(!ck.ok){foraRegra(ck.msg);return;}

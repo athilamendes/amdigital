@@ -1,0 +1,56 @@
+[
+ {
+  "d": "2026-12-19b",
+  "tit": "19 de dezembro (parte 2)",
+  "img": "atualizacoes/2026-12-19b.jpg",
+  "itens": [
+   {
+    "t": "Novidades no jogo",
+    "antes": "Mudanças só no grupo do WhatsApp",
+    "depois": "🔔 Quadro Atualizações na tela inicial, com ANTES e DEPOIS"
+   },
+   {
+    "t": "Prazo da foto",
+    "antes": "Regra de 15 minutos só na aba Regras",
+    "depois": "⏱️ O jogo mostra: Envie até HH:MM. Passou de 15 min, não vale"
+   },
+   {
+    "t": "Localização",
+    "antes": "Usava o local da primeira foto do dia",
+    "depois": "📍 Local novo a cada foto. Sem localização, não envia"
+   },
+   {
+    "t": "Fotos repetidas",
+    "antes": "Dúvida se podia mandar de novo",
+    "depois": "Pode mandar várias. Pontua 1 por cliente por dia (no desafio bônus, todas)"
+   }
+  ]
+ },
+ {
+  "d": "2026-12-19",
+  "tit": "19 de dezembro",
+  "img": "atualizacoes/2026-12-19.jpg",
+  "itens": [
+   {
+    "t": "Selfie na visita",
+    "antes": "Duas fotos: fachada (5 pts) e selfie com o cliente (10 pts)",
+    "depois": "Uma só: Selfie no cliente, 10 pts"
+   },
+   {
+    "t": "Quantas vezes vale",
+    "antes": "Fachada e selfie, 1 vez cada por cliente por dia",
+    "depois": "Selfie no cliente vale 1 vez por cliente por dia. Repetida só no desafio com bônus"
+   },
+   {
+    "t": "Ranking no jogo",
+    "antes": "O time via só a semana",
+    "depois": "Hoje, Semana, Quinzena e Mês"
+   },
+   {
+    "t": "Foto do jogador",
+    "antes": "Só na primeira entrada, cabeção pequeno",
+    "depois": "📷 Trocar minha foto a qualquer hora, cabeção nítido"
+   }
+  ]
+ }
+]
