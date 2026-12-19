@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Do Pedido à Gôndola · Champions Mendes</title>
+<style>
+@font-face{font-family:Mont;src:url(../arte/mont-500.woff2) format('woff2');font-weight:500}
+@font-face{font-family:Mont;src:url(../arte/mont-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Mont;src:url(../arte/mont-800.woff2) format('woff2');font-weight:800 900}
+:root{--bg:#181311;--card:#241c19;--card2:#2e2420;--ink:#fff;--muted:#c2b5ad;--sig:#fb6a03;--roxo:#7a2cf0;--rosa:#fa1652;--ok:#2fd36d;--bad:#ff6b70;--navy:#0d1b3e}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Mont,system-ui,sans-serif;overflow:hidden;user-select:none}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto auto 1fr auto}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:var(--navy);border-bottom:3px solid var(--sig)}
+header img{height:18px;max-width:34%;object-fit:contain;object-position:left}header .t{flex:1;min-width:0;border-left:1px solid #ffffff33;padding-left:10px}header b{display:block;font-size:15px;font-weight:900;line-height:1.1;white-space:nowrap}header small{white-space:nowrap}header small{font-size:11.5px;color:#c9d3ef;font-weight:700}
+header .pt{font-weight:900;font-size:20px;color:var(--sig);text-align:right;line-height:1}header .pt small{display:block;color:#c9d3ef;font-size:10px}
+#etapas{display:flex;gap:3px;padding:6px 12px;background:#120e0c}#etapas i{flex:1;height:6px;border-radius:9px;background:#3a2f2a}#etapas i.ok{background:var(--ok)}#etapas i.on{background:var(--sig)}
+main{position:relative;overflow:hidden}
+footer{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 6px);background:#120e0c;border-top:1px solid #2d2420}
+footer img{height:22px}footer span{font-weight:800;color:var(--sig);font-size:14px}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px;text-align:center}
+.cartao{background:var(--card);border-radius:20px;padding:20px 18px;width:100%;max-width:440px;display:grid;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.cartao .num{justify-self:center;background:var(--sig);color:#fff;font-weight:900;font-size:13px;letter-spacing:.08em;border-radius:99px;padding:5px 14px}
+.cartao h1{font-size:26px;font-weight:900;line-height:1.1}.cartao h1 em{font-style:normal;color:var(--sig)}
+.cartao p{font-size:16px;line-height:1.4;color:var(--muted);font-weight:500}.cartao p b{color:#fff}
+.cartao .ic{font-size:64px;line-height:1}
+button.bt{font:900 19px Mont,system-ui,sans-serif;border:0;border-radius:16px;padding:16px;background:var(--sig);color:#fff;cursor:pointer;box-shadow:0 6px 0 #a94400;width:100%}
+button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
+.hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:3;pointer-events:none}
+.hud .pill{background:rgba(0,0,0,.55);backdrop-filter:blur(4px);border-radius:99px;padding:7px 12px;font-weight:800;font-size:14px}
+.barra{position:absolute;top:0;left:0;height:5px;background:var(--sig);z-index:4;transition:width .1s linear}
+.toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);font-weight:900;font-size:34px;opacity:0;z-index:9;pointer-events:none;text-shadow:0 4px 18px rgba(0,0,0,.6);transition:all .25s;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.toast.bom{color:var(--ok)}.toast.mau{color:var(--bad)}
+/* fase 1: aeroporto */
+#aero{position:absolute;inset:0;background:linear-gradient(#bfe3ff 0 38%,#d9d2c8 38% 100%)}
+#aero .painel{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:#111;color:#ffd23f;font:800 13px/1.2 monospace;padding:6px 12px;border-radius:6px;white-space:nowrap}
+#aero .portao{position:absolute;top:22%;right:-6px;width:70px;height:16%;background:#6b7b8c;border-radius:10px 0 0 10px;color:#fff;font-weight:900;font-size:12px;display:grid;place-items:center}
+#aero .piso{position:absolute;left:0;right:0;top:38%;bottom:0;background:repeating-linear-gradient(90deg,#d9d2c8 0 60px,#cfc7bc 60px 120px)}
+.pax{position:absolute;width:76px;height:128px;cursor:pointer;transition:filter .15s}
+.pax svg{width:100%;height:100%;overflow:visible}.pax.errou{filter:grayscale(1) brightness(.6)}.pax.achou{filter:drop-shadow(0 0 12px #2fd36d)}
+#procura{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(13,27,62,.94);border:2px solid var(--sig);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center;z-index:3;text-align:left}
+#procura svg{width:54px;height:90px;flex:none;background:#fff1;border-radius:10px}#procura b{font-size:15px;display:block}#procura span{font-size:13.5px;color:#c9d3ef;font-weight:700;line-height:1.35}
+/* fase 2: escritório */
+#escr{position:absolute;inset:0;background:linear-gradient(#efe6da 0 62%,#8a6a52 62% 100%)}
+#escr .porta{position:absolute;left:50%;top:76px;width:120px;height:52%;transform:translateX(-50%);background:#5a3d2b;border:6px solid #3d281b;border-bottom:0;overflow:hidden}
+#escr .porta .fol{position:absolute;inset:0;background:#7a5238;transform-origin:left;transition:transform .35s}#escr .porta.ab .fol{transform:perspective(300px) rotateY(-75deg)}
+#escr .porta .quem{position:absolute;left:50%;bottom:0;width:86px;height:140px;transform:translateX(-50%)}
+#escr .placa{position:absolute;left:50%;top:46px;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:900;font-size:11px;padding:4px 10px;border-radius:6px;white-space:nowrap}
+#escr .mesa{position:absolute;left:4%;right:4%;bottom:13%;height:9%;background:#4a3324;border-radius:10px}
+#time{position:absolute;left:2%;right:2%;bottom:19%;display:flex;justify-content:space-around;align-items:flex-end}
+#time .p{width:15%;max-width:70px;transition:transform .2s}#time .p svg{width:100%;height:auto;overflow:visible}#time.de-pe .p{transform:translateY(-22px)}
+#time .p .maos{opacity:0}#time.de-pe .p .maos{opacity:1;animation:palma .25s infinite alternate}
+@keyframes palma{to{transform:translateY(-4px)}}
+#aplaude{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;font-size:21px;padding:18px}
+#escr .dica{position:absolute;left:12px;right:12px;bottom:84px;background:rgba(0,0,0,.6);border-radius:12px;padding:8px;font-weight:800;font-size:14px;z-index:3}
+/* fase 3: caneca e valores */
+#val{position:absolute;inset:0;padding:54px 14px 14px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at 50% 0,#2b3a6b,#0d1b3e 70%)}
+#val .frase{background:#fff;color:#14203f;border-radius:18px;padding:14px;font-weight:800;font-size:17px;line-height:1.35;min-height:96px;display:grid;place-items:center;position:relative}
+#val .frase::after{content:'';position:absolute;bottom:-10px;left:50%;border:10px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+#val .ops{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;flex:1;align-content:stretch;max-height:520px}
+#val .op{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:8px;display:grid;justify-items:center;gap:4px;cursor:pointer;color:#fff;font:800 13.5px Mont,system-ui,sans-serif}
+#val .op{align-content:center}#val .op img{width:100%;max-width:150px;height:min(110px,12vh);object-fit:contain}
+#val .op.certo{border-color:var(--ok);background:rgba(47,211,109,.2)}#val .op.errado{border-color:var(--bad);background:rgba(255,107,112,.2)}
+.caneca{width:150px;height:150px;animation:gira 1.6s ease-in-out infinite alternate}@keyframes gira{from{transform:rotate(-8deg)}to{transform:rotate(8deg) scale(1.05)}}
+.res{display:grid;gap:6px;text-align:left}.res div{display:flex;justify-content:space-between;background:var(--card2);border-radius:10px;padding:8px 12px;font-weight:800;font-size:15px}.res div em{font-style:normal;color:var(--sig)}
+.total{font-size:44px;font-weight:900;color:var(--sig);line-height:1}
+.prox{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.prox span{background:var(--card2);border-radius:10px;padding:6px 2px;font-size:22px;opacity:.55}
+</style></head><body>
+<div id="app">
+ <header><img src="../arte/logo-athila-branca.png" alt=""><div class="t"><b>Do Pedido à Gôndola</b><small id="hSub">Champions Mendes</small></div><div class="pt"><span id="hPts">0</span><small>PONTOS</small></div></header>
+ <div id="etapas"></div>
+ <main id="m"></main>
+ <footer><img src="../../marca/eitah-live-games-branca.svg" alt="EITAH Live Games"><span>@eitahlive</span></footer>
+</div>
+<script>
+/* Do Pedido à Gôndola: jogo exclusivo do Champions Mendes (19/12, ideia do Áthila). Exemplo com as fases 1 a 3. */
+const $=s=>document.querySelector(s),M=$('#m');let PTS=0,FASE=0;const RES=[];
+const ETAPAS=[['✈️','Aeroporto'],['👏','Escritório'],['☕','Caneca e valores'],['🛒','Gôndola com o promotor'],['🤝','Pedido do dono da loja'],['💻','Pedido no sistema'],['🏭','Fábrica'],['🚚','Caminhão'],['📦','Depósito do cliente'],['🎉','Consumidor compra']];
+const QS=new URLSearchParams(location.search),SEED0=Number(QS.get('s'))||Date.now();let SEED=SEED0;
+const rnd=()=>{SEED=(SEED*1103515245+12345)%2147483648;return SEED/2147483648;},pick=a=>a[Math.floor(rnd()*a.length)],mist=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function etapas(){$('#etapas').innerHTML=ETAPAS.map((e,i)=>'<i class="'+(i<FASE?'ok':i===FASE?'on':'')+'"></i>').join('');}
+function soma(p){PTS=Math.max(0,PTS+p);$('#hPts').textContent=PTS;}
+function toast(t,bom){let d=$('.toast');if(!d){d=document.createElement('div');d.className='toast';M.append(d);}d.textContent=t;d.className='toast on '+(bom?'bom':'mau');clearTimeout(d._t);d._t=setTimeout(()=>d.classList.remove('on'),650);}
+const vibra=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+/* ---------- bonequinho (desenho próprio) ---------- */
+const PELE=['#f1c9a5','#d9a37a','#a86b45','#6e4429'],CAB=['#2b1d14','#5a3a22','#9a6a3a','#d8c08a','#777'],ROUPA=['#2a5bd7','#d83a3a','#2f9d5a','#7a2cf0','#f0a020','#333','#e9e9e9'],MALA=['#1f6fd1','#c0392b','#16a085','#8e44ad','#f39c12','#222'];
+function pessoa(o){o=Object.assign({pele:PELE[0],cab:CAB[0],roupa:ROUPA[0],grav:null,ocu:false,mala:null,placa:null,cabelo:'curto',palma:false},o);
+ return '<svg viewBox="0 0 80 135">'+(o.mala?'<rect x="58" y="88" width="20" height="30" rx="4" fill="'+o.mala+'"/><rect x="64" y="82" width="8" height="8" rx="2" fill="none" stroke="#333" stroke-width="2"/>':'')+
+ '<rect x="24" y="112" width="11" height="22" rx="4" fill="#2a2a35"/><rect x="45" y="112" width="11" height="22" rx="4" fill="#2a2a35"/>'+
+ '<path d="M16 62q0-14 24-14t24 14v52H16z" fill="'+o.roupa+'"/>'+(o.grav?'<path d="M37 50h6l2 6-5 30-5-30z" fill="'+o.grav+'"/><path d="M33 49l7 7 7-7" fill="#fff"/>':'')+
+ '<rect x="6" y="62" width="11" height="40" rx="5" fill="'+o.roupa+'"/><rect x="63" y="62" width="11" height="40" rx="5" fill="'+o.roupa+'"/>'+
+ (o.palma?'<g class="maos"><circle cx="32" cy="40" r="6" fill="'+o.pele+'"/><circle cx="48" cy="40" r="6" fill="'+o.pele+'"/></g>':'')+
+ '<circle cx="40" cy="30" r="17" fill="'+o.pele+'"/>'+(o.cabelo==='longo'?'<path d="M22 30q0-20 18-20t18 20v18h-6V28q-12-4-24 0v20h-6z" fill="'+o.cab+'"/>':o.cabelo==='careca'?'':'<path d="M23 28q1-17 17-17t17 17q-8-7-17-6t-17 6z" fill="'+o.cab+'"/>')+
+ (o.ocu?'<g fill="none" stroke="#111" stroke-width="2.4"><circle cx="33" cy="31" r="5"/><circle cx="47" cy="31" r="5"/><path d="M38 31h4"/></g>':'<circle cx="34" cy="31" r="2" fill="#222"/><circle cx="46" cy="31" r="2" fill="#222"/>')+
+ '<path d="M34 39q6 5 12 0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+ (o.placa?'<rect x="2" y="66" width="76" height="26" rx="4" fill="#fff" stroke="#0d1b3e" stroke-width="2"/><text x="40" y="84" text-anchor="middle" font-family="Mont,system-ui" font-weight="900" font-size="11" fill="#0d1b3e">'+o.placa+'</text>':'')+'</svg>';}
+/* ---------- telas comuns ---------- */
+function intro(i,tit,txt,ic){FASE=i;etapas();return new Promise(ok=>{M.innerHTML='<div class="tela"><div class="cartao"><span class="num">ETAPA '+(i+1)+' DE 10</span><div class="ic">'+ic+'</div><h1>'+tit+'</h1><p>'+txt+'</p><button class="bt" id="go">Começar</button></div></div>';$('#go').onclick=ok;});}
+function fim(i,pts,linhas){RES[i]=pts;soma(pts);return new Promise(ok=>{M.innerHTML='<div class="tela"><div class="cartao"><span class="num">ETAPA '+(i+1)+' CONCLUÍDA</span><div class="total">+'+pts+'</div><div class="res">'+linhas.map(l=>'<div><span>'+l[0]+'</span><em>'+l[1]+'</em></div>').join('')+'</div><button class="bt" id="go">Próxima etapa ›</button></div></div>';$('#go').onclick=ok;});}
+function relogio(seg,onFim){const b=document.createElement('div');b.className='barra';M.append(b);const t0=performance.now();let vivo=true;
+ (function f(){if(!vivo)return;const r=1-(performance.now()-t0)/(seg*1000);b.style.width=Math.max(0,r*100)+'%';if(r<=0){vivo=false;onFim&&onFim();return;}requestAnimationFrame(f);})();
+ return {para:()=>{vivo=false;},resta:()=>Math.max(0,seg-(performance.now()-t0)/1000)};}
+/* ---------- ETAPA 1: aeroporto ---------- */
+async function fase1(){await intro(0,'Receba o <em>gerente</em> no aeroporto','O gerente da fábrica está chegando. Os passageiros vão passar pelo saguão: <b>toque no gerente certo</b> pela descrição. Errou, perde pontos. São 3 voos, cada um mais rápido.','✈️');
+ let tot=0;const lin=[];
+ for(let v=0;v<3;v++){const r=await voo(v);tot+=r.p;lin.push(['Voo '+(v+1)+(r.ok?' ✔':' ✖'),(r.p>=0?'+':'')+r.p]);}
+ tot=Math.max(0,tot);await fim(0,tot,lin);}
+function voo(v){return new Promise(ok=>{
+ const alvo={pele:pick(PELE),cab:pick(CAB),roupa:pick(ROUPA),grav:pick(['#c0392b','#1f6fd1','#f1c40f']),ocu:rnd()<.5,mala:pick(MALA),cabelo:pick(['curto','careca'])};
+ const N=7+v*2,L=[];for(let i=0;i<N;i++){let o;do{o={pele:pick(PELE),cab:pick(CAB),roupa:pick(ROUPA),grav:rnd()<.5?pick(['#c0392b','#1f6fd1','#f1c40f']):null,ocu:rnd()<.5,mala:rnd()<.8?pick(MALA):null,cabelo:pick(['curto','careca','longo'])};
+   /* parecido com o gerente em algumas coisas, mas nunca igual */
+   if(rnd()<.5)o.roupa=alvo.roupa;if(rnd()<.4)o.mala=alvo.mala;}while(o.roupa===alvo.roupa&&o.mala===alvo.mala&&!!o.grav===!!alvo.grav&&o.ocu===alvo.ocu);L.push(o);}
+ const ia=Math.floor(rnd()*N);L.splice(ia,0,alvo);
+ const corN={'#2a5bd7':'azul','#d83a3a':'vermelho','#2f9d5a':'verde','#7a2cf0':'roxo','#f0a020':'laranja','#333':'preto','#e9e9e9':'branco'},malN={'#1f6fd1':'azul','#c0392b':'vermelha','#16a085':'verde','#8e44ad':'roxa','#f39c12':'laranja','#222':'preta'},gN={'#c0392b':'vermelha','#1f6fd1':'azul','#f1c40f':'amarela'};
+ M.innerHTML='<div id="aero"><div class="piso"></div><div class="painel">CHEGADAS · VOO '+(101+v)+' · DESEMBARQUE</div><div class="portao">PORTÃO '+(v+3)+'</div></div><div class="hud"><span class="pill">✈️ Voo '+(v+1)+' de 3</span><span class="pill" id="pPts">+0</span></div>'+
+  '<div id="procura">'+pessoa(Object.assign({},alvo,{placa:null}))+'<div><b>Procure o gerente da fábrica</b><span>Terno '+corN[alvo.roupa]+', gravata '+gN[alvo.grav]+', mala '+malN[alvo.mala]+(alvo.ocu?', de óculos':', sem óculos')+'</span></div></div>';
+ const A=$('#aero'),W=A.clientWidth,H=A.clientHeight,seg=10-v*2;let acabou=false,erros=0;
+ const els=L.map((o,i)=>{const d=document.createElement('div');d.className='pax';d.innerHTML=pessoa(o);const fila=i%3;d.style.top=(H*.30+fila*H*.17)+'px';d.dataset.x=W+40+i*(W*.85/ (N+1))*1.4+rnd()*30;d.style.left=d.dataset.x+'px';d.dataset.v=(W+L.length*60)/seg*(0.85+rnd()*.3);d.style.zIndex=10+fila;A.append(d);
+   d.onpointerdown=()=>{if(acabou||d.classList.contains('errou'))return;if(i===ia){acabou=true;d.classList.add('achou');const p=Math.round(60+40*rl.resta()/seg)-erros*20;rl.para();vibra(40);toast('Achou! +'+p,true);setTimeout(()=>ok({p,ok:true}),900);}
+     else{erros++;d.classList.add('errou');vibra([30,40,30]);toast('Não é ele! −20',false);$('#pPts').textContent='−'+erros*20;}};return d;});
+ let t0=performance.now();(function anda(t){if(acabou)return;const dt=(t-t0)/1000;t0=t;els.forEach(d=>{d.dataset.x=Number(d.dataset.x)-Number(d.dataset.v)*dt;d.style.left=d.dataset.x+'px';});requestAnimationFrame(anda);})(t0);
+ const rl=relogio(seg+2,()=>{if(acabou)return;acabou=true;els[ia].classList.add('achou');toast('Ele passou! 😬',false);setTimeout(()=>ok({p:-erros*20,ok:false}),1100);});});}
+/* ---------- ETAPA 2: escritório ---------- */
+async function fase2(){await intro(1,'O time <em>aplaude</em> de pé','Leve o gerente ao escritório. Quando <b>ele</b> entrar pela porta, toque em <b>LEVANTAR E APLAUDIR</b> o mais rápido possível. Se entrar outra pessoa, não toque!','👏');
+ M.innerHTML='<div id="escr"><div class="placa">ÁTHILA MENDES REPRESENTAÇÕES</div><div class="porta" id="porta"><div class="quem" id="quem"></div><div class="fol"></div></div><div class="mesa"></div><div id="time"></div></div><div class="hud"><span class="pill" id="pRod">🚪 1 de 5</span><span class="pill" id="pPts">+0</span></div><div class="dica" id="dica">Fique de olho na porta…</div><button class="bt" id="aplaude">👏 LEVANTAR E APLAUDIR</button>';
+ $('#time').innerHTML=Array.from({length:6},(_,i)=>'<div class="p">'+pessoa({pele:PELE[i%4],cab:CAB[(i+1)%5],roupa:['#0d1b3e','#f0a020','#0d1b3e','#f0a020','#0d1b3e','#f0a020'][i],cabelo:i%2?'longo':'curto',palma:true})+'</div>').join('');
+ const GER={pele:PELE[1],cab:CAB[4],roupa:'#333',grav:'#c0392b',ocu:true,mala:null,cabelo:'curto'};
+ const OUT=[['🧹 Limpeza',{roupa:'#16a085',cab:CAB[0],pele:PELE[2]}],['📦 Entregador',{roupa:'#f39c12',cab:CAB[1],pele:PELE[0]}],['☕ Copa',{roupa:'#e9e9e9',cab:CAB[2],pele:PELE[3],cabelo:'longo'}]];
+ const ordem=mist([1,1,1,0,0]);let tot=0,ok=0,erro=0,tempos=[];const lin=[];
+ for(let r=0;r<5;r++){$('#pRod').textContent='🚪 '+(r+1)+' de 5';$('#time').classList.remove('de-pe');$('#porta').classList.remove('ab');$('#dica').textContent='Fique de olho na porta…';
+  await sleep(900+rnd()*2200);const ehG=ordem[r]===1,o=ehG?GER:pick(OUT);
+  $('#quem').innerHTML=pessoa(ehG?GER:Object.assign({grav:null,ocu:false},o[1]));$('#porta').classList.add('ab');const t0=performance.now();
+  $('#dica').textContent=ehG?'Chegou o gerente!':o[0]+'… não é o gerente';
+  const res=await new Promise(res=>{const lim=ehG?2200:1600;const to=setTimeout(()=>res(null),lim);$('#aplaude').onclick=()=>{clearTimeout(to);res(performance.now()-t0);};});
+  $('#aplaude').onclick=null;
+  if(ehG&&res!=null){const p=Math.max(10,Math.round(60-res/30));tot+=p;ok++;tempos.push(res);$('#time').classList.add('de-pe');vibra(30);toast((res/1000).toFixed(2).replace('.',',')+' s · +'+p,true);}
+  else if(ehG){toast('Demorou! 😴',false);}
+  else if(res!=null){tot-=30;erro++;$('#time').classList.add('de-pe');toast('Não era ele! −30',false);vibra([30,40,30]);}
+  else{tot+=10;toast('Boa! +10',true);}
+  $('#pPts').textContent=(tot>=0?'+':'')+tot;await sleep(1300);}
+ tot=Math.max(0,tot);const md=tempos.length?(tempos.reduce((a,b)=>a+b,0)/tempos.length/1000).toFixed(2).replace('.',',')+' s':'–';
+ await fim(1,tot,[['Aplausos na hora certa',ok+' de 3'],['Tempo médio',md],['Aplausos para a pessoa errada',String(erro)]]);}
+/* ---------- ETAPA 3: caneca e valores ---------- */
+const VAL=[['dividir-crescer','Dividir = Crescer','Quando eu compartilho o que sei e ajudo o colega, o time inteiro cresce junto.'],
+ ['visao-longo-prazo','Visão de longo prazo','Não é só a venda de hoje: é construir uma parceria que dure muitos anos com o cliente.'],
+ ['lucratividade','Lucratividade','Vender bem é vender com margem saudável para o cliente, para a fábrica e para nós.'],
+ ['inovacao-criatividade','Inovação e criatividade','Procurar um jeito novo e melhor de fazer, em vez de repetir sempre o mesmo.'],
+ ['proatividade','Proatividade','Não espero pedirem: vejo o problema e já resolvo antes de virar urgência.'],
+ ['autorresponsabilidade','Autorresponsabilidade','O resultado é meu. Em vez de culpar alguém, eu assumo e faço acontecer.']];
+async function fase3(){await intro(2,'A caneca e os <em>valores</em>','O gerente ganha a nossa <b>caneca personalizada</b>. Agora mostre que você conhece os <b>6 valores</b> da Áthila Mendes Representações: leia a frase e toque no valor certo. 8 segundos cada.',
+ '<svg class="caneca" viewBox="0 0 120 120"><path d="M88 46h8a14 14 0 0 1 0 28h-8" fill="none" stroke="#fff" stroke-width="8"/><rect x="22" y="30" width="68" height="74" rx="10" fill="#fff"/><rect x="22" y="30" width="68" height="18" rx="6" fill="#0d1b3e"/><text x="56" y="80" text-anchor="middle" font-family="Mont" font-weight="900" font-size="15" fill="#fb6a03">ÁTHILA</text><text x="56" y="94" text-anchor="middle" font-family="Mont" font-weight="800" font-size="9" fill="#0d1b3e">MENDES</text><path d="M44 22q4-8 0-14M58 22q4-8 0-14M72 22q4-8 0-14" stroke="#c2b5ad" stroke-width="3" fill="none" stroke-linecap="round"/></svg>');
+ let tot=0,ac=0;const Q=mist(VAL);
+ for(let q=0;q<Q.length;q++){const certo=Q[q],ops=mist([certo].concat(mist(VAL.filter(v=>v!==certo)).slice(0,3)));
+  M.innerHTML='<div id="val"><div class="frase">“'+certo[2]+'”</div><div class="ops">'+ops.map((o,i)=>'<button class="op" data-i="'+i+'"><img src="../arte/valores/'+o[0]+'.webp" alt=""><span>'+o[1]+'</span></button>').join('')+'</div></div><div class="hud"><span class="pill">☕ Valor '+(q+1)+' de 6</span><span class="pill">'+ac+' acertos</span></div>';
+  const r=await new Promise(res=>{const rl=relogio(8,()=>res(null));M.querySelectorAll('.op').forEach(b=>b.onclick=()=>{rl.para();res({i:Number(b.dataset.i),t:rl.resta()});});});
+  const bs=M.querySelectorAll('.op');bs.forEach((b,i)=>{b.onclick=null;if(ops[i]===certo)b.classList.add('certo');});
+  if(r&&ops[r.i]===certo){const p=Math.round(20+r.t*2.5);tot+=p;ac++;vibra(30);toast('Certo! +'+p,true);}else{if(r)bs[r.i].classList.add('errado');vibra([30,40,30]);toast(r?'Era '+certo[1]:'Tempo!',false);}
+  await sleep(1300);}
+ await fim(2,tot,[['Valores certos',ac+' de 6'],['Bônus de velocidade','até +20 por valor']]);}
+/* ---------- fim do exemplo ---------- */
+function resumo(){FASE=3;etapas();M.innerHTML='<div class="tela"><div class="cartao"><span class="num">EXEMPLO · ETAPAS 1 A 3</span><h1>Você fez <em>'+PTS+'</em> pontos</h1><div class="res">'+RES.map((p,i)=>'<div><span>'+ETAPAS[i][0]+' '+ETAPAS[i][1]+'</span><em>+'+p+'</em></div>').join('')+'</div><p>Na versão completa vêm mais 7 etapas:</p><div class="prox">'+ETAPAS.slice(3).map(e=>'<span title="'+e[1]+'">'+e[0]+'</span>').join('')+'</div><button class="bt" id="go">Jogar de novo</button></div></div>';$('#go').onclick=()=>location.reload();}
+async function inicio(){etapas();M.innerHTML='<div class="tela"><div class="cartao"><span class="num">JOGO EXCLUSIVO · CHAMPIONS MENDES</span><div class="ic">🚚</div><h1>Do Pedido <em>à Gôndola</em></h1><p>Do aeroporto até o consumidor comprar: viva <b>as 10 etapas</b> do nosso trabalho. Cada etapa vale pontos por acerto e velocidade.</p><div class="prox" style="grid-template-columns:repeat(10,1fr);gap:3px">'+ETAPAS.map(e=>'<span style="font-size:17px;opacity:1">'+e[0]+'</span>').join('')+'</div><button class="bt" id="go">▶ Jogar</button></div></div>';
+ await new Promise(r=>$('#go').onclick=r);await fase1();await fase2();await fase3();resumo();}
+inicio();
+</script></body></html>
