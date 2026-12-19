@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1120x"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1120y"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie no cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -293,7 +293,7 @@ button.edBtn{width:100%;border:0;cursor:pointer;font-family:inherit;text-align:l
 <div class="festa" id="festa" hidden><div><div style="font-size:52px">🎉</div><div class="pts" id="fePts"></div><div class="fr" id="feFr"></div><p id="feTx"></p><button id="feOk">Bora para a próxima!</button></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
-<script src="comum.js?v=1120x"></script>
+<script src="comum.js?v=1120y"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -535,7 +535,7 @@ $('sbNao').onclick=()=>sbGrava('-');
 /* cartões das missões: os 4 fixos + as regras próprias do gestor (17/12); pontos sempre os de agora */
 const TP_BASE=[['e','Fachada da empresa','selfie na frente'],['c','Selfie no cliente','com o cliente ou o time'],['n','Cliente novo','vendedor + assistente'],['x','Ponto extra','promotor']];
 let TP_DESENHO='';
-function cartoesTipos(){const L=TP_BASE.concat(SF.regrasVivas(CAMP).map(r=>[r.k,(r.ic?r.ic+' ':'')+r.n,r.d||(r.ap?'vale depois do Ok do gestor':'no cliente')]));
+function cartoesTipos(){const L=TP_BASE.concat(SF.regrasVivas(CAMP).map(r=>{const h=SF.rgHora(r);return [r.k,(r.ic?r.ic+' ':'')+r.n,h?'⏰ '+SF.rgHoraTxt(h):(SF.rgDesc(r)||(r.ap?'vale depois do Ok do gestor':'no cliente'))];}));
   const h=L.map(([k,v,sm])=>'<div class="acao" data-tp="'+k+'" role="button" tabindex="0"><span class="vl">'+SF.esc(v)+'</span><span class="pt">'+SF.num(SF.PTS[k]||0)+'<i> pts</i></span><span class="tirar">📸</span><small>'+SF.esc(sm)+'</small></div>').join('');
   if(h===TP_DESENHO)return;TP_DESENHO=h;const ac=document.querySelector('#postar .acoes');if(!ac)return;ac.innerHTML=h;if(TP){const a=ac.querySelector('.acao[data-tp="'+TP+'"]');if(a)a.classList.add('on');}}
 function pintaTipos(){cartoesTipos();const off=SF.tpOff(CAMP);let vis=0,ult=null;const prom=!!(EU&&(EU.l==='Promotor'||SF.obs(EU)));
@@ -563,7 +563,7 @@ function pintaRegras(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),P=SF.PTS,F=SF.hora(S
     .concat(R0.on?[it('⏰','<b>Check-in da reunião diária</b> ('+H+')','Vendas e assistentes: print da reunião postado até '+F,'+'+R0.p)]:[])
     .concat([so('n',it('🆕','<b>Cliente novo</b>','Vendedor e assistente da marca, depois do Ok do gestor','+'+P.n+' cada')),
     so('x',it('📍','<b>Ponto extra</b> no cliente','Promotor, depois do Ok do gestor','+'+P.x))])
-    .concat(SF.regrasVivas(CAMP).filter(r=>!OFF.has(r.k)).map(r=>it(SF.esc(r.ic||'⭐'),'<b>'+SF.esc(r.n)+'</b>',SF.esc(r.d||'')+(r.d?' · ':'')+'1 por cliente por dia'+(r.ap?', depois do Ok do gestor':''),'+'+(P[r.k]||0))))
+    .concat(SF.regrasVivas(CAMP).filter(r=>!OFF.has(r.k)).map(r=>it(SF.esc(r.ic||'⭐'),'<b>'+SF.esc(r.n)+'</b>',SF.esc(SF.rgDesc(r))+(SF.rgDesc(r)?' · ':'')+'1 por cliente por dia'+(SF.rgHora(r)?', enviada '+SF.esc(SF.rgHoraTxt(SF.rgHora(r))):'')+(r.ap?', depois do Ok do gestor':''),'+'+(P[r.k]||0))))
     .concat([
     it('⚡','<b>Desafio relâmpago</b>','Na janela do desafio, toda selfie no cliente ganha bônus, até repetida','+bônus'),
     it('🧠','<b>Disputa de quiz</b>','Cada acerto vale os pontos da disputa. Pódio: 🥇 +20 🥈 +10 🥉 +5','+acertos')]));
@@ -729,7 +729,7 @@ $('fCat').innerHTML=SF.CATS.map(c=>'<button type="button" data-c="'+c+'">'+c+'</
 $('fCat').onclick=e=>{const b=e.target.closest('button');if(!b)return;CAT=b.dataset.c;$('fCat').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));};
 {const acs=document.querySelector('#postar .acoes');const pega=e=>e.target.closest('.acao[data-tp]');
  acs.addEventListener('click',e=>{const a=pega(e);if(a)abreTipo(a);});acs.addEventListener('keydown',e=>{const a=pega(e);if(a&&e.key==='Enter')abreTipo(a);});}
-function abreTipo(a){{TP=a.dataset.tp;document.querySelectorAll('.acao').forEach(x=>x.classList.toggle('on',x===a));$('form').hidden=false;avisoRep();setTimeout(()=>{try{$('form').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);
+function abreTipo(a){{const rg0=SF.ehRg(a.dataset.tp)&&((CAMP&&CAMP.rg)||{})[a.dataset.tp];if(rg0&&!SF.rgNoHorario(rg0,SF.agora())){toast('⏰ '+rg0.n+': só vale '+SF.rgHoraTxt(SF.rgHora(rg0))+'. Agora são '+SF.hora(SF.agora())+'.');return;}TP=a.dataset.tp;document.querySelectorAll('.acao').forEach(x=>x.classList.toggle('on',x===a));$('form').hidden=false;avisoRep();setTimeout(()=>{try{$('form').scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}},60);
   if($('fFotoTxt'))$('fFotoTxt').textContent=ARQ?'Tirar outra foto':({c:'Tirar a selfie no cliente',e:'Tirar a selfie na frente da empresa',n:'Tirar a foto no cliente novo',x:'Tirar a foto do ponto extra'})[TP]||'Tirar a foto: '+(SF.TIPO[TP]||'missão');
   $('fAsL').hidden=TP!=='n';if(TP==='n'){const A=Object.keys(TIME).filter(u=>u!==UID&&SF.ehAssist(TIME[u]));$('fAs').innerHTML='<option value="">Escolha a assistente</option>'+A.map(u=>'<option value="'+u+'">'+SF.esc(TIME[u].n)+'</option>').join('')+'<option value="-">Nenhuma</option>';}pedeGeo();}}
 const FARQ=$('fArq');
@@ -786,6 +786,7 @@ $('fEnviar').onclick=async()=>{const cli=$('fCli').value.trim();$('fErr').textCo
   if(!ARQ){$('fErr').textContent='Tire a foto.';return;}
   if(GEO&&Date.now()-GEO.tm>10*60e3){GEO=null;}
   if(!GEO){if(GEO_T){$('fErr').textContent='Aguarde: buscando a localização…';return;}$('fErr').textContent='A foto só vale com a localização liberada. Veja como liberar logo acima.';pedeGeo();return;}
+  {const rg0=SF.ehRg(TP)&&((CAMP&&CAMP.rg)||{})[TP];if(rg0&&!SF.rgNoHorario(rg0,SF.agora())){foraRegra('⏰ '+rg0.n+': só vale foto enviada '+SF.rgHoraTxt(SF.rgHora(rg0))+'. Agora são '+SF.hora(SF.agora())+'.');return;}}
   if(TP==='n'&&!$('fAs').value){$('fErr').textContent='Escolha a assistente da marca (ou Nenhuma).';return;}
   {const ck=await SF.checaFoto(ARQ);if(!ck.ok){foraRegra(ck.msg);return;}
     /* desafio com bônus (pedido do Áthila 17/12): só vale foto TIRADA dentro do horário do desafio */
@@ -805,7 +806,7 @@ $('fEnviar').onclick=async()=>{const cli=$('fCli').value.trim();$('fErr').textCo
 
 function festa(f,tp){const P=SF.placar(FOTOS,TIME,SF.semana(SF.agora()));const eu=P.find(p=>p.u===UID);
   $('fePts').textContent=f&&f.pts?'+'+f.pts:f&&f.pend?'⏳ +'+SF.PTS[tp]:'📸';$('feFr').textContent=f&&f.pend?'Foto enviada! Vale '+SF.PTS[tp]+' pontos assim que o gestor conferir. 🚀':tp==='r'?'Pontual é quem faz a diferença! ⏰💪':f&&f.pts?SF.frase(tp):'Foto guardada no mural!';
-  $('feTx').textContent=(f&&!f.pts&&f.rep?(tp==='n'?'Esse cliente já foi registrado como cliente novo. ':f.repLugar?'Você já pontuou neste mesmo lugar hoje com esse tipo de foto (vale 1 por loja por dia, mesmo com o nome escrito diferente). ':'Esse cliente já pontuou hoje com esse tipo de foto. '):'')+(f&&f.bon?'⚡ Bônus do desafio: +'+f.bon+'. ':'')+(eu?'Você tem '+eu.pts+' pontos e está em '+eu.pos+'º lugar na semana.':'');
+  $('feTx').textContent=(f&&f.foraH?'⏰ Essa foto foi enviada fora do horário da regra: não soma. ':'')+(f&&!f.pts&&f.rep?(tp==='n'?'Esse cliente já foi registrado como cliente novo. ':f.repLugar?'Você já pontuou neste mesmo lugar hoje com esse tipo de foto (vale 1 por loja por dia, mesmo com o nome escrito diferente). ':'Esse cliente já pontuou hoje com esse tipo de foto. '):'')+(f&&f.bon?'⚡ Bônus do desafio: +'+f.bon+'. ':'')+(eu?'Você tem '+eu.pts+' pontos e está em '+eu.pos+'º lugar na semana.':'');
   $('festa').hidden=false;if(f&&f.pts)for(let i=0;i<26;i++){const s=document.createElement('div');s.className='conf';s.textContent=['🎉','⭐','📸','✨','🏆'][i%5];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.6+Math.random()*1.6)+'s';document.body.append(s);setTimeout(()=>s.remove(),3400);}
   try{navigator.vibrate&&navigator.vibrate([60,40,90]);}catch(e){}}
 $('feOk').onclick=()=>{$('festa').hidden=true;};

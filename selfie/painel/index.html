@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1120x"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1120y"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -240,6 +240,8 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
           <label>Nome da regra<input id="rgN" type="text" maxlength="30" placeholder="Ex.: Gôndola arrumada"></label>
           <span class="sub" style="margin-bottom:-4px">Ícone</span><div class="rgIc" id="rgIc"></div>
           <label>Explicação curta (aparece no cartão do time)<input id="rgD" type="text" maxlength="60" placeholder="Ex.: foto da gôndola depois de arrumar"></label>
+          <div class="row" style="flex-wrap:nowrap;gap:10px"><label style="flex:1">⏰ Vale a partir de<input id="rgDe" type="time" step="60"></label><label style="flex:1">⏰ Vale até<input id="rgAte" type="time" step="60"></label></div>
+          <p class="sub" style="margin:-4px 0 0">Horário limite (opcional). Vazio = vale o dia todo. Ex.: só “Vale até” 08:30.</p>
           <label id="rgPL">Pontos<input id="rgP" type="text" inputmode="numeric" maxlength="4" value="10"></label>
           <label class="row" style="font-weight:800;flex-wrap:nowrap"><input id="rgAp" type="checkbox" style="width:22px;height:22px;flex:none"> Só vale depois do meu Ok (fica ⏳ até eu conferir)</label>
           <p class="sub" style="margin:0">Funciona como as outras fotos: o vendedor escreve o cliente, a localização entra sozinha e vale 1 por cliente por dia.</p>
@@ -303,7 +305,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1120x"></script>
+<script src="../comum.js?v=1120y"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -489,7 +491,7 @@ async function abaFotos(){pintaEd();pintaGal();pintaSem();const fech=SF.fechada(
   $('fLista').innerHTML=L.length?L.map(f=>{const tp=SF.tipo(f);const pes=TIME[f.u]||{};
     return '<div class="ft '+(f.st||'')+'" data-id="'+f.id+'"><div class="im"><img alt=""><span class="tg '+(f.st==='nao'?'x':tp)+'">'+(f.st==='nao'?'recusada':f.pend?'⏳ a conferir':f.pts+' pts')+'</span></div>'+
     '<div class="tx"><b>'+SF.boneco(f.u,pes.n,null,24)+' '+SF.esc(pes.n||'(saiu do time)')+'</b><span>'+(tp==='r'?'⏰ Print da reunião'+(f.late?' (fora do horário)':''):SF.esc(f.cli)+(f.cat?' · '+SF.esc(f.cat):''))+'</span><em>'+(({r:'',c:'🤝 Com o cliente',e:'🏪 Na frente da empresa',n:'🆕 Cliente novo'+(f.as?' + '+SF.esc((TIME[f.as]||{}).n||'assistente'):''),x:'📍 Ponto extra'})[tp]||((SF.ICO[tp]||'📸')+' '+SF.esc(SF.TIPO[tp]||'Foto')))+(f.pend&&f.st!=='nao'?' · ⏳ vale '+SF.PTS[tp]+' ao conferir':'')+(f.tg?' (corrigido)':'')+' · '+SF.quando(f.t)+'</em>'+
-    (f.susp&&f.st!=='nao'?'<em class="susp">'+(f.st==='ok'?'✅ Liberada: ':'⚠️ Suspeita: ')+SF.esc(SF.suspTxt(f,TIME))+(f.st==='ok'?'':'. Só vale depois do seu Ok.')+'</em>':'')+(f.rep&&f.st!=='nao'?'<em>'+(f.repLugar?'📍 Mesmo lugar de outra foto já pontuada hoje (nome escrito diferente): não soma':'Já pontuou neste cliente hoje: não soma')+'</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
+    (f.susp&&f.st!=='nao'?'<em class="susp">'+(f.st==='ok'?'✅ Liberada: ':'⚠️ Suspeita: ')+SF.esc(SF.suspTxt(f,TIME))+(f.st==='ok'?'':'. Só vale depois do seu Ok.')+'</em>':'')+(f.rep&&f.st!=='nao'?'<em>'+(f.repLugar?'📍 Mesmo lugar de outra foto já pontuada hoje (nome escrito diferente): não soma':'Já pontuou neste cliente hoje: não soma')+'</em>':'')+(f.foraH?'<em>⏰ Enviada fora do horário da regra ('+SF.esc(SF.rgHoraTxt(SF.rgHora(((CAMP&&CAMP.rg)||{})[SF.tipo(f)])))+'): não soma</em>':'')+(f.bon?'<em>⚡ +'+f.bon+' bônus do desafio</em>':'')+(f.ed?'<em>📅 Foto tirada em '+SF.fmtD(f.ed)+(f.ed===SF.dia(f.t)?' ✔':' ⚠️')+'</em>':'')+(tp==='r'?'':f.la!=null?'<a href="'+SF.mapa(f)+'" target="_blank" rel="noopener">📍 Ver no mapa</a>':'<em>⚠️ Sem localização: não pontua</em>')+'</div>'+
     (fech?'':'<div class="bt">'+(f.st!=='ok'?'<button class="ok" data-a="ok">✅ Ok</button>':'')+(tp!=='c'&&tp!=='e'?'':'<button class="gh" data-a="tp">'+(tp==='c'?'Vale 5':'Vale 10')+'</button>')+(f.st==='nao'?'<button class="gh" data-a="volta">↩ Aceitar</button>':'<button class="bad" data-a="nao">✖ Recusar</button>')+'</div>')+'</div>';}).join(''):'<p class="sub">'+(SOPEND?'Nada para conferir. 👍':'Nenhuma foto nesta semana.')+'</p>';
   for(const f of L){const s=await mini(f.id);const im=$('fLista').querySelector('[data-id="'+f.id+'"] img');if(im&&s)im.src=s;}}
 $('fLista').onclick=async e=>{const card=e.target.closest('.ft');if(!card)return;const f=FOTOS.find(x=>x.id===card.dataset.id);if(!f)return;
@@ -808,7 +810,7 @@ function pintaPts(){if(!CAMP)return;SF.usaRegras(CAMP);const P=SF.ptsEm(CAMP,SF.
   PTK=SF.PTS_K.filter(k=>!(SF.SEM_FACHADA&&k==='e')).concat(RG.map(r=>r.k));if(CAMP.reu){PTK.push('r');PT0.r=SF.reu(CAMP).p;}$('ptErr').textContent='';
   const ehOff=k=>k==='r'?!SF.reu(CAMP).on:off.has(k);
   $('ptL').innerHTML=PTK.map(k=>{const o=ehOff(k),rg=SF.ehRg(k),r=rg&&RG.find(x=>x.k===k);
-    return '<div class="bx'+(o?' off':'')+'" data-k="'+k+'"><div class="hd"><span>'+SF.esc(nomeK(k))+(r&&r.ap?' <small>⏳ com Ok</small>':'')+'</span><button type="button" class="liga" data-liga="'+k+'">'+(o?'DESLIGADO':'LIGADO')+'</button></div>'+
+    return '<div class="bx'+(o?' off':'')+'" data-k="'+k+'"><div class="hd"><span>'+SF.esc(nomeK(k))+(r&&r.ap?' <small>⏳ com Ok</small>':'')+(r&&SF.rgHora(r)?' <small>⏰ '+SF.esc(SF.rgHoraTxt(SF.rgHora(r)))+'</small>':'')+'</span><button type="button" class="liga" data-liga="'+k+'">'+(o?'DESLIGADO':'LIGADO')+'</button></div>'+
     '<div class="ln"><small>'+(o?'Fora do jogo do time':'Agora vale '+PT0[k]+' pts')+'</small><button type="button" class="gh" data-d="-1" aria-label="Diminuir">−</button><input id="pt-'+k+'" type="text" inputmode="numeric" maxlength="4" value="'+PT0[k]+'" aria-label="Pontos"><button type="button" class="gh" data-d="1" aria-label="Aumentar">+</button></div>'+
     (rg?'<div class="ed"><button type="button" class="gh" data-edita="'+k+'">✏️ Editar</button><button type="button" class="gh" data-apaga="'+k+'">🗑️ Apagar</button></div>':'')+'</div>';}).join('');}
 async function gravaOff(off){const v=[...off].join(',');try{await SF.S.set(R+'/camp/'+C+'/off',v);CAMP.off=v;}catch(err){if(!/permission/i.test(err.code||err.message||'')||/k/.test(v))throw err;await SF.S.set(R+'/camp/'+C+'/pass','off:'+v);CAMP.pass='off:'+v;delete CAMP.off;}}
@@ -836,17 +838,21 @@ $('ptSalva').onclick=async function(){const er=$('ptErr');er.textContent='';cons
 function pintaIc(){$('rgIc').innerHTML=RG_IC.map(i=>'<button type="button" class="gh'+(i===RG_ICV?' on':'')+'" data-ic="'+i+'">'+i+'</button>').join('');}
 $('rgIc').onclick=e=>{const b=e.target.closest('[data-ic]');if(!b)return;RG_ICV=b.dataset.ic;pintaIc();};
 function abreRg(k){RG_ED=k||null;const r=k?SF.regras(CAMP).find(x=>x.k===k):null;$('rgErr').textContent='';
-  $('rgFTit').textContent=r?'✏️ Editar regra':'➕ Nova regra';$('rgN').value=r?r.n:'';$('rgD').value=r?(r.d||''):'';$('rgAp').checked=!!(r&&r.ap);$('rgP').value=r?'':'10';$('rgPL').hidden=!!r;
+  $('rgFTit').textContent=r?'✏️ Editar regra':'➕ Nova regra';$('rgN').value=r?r.n:'';$('rgD').value=r?(r.d||''):'';$('rgAp').checked=!!(r&&r.ap);{const h=SF.rgHora(r);$('rgDe').value=h?h.de:'';$('rgAte').value=h?h.ate:'';if(r)$('rgD').value=SF.rgDesc(r);}$('rgP').value=r?'':'10';$('rgPL').hidden=!!r;
   RG_ICV=r?(r.ic||'⭐'):'⭐';pintaIc();$('rgForm').hidden=false;$('rgNova').hidden=true;setTimeout(()=>{try{$('rgForm').scrollIntoView({behavior:'smooth',block:'center'});$('rgN').focus();}catch(e){}},50);}
 const fechaRg=()=>{$('rgForm').hidden=true;$('rgNova').hidden=false;RG_ED=null;};
 $('rgNova').onclick=()=>abreRg(null);
 $('rgCancela').onclick=fechaRg;
 $('rgSalva').onclick=async function(){const er=$('rgErr');er.textContent='';const n=$('rgN').value.trim().slice(0,30),d=$('rgD').value.trim().slice(0,60);
   if(n.length<2){er.textContent='Escreva o nome da regra.';$('rgN').focus();return;}
+  const de=$('rgDe').value||'',ate=$('rgAte').value||'';if(de&&ate&&de>=ate){er.textContent='O horário "a partir de" tem que ser antes do "até".';return;}
+  const h=de||ate?de+'-'+ate:'';
   this.disabled=true;
-  try{if(RG_ED){await SF.S.update(R+'/camp/'+C+'/rg/'+RG_ED,{n,ic:RG_ICV,d,ap:$('rgAp').checked});}
-    else{const p=Math.max(0,Math.min(1000,parseInt($('rgP').value,10)||0));let i=1;const ks=Object.keys(CAMP.rg||{});while(ks.includes('k'+i))i++;
-      await SF.S.set(R+'/camp/'+C+'/rg/k'+i,{n,ic:RG_ICV,d,p,ap:$('rgAp').checked,t:SF.agora()});}
+  /* grava o horário no campo h; se a regra h ainda não foi colada no Firebase, guarda no fim da explicação ("⏰ 07:00-08:30") */
+  const grava=async comH=>{const o={n,ic:RG_ICV,ap:$('rgAp').checked};if(comH){o.d=d;if(h)o.h=h;}else o.d=h?(d.slice(0,60-h.length-3).trim()+' ⏰ '+h).trim():d;
+    if(RG_ED){const r0=(CAMP.rg||{})[RG_ED]||{};if(comH&&!h&&r0.h!=null)o.h=null;await SF.S.update(R+'/camp/'+C+'/rg/'+RG_ED,o);return;}
+    o.p=Math.max(0,Math.min(1000,parseInt($('rgP').value,10)||0));o.t=SF.agora();let i=1;const ks=Object.keys(CAMP.rg||{});while(ks.includes('k'+i))i++;await SF.S.set(R+'/camp/'+C+'/rg/k'+i,o);};
+  try{try{await grava(true);}catch(e1){if(!h||!/permission/i.test(e1.code||e1.message||''))throw e1;await grava(false);}
     const ed=!!RG_ED;fechaRg();await carrega();abaCfg();toast(ed?'✅ Regra salva':'✅ Regra criada! Já aparece no jogo do time.');}
   catch(err){trataErr(er,err);}
   this.disabled=false;};

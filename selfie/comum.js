@@ -37,6 +37,13 @@ SF.ICO={e:'🏪',c:'🤝',n:'🆕',x:'📍',r:'⏰'};
 SF.ehRg=tp=>/^k[0-9]{1,3}$/.test(String(tp||''));
 SF.regras=camp=>Object.keys((camp&&camp.rg)||{}).filter(SF.ehRg).map(k=>Object.assign({k},camp.rg[k])).filter(r=>r&&r.n).sort((a,b)=>(a.t||0)-(b.t||0));
 SF.regrasVivas=camp=>SF.regras(camp).filter(r=>!r.x); /* x = apagada: some do painel e do jogo, mas as fotos antigas guardam o nome e os pontos */
+/* ⏰ horário limite da regra própria (19/12, pedido do Áthila): r.h = "HH:MM-HH:MM" (um dos lados pode ficar vazio). Sem a regra h colada no Firebase, o painel grava no fim da explicação: "⏰ 07:00-08:30".
+   Vale pela hora do ENVIO (hora do servidor, SP); o fim vale o minuto inteiro (até 08:30:59). Fora do horário: jogo não deixa enviar e a foto dá 0. */
+SF.RG_HM=/⏰\s*(\d\d:\d\d)?\s*-\s*(\d\d:\d\d)?\s*$/;
+SF.rgHora=r=>{if(!r)return null;let m=null;if(typeof r.h==='string')m=r.h.match(/^(\d\d:\d\d)?-(\d\d:\d\d)?$/);if(!m&&typeof r.d==='string')m=r.d.match(SF.RG_HM);if(!m||(!m[1]&&!m[2]))return null;return {de:m[1]||'',ate:m[2]||''};};
+SF.rgDesc=r=>String((r&&r.d)||'').replace(SF.RG_HM,'').trim();
+SF.rgHoraTxt=h=>!h?'':h.de&&h.ate?'das '+h.de+' às '+h.ate:h.ate?'até as '+h.ate:'a partir das '+h.de;
+SF.rgNoHorario=(r,t)=>{const h=SF.rgHora(r);if(!h)return true;const x=SF.hora(t);return (!h.de||x>=h.de)&&(!h.ate||x<=h.ate);};
 SF.usaRegras=camp=>{for(const r of SF.regras(camp)){SF.TIPO[r.k]=r.n;SF.ICO[r.k]=r.ic||'⭐';if(r.ap)SF.APROVA[r.k]=1;else delete SF.APROVA[r.k];}};
 /* pontos de cada regra (17/12, pedido do Áthila): o gestor aumenta ou diminui no painel. camp.pts/<id> = {t,e,c,n,x}.
    Cada mudança vale a partir da hora em que foi salva: fotos de antes continuam com o valor da época (semanas fechadas não mudam). */
@@ -85,6 +92,7 @@ SF.calcula=(fotos,camp)=>{SF.usaRegras(camp);const L=Object.keys(fotos||{}).map(
     if(tp==='h'||tp==='o'){f.just=true;f.virtual=true;continue;} /* justificativa do dia (sem foto) */
     if(f.la==null||f.lo==null){f.semGps=true;continue;}
     if(f.susp&&f.st!=='ok'){f.pend=true;continue;}
+    if(SF.ehRg(tp)){const rg=((camp&&camp.rg)||{})[tp];if(rg&&!SF.rgNoHorario(rg,f.t)){f.foraH=true;continue;}}
     if(SF.APROVA[tp]){const kn=tp==='n'?'n|'+SF.norm(f.cli):k;if(ja[kn]){f.rep=true;continue;}if(f.st!=='ok'){f.pend=true;continue;}ja[kn]=1;f.pts=P[tp];continue;}
     const d=tp==='c'?SF.desafioEm(camp,f.t):null;
     /* 17/12 (decisão do Áthila): fora do desafio, nome escrito diferente no MESMO LUGAR (até SF.MESMO_LUGAR m) e mesmo dia = repetida */

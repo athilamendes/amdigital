@@ -1,5 +1,27 @@
 [
  {
+  "d": "2026-12-19c",
+  "tit": "19 de dezembro (parte 3)",
+  "img": "atualizacoes/2026-12-19c.jpg",
+  "itens": [
+   {
+    "t": "Regras novas com horário",
+    "antes": "A regra nova valia o dia todo",
+    "depois": "⏰ O gestor escolhe: vale a partir de… e vale até…"
+   },
+   {
+    "t": "No jogo do time",
+    "antes": "O cartão não mostrava hora",
+    "depois": "O cartão mostra ⏰ até as 08:30. Fora do horário, não deixa enviar"
+   },
+   {
+    "t": "Na pontuação",
+    "antes": "Sem limite de hora",
+    "depois": "Foto enviada fora do horário fica com 0 pts e aviso ⏰"
+   }
+  ]
+ },
+ {
   "d": "2026-12-19b",
   "tit": "19 de dezembro (parte 2)",
   "img": "atualizacoes/2026-12-19b.jpg",
