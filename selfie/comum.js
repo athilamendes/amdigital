@@ -1,5 +1,5 @@
 /* Selfie Premiada (EITAH Live Games): base comum do jogo do time e do painel.
-   Selfie na frente da empresa do cliente = 5 pontos. Selfie com o cliente (ou o time do cliente) = 10 pontos.
+   Selfie na frente da empresa do cliente = 5 pontos. Selfie no cliente (ou o time do cliente) = 10 pontos.
    Semana de segunda 00h a domingo 23h59 (horário de São Paulo). Campeão sai sozinho na segunda às 8h.
    Modo demonstração (?demo=1): tudo fica só no aparelho. */
 (function(){
@@ -9,7 +9,7 @@ const FB_CFG={apiKey:"AIzaSyD49KlB2KADnbM-1ZGErwHPo90vhnMT6fc",authDomain:"amdig
 const FB_VER='10.12.2';
 const R='selfie';
 const SF={R,demo:false,BASE:(function(){try{return document.currentScript.src.replace(/comum\.js.*$/,'');}catch(e){return '';}})(),PTS:{e:5,c:10,r:5,n:50,x:50},HORA_APURA:8,PREMIO:'100 MENDESCOIN'};
-SF.TIPO={e:'Selfie na frente da empresa',c:'Selfie com o cliente',n:'Cliente novo',x:'Ponto extra',r:'Check-in da reunião',f:'Faltou o check-in',a:'Cliente novo (assistente)',h:'Home office',o:'Escritório',v:'Sem visita, home office ou escritório'};
+SF.TIPO={e:'Selfie na frente da empresa',c:'Selfie no cliente',n:'Cliente novo',x:'Ponto extra',r:'Check-in da reunião',f:'Faltou o check-in',a:'Cliente novo (assistente)',h:'Home office',o:'Escritório',v:'Sem visita, home office ou escritório'};
 SF.NOME='Champions Mendes';
 SF.APROVA={n:1,x:1}; // só contam depois que o gestor confere
 SF.CATS=['Home Center','Tinteiro','MRO','Atacado','Varejo','Outro'];
@@ -61,8 +61,8 @@ SF.falta=ms=>{if(ms<=0)return 'agora';const h=Math.floor(ms/3600e3),d=Math.floor
 
 /* ---------- pontos ----------
    Cada foto vale pelo tipo (tg = tipo corrigido pelo gestor). Recusada (st='nao') vale 0.
-   Por pessoa, por cliente, por dia: a fachada vale 1 vez (5) e a selfie com o cliente vale 1 vez (10), mesmo com várias fotos.
-   Desafio com bônus (camp.des): durante o horário do desafio, toda selfie com o cliente conta e ganha +b, mesmo repetida. */
+   Por pessoa, por cliente, por dia: a fachada vale 1 vez (5) e a selfie no cliente vale 1 vez (10), mesmo com várias fotos.
+   Desafio com bônus (camp.des): durante o horário do desafio, toda selfie no cliente conta e ganha +b, mesmo repetida. */
 SF.tipo=f=>f.tg||f.tp;
 SF.desafioEm=(camp,t)=>{const D=(camp&&camp.des)||{};for(const id in D){const d=D[id];if(d&&t>=d.ini&&t<d.fim)return Object.assign({id},d);}return null;};
 SF.desafios=camp=>Object.keys((camp&&camp.des)||{}).map(id=>Object.assign({id},camp.des[id])).sort((a,b)=>b.ini-a.ini);
@@ -392,8 +392,10 @@ SF.nomeMes=m=>MESES[Number(m.slice(5,7))-1]+(m.slice(0,4)!==SF.mes(SF.agora()).s
 SF.ehAssist=p=>/assist/i.test(SF.norm(p&&p.l));
 SF.metaVal=c=>Number(c&&c.meta)||1000;
 /* tipos de foto desligados pelo gestor (17/12, pedido do Áthila: liga/desliga com 1 toque). camp.off = "n,x"; antes da regra nova, guarda em camp.pass como "off:n,x" */
-SF.TIPOS_FOTO=[['e','Selfie na fachada'],['c','Selfie com o cliente'],['n','Cliente novo'],['x','Ponto extra']];
-SF.tpOff=c=>{const v=c?(c.off!=null?String(c.off):(/^off:/.test(c.pass||'')?String(c.pass).slice(4):'')):'';return new Set(v.split(',').filter(Boolean));};
+SF.TIPOS_FOTO=[['c','Selfie no cliente'],['n','Cliente novo'],['x','Ponto extra']];
+/* 19/12 (pedido do Áthila): acabou a selfie na fachada; fica só a "Selfie no cliente" (vale 1 vez por cliente por dia; no desafio com bônus vale repetida). Fotos antigas de fachada continuam valendo. */
+SF.SEM_FACHADA=true;
+SF.tpOff=c=>{const v=c?(c.off!=null?String(c.off):(/^off:/.test(c.pass||'')?String(c.pass).slice(4):'')):'';const o=new Set(v.split(',').filter(Boolean));if(SF.SEM_FACHADA)o.add('e');return o;};
 SF.premioAssist=c=>(c&&c.pass)||'100,00 MENDESCOIN';
 /* meta do time no mês: soma dos pontos de vendas e promotores (assistentes não contam) */
 SF.metaMes=(lista,time,m)=>lista.reduce((s,f)=>s+(SF.mes(f.t)===m&&!SF.ehAssist((time||{})[f.u])?f.pts:0),0);
@@ -401,7 +403,7 @@ SF.metasBatidas=(lista,time,camp)=>{const ms=[...new Set(lista.map(f=>SF.mes(f.t
   return ms.map(m=>({m,pts:SF.metaMes(lista,time,m)})).filter(x=>x.pts>=SF.metaVal(camp));};
 SF.FRASES=['Mandou bem! Cliente visitado é cliente lembrado. 💪','Isso é presença! O time agradece. 🙌','Foto no cliente, ponto no bolso! 📸','Visita registrada. Bora para a próxima! 🚀',
   'Quem é visto, é lembrado. Parabéns! ⭐','Relacionamento é tudo. Continue assim! 🤝','Mais uma! O ranking sentiu essa. 🔥','Que visita! Você está fazendo a diferença. 👏'];
-SF.FRASES_C=['Selfie com o cliente vale o dobro: você é fera! 🤝🔥','Cliente do lado, pontos em dobro! 🏆','Isso é parceria de verdade. Parabéns! 💥'];
+SF.FRASES_C=['Selfie no cliente: pontos garantidos. Você é fera! 🤝🔥','Cliente do lado, pontos em dobro! 🏆','Isso é parceria de verdade. Parabéns! 💥'];
 SF.frase=tp=>{const L=tp==='c'?SF.FRASES_C.concat(SF.FRASES):SF.FRASES;return L[Math.floor(Math.random()*L.length)];};
 
 /* ---------- metadados da foto (EXIF): data/hora em que foi tirada e GPS, quando o celular grava ---------- */

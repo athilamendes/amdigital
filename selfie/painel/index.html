@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1120v"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1120w"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -173,7 +173,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
     </div>
 
     <div class="box" id="t-qz" hidden><h2>🎯 Desafios do time</h2>
-      <div class="tipoD"><button type="button" id="abQz"><b>🧠 Nova disputa de quiz</b><small>Cada um joga sozinho, 1 vez, dentro do prazo. Ganha quem acerta mais e mais rápido.</small></button><button type="button" id="abDes"><b>⚡ Novo desafio com bônus</b><small>Um horário em que cada selfie com cliente vale pontos a mais.</small></button><button type="button" id="abAo"><b>🎄 Quiz AO VIVO</b><small>Todos jogam juntos, na mesma hora, com placar na tela. Bom para reunião ou telão.</small></button></div>
+      <div class="tipoD"><button type="button" id="abQz"><b>🧠 Nova disputa de quiz</b><small>Cada um joga sozinho, 1 vez, dentro do prazo. Ganha quem acerta mais e mais rápido.</small></button><button type="button" id="abDes"><b>⚡ Novo desafio com bônus</b><small>Um horário em que cada selfie no cliente vale pontos a mais.</small></button><button type="button" id="abAo"><b>🎄 Quiz AO VIVO</b><small>Todos jogam juntos, na mesma hora, com placar na tela. Bom para reunião ou telão.</small></button></div>
       <details class="dob" id="dtAo"><summary>🎄 Quiz AO VIVO (todos juntos, placar na hora)</summary>
       <div id="aoBox" style="border:2px solid var(--roxo);border-radius:16px;padding:14px;display:grid;gap:10px;background:color-mix(in srgb,var(--roxo) 10%,transparent)">
         <b style="font-size:17px">🎄 Quiz AO VIVO (todos juntos, placar na hora)</b>
@@ -209,7 +209,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
       <div class="rk" id="qLista"></div></div>
     <div class="box" id="t-des" hidden><h2>⚡ Desafios com bônus nas selfies</h2>
       <details class="dob" id="dtDes"><summary>⚡ Novo desafio com bônus</summary><div class="dobC">
-      <p class="sub">Aparecem sozinhos no jogo do time no dia e hora marcados (surpresa: ninguém vê antes). Durante o desafio, toda selfie com o cliente conta, mesmo no mesmo cliente, e ganha o bônus.</p>
+      <p class="sub">Aparecem sozinhos no jogo do time no dia e hora marcados (surpresa: ninguém vê antes). Durante o desafio, toda selfie no cliente conta, mesmo no mesmo cliente, e ganha o bônus.</p>
       <div class="grid2"><label>Nome do desafio<input id="dTit" type="text" maxlength="40" placeholder="Ex.: Sexta do Time Completo"></label><label>Bônus por foto (pontos)<input id="dB" type="text" inputmode="numeric" value="5"></label></div>
       <div class="grid2 nums2"><label style="grid-column:1/-1">Dia<input id="dDia" type="date"></label><label>Começa<input id="dIni" type="time" value="08:00"></label><label>Termina<input id="dFim" type="time" value="18:00"></label></div>
       <div class="row"><button id="dCriar">Agendar desafio</button></div><p class="err" id="dErr"></p>
@@ -303,7 +303,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1120v"></script>
+<script src="../comum.js?v=1120w"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -409,7 +409,7 @@ document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{const ir=b.data
 document.querySelectorAll('.sem button').forEach(b=>b.onclick=()=>{const n=SF.addSem(SEMV,+b.dataset.s);if(SF.ini(n)>SF.agora())return;SEMV=n;aba(TAB);});
 function pintaSem(){document.querySelectorAll('.semTxt').forEach(e=>{e.textContent='Semana '+SF.fmtSem(SEMV)+(SEMV===SF.semana(SF.agora())?' (atual)':'');});}
 const daSemana=w=>FOTOS.filter(f=>!f.virtual&&SF.semana(f.t)===w);
-function convite(){return '📸 *'+SF.titulo(CAMP)+'*\n\nFoto no cliente vale ponto!\n🏪 Selfie na frente da empresa do cliente: *5 pontos*\n🤝 Selfie com o cliente ou o time dele: *10 pontos*\n⚡ Fique de olho nos desafios com bônus!\n\n🏆 Campeão da semana ganha *'+SF.premio(CAMP)+'*. Apuração toda '+SF.txtApura()+'.'+(SF.grp(CAMP).on?'\n🤝 Meta do time:  '+SF.num(SF.grp(CAMP).mm)+' pontos no mês = '+SF.moeda(SF.grp(CAMP).pv)+' na conta do time.':'')+'\n\nEntre aqui: '+linkTime()+'\nCódigo do time: *'+TCOD+'*\n\n@eitahlive';}
+function convite(){return '📸 *'+SF.titulo(CAMP)+'*\n\nFoto no cliente vale ponto!\n🤝 Selfie no cliente (com ele ou com o time dele): *'+SF.ptsEm(CAMP,SF.agora()).c+' pontos*\n⚡ Fique de olho nos desafios com bônus!\n\n🏆 Campeão da semana ganha *'+SF.premio(CAMP)+'*. Apuração toda '+SF.txtApura()+'.'+(SF.grp(CAMP).on?'\n🤝 Meta do time:  '+SF.num(SF.grp(CAMP).mm)+' pontos no mês = '+SF.moeda(SF.grp(CAMP).pv)+' na conta do time.':'')+'\n\nEntre aqui: '+linkTime()+'\nCódigo do time: *'+TCOD+'*\n\n@eitahlive';}
 function bannerCamp(w){const T=SF.agora();if(!SF.fechada(w,T))return '<div class="campeao espera"><small>Semana '+SF.fmtSem(w)+'</small><b>'+(T<SF.fimSem(w)?'Em andamento':'Apuração '+SF.txtApuraW(w,T))+'</b><span>O campeão sai sozinho na '+SF.txtApura()+'. Até lá dá para conferir as fotos.</span></div>';
   const P=SF.placar(FOTOS,TIME,w).filter(x=>x.pts>0);if(!P.length)return '<div class="campeao espera"><small>Semana '+SF.fmtSem(w)+'</small><b>Sem fotos nesta semana</b></div>';
   return '<div class="campeao"><small>🏆 Campeão da semana '+SF.fmtSem(w)+'</small><span class="cpB">'+SF.boneco(P[0].u,P[0].n,1,56)+'</span><b>'+SF.esc(P[0].n)+'</b><span>'+P[0].pts+' pontos · prêmio: '+SF.esc(SF.premio(CAMP))+'</span></div>';}
@@ -438,7 +438,7 @@ async function mandaCard(btn,gera,txt,nome){const o=btn?btn.textContent:'';if(bt
     if(r==='download'){toast('Card baixado e texto copiado. Anexe o card no WhatsApp!');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}}
   catch(e){toast('Não consegui gerar o card. Vou mandar só o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}
   if(btn){btn.textContent=o;btn.disabled=false;}}
-async function cardConvite(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),L=[['🏪 Selfie na fachada do cliente',SF.PTS.e+' pts'],['🤝 Selfie com o cliente',SF.PTS.c+' pts']];
+async function cardConvite(){const R0=SF.reu(CAMP),G=SF.grp(CAMP),L=[['🏪 Selfie na fachada do cliente',SF.PTS.e+' pts'],['🤝 Selfie no cliente',SF.PTS.c+' pts']];
   if(R0.on)L.push(['⏰ Check-in da reunião '+R0.h,'+'+R0.p+' pts']);
   L.push(['🏆 Campeão da semana',SF.premio(CAMP)]);
   if(G.on)L.push(['🎯 Meta do time: '+SF.num(G.mm)+' pts no mês',SF.moeda(G.pv)]);
@@ -699,8 +699,8 @@ function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('
   $('dLista').querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>avisaDes(L.find(d=>d.id===b.dataset.av),b));
   $('dLista').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/camp/'+C+'/des/'+b.dataset.id);await carrega();abaDes();}catch(e){$('dErr').textContent=erroTxt(e);}}));}
 function avisaDes(d,btn){const antes=SF.agora()<d.ini,v=SF.PTS.c+(Number(d.b)||0);
-  const txt='⚡ *DESAFIO RELÂMPAGO'+(antes?' AGENDADO':' NO AR')+'!*\n\n*'+d.tit+'*\n'+(antes?'⏰ '+SF.quando(d.ini)+' até as '+SF.hora(d.fim):'⏰ Vale até as '+SF.hora(d.fim))+'\n\n🤝 Cada selfie com cliente vale *'+v+' pontos* ('+SF.PTS.c+' + '+d.b+' de bônus), até selfie repetida no mesmo cliente!\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
-  mandaCard(btn,()=>SF.cardInfo({selo:antes?'⏰ DESAFIO AGENDADO':'⚡ DESAFIO NO AR!',cor:antes?'#7a2cf0':'#FB6A03',img:null,titulo:d.tit,sub:antes?SF.quando(d.ini)+' até '+SF.hora(d.fim):'Corre que dá tempo!',linhas:[['🤝 Selfie com cliente',v+' pts'],['⚡ Bônus em cada selfie','+'+d.b+' pts'],['🔁 Repetiu o cliente?','vale de novo'],['⏰ Horário',SF.hora(d.ini)+' às '+SF.hora(d.fim)]],caixa:{rot:'Vale até as',val:SF.hora(d.fim),qr:qrUrl(linkTime())},rodape:SF.titulo(CAMP)}),txt,'desafio.png');}
+  const txt='⚡ *DESAFIO RELÂMPAGO'+(antes?' AGENDADO':' NO AR')+'!*\n\n*'+d.tit+'*\n'+(antes?'⏰ '+SF.quando(d.ini)+' até as '+SF.hora(d.fim):'⏰ Vale até as '+SF.hora(d.fim))+'\n\n🤝 Cada selfie no cliente vale *'+v+' pontos* ('+SF.PTS.c+' + '+d.b+' de bônus), até selfie repetida no mesmo cliente!\n\nJogue aqui: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
+  mandaCard(btn,()=>SF.cardInfo({selo:antes?'⏰ DESAFIO AGENDADO':'⚡ DESAFIO NO AR!',cor:antes?'#7a2cf0':'#FB6A03',img:null,titulo:d.tit,sub:antes?SF.quando(d.ini)+' até '+SF.hora(d.fim):'Corre que dá tempo!',linhas:[['🤝 Selfie no cliente',v+' pts'],['⚡ Bônus em cada selfie','+'+d.b+' pts'],['🔁 Repetiu o cliente?','vale de novo'],['⏰ Horário',SF.hora(d.ini)+' às '+SF.hora(d.fim)]],caixa:{rot:'Vale até as',val:SF.hora(d.fim),qr:qrUrl(linkTime())},rodape:SF.titulo(CAMP)}),txt,'desafio.png');}
 $('pgAdd').onclick=async()=>{$('pgErr').textContent='';const u=$('pgU').value,o=$('pgO').value.trim(),v=Number(String($('pgV').value).replace(',','.')),d=$('pgD').value;
   if(!u){$('pgErr').textContent='Escolha quem ganhou.';return;}if(!o){$('pgErr').textContent='Escreva do que é o prêmio.';return;}if(!(v>0)){$('pgErr').textContent='Coloque o valor.';return;}
   const t=Date.parse((d||SF.dia(SF.agora()))+'T12:00:00-03:00'),pago=$('pgP').checked;const x={t,o:o.slice(0,60),v:Math.round(v*100)/100,st:pago?'pago':'pend',n:u==='time'?'Conta do time':(TIME[u]&&TIME[u].n||'')};if(u!=='time')x.u=u;if(pago)x.pt=SF.agora();
@@ -797,7 +797,7 @@ $('rSalva').onclick=async()=>{$('rErr2').textContent='';const R0={on:$('rOn').ch
   try{await SF.S.set(R+'/camp/'+C+'/reu',R0);await carrega();abaCfg();toast('Check-in salvo!');}catch(e){$('rErr2').textContent='Não salvou: '+erroTxt(e);}};
 /* 🎯 regras do jogo (17/12, pedido do Áthila): um cartão por regra com liga/desliga, pontos (− / +) e regras próprias.
    Liga/desliga foto: camp.off ("e,x,k2"); check-in: camp.reu.on. Pontos: camp.pts/<id> {t,e,c,n,x,k1...}; check-in: camp.reu.p. Regras próprias: camp.rg/<k> */
-const PT_N={e:'🏪 Selfie na fachada',c:'🤝 Selfie com o cliente',n:'🆕 Cliente novo',x:'📍 Ponto extra',r:'⏰ Check-in da reunião'};
+const PT_N={e:'🏪 Selfie na fachada',c:'🤝 Selfie no cliente',n:'🆕 Cliente novo',x:'📍 Ponto extra',r:'⏰ Check-in da reunião'};
 const RG_IC=['⭐','🛒','📦','🧾','💰','🎯','🔥','🏆','🚚','🧹','📣','🎁','🤳','💡','📊','🛠️'];
 let PT0={},PTK=[],RG_ED=null,RG_ICV='⭐';
 const nomeK=k=>PT_N[k]||((SF.ICO[k]||'⭐')+' '+(SF.TIPO[k]||'Regra'));
@@ -805,7 +805,7 @@ const ptLim=k=>k==='r'?[1,100]:[0,1000];
 const ptVal=k=>{const [a,b]=ptLim(k);const v=parseInt(($('pt-'+k)||{}).value,10);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):PT0[k];};
 const ptMarca=()=>PTK.forEach(k=>{const d=$('ptL').querySelector('[data-k="'+k+'"]');if(d)d.classList.toggle('mud',ptVal(k)!==PT0[k]);});
 function pintaPts(){if(!CAMP)return;SF.usaRegras(CAMP);const P=SF.ptsEm(CAMP,SF.agora()),off=SF.tpOff(CAMP),RG=SF.regrasVivas(CAMP);PT0=Object.assign({},P);
-  PTK=SF.PTS_K.concat(RG.map(r=>r.k));if(CAMP.reu){PTK.push('r');PT0.r=SF.reu(CAMP).p;}$('ptErr').textContent='';
+  PTK=SF.PTS_K.filter(k=>!(SF.SEM_FACHADA&&k==='e')).concat(RG.map(r=>r.k));if(CAMP.reu){PTK.push('r');PT0.r=SF.reu(CAMP).p;}$('ptErr').textContent='';
   const ehOff=k=>k==='r'?!SF.reu(CAMP).on:off.has(k);
   $('ptL').innerHTML=PTK.map(k=>{const o=ehOff(k),rg=SF.ehRg(k),r=rg&&RG.find(x=>x.k===k);
     return '<div class="bx'+(o?' off':'')+'" data-k="'+k+'"><div class="hd"><span>'+SF.esc(nomeK(k))+(r&&r.ap?' <small>⏳ com Ok</small>':'')+'</span><button type="button" class="liga" data-liga="'+k+'">'+(o?'DESLIGADO':'LIGADO')+'</button></div>'+
