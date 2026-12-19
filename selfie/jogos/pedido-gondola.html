@@ -38,20 +38,50 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .pax svg{width:100%;height:100%;overflow:visible}.pax.errou{filter:grayscale(1) brightness(.6)}.pax.achou{filter:drop-shadow(0 0 12px #2fd36d)}
 #procura{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(13,27,62,.94);border:2px solid var(--sig);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center;z-index:3;text-align:left}
 #procura svg{width:54px;height:90px;flex:none;background:#fff1;border-radius:10px}#procura b{font-size:15px;display:block}#procura span{font-size:13.5px;color:#c9d3ef;font-weight:700;line-height:1.35}
-/* fase 2: escritório */
-#escr{position:absolute;inset:0;background:linear-gradient(#efe6da 0 62%,#8a6a52 62% 100%)}
-#escr .porta{position:absolute;left:50%;top:76px;width:120px;height:52%;transform:translateX(-50%);background:#5a3d2b;border:6px solid #3d281b;border-bottom:0;overflow:hidden}
-#escr .porta .fol{position:absolute;inset:0;background:#7a5238;transform-origin:left;transition:transform .35s}#escr .porta.ab .fol{transform:perspective(300px) rotateY(-75deg)}
-#escr .porta .quem{position:absolute;left:50%;bottom:0;width:86px;height:140px;transform:translateX(-50%)}
-#escr .placa{position:absolute;left:50%;top:46px;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:900;font-size:11px;padding:4px 10px;border-radius:6px;white-space:nowrap}
-#escr .mesa{position:absolute;left:4%;right:4%;bottom:13%;height:9%;background:#4a3324;border-radius:10px}
-#time{position:absolute;left:2%;right:2%;bottom:19%;display:flex;justify-content:space-around;align-items:flex-end}
-#time .p{width:15%;max-width:70px;transition:transform .2s}#time .p svg{width:100%;height:auto;overflow:visible}#time.de-pe .p{transform:translateY(-22px)}
-#time .p .maos{opacity:0}#time.de-pe .p .maos{opacity:1;animation:palma .25s infinite alternate}
-@keyframes palma{to{transform:translateY(-4px)}}
-#aplaude{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;font-size:21px;padding:18px}
-#escr .dica{position:absolute;left:12px;right:12px;bottom:84px;background:rgba(0,0,0,.6);border-radius:12px;padding:8px;font-weight:800;font-size:14px;z-index:3}
-/* fase 3: caneca e valores */
+/* fase 2: escritório (estações de trabalho) */
+#escr{position:absolute;inset:0;background:linear-gradient(#e9e2d6 0 46%,#b9a48d 46% 47%,#9c8670 47% 100%);overflow:hidden}
+#escr .jan{position:absolute;top:64px;width:22%;height:20%;background:linear-gradient(#bfe3ff,#e3f3ff);border:5px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 2px #cfc4b6}
+#escr .jan.e{left:5%}#escr .jan.d{right:5%}#escr .jan::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:4px solid #fff}
+#escr .porta{position:absolute;left:50%;top:74px;width:110px;bottom:52%;min-height:150px;transform:translateX(-50%);background:#3b2a20;border:6px solid #2a1c14;border-bottom:0;overflow:hidden;border-radius:4px 4px 0 0}
+#escr .porta .fol{position:absolute;inset:0;background:linear-gradient(90deg,#8a5d3f,#7a5238);transform-origin:left;transition:transform .35s}#escr .porta .fol::after{content:'';position:absolute;right:10px;top:52%;width:8px;height:8px;border-radius:50%;background:#e8c35a}
+#escr .porta.ab .fol{transform:perspective(300px) rotateY(82deg)}
+#escr .porta .quem{position:absolute;left:50%;bottom:0;width:72%;transform:translateX(-50%)}#escr .porta .quem svg{width:100%;height:auto;display:block}
+#escr .placa{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:900;font-size:11px;padding:4px 10px;border-radius:6px;white-space:nowrap;z-index:1}
+.fila{position:absolute;left:2%;right:2%;display:flex;justify-content:space-around;align-items:flex-end;pointer-events:none}
+.fila.tras{bottom:calc(30% + 58px);left:3%;right:3%;justify-content:space-between}.fila.frente{bottom:118px}
+.fila .p{width:31%;max-width:150px}.fila.tras .p{width:27%;max-width:120px}.fila svg{width:100%;height:auto;display:block;overflow:visible}
+.est .corpo{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}.est .palm{opacity:0}
+.est .dig{animation:digita .18s infinite alternate}.est .dig .m2{animation:digita .18s .09s infinite alternate}
+@keyframes digita{to{transform:translateY(-2px)}}
+.de-pe .est .corpo{transform:translateY(-30px)}.de-pe .est .dig{opacity:0}.de-pe .est .palm{opacity:1}
+.de-pe .est .me{animation:palmE .2s infinite alternate}.de-pe .est .md{animation:palmD .2s infinite alternate}
+.de-pe .est .tela{fill:#2a3a6b}
+@keyframes palmE{from{transform:translateX(-7px) rotate(-12deg)}to{transform:translateX(0) rotate(0)}}
+@keyframes palmD{from{transform:translateX(7px) rotate(12deg)}to{transform:translateX(0) rotate(0)}}
+.fila .p:nth-child(2) .est .corpo{transition-delay:.05s}.fila .p:nth-child(3) .est .corpo{transition-delay:.1s}
+.clap{position:absolute;font-size:26px;pointer-events:none;z-index:4;animation:sobe 1s ease-out forwards}@keyframes sobe{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-70px) scale(1.2)}}
+#aplaude{position:absolute;left:12px;right:12px;bottom:10px;z-index:5;font-size:21px;padding:18px}
+#escr .dica{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;background:rgba(13,27,62,.88);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;z-index:3;white-space:nowrap}
+/* fase 3: bottons dos valores (memória) + caneca */
+#mem{position:absolute;inset:0;padding:52px 10px 10px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px;background:radial-gradient(circle at 50% 0,#2b3a6b,#0d1b3e 70%)}
+@media(min-aspect-ratio:1/1){#mem{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}}
+.ct{perspective:700px;cursor:pointer;min-height:0}.ct .in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}.ct.v .in,.ct.ok .in{transform:rotateY(180deg)}
+.ct .f,.ct .b{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
+.ct .b{background:repeating-linear-gradient(45deg,#fb6a03 0 10px,#f07a1c 10px 20px);border:3px solid #fff3;font:900 34px Mont,system-ui;color:#fff}
+.ct .f{transform:rotateY(180deg);background:#fff;color:#14203f;font:800 14px/1.25 Mont,system-ui;padding:8px;text-align:center}
+.ct .f.bt2{background:#1a2a55}.ct .f .pin{width:min(92%,120px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e4688,#0d1b3e 70%);border:4px solid #e9edf7;box-shadow:inset 0 -6px 10px #0006,0 4px 10px #0007;display:grid;place-items:center}
+.ct .f .pin img{width:78%;height:78%;object-fit:contain}
+.ct.ok .f{box-shadow:0 0 0 3px var(--ok)}.ct.erro .f{box-shadow:0 0 0 3px var(--bad)}
+#caneca{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:radial-gradient(circle at 50% 40%,#3a2f6b,#181311 70%);text-align:center}
+#caneca h2{font-size:22px;font-weight:900}#caneca h2 em{font-style:normal;color:var(--sig)}
+.cnc{position:relative;width:min(62vw,250px);aspect-ratio:.86;animation:gira 1.8s ease-in-out infinite alternate}
+.cnc .cp{position:absolute;inset:0 18% 0 0;background:linear-gradient(90deg,#0a1530,#1b2f66 45%,#0a1530);border-radius:12px 12px 26px 26px;box-shadow:0 18px 40px #000a;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(3,minmax(0,1fr));gap:6px;padding:10px 10px 16px}
+.cnc .cp::before{content:'';position:absolute;left:0;right:0;top:-6px;height:14px;border-radius:50%;background:#1b2f66;border:3px solid #e9edf7}
+.cnc .cp b{grid-column:1/-1;font-size:11px;font-weight:900;color:#fb6a03;letter-spacing:.06em;padding-top:4px}
+.cnc .cp img{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;opacity:0;transform:scale(.3);transition:all .35s cubic-bezier(.3,1.6,.5,1)}.cnc .cp img.on{opacity:1;transform:none}
+.cnc .al{position:absolute;right:0;top:20%;width:30%;height:48%;border:12px solid #1b2f66;border-left:0;border-radius:0 40px 40px 0}
+.cnc .vp{position:absolute;left:30%;top:-22%;font-size:30px;opacity:.6}
+/* fase 3 antiga: quiz dos valores */
 #val{position:absolute;inset:0;padding:54px 14px 14px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at 50% 0,#2b3a6b,#0d1b3e 70%)}
 #val .frase{background:#fff;color:#14203f;border-radius:18px;padding:14px;font-weight:800;font-size:17px;line-height:1.35;min-height:96px;display:grid;place-items:center;position:relative}
 #val .frase::after{content:'';position:absolute;bottom:-10px;left:50%;border:10px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
@@ -119,22 +149,40 @@ function voo(v){return new Promise(ok=>{
      else{erros++;d.classList.add('errou');vibra([30,40,30]);toast('Não é ele! −20',false);$('#pPts').textContent='−'+erros*20;}};return d;});
  let t0=performance.now();(function anda(t){if(acabou)return;const dt=(t-t0)/1000;t0=t;els.forEach(d=>{d.dataset.x=Number(d.dataset.x)-Number(d.dataset.v)*dt;d.style.left=d.dataset.x+'px';});requestAnimationFrame(anda);})(t0);
  const rl=relogio(seg+2,()=>{if(acabou)return;acabou=true;els[ia].classList.add('achou');toast('Ele passou! 😬',false);setTimeout(()=>ok({p:-erros*20,ok:false}),1100);});});}
+/* estação de trabalho: pessoa sentada digitando atrás da mesa; .de-pe levanta e bate palma */
+function estacao(o){o=Object.assign({pele:PELE[0],cab:CAB[0],roupa:ROUPA[0],cabelo:'curto'},o);
+ const cab=o.cabelo==='longo'?'<path d="M32 44q0-20 18-20t18 20v22h-6V42q-12-5-24 0v24h-6z" fill="'+o.cab+'"/>':'<path d="M33 42q1-17 17-17t17 17q-8-7-17-6t-17 6z" fill="'+o.cab+'"/>';
+ const mao=(x,y)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="6" ry="7.5" fill="'+o.pele+'"/>';
+ return '<svg class="est" viewBox="0 0 120 150">'+
+ '<rect x="30" y="58" width="40" height="52" rx="10" fill="#2b2b33"/>'+ /* encosto da cadeira */
+ '<g class="corpo"><path d="M28 80q0-14 22-14t22 14v70H28z" fill="'+o.roupa+'"/><path d="M44 66l6 7 6-7" fill="#fff"/>'+
+ '<circle cx="50" cy="48" r="15" fill="'+o.pele+'"/>'+cab+'<circle cx="44" cy="49" r="1.9" fill="#222"/><circle cx="56" cy="49" r="1.9" fill="#222"/>'+
+ '<path d="M44 56q6 5 12 0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+ '<g class="palm"><g class="me" style="transform-box:fill-box;transform-origin:100% 100%"><path d="M30 82q-6 8 8 2l9-12" stroke="'+o.roupa+'" stroke-width="9" fill="none" stroke-linecap="round"/>'+mao(45,70)+'</g>'+
+ '<g class="md" style="transform-box:fill-box;transform-origin:0 100%"><path d="M70 82q6 8-8 2l-9-12" stroke="'+o.roupa+'" stroke-width="9" fill="none" stroke-linecap="round"/>'+mao(55,70)+'</g></g></g>'+
+ '<rect x="78" y="70" width="38" height="30" rx="3" fill="#1d1d24"/><rect class="tela" x="81" y="73" width="32" height="22" rx="2" fill="#3a4a7a"/><rect x="94" y="100" width="6" height="8" fill="#1d1d24"/><rect x="88" y="106" width="18" height="3" rx="1" fill="#1d1d24"/>'+
+ '<rect x="0" y="108" width="120" height="9" rx="3" fill="#c08a5a"/><rect x="4" y="117" width="112" height="33" fill="#8a5d3f"/><rect x="4" y="117" width="112" height="4" fill="#6e4a32"/>'+
+ '<rect x="30" y="104" width="34" height="5" rx="2" fill="#ddd"/>'+
+ '<g class="dig"><g class="m1">'+mao(38,104)+'</g><g class="m2">'+mao(58,104)+'</g></g>'+
+ '<rect x="6" y="101" width="12" height="8" rx="2" fill="#fff"/><path d="M18 103q5 0 3 4" stroke="#fff" stroke-width="2" fill="none"/></svg>';}
+function palmas(){const r=$('#escr').getBoundingClientRect();for(let i=0;i<7;i++){const d=document.createElement('div');d.className='clap';d.textContent='👏';d.style.left=(8+Math.random()*80)+'%';d.style.top=(40+Math.random()*35)+'%';d.style.animationDelay=(i*80)+'ms';$('#escr').append(d);setTimeout(()=>d.remove(),1400);}}
 /* ---------- ETAPA 2: escritório ---------- */
 async function fase2(){await intro(1,'O time <em>aplaude</em> de pé','Leve o gerente ao escritório. Quando <b>ele</b> entrar pela porta, toque em <b>LEVANTAR E APLAUDIR</b> o mais rápido possível. Se entrar outra pessoa, não toque!','👏');
- M.innerHTML='<div id="escr"><div class="placa">ÁTHILA MENDES REPRESENTAÇÕES</div><div class="porta" id="porta"><div class="quem" id="quem"></div><div class="fol"></div></div><div class="mesa"></div><div id="time"></div></div><div class="hud"><span class="pill" id="pRod">🚪 1 de 5</span><span class="pill" id="pPts">+0</span></div><div class="dica" id="dica">Fique de olho na porta…</div><button class="bt" id="aplaude">👏 LEVANTAR E APLAUDIR</button>';
- $('#time').innerHTML=Array.from({length:6},(_,i)=>'<div class="p">'+pessoa({pele:PELE[i%4],cab:CAB[(i+1)%5],roupa:['#0d1b3e','#f0a020','#0d1b3e','#f0a020','#0d1b3e','#f0a020'][i],cabelo:i%2?'longo':'curto',palma:true})+'</div>').join('');
+ M.innerHTML='<div id="escr"><div class="jan e"></div><div class="jan d"></div><div class="placa">ÁTHILA MENDES REPRESENTAÇÕES</div><div class="porta" id="porta"><div class="quem" id="quem"></div><div class="fol"></div></div><div class="fila tras" id="fT"></div><div class="fila frente" id="fF"></div><div class="dica" id="dica">Fique de olho na porta…</div></div><div class="hud"><span class="pill" id="pRod">🚪 1 de 5</span><span class="pill" id="pPts">+0</span></div><button class="bt" id="aplaude">👏 LEVANTAR E APLAUDIR</button>';
+ const ROU=['#0d1b3e','#f0a020','#2a5bd7','#f0a020','#0d1b3e','#d83a3a'],st=i=>'<div class="p">'+estacao({pele:PELE[i%4],cab:CAB[(i+1)%5],roupa:ROU[i],cabelo:i%2?'longo':'curto'})+'</div>';
+ $('#fT').innerHTML=[0,2].map(st).join('');$('#fF').innerHTML=[3,4,5].map(st).join('');
  const GER={pele:PELE[1],cab:CAB[4],roupa:'#333',grav:'#c0392b',ocu:true,mala:null,cabelo:'curto'};
  const OUT=[['🧹 Limpeza',{roupa:'#16a085',cab:CAB[0],pele:PELE[2]}],['📦 Entregador',{roupa:'#f39c12',cab:CAB[1],pele:PELE[0]}],['☕ Copa',{roupa:'#e9e9e9',cab:CAB[2],pele:PELE[3],cabelo:'longo'}]];
  const ordem=mist([1,1,1,0,0]);let tot=0,ok=0,erro=0,tempos=[];const lin=[];
- for(let r=0;r<5;r++){$('#pRod').textContent='🚪 '+(r+1)+' de 5';$('#time').classList.remove('de-pe');$('#porta').classList.remove('ab');$('#dica').textContent='Fique de olho na porta…';
+ for(let r=0;r<5;r++){$('#pRod').textContent='🚪 '+(r+1)+' de 5';$('#escr').classList.remove('de-pe');$('#porta').classList.remove('ab');$('#dica').textContent='Fique de olho na porta…';
   await sleep(900+rnd()*2200);const ehG=ordem[r]===1,o=ehG?GER:pick(OUT);
   $('#quem').innerHTML=pessoa(ehG?GER:Object.assign({grav:null,ocu:false},o[1]));$('#porta').classList.add('ab');const t0=performance.now();
   $('#dica').textContent=ehG?'Chegou o gerente!':o[0]+'… não é o gerente';
   const res=await new Promise(res=>{const lim=ehG?2200:1600;const to=setTimeout(()=>res(null),lim);$('#aplaude').onclick=()=>{clearTimeout(to);res(performance.now()-t0);};});
   $('#aplaude').onclick=null;
-  if(ehG&&res!=null){const p=Math.max(10,Math.round(60-res/30));tot+=p;ok++;tempos.push(res);$('#time').classList.add('de-pe');vibra(30);toast((res/1000).toFixed(2).replace('.',',')+' s · +'+p,true);}
+  if(ehG&&res!=null){const p=Math.max(10,Math.round(60-res/30));tot+=p;ok++;tempos.push(res);$('#escr').classList.add('de-pe');palmas();vibra(30);toast((res/1000).toFixed(2).replace('.',',')+' s · +'+p,true);}
   else if(ehG){toast('Demorou! 😴',false);}
-  else if(res!=null){tot-=30;erro++;$('#time').classList.add('de-pe');toast('Não era ele! −30',false);vibra([30,40,30]);}
+  else if(res!=null){tot-=30;erro++;$('#escr').classList.add('de-pe');toast('Não era ele! −30',false);vibra([30,40,30]);}
   else{tot+=10;toast('Boa! +10',true);}
   $('#pPts').textContent=(tot>=0?'+':'')+tot;await sleep(1300);}
  tot=Math.max(0,tot);const md=tempos.length?(tempos.reduce((a,b)=>a+b,0)/tempos.length/1000).toFixed(2).replace('.',',')+' s':'–';
@@ -146,16 +194,25 @@ const VAL=[['dividir-crescer','Dividir = Crescer','Quem divide multiplica.'],
  ['inovacao-criatividade','Inovação e criatividade','É o que nos move e diferencia.'],
  ['proatividade','Proatividade e disponibilidade','Antecipe-se.'],
  ['autorresponsabilidade','Autorresponsabilidade','Evite desculpa. Gere resultados.']];
-async function fase3(){await intro(2,'A caneca e os <em>valores</em>','O gerente ganha a nossa <b>caneca personalizada</b>. Agora mostre que você conhece os <b>6 valores</b> da Áthila Mendes Representações: leia a frase e toque no valor certo. 8 segundos cada.',
- '<svg class="caneca" viewBox="0 0 120 120"><path d="M88 46h8a14 14 0 0 1 0 28h-8" fill="none" stroke="#fff" stroke-width="8"/><rect x="22" y="30" width="68" height="74" rx="10" fill="#fff"/><rect x="22" y="30" width="68" height="18" rx="6" fill="#0d1b3e"/><text x="56" y="80" text-anchor="middle" font-family="Mont" font-weight="900" font-size="15" fill="#fb6a03">ÁTHILA</text><text x="56" y="94" text-anchor="middle" font-family="Mont" font-weight="800" font-size="9" fill="#0d1b3e">MENDES</text><path d="M44 22q4-8 0-14M58 22q4-8 0-14M72 22q4-8 0-14" stroke="#c2b5ad" stroke-width="3" fill="none" stroke-linecap="round"/></svg>');
- let tot=0,ac=0;const Q=mist(VAL);
- for(let q=0;q<Q.length;q++){const certo=Q[q],ops=mist([certo].concat(mist(VAL.filter(v=>v!==certo)).slice(0,3)));
-  M.innerHTML='<div id="val"><div class="frase">“'+certo[2]+'”</div><div class="ops">'+ops.map((o,i)=>'<button class="op" data-i="'+i+'"><img src="../arte/valores/'+o[0]+'.webp" alt=""><span>'+o[1]+'</span></button>').join('')+'</div></div><div class="hud"><span class="pill">☕ Valor '+(q+1)+' de 6</span><span class="pill">'+ac+' acertos</span></div>';
-  const r=await new Promise(res=>{const rl=relogio(8,()=>res(null));M.querySelectorAll('.op').forEach(b=>b.onclick=()=>{rl.para();res({i:Number(b.dataset.i),t:rl.resta()});});});
-  const bs=M.querySelectorAll('.op');bs.forEach((b,i)=>{b.onclick=null;if(ops[i]===certo)b.classList.add('certo');});
-  if(r&&ops[r.i]===certo){const p=Math.round(20+r.t*2.5);tot+=p;ac++;vibra(30);toast('Certo! +'+p,true);}else{if(r)bs[r.i].classList.add('errado');vibra([30,40,30]);toast(r?'Era '+certo[1]:'Tempo!',false);}
-  await sleep(1300);}
- await fim(2,tot,[['Valores certos',ac+' de 6'],['Bônus de velocidade','até +20 por valor']]);}
+async function fase3(){await intro(2,'Os <em>bottons</em> dos valores','O gerente ganha a nossa caneca e os <b>bottons dos 6 valores</b> da Áthila Mendes Representações. Jogo da memória: ache o par de cada <b>botton</b> com a <b>frase</b> dele. 60 segundos, cada erro custa pontos.',
+ '<div class="ct v" style="width:110px;height:110px;margin:auto;cursor:default"><div class="in"><div class="b"></div><div class="f bt2"><div class="pin"><img src="../arte/valores/dividir-crescer.webp" alt=""></div></div></div></div>');
+ const cartas=mist(VAL.flatMap(v=>[{v,t:'b'},{v,t:'f'}]));
+ M.innerHTML='<div id="mem">'+cartas.map((c,i)=>'<div class="ct" data-i="'+i+'"><div class="in"><div class="b">?</div>'+(c.t==='b'?'<div class="f bt2"><div class="pin"><img src="../arte/valores/'+c.v[0]+'.webp" alt="'+c.v[1]+'"></div></div>':'<div class="f">“'+c.v[2]+'”</div>')+'</div></div>').join('')+'</div><div class="hud"><span class="pill" id="pPar">☕ 0 de 6 pares</span><span class="pill" id="pPts">+0</span></div>';
+ let tot=0,pares=0,erros=0,trava=false,abre=null;const els=[...M.querySelectorAll('.ct')];
+ const r=await new Promise(res=>{const rl=relogio(60,()=>res(rl));
+  els.forEach(el=>el.onclick=async()=>{if(trava||el.classList.contains('v')||el.classList.contains('ok'))return;el.classList.add('v');
+   if(!abre){abre=el;return;}const a=cartas[abre.dataset.i],b=cartas[el.dataset.i],x=abre;abre=null;
+   if(a.v===b.v&&a.t!==b.t){x.classList.add('ok');el.classList.add('ok');pares++;tot+=30;vibra(30);toast(a.v[1]+' +30',true);
+    $('#pPar').textContent='☕ '+pares+' de 6 pares';$('#pPts').textContent='+'+tot;if(pares===6){rl.para();res(rl);}}
+   else{trava=true;erros++;tot-=5;x.classList.add('erro');el.classList.add('erro');vibra([30,40,30]);$('#pPts').textContent=(tot>=0?'+':'')+tot;
+    await sleep(800);x.classList.remove('v','erro');el.classList.remove('v','erro');trava=false;}});});
+ els.forEach(el=>el.onclick=null);const sobra=Math.round(r.resta());const bon=pares===6?sobra*2:0;tot=Math.max(0,tot+bon);
+ /* a caneca com os valores conquistados */
+ M.innerHTML='<div id="caneca"><h2>A caneca do <em>gerente</em></h2><div class="cnc"><div class="vp">♨️</div><div class="cp"><b>NOSSOS VALORES</b>'+VAL.map(v=>'<img src="../arte/valores/'+v[0]+'.webp" alt="'+v[1]+'">').join('')+'</div><div class="al"></div></div><p style="color:var(--muted);font-weight:700;font-size:15px;max-width:320px">'+(pares===6?'Todos os valores na caneca! Entregue ao gerente.':'Faltaram '+(6-pares)+' valores na caneca. Na próxima você completa!')+'</p><button class="bt" id="go" style="max-width:340px;opacity:0;transition:opacity .3s">☕ Entregar a caneca ›</button></div>';
+ const im=M.querySelectorAll('.cnc img');const ach=new Set(els.filter(e=>e.classList.contains('ok')).map(e=>cartas[e.dataset.i].v));
+ for(let i=0;i<VAL.length;i++){if(ach.has(VAL[i])){await sleep(260);im[i].classList.add('on');}}
+ await sleep(500);$('#go').style.opacity=1;await new Promise(r=>$('#go').onclick=r);
+ await fim(2,tot,[['Pares achados',pares+' de 6'],['Erros',String(erros)],['Bônus do tempo',pares===6?'+'+bon+' ('+sobra+' s)':'–']]);}
 /* ---------- fim do exemplo ---------- */
 function resumo(){FASE=3;etapas();M.innerHTML='<div class="tela"><div class="cartao"><span class="num">EXEMPLO · ETAPAS 1 A 3</span><h1>Você fez <em>'+PTS+'</em> pontos</h1><div class="res">'+RES.map((p,i)=>'<div><span>'+ETAPAS[i][0]+' '+ETAPAS[i][1]+'</span><em>+'+p+'</em></div>').join('')+'</div><p>Na versão completa vêm mais 7 etapas:</p><div class="prox">'+ETAPAS.slice(3).map(e=>'<span title="'+e[1]+'">'+e[0]+'</span>').join('')+'</div><button class="bt" id="go">Jogar de novo</button></div></div>';$('#go').onclick=()=>location.reload();}
 async function inicio(){etapas();M.innerHTML='<div class="tela"><div class="cartao"><span class="num">JOGO EXCLUSIVO · CHAMPIONS MENDES</span><div class="ic">🚚</div><h1>Do Pedido <em>à Gôndola</em></h1><p>Do aeroporto até o consumidor comprar: viva <b>as 10 etapas</b> do nosso trabalho. Cada etapa vale pontos por acerto e velocidade.</p><div class="prox" style="grid-template-columns:repeat(10,1fr);gap:3px">'+ETAPAS.map(e=>'<span style="font-size:17px;opacity:1">'+e[0]+'</span>').join('')+'</div><button class="bt" id="go">▶ Jogar</button></div></div>';
