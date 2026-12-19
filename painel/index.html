@@ -184,7 +184,7 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
     <p class="err" id="iErr"></p>
     <div id="iLista" style="display:grid;gap:12px"><p class="msg">Carregando…</p></div></section>
   <section class="box"><h2>Filtros</h2>
-    <div class="fil"><label>Marca<select id="fM"></select></label><label>Jogo / desafio<select id="fJ"></select></label></div>
+    <div class="fil"><label>Marca<select id="fM"></select></label><label>Jogo / desafio<select id="fJ"></select></label><label>Empresa<select id="fE"></select></label></div>
     <div class="chips" id="fP"><button data-p="tudo" class="on">Tudo</button><button data-p="hoje">Hoje</button><button data-p="7">Últimos 7 dias</button><button data-p="30">Últimos 30 dias</button><button data-p="mes">Este mês</button><button data-p="per">Escolher datas</button></div>
     <div class="row" id="fD" hidden><label class="sub">De <input type="date" id="fDe"></label><label class="sub">Até <input type="date" id="fAte"></label></div>
     <p class="sub" id="fRes"></p></section>
@@ -238,13 +238,23 @@ const okMarca=p=>!$('fM').value||p.marca===$('fM').value;
 const nrm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const okJogo=p=>!$('fJ').value||nrm(p.marca+' · '+p.desafio)===nrm($('fJ').value);
 const okInfo=p=>okMarca(p)&&okJogo(p);
-function rotulo(){const m=$('fM').value,j=$('fJ').value,b=$('fP').querySelector('.on');return [j?j.replace(' · ',' - '):m||'todos os jogos',b?b.textContent.toLowerCase():''].join(', ');}
+/* 19/12 (pedido dele): filtro por empresa (campo empresa/loja que o jogador digita). Nomes iguais sem acento/maiúscula viram um só;
+   quando a mesma 1ª palavra tem vários jeitos de escrever (Nilo, Nilo Maia, Nilo Distribuidora), aparece também "Nilo · todas". */
+const nE=t=>nrm(t||'').replace(/[^a-z0-9]+/g,' ').trim();
+const okEmp=l=>{const v=$('fE')?$('fE').value:'';if(!v)return true;const e=nE(l);return v[0]==='*'?e.split(' ')[0]===v.slice(1):e===v;};
+function rotulo(){const m=$('fM').value,j=$('fJ').value,b=$('fP').querySelector('.on'),eo=$('fE').selectedOptions[0];return [j?j.replace(' · ',' - '):m||'todos os jogos',$('fE').value&&eo?eo.textContent.replace(/ \(\d+\)$/,''):'',b?b.textContent.toLowerCase():''].filter(Boolean).join(', ');}
 function montaFiltros(){const todos=[];Object.keys(R).forEach(k=>todos.push(infoK(k)));C.forEach(c=>todos.push(partes(c.jogo)));
   const mS=$('fM').value,jS=$('fJ').value;const ms=[...new Set(todos.map(p=>p.marca))].sort((a,b)=>a==='Jogos rápidos'?1:b==='Jogos rápidos'?-1:a.localeCompare(b));
   $('fM').innerHTML='<option value="">Todas as marcas</option>'+ms.map(m=>`<option${m===mS?' selected':''}>${esc(m)}</option>`).join('');
   const mapa={};todos.filter(okMarca).forEach(p=>{const n=p.marca+' · '+p.desafio,k=nrm(n);if(!mapa[k]||n!==nrm(n))mapa[k]=n;});const js=Object.values(mapa).sort();
   $('fJ').innerHTML='<option value="">Todos os jogos</option>'+js.map(j=>`<option value="${esc(j)}"${nrm(j)===nrm(jS)?' selected':''}>${esc($('fM').value?j.split(' · ').slice(1).join(' · '):j)}</option>`).join('');}
-function tudo(){montaFiltros();desenhaC();desenhaR();$('fRes').textContent='Mostrando: '+rotulo()+'. As planilhas baixam só o que está no filtro.';}
+function montaEmp(){const eS=$('fE').value,cnt={},nome={};
+  const add=l=>{const k=nE(l);if(!k)return;cnt[k]=(cnt[k]||0)+1;if(!nome[k])nome[k]=String(l).trim();};
+  C.forEach(c=>add(c.l));Object.values(R).forEach(o=>Object.values(o||{}).forEach(e=>e&&add(e.l)));
+  const ks=Object.keys(cnt).sort((a,b)=>a.localeCompare(b)),gr={};ks.forEach(k=>{const w=k.split(' ')[0];(gr[w]=gr[w]||[]).push(k);});
+  const op=[];ks.forEach(k=>{const w=k.split(' ')[0];if(gr[w].length>1&&gr[w][0]===k)op.push(['*'+w,nome[k].split(/\s+/)[0]+' · todas ('+gr[w].reduce((t,x)=>t+cnt[x],0)+')']);op.push([k,nome[k]+' ('+cnt[k]+')']);});
+  $('fE').innerHTML='<option value="">Todas as empresas</option>'+op.map(([v,t])=>`<option value="${esc(v)}"${v===eS?' selected':''}>${esc(t)}</option>`).join('');}
+function tudo(){montaEmp();montaFiltros();desenhaC();desenhaR();$('fRes').textContent='Mostrando: '+rotulo()+'. As planilhas baixam só o que está no filtro.';}
 let C=[],R={},db;
 try{firebase.initializeApp(cfg);db=firebase.database();}catch(e){$('lerr').textContent='Não consegui carregar o Firebase. Confira a internet e atualize a página.';}
 const auth=firebase.auth();
@@ -701,16 +711,16 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   if(a==='apaga'){if(!confirma('Toque de novo para apagar tudo'))return;const up={};['pub','cod','rank','logo'].forEach(p=>up['internas/'+p+'/'+id]=null);db.ref().update(up).then(carregaInt).catch(falhou);}
   if(a==='apagaR'){if(!confirma('Confirmar?','Apagar'))return;db.ref('internas/rank/'+id+'/'+IC[id]+'/'+b.dataset.k+'/'+b.dataset.e).remove().then(carregaInt).catch(falhou);}
   if(a==='csv'){const rows=[['Campanha','Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];rkInt(id).forEach(g=>g.A.forEach(e=>rows.push([IP[id].nome,g.j,rkPos(g.L,e),e.n,e.c,e.l,e.x||e.s,dt(e.t)])));csv('campanha-'+id,rows);}});
-function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}
+function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&okEmp(c.l)&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}
 function desenhaC(){const L=filtraC();
   $('nC').textContent=L.length;$('mC').textContent=C.length?(L.length<C.length?L.length+' de '+C.length+' contatos no filtro':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
   $('tC').innerHTML=L.map(c=>`<tr><td data-l="Data">${dt(c.t)}</td><td data-l="Nome"><b>${esc(c.n)}</b></td><td data-l="Cargo">${esc(c.c)||'–'}</td><td data-l="Empresa">${esc(c.l)||'–'}</td><td data-l="WhatsApp" class="zz"><a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener">💬 ${esc(zap(c.w))}</a></td><td data-l="Jogo">${esc(c.jogo)}</td><td data-l="Resultado">${esc(c.x)}</td></tr>`).join('');}
 $('busca').oninput=desenhaC;
-$('fM').onchange=()=>{$('fJ').value='';tudo();};$('fJ').onchange=tudo;
+$('fM').onchange=()=>{$('fJ').value='';tudo();};$('fJ').onchange=tudo;$('fE').onchange=tudo;
 $('fP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P=b.dataset.p;$('fP').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('fD').hidden=P!=='per';tudo();});
 $('fDe').onchange=tudo;$('fAte').onchange=tudo;
 const menor=L=>L.some(e=>e.m===true); /* tempos: menor é melhor */
-function lista(k){const L=Object.entries(R[k]||{}).map(([id,v])=>Object.assign({id},v)).filter(e=>typeof e.s==='number'&&noPeriodo(e.t));const low=menor(L);return L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);}
+function lista(k){const L=Object.entries(R[k]||{}).map(([id,v])=>Object.assign({id},v)).filter(e=>typeof e.s==='number'&&noPeriodo(e.t)&&okEmp(e.l));const low=menor(L);return L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);}
 const chavesR=()=>Object.keys(R).filter(k=>okInfo(infoK(k))&&lista(k).length).sort((a,b)=>nomeJogo(a).localeCompare(nomeJogo(b)));
 function desenhaR(){const ks=chavesR();let n=0;
   $('tR').innerHTML=ks.length?ks.map(k=>{const A=lista(k),L=rkUm(A);n+=A.length;return `<div class="jogo"><div class="row" style="justify-content:space-between"><h3>${esc(nomeJogo(k))} · ${L.length} ${L.length===1?'jogador':'jogadores'}${A.length>L.length?' · '+A.length+' jogadas':''}</h3><button class="bad" data-z="${esc(k)}">Zerar jogo</button></div>
