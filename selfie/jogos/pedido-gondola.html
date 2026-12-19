@@ -60,7 +60,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 #escr .vals .q{position:relative}#escr .vals .q img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;display:block}
 #escr .entra{position:absolute;left:50%;bottom:54%;width:80px;margin-left:-40px;z-index:2;opacity:0;pointer-events:none;transition:bottom .9s cubic-bezier(.4,0,.3,1),width .9s cubic-bezier(.4,0,.3,1),margin-left .9s cubic-bezier(.4,0,.3,1),opacity .25s}
 #escr .entra svg{width:100%;height:auto;display:block}
-#escr .entra.vem{opacity:1;bottom:calc(30% + 26px);width:124px;margin-left:-62px}#escr .entra.vem svg{animation:anda .22s 4 alternate}
+#escr .entra.vem{opacity:1;bottom:calc(30% + 64px);width:104px;margin-left:-52px}#escr .entra.vem svg{animation:anda .22s 4 alternate}
 #escr .entra.sai{opacity:0}
 @keyframes anda{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
 #escr .jan{position:absolute;top:64px;width:22%;height:20%;background:linear-gradient(#bfe3ff,#e3f3ff);border:5px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 2px #cfc4b6}
@@ -71,7 +71,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 #escr .porta .quem{position:absolute;left:50%;bottom:0;width:72%;transform:translateX(-50%)}#escr .porta .quem svg{width:100%;height:auto;display:block}
 #escr .placa{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:900;font-size:11px;padding:4px 10px;border-radius:6px;white-space:nowrap;z-index:1}
 .fila{position:absolute;left:2%;right:2%;display:flex;justify-content:space-around;align-items:flex-end;pointer-events:none}
-.fila.tras{bottom:calc(30% + 58px);left:3%;right:3%;justify-content:space-between}.fila.frente{bottom:118px}
+.fila.tras{bottom:calc(30% + 58px);left:3%;right:3%;justify-content:space-between}.fila.frente{bottom:118px;z-index:3}
 .fila .p{width:31%;max-width:150px}.fila.tras .p{width:27%;max-width:120px}.fila svg{width:100%;height:auto;display:block;overflow:visible}
 .est .corpo{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}.est .palm{opacity:0}
 .est .dig{animation:digita .18s infinite alternate}.est .dig .m2{animation:digita .18s .09s infinite alternate}
@@ -85,6 +85,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .clap{position:absolute;font-size:26px;pointer-events:none;z-index:4;animation:sobe 1s ease-out forwards}@keyframes sobe{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-70px) scale(1.2)}}
 #aplaude{position:absolute;left:12px;right:12px;bottom:10px;z-index:5;font-size:21px;padding:18px}
 #escr .dica{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;background:rgba(13,27,62,.88);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;z-index:3;white-space:nowrap}
+#aplaude{white-space:nowrap}@media(max-width:380px){#aplaude{font-size:17px}#escr .logo{width:min(36%,150px);top:28px}}@media(max-height:700px){#aplaude{padding:13px}#escr .dica{bottom:68px}.fila.frente{bottom:96px}}
 /* fase 3: bottons dos valores (memória) + caneca */
 #mem{position:absolute;inset:0;padding:52px 10px 10px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px;background:radial-gradient(circle at 50% 0,#2b3a6b,#0d1b3e 70%)}
 @media(min-aspect-ratio:1/1){#mem{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}}
