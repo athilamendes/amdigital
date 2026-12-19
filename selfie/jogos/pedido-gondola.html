@@ -140,12 +140,12 @@ async function fase2(){await intro(1,'O time <em>aplaude</em> de pé','Leve o ge
  tot=Math.max(0,tot);const md=tempos.length?(tempos.reduce((a,b)=>a+b,0)/tempos.length/1000).toFixed(2).replace('.',',')+' s':'–';
  await fim(1,tot,[['Aplausos na hora certa',ok+' de 3'],['Tempo médio',md],['Aplausos para a pessoa errada',String(erro)]]);}
 /* ---------- ETAPA 3: caneca e valores ---------- */
-const VAL=[['dividir-crescer','Dividir = Crescer','Quando eu compartilho o que sei e ajudo o colega, o time inteiro cresce junto.'],
- ['visao-longo-prazo','Visão de longo prazo','Não é só a venda de hoje: é construir uma parceria que dure muitos anos com o cliente.'],
- ['lucratividade','Lucratividade','Vender bem é vender com margem saudável para o cliente, para a fábrica e para nós.'],
- ['inovacao-criatividade','Inovação e criatividade','Procurar um jeito novo e melhor de fazer, em vez de repetir sempre o mesmo.'],
- ['proatividade','Proatividade','Não espero pedirem: vejo o problema e já resolvo antes de virar urgência.'],
- ['autorresponsabilidade','Autorresponsabilidade','O resultado é meu. Em vez de culpar alguém, eu assumo e faço acontecer.']];
+const VAL=[['dividir-crescer','Dividir = Crescer','Quem divide multiplica.'],
+ ['visao-longo-prazo','Visão de longo prazo','Apaixone-se pelo futuro.'],
+ ['lucratividade','Lucratividade','Quem não vende ajuda a vender.'],
+ ['inovacao-criatividade','Inovação e criatividade','É o que nos move e diferencia.'],
+ ['proatividade','Proatividade e disponibilidade','Antecipe-se.'],
+ ['autorresponsabilidade','Autorresponsabilidade','Evite desculpa. Gere resultados.']];
 async function fase3(){await intro(2,'A caneca e os <em>valores</em>','O gerente ganha a nossa <b>caneca personalizada</b>. Agora mostre que você conhece os <b>6 valores</b> da Áthila Mendes Representações: leia a frase e toque no valor certo. 8 segundos cada.',
  '<svg class="caneca" viewBox="0 0 120 120"><path d="M88 46h8a14 14 0 0 1 0 28h-8" fill="none" stroke="#fff" stroke-width="8"/><rect x="22" y="30" width="68" height="74" rx="10" fill="#fff"/><rect x="22" y="30" width="68" height="18" rx="6" fill="#0d1b3e"/><text x="56" y="80" text-anchor="middle" font-family="Mont" font-weight="900" font-size="15" fill="#fb6a03">ÁTHILA</text><text x="56" y="94" text-anchor="middle" font-family="Mont" font-weight="800" font-size="9" fill="#0d1b3e">MENDES</text><path d="M44 22q4-8 0-14M58 22q4-8 0-14M72 22q4-8 0-14" stroke="#c2b5ad" stroke-width="3" fill="none" stroke-linecap="round"/></svg>');
  let tot=0,ac=0;const Q=mist(VAL);
