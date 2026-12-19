@@ -42,6 +42,14 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .pax .mala::before{content:'';position:absolute;top:-11px;left:50%;width:24px;height:10px;border:3px solid #2a2a35;border-bottom:0;border-radius:8px 8px 0 0;transform:translateX(-50%)}
 .mala.esc{background:#0d1b3e}.mala img{max-width:100%;max-height:100%;object-fit:contain}
 #procura .plq{flex:none;width:96px;height:62px;position:relative}#procura .plq .mala{position:absolute;inset:8px 0 0;background:#fff;border:3px solid #fb6a03;border-radius:10px;display:grid;place-items:center;padding:5px}#procura .plq .mala.esc{background:#0d1b3e}
+/* labirinto da caneca */
+#lab{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;padding:48px 8px 8px;gap:8px;background:radial-gradient(circle at 50% 0,#2b3a6b,#0d1b3e 75%)}
+#lbz{position:relative;touch-action:none;min-height:0}
+#lbz .tk{position:absolute;display:grid;place-items:center;transition:opacity .3s,transform .3s}#lbz .tk.ok{opacity:0;transform:scale(1.8)}
+#lbz .tk .pin{width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e4688,#0d1b3e 70%);border:2px solid #e9edf7;display:grid;place-items:center}#lbz .tk img{width:80%;height:80%;object-fit:contain}
+#lbz .ger{position:absolute;pointer-events:none}#lbz .ger svg{width:100%;height:100%}
+#lbz .cup{position:absolute;left:0;top:0;display:grid;place-items:center;font-size:24px;transition:transform .07s linear;z-index:3;filter:drop-shadow(0 0 6px #fff8)}
+.setas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.setas button{font:900 24px Mont,system-ui;border:0;border-radius:14px;padding:12px 0;background:#fb6a03;color:#fff;box-shadow:0 4px 0 #a94400;touch-action:manipulation}.setas button:active{transform:translateY(2px);box-shadow:0 2px 0 #a94400}
 /* fase 2: escritório (estações de trabalho) */
 #escr{position:absolute;inset:0;background:linear-gradient(#e9e2d6 0 46%,#b9a48d 46% 47%,#9c8670 47% 100%);overflow:hidden}
 #escr .jan{position:absolute;top:64px;width:22%;height:20%;background:linear-gradient(#bfe3ff,#e3f3ff);border:5px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 2px #cfc4b6}
@@ -78,13 +86,15 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .ct.ok .f{box-shadow:0 0 0 3px var(--ok)}.ct.erro .f{box-shadow:0 0 0 3px var(--bad)}
 #caneca{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:radial-gradient(circle at 50% 40%,#3a2f6b,#181311 70%);text-align:center}
 #caneca h2{font-size:22px;font-weight:900}#caneca h2 em{font-style:normal;color:var(--sig)}
-.cnc{position:relative;width:min(62vw,250px);aspect-ratio:.86;animation:gira 1.8s ease-in-out infinite alternate}
-.cnc .cp{position:absolute;inset:0 18% 0 0;background:linear-gradient(90deg,#0a1530,#1b2f66 45%,#0a1530);border-radius:12px 12px 26px 26px;box-shadow:0 18px 40px #000a;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(3,minmax(0,1fr));gap:6px;padding:10px 10px 16px}
-.cnc .cp::before{content:'';position:absolute;left:0;right:0;top:-6px;height:14px;border-radius:50%;background:#1b2f66;border:3px solid #e9edf7}
-.cnc .cp b{grid-column:1/-1;font-size:11px;font-weight:900;color:#fb6a03;letter-spacing:.06em;padding-top:4px}
-.cnc .cp img{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;opacity:0;transform:scale(.3);transition:all .35s cubic-bezier(.3,1.6,.5,1)}.cnc .cp img.on{opacity:1;transform:none}
-.cnc .al{position:absolute;right:0;top:20%;width:30%;height:48%;border:12px solid #1b2f66;border-left:0;border-radius:0 40px 40px 0}
-.cnc .vp{position:absolute;left:30%;top:-22%;font-size:30px;opacity:.6}
+.cnc{position:relative;width:250px;height:290px;flex:none;animation:gira 1.8s ease-in-out infinite alternate}
+@media(max-height:640px){.cnc{transform:scale(.8);margin:-28px 0}}
+.cnc .cp{position:absolute;left:0;top:0;width:206px;height:290px;background:linear-gradient(90deg,#d9dde4,#fff 30%,#fff 62%,#cfd4dc);border-radius:12px 12px 30px 30px;box-shadow:0 18px 40px #000a;overflow:hidden}
+.cnc .bd{position:absolute;left:0;top:-7px;width:206px;height:16px;border-radius:50%;background:#e9ecf1;border:3px solid #fff;box-sizing:border-box;z-index:2}
+.cnc .cp b{position:absolute;left:0;right:0;top:14px;font-size:12px;font-weight:900;color:#0d1b3e;letter-spacing:.08em;text-align:center}
+.cnc .tl{position:absolute;width:88px;height:74px;border-radius:8px;display:grid;place-items:center;padding:5px;opacity:.12;transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1);transform:scale(.7)}
+.cnc .tl.on{opacity:1;transform:none}.cnc .tl img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cnc .al{position:absolute;left:196px;top:62px;width:54px;height:128px;border:14px solid #fff;border-left:0;border-radius:0 50px 50px 0;box-shadow:4px 4px 0 #cfd4dc}
+.cnc .vp{position:absolute;left:78px;top:-46px;font-size:30px;opacity:.6}
 /* fase 3 antiga: quiz dos valores */
 #val{position:absolute;inset:0;padding:54px 14px 14px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at 50% 0,#2b3a6b,#0d1b3e 70%)}
 #val .frase{background:#fff;color:#14203f;border-radius:18px;padding:14px;font-weight:800;font-size:17px;line-height:1.35;min-height:96px;display:grid;place-items:center;position:relative}
@@ -200,7 +210,7 @@ const VAL=[['dividir-crescer','Dividir = Crescer','Quem divide multiplica.'],
  ['inovacao-criatividade','Inovação e criatividade','É o que nos move e diferencia.'],
  ['proatividade','Proatividade e disponibilidade','Antecipe-se.'],
  ['autorresponsabilidade','Autorresponsabilidade','Evite desculpa. Gere resultados.']];
-async function fase3(){await intro(2,'Os <em>bottons</em> dos valores','O gerente ganha a nossa caneca e os <b>bottons dos 6 valores</b> da Áthila Mendes Representações. Jogo da memória: ache o par de cada <b>botton</b> com a <b>frase</b> dele. 60 segundos, cada erro custa pontos.',
+async function fase3(){await intro(2,'Os <em>bottons</em> dos valores','O gerente ganha a nossa caneca e os <b>bottons dos 6 valores</b> da Áthila Mendes Representações. Jogo da memória: ache o par de cada <b>botton</b> com a <b>frase</b> dele. 60 segundos, cada erro custa pontos. Depois, leve a <b>caneca pelo labirinto</b> até o gerente.',
  '<div class="ct v" style="width:110px;height:110px;margin:auto;cursor:default"><div class="in"><div class="b"></div><div class="f bt2"><div class="pin"><img src="../arte/valores/dividir-crescer.webp" alt=""></div></div></div></div>');
  const cartas=mist(VAL.flatMap(v=>[{v,t:'b'},{v,t:'f'}]));
  M.innerHTML='<div id="mem">'+cartas.map((c,i)=>'<div class="ct" data-i="'+i+'"><div class="in"><div class="b">?</div>'+(c.t==='b'?'<div class="f bt2"><div class="pin"><img src="../arte/valores/'+c.v[0]+'.webp" alt="'+c.v[1]+'"></div></div>':'<div class="f">“'+c.v[2]+'”</div>')+'</div></div>').join('')+'</div><div class="hud"><span class="pill" id="pPar">☕ 0 de 6 pares</span><span class="pill" id="pPts">+0</span></div>';
@@ -214,11 +224,39 @@ async function fase3(){await intro(2,'Os <em>bottons</em> dos valores','O gerent
     await sleep(800);x.classList.remove('v','erro');el.classList.remove('v','erro');trava=false;}});});
  els.forEach(el=>el.onclick=null);const sobra=Math.round(r.resta());const bon=pares===6?sobra*2:0;tot=Math.max(0,tot+bon);
  /* a caneca com os valores conquistados */
- M.innerHTML='<div id="caneca"><h2>A caneca do <em>gerente</em></h2><div class="cnc"><div class="vp">♨️</div><div class="cp"><b>NOSSOS VALORES</b>'+VAL.map(v=>'<img src="../arte/valores/'+v[0]+'.webp" alt="'+v[1]+'">').join('')+'</div><div class="al"></div></div><p style="color:var(--muted);font-weight:700;font-size:15px;max-width:320px">'+(pares===6?'Todos os valores na caneca! Entregue ao gerente.':'Faltaram '+(6-pares)+' valores na caneca. Na próxima você completa!')+'</p><button class="bt" id="go" style="max-width:340px;opacity:0;transition:opacity .3s">☕ Entregar a caneca ›</button></div>';
- const im=M.querySelectorAll('.cnc img');const ach=new Set(els.filter(e=>e.classList.contains('ok')).map(e=>cartas[e.dataset.i].v));
+ M.innerHTML='<div id="caneca"><h2>A caneca do <em>gerente</em></h2><div class="cnc"><div class="al"></div><div class="cp"><b>NOSSOS VALORES</b>'+VAL.map((v,i)=>'<div class="tl" style="left:'+(12+(i%2)*94)+'px;top:'+(36+Math.floor(i/2)*82)+'px;background:'+['#586682','#eebd1f','#e81f27','#e81f27','#586682','#eebd1f'][i]+'"><img src="../arte/valores/'+v[0]+'.webp" alt="'+v[1]+'"></div>').join('')+'</div><div class="bd"></div></div><p style="color:var(--muted);font-weight:700;font-size:15px;max-width:320px">'+(pares===6?'Todos os valores na caneca! Entregue ao gerente.':'Faltaram '+(6-pares)+' valores na caneca. Na próxima você completa!')+'</p><p style="color:#fff;font-weight:800;font-size:15px;max-width:320px">Agora leve a caneca pelo labirinto até o gerente!</p><button class="bt" id="go" style="max-width:340px;opacity:0;transition:opacity .3s">☕ Entregar a caneca ›</button></div>';
+ const im=M.querySelectorAll('.cnc .tl');const ach=new Set(els.filter(e=>e.classList.contains('ok')).map(e=>cartas[e.dataset.i].v));
  for(let i=0;i<VAL.length;i++){if(ach.has(VAL[i])){await sleep(260);im[i].classList.add('on');}}
  await sleep(500);$('#go').style.opacity=1;await new Promise(r=>$('#go').onclick=r);
- await fim(2,tot,[['Pares achados',pares+' de 6'],['Erros',String(erros)],['Bônus do tempo',pares===6?'+'+bon+' ('+sobra+' s)':'–']]);}
+ const lb=await labirinto();tot+=lb.p;
+ await fim(2,tot,[['Pares achados',pares+' de 6'],['Erros na memória',String(erros)],['Bônus do tempo',pares===6?'+'+bon+' ('+sobra+' s)':'–'],['Labirinto',lb.ok?'entregue em '+lb.t+' s · +'+lb.p:'não chegou · +'+lb.p],['Bottons no caminho',lb.v+' de 6']]);}
+/* labirinto: levar a caneca até o gerente (deslize ou setas); bottons dos valores espalhados valem bônus */
+function labirinto(){return new Promise(ok=>{
+ const C=8,R=11,W=[];for(let i=0;i<C*R;i++)W.push(15);const vis=new Set([0]),pil=[0],D=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
+ while(pil.length){const c=pil[pil.length-1],x=c%C,y=Math.floor(c/C);const viz=mist(D).filter(d=>{const nx=x+d[0],ny=y+d[1];return nx>=0&&ny>=0&&nx<C&&ny<R&&!vis.has(ny*C+nx);});
+  if(!viz.length){pil.pop();continue;}const d=viz[0],n=(y+d[1])*C+x+d[0];W[c]&=~d[2];W[n]&=~d[3];vis.add(n);pil.push(n);}
+ const FIM=C*R-1;const livres=mist([...Array(C*R).keys()].filter(i=>i>C&&i!==FIM&&i<FIM-1)).slice(0,6);const TK={};livres.forEach((c,i)=>TK[c]=VAL[i]);
+ M.innerHTML='<div id="lab"><div id="lbz"></div><div class="setas"><button data-d="3">◀</button><button data-d="0">▲</button><button data-d="2">▼</button><button data-d="1">▶</button></div></div><div class="hud"><span class="pill" id="lbV">☕ 0 de 6 bottons</span><span class="pill" id="lbT">60 s</span></div>';
+ const Z=$('#lbz'),zw=Z.clientWidth,zh=Z.clientHeight,cs=Math.floor(Math.min(zw/C,zh/R)),ox=Math.floor((zw-cs*C)/2),oy=Math.floor((zh-cs*R)/2);
+ let pth='';for(let c=0;c<C*R;c++){const x=(c%C)*cs,y=Math.floor(c/C)*cs;if(W[c]&1)pth+='M'+x+' '+y+'h'+cs;if(W[c]&8)pth+='M'+x+' '+y+'v'+cs;if(c%C===C-1&&W[c]&2)pth+='M'+(x+cs)+' '+y+'v'+cs;if(Math.floor(c/C)===R-1&&W[c]&4)pth+='M'+x+' '+(y+cs)+'h'+cs;}
+ Z.innerHTML='<svg style="position:absolute;left:'+ox+'px;top:'+oy+'px;overflow:visible" width="'+cs*C+'" height="'+cs*R+'"><rect width="100%" height="100%" rx="6" fill="#ffffff10"/><path d="'+pth+'" stroke="#fb6a03" stroke-width="4" stroke-linecap="round" fill="none"/></svg>'+
+  livres.map(c=>'<div class="tk" data-c="'+c+'" style="left:'+(ox+(c%C)*cs)+'px;top:'+(oy+Math.floor(c/C)*cs)+'px;width:'+cs+'px;height:'+cs+'px"><div class="pin"><img src="../arte/valores/'+TK[c][0]+'.webp" alt=""></div></div>').join('')+
+  '<div class="ger" style="left:'+(ox+(C-1)*cs)+'px;top:'+(oy+(R-1)*cs-cs*.5)+'px;width:'+cs+'px;height:'+cs*1.5+'px">'+pessoa({pele:PELE[1],cab:CAB[4],roupa:'#333',grav:'#c0392b',ocu:true})+'</div>'+
+  '<div class="cup" id="cup" style="width:'+cs+'px;height:'+cs+'px">☕</div>';
+ let pos=0,mov=false,fim=false,pegos=0;const cup=$('#cup');const poe=()=>{cup.style.transform='translate('+(ox+(pos%C)*cs)+'px,'+(oy+Math.floor(pos/C)*cs)+'px)';};poe();
+ const rl=relogio(60,()=>{if(fim)return;fim=true;toast('Acabou o tempo! 😬',false);setTimeout(()=>ok({ok:false,p:pegos*10,t:60,v:pegos}),1200);});
+ const tt=setInterval(()=>{if(fim){clearInterval(tt);return;}$('#lbT').textContent=Math.ceil(rl.resta())+' s';},250);
+ const abre=c=>[0,1,2,3].filter(d=>!(W[c]&D[d][2])).length;
+ async function anda(d){if(mov||fim)return;mov=true;let passos=0;
+  while(!(W[pos]&D[d][2])){pos+=D[d][0]+D[d][1]*C;passos++;poe();await sleep(70);
+   const t=Z.querySelector('.tk[data-c="'+pos+'"]:not(.ok)');if(t){t.classList.add('ok');pegos++;vibra(20);toast(TK[pos][1]+' +10',true);$('#lbV').textContent='☕ '+pegos+' de 6 bottons';}
+   if(pos===FIM||abre(pos)>2)break;}
+  if(!passos)vibra(15);mov=false;
+  if(pos===FIM&&!fim){fim=true;rl.para();const t=Math.round(60-rl.resta()),p=Math.round(60+rl.resta()*2)+pegos*10;vibra(60);toast('Caneca entregue! ☕',true);palmasLab();setTimeout(()=>ok({ok:true,p,t,v:pegos}),1300);}}
+ function palmasLab(){for(let i=0;i<6;i++){const d=document.createElement('div');d.className='clap';d.textContent='👏';d.style.left=(55+Math.random()*35)+'%';d.style.top=(60+Math.random()*25)+'%';d.style.animationDelay=(i*80)+'ms';M.append(d);setTimeout(()=>d.remove(),1400);}}
+ M.querySelectorAll('.setas button').forEach(b=>b.onpointerdown=e=>{e.preventDefault();anda(Number(b.dataset.d));});
+ let sx=0,sy=0;Z.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;};Z.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;anda(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));};
+ const kb=e=>{const m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(m!=null){e.preventDefault();anda(m);}if(fim)removeEventListener('keydown',kb);};addEventListener('keydown',kb);});}
 /* ---------- fim do exemplo ---------- */
 function resumo(){FASE=3;etapas();M.innerHTML='<div class="tela"><div class="cartao"><span class="num">EXEMPLO · ETAPAS 1 A 3</span><h1>Você fez <em>'+PTS+'</em> pontos</h1><div class="res">'+RES.map((p,i)=>'<div><span>'+ETAPAS[i][0]+' '+ETAPAS[i][1]+'</span><em>+'+p+'</em></div>').join('')+'</div><p>Na versão completa vêm mais 7 etapas:</p><div class="prox">'+ETAPAS.slice(3).map(e=>'<span title="'+e[1]+'">'+e[0]+'</span>').join('')+'</div><button class="bt" id="go">Jogar de novo</button></div></div>';$('#go').onclick=()=>location.reload();}
 async function inicio(){etapas();M.innerHTML='<div class="tela"><div class="cartao"><span class="num">JOGO EXCLUSIVO · CHAMPIONS MENDES</span><div class="ic">🚚</div><h1>Do Pedido <em>à Gôndola</em></h1><p>Do aeroporto até o consumidor comprar: viva <b>as 10 etapas</b> do nosso trabalho. Cada etapa vale pontos por acerto e velocidade.</p><div class="prox" style="grid-template-columns:repeat(10,1fr);gap:3px">'+ETAPAS.map(e=>'<span style="font-size:17px;opacity:1">'+e[0]+'</span>').join('')+'</div><button class="bt" id="go">▶ Jogar</button></div></div>';
