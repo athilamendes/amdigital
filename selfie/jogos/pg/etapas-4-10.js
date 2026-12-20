@@ -91,15 +91,15 @@ const css=`
 #dep .bts .s{background:#2fa55a}#dep .bts .n{background:#d8434a}
 /* 10 consumidor */
 #cons{background:linear-gradient(#f3efe8 0 64%,#d8cfc2 64%)}
-#cons .estante{position:absolute;left:10px;right:10px;top:150px;height:min(46%,320px);background:#7a8597;border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;box-shadow:inset 0 0 0 4px #5d6779}
-#cons .it{position:relative;background:#fff;border-radius:8px;cursor:pointer;border:3px solid transparent}#cons .it .prd{inset:6px 6px 22px}
+#cons .estante{position:absolute;left:10px;right:10px;top:150px;height:min(52%,380px);background:#7a8597;border-radius:10px;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;box-shadow:inset 0 0 0 4px #5d6779}
+#cons .it{position:relative;background:#fff;border-radius:8px;cursor:pointer;border:3px solid transparent}#cons .it .prd{inset:6px}
 #cons .it span{position:absolute;left:2px;right:2px;bottom:2px;font-size:10px;font-weight:800;color:#0d1b3e;text-align:center;line-height:1.1;max-height:22px;overflow:hidden}
 #cons .it.ok{border-color:#2fd36d}#cons .it.err{border-color:#ff6b70;animation:treme .25s}
 #cons .cli{position:absolute;left:10px;right:10px;top:92px;height:54px;display:flex;gap:8px;align-items:center}
 #cons .cli .p{width:34px;height:54px;flex:none}#cons .cli svg{width:100%;height:100%}
 #cons .cli .fala{flex:1;background:#0d1b3e;color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;line-height:1.2;border:2px solid #fb6a03}
 #cons .cli .fala small{display:block;font-size:11px;color:#c9d3ef}
-#cons .pac{position:absolute;left:10px;right:10px;top:calc(150px + min(46%,320px) + 10px);height:8px;background:#0002;border-radius:9px;overflow:hidden}#cons .pac i{display:block;height:100%;background:#fb6a03}
+#cons .pac{position:absolute;left:10px;right:10px;top:calc(150px + min(52%,380px) + 10px);height:8px;background:#0002;border-radius:9px;overflow:hidden}#cons .pac i{display:block;height:100%;background:#fb6a03}
 #cons .caixa{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:24px;min-height:34px}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.append(st);
@@ -247,9 +247,9 @@ window.fase9=async function(){await carrega();
 
 /* ---------- ETAPA 10: consumidor compra ---------- */
 window.fase10=async function(){await carrega();const B=marcas3();
- await intro(10,'O <em>consumidor</em> compra','A mercadoria voltou para a gôndola. Agora os clientes chegam: <b>toque no produto que ele pediu</b> antes da paciência acabar. 8 clientes, cada vez mais rápido.','🎉');
+ await intro(10,'O <em>consumidor</em> compra','A mercadoria voltou para a gôndola. Agora os clientes chegam: <b>toque na foto do produto que ele pediu</b> (sem nome, só pela imagem!) antes da paciência acabar. 8 clientes, cada vez mais rápido.','🎉');
  const prat=mist(B.flatMap(m=>itens(m,2))).slice(0,6);
- M.innerHTML='<div class="pg" id="cons"><div class="cli" id="cli"></div><div class="estante">'+prat.map((x,i)=>'<div class="it" data-i="'+i+'">'+prH(x.f)+'<span>'+nome(x)+'</span></div>').join('')+'</div><div class="pac"><i id="pac"></i></div><div class="caixa" id="cx"></div></div>'+hud('🎉 Cliente 1 de 8','+0');
+ M.innerHTML='<div class="pg" id="cons"><div class="cli" id="cli"></div><div class="estante">'+prat.map((x,i)=>'<div class="it" data-i="'+i+'">'+prH(x.f)+'</div>').join('')+'</div><div class="pac"><i id="pac"></i></div><div class="caixa" id="cx"></div></div>'+hud('🎉 Cliente 1 de 8','+0');
  let tot=0,ac=0;const its=M.querySelectorAll('#cons .it');
  for(let c=0;c<8;c++){const q=pick(prat),seg=Math.max(2.6,6-c*.45);$('#hA').textContent='🎉 Cliente '+(c+1)+' de 8';
   $('#cli').innerHTML='<div class="p">'+pessoa({pele:pick(PELE),cab:pick(CAB),roupa:pick(['#2a5bd7','#d83a3a','#2f9d5a','#7a2cf0','#f0a020']),cabelo:pick(['curto','longo','careca'])})+'</div><div class="fala"><small>Cliente '+(c+1)+'</small>Você tem '+nome(q)+'?</div>';
