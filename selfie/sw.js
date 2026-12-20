@@ -23,5 +23,7 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;c
   // catálogos de quiz e imagens das disputas: grandes, só online (o navegador busca direto)
   if(u.pathname.includes('/selfie/quiz/'))return;
   const k=chave(q.url);
-  e.respondWith(fetch(q).then(r=>guarda(k,r)).catch(()=>acha(k).then(h=>{if(h)return h;
+  // jogos exclusivos (selfie/jogos/): sempre pergunta ao servidor se mudou (sem ficar 10 min na versão velha)
+  const busca=u.pathname.includes('/selfie/jogos/')?fetch(q.url,{cache:'no-cache',credentials:'same-origin'}):fetch(q);
+  e.respondWith(busca.then(r=>guarda(k,r)).catch(()=>acha(k).then(h=>{if(h)return h;
     if(q.mode==='navigate')return acha(abs(u.pathname.includes('/painel')?'painel/index.html':'index.html')).then(x=>x||Response.error());return Response.error();})));});
