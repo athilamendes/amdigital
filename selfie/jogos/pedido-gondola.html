@@ -129,6 +129,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .cnc .tl,#escr .vals .q{overflow:hidden}
 @media(max-width:340px){#procura span{font-size:12px}#procura b{font-size:14px}#procura .plq{width:70px}}
 #rk{display:grid;gap:6px;text-align:left}.rkt{font:900 16px Mont,system-ui;text-align:center}.rkf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.rkf input{min-width:0;font:600 16px system-ui;padding:10px;border-radius:12px;border:2px solid #0002}.rkf .bt{width:auto;margin:0;padding:10px 16px}.rkv{background:none;border:0;color:inherit;text-decoration:underline;font:600 13px system-ui;cursor:pointer}.rkl{display:grid;gap:3px}.rkl>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;background:#0000000d;font-size:14px}.rkl>div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkl>div.eu{background:#ffc93366;font-weight:800}
+*{touch-action:manipulation}#lab,#lab *,#lbz,#lbz *{touch-action:none}#zoomA{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#c0392b;color:#fff;font:800 14px/1.3 Mont,system-ui;padding:10px 12px;border-radius:12px;box-shadow:0 6px 20px #0008;text-align:center}#zoomA small{display:block;font:600 11px system-ui;opacity:.85;margin-top:3px}
 </style></head><body>
 <div id="app">
  <header><img src="../arte/logo-athila-branca.png" alt=""><div class="t"><b>Do Pedido à Gôndola</b><small id="hSub">Champions Mendes</small></div><div class="pt"><span id="hPts">0</span><small>PONTOS</small></div></header>
@@ -138,6 +139,14 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 </div>
 <script>
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});const fixa=()=>{if(scrollX||scrollY)scrollTo(0,0);};addEventListener('scroll',fixa);window.visualViewport&&visualViewport.addEventListener('resize',fixa);document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+/* iPhone (20/12): o Safari ignora user-scalable=no; dois toques rápidos viravam ZOOM (tela cortada à direita, topo some, o toque seguinte não chegava ao botão e o deslizar virava arrastar a tela).
+   1) segundo toque em menos de 350 ms: cancela o zoom e entrega o toque ao botão; 2) se a tela ficar com zoom, volta sozinha; 3) faixa com os números da tela se não voltar. */
+let ultToque=0;document.addEventListener('touchend',e=>{const ag=Date.now(),r=ag-ultToque<350;ultToque=ag;if(!r||e.touches.length)return;if(e.target.closest('input,textarea'))return;e.preventDefault();const t=e.target.closest('button,[onclick],.cl,.bt')||e.target;if(t&&t.click)t.click();},{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+const VPM=document.querySelector('meta[name=viewport]'),VPC=VPM?VPM.content:'';
+function tiraZoom(){const v=window.visualViewport;if(!v)return;if(v.scale>1.02||v.offsetLeft>1||v.offsetTop>1){if(VPM){VPM.content=VPC.replace('maximum-scale=1','maximum-scale=1.0001');setTimeout(()=>{VPM.content=VPC;},60);}scrollTo(0,0);
+  clearTimeout(tiraZoom.t);tiraZoom.t=setTimeout(()=>{const z=$('#zoomA');const ainda=v.scale>1.02;if(ainda&&!z){const d=document.createElement('div');d.id='zoomA';document.body.appendChild(d);}const q=$('#zoomA');if(q){if(!ainda)q.remove();else q.innerHTML='🔍 A tela ficou com zoom. Junte dois dedos na tela para voltar.<small>tela '+innerWidth+'×'+innerHeight+' · visível '+Math.round(v.width)+'×'+Math.round(v.height)+' · zoom '+v.scale.toFixed(2)+'</small>';}},700);}else{const q=$('#zoomA');if(q)q.remove();}}
+window.visualViewport&&(visualViewport.addEventListener('resize',tiraZoom),visualViewport.addEventListener('scroll',tiraZoom));
 /* Do Pedido à Gôndola: jogo exclusivo do Champions Mendes (19/12, ideia do Áthila). Exemplo com as fases 1 a 3. */
 const $=s=>document.querySelector(s),M=$('#m');let PTS=0,FASE=0;const RES=[];
 const ETAPAS=[['✈️','Aeroporto'],['👏','Escritório'],['☕','Caneca e valores'],['🛒','Gôndola com o promotor'],['🤝','Pedido do dono da loja'],['🔔','Sino do pedido'],['💻','Pedido no sistema'],['🏭','Fábrica'],['🚚','Caminhão'],['📦','Depósito do cliente'],['🎉','Consumidor compra']];
@@ -302,6 +311,7 @@ function labirinto(){return new Promise(ok=>{
  const LB=$('#lab');let sw=null;LB.onpointerdown=e=>{sw={x:e.clientX,y:e.clientY};};
  LB.onpointermove=e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;vai(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));sw={x:e.clientX,y:e.clientY};};
  LB.onpointerup=LB.onpointercancel=()=>{sw=null;};
+ LB.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];sw={x:t.clientX,y:t.clientY};},{passive:false});LB.addEventListener('touchmove',e=>{e.preventDefault();if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;vai(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));sw={x:t.clientX,y:t.clientY};},{passive:false});LB.addEventListener('touchend',()=>{sw=null;});
  const kb=e=>{const m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(m!=null){e.preventDefault();vai(m);}if(fim)removeEventListener('keydown',kb);};addEventListener('keydown',kb);});}
 /* ---------- fim do exemplo ---------- */
 function resumo(){FASE=ETAPAS.length;etapas();M.innerHTML='<div class="tela" style="justify-content:flex-start;overflow:auto"><div class="cartao" style="gap:8px"><span class="num">FIM · '+ETAPAS.length+' ETAPAS</span><h1>Você fez <em>'+PTS+'</em> pontos</h1><p style="font-size:14px">Do aeroporto até o consumidor comprar: o ciclo completo do nosso trabalho.</p><div class="res" style="gap:4px">'+RES.map((p,i)=>'<div style="padding:6px 10px;font-size:14px"><span>'+ETAPAS[i][0]+' '+ETAPAS[i][1]+'</span><em>+'+(p||0)+'</em></div>').join('')+'</div><div id="rk"></div><button class="bt" id="go">Jogar de novo</button></div></div>';$('#go').onclick=()=>location.reload();ranking();}
