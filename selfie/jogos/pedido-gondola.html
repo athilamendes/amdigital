@@ -261,7 +261,13 @@ function labirinto(){return new Promise(ok=>{
  while(pil.length){const c=pil[pil.length-1],x=c%C,y=Math.floor(c/C);const viz=mist(D).filter(d=>{const nx=x+d[0],ny=y+d[1];return nx>=0&&ny>=0&&nx<C&&ny<R&&!vis.has(ny*C+nx);});
   if(!viz.length){pil.pop();continue;}const d=viz[0],n=(y+d[1])*C+x+d[0];W[c]&=~d[2];W[n]&=~d[3];vis.add(n);pil.push(n);}
  const FIM=C*R-1;const livres=mist([...Array(C*R).keys()].filter(i=>i>C&&i!==FIM&&i<FIM-1&&i!==FIM-C&&i!==FIM-C-1)).slice(0,6);const TK={};livres.forEach((c,i)=>TK[c]=VAL[i]);
- const GM=MJA[0]||pick(MARCAS);M.innerHTML='<div id="lab"><div class="tit"><img src="../quiz/logo/'+GM[0]+'.png" alt=""'+(GM[0]==='nh'?' style="background:#0d1b3e;border-radius:4px;padding:2px"':'')+'><div>ENTREGUE OS VALORES<small>ao gerente da '+GM[1]+': pegue os 6 bottons no caminho</small></div></div><div id="lbz"></div><div class="dlz">👆 Deslize o dedo para andar: a pessoa segue até a parede</div></div><div class="hud"><span class="pill" id="lbV">⭐ 0 de 6 valores</span><span class="pill" id="lbT">75 s</span></div>';
+ /* tempo calculado pelo caminho: menor volta que pega os 6 valores e termina no gerente (labirinto é árvore: 2×arestas da árvore que liga tudo − distância até o gerente)
+    + tempo de reação + 3 erros de caminho (entrar num beco e voltar) + folga curta */
+ const PAI=new Array(C*R).fill(-1),PRF=new Array(C*R).fill(0);{const fq=[0],vi=new Set([0]);while(fq.length){const c=fq.shift();for(const d of D){if(W[c]&d[2])continue;const n=c+d[0]+d[1]*C;if(!vi.has(n)){vi.add(n);PAI[n]=c;PRF[n]=PRF[c]+1;fq.push(n);}}}}
+ const MARC=new Set([0]);for(const t of livres.concat([FIM])){let c=t;while(c>0&&!MARC.has(c)){MARC.add(c);c=PAI[c];}}
+ const ROTA=2*(MARC.size-1)-PRF[FIM];
+ const TL=Math.ceil(ROTA*0.115+ROTA*0.1+3*(8*0.115+0.8)+3);
+ const GM=MJA[0]||pick(MARCAS);M.innerHTML='<div id="lab"><div class="tit"><img src="../quiz/logo/'+GM[0]+'.png" alt=""'+(GM[0]==='nh'?' style="background:#0d1b3e;border-radius:4px;padding:2px"':'')+'><div>ENTREGUE OS VALORES<small>ao gerente da '+GM[1]+': pegue os 6 bottons no caminho</small></div></div><div id="lbz"></div><div class="dlz">👆 Deslize o dedo para andar: a pessoa segue até a parede</div></div><div class="hud"><span class="pill" id="lbV">⭐ 0 de 6 valores</span><span class="pill" id="lbT">'+TL+' s</span></div>';
  const Z=$('#lbz'),zw=Z.clientWidth,zh=Z.clientHeight,cs=Math.floor(Math.min(zw/C,zh/R)),ox=Math.floor((zw-cs*C)/2),oy=Math.floor((zh-cs*R)/2);
  let pth='';for(let c=0;c<C*R;c++){const x=(c%C)*cs,y=Math.floor(c/C)*cs;if(W[c]&1)pth+='M'+x+' '+y+'h'+cs;if(W[c]&8)pth+='M'+x+' '+y+'v'+cs;if(c%C===C-1&&W[c]&2)pth+='M'+(x+cs)+' '+y+'v'+cs;if(Math.floor(c/C)===R-1&&W[c]&4)pth+='M'+x+' '+(y+cs)+'h'+cs;}
  Z.innerHTML='<svg style="position:absolute;left:'+ox+'px;top:'+oy+'px;overflow:visible" width="'+cs*C+'" height="'+cs*R+'"><rect width="100%" height="100%" rx="6" fill="#ffffff10"/><path d="'+pth+'" stroke="#fb6a03" stroke-width="4" stroke-linecap="round" fill="none"/></svg>'+
@@ -269,14 +275,14 @@ function labirinto(){return new Promise(ok=>{
   '<div class="ger" style="left:'+(ox+(C-1)*cs)+'px;top:'+(oy+(R-1)*cs-cs*.5)+'px;width:'+cs+'px;height:'+cs*1.5+'px"><div class="lg"><img src="../quiz/logo/'+GM[0]+'.png" alt=""></div>'+pessoa({pele:PELE[1],cab:CAB[4],roupa:'#333',grav:'#c0392b',ocu:true})+'</div>'+
   '<div class="cup" id="cup" style="width:'+cs+'px;height:'+cs*1.4+'px;margin-top:'+(-cs*.4)+'px">'+pessoa({pele:PELE[0],cab:CAB[1],roupa:'#0d1b3e',grav:'#fb6a03'})+'</div>';
  let pos=0,mov=false,fim=false,pegos=0;const cup=$('#cup');const poe=()=>{cup.style.transform='translate('+(ox+(pos%C)*cs)+'px,'+(oy+Math.floor(pos/C)*cs)+'px)';};poe();
- const rl=relogio(75,()=>{if(fim)return;fim=true;toast('Acabou o tempo! 😬',false);setTimeout(()=>ok({ok:false,p:pegos*10,t:75,v:pegos}),1200);});
+ const rl=relogio(TL,()=>{if(fim)return;fim=true;toast('Acabou o tempo! 😬',false);setTimeout(()=>ok({ok:false,p:pegos*10,t:TL,v:pegos}),1200);});
  const tt=setInterval(()=>{if(fim){clearInterval(tt);return;}$('#lbT').textContent=Math.ceil(rl.resta())+' s';},250);
  const abre=c=>[0,1,2,3].filter(d=>!(W[c]&D[d][2])).length;
  /* controle de deslizar: anda sozinho na direção até bater na parede; a virada fica guardada e acontece no primeiro cruzamento possível */
  let dir=null,quer=null;const livre=(c,d)=>!(W[c]&D[d][2]);
  function chega(){const t=Z.querySelector('.tk[data-c="'+pos+'"]:not(.ok)');if(t){t.classList.add('ok');pegos++;vibra(20);toast(TK[pos][1]+' +10',true);$('#lbV').textContent='⭐ '+pegos+' de 6 valores';}
   if(pos===FIM&&pegos<6){if(!chega.av){chega.av=1;vibra([30,40,30]);toast('Faltam '+(6-pegos)+' valores!',false);}}else chega.av=0;
-  if(pos===FIM&&!fim&&pegos===6){fim=true;rl.para();const t=Math.round(75-rl.resta()),p=Math.round(60+rl.resta()*2)+pegos*10;vibra(60);toast('Valores entregues! 🎉',true);palmasLab();setTimeout(()=>ok({ok:true,p,t,v:pegos}),1300);}}
+  if(pos===FIM&&!fim&&pegos===6){fim=true;rl.para();const t=Math.round(TL-rl.resta()),p=Math.round(60+rl.resta()*4)+pegos*10;vibra(60);toast('Valores entregues! 🎉',true);palmasLab();setTimeout(()=>ok({ok:true,p,t,v:pegos}),1300);}}
  cup.style.transition='transform .11s linear';
  const passo=setInterval(()=>{if(fim){clearInterval(passo);return;}
   if(quer!=null&&livre(pos,quer)){dir=quer;quer=null;}
