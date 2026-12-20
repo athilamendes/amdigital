@@ -46,7 +46,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 #lab{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;padding:48px 8px 8px;gap:8px;background:radial-gradient(circle at 50% 0,#2b3a6b,#0d1b3e 75%)}
 #lbz{position:relative;touch-action:none;min-height:0}
 #lbz .tk{position:absolute;display:grid;place-items:center;transition:opacity .3s,transform .3s}#lbz .tk.ok{opacity:0;transform:scale(1.8)}
-#lbz .tk .pin{width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e4688,#0d1b3e 70%);border:2px solid #e9edf7;display:grid;place-items:center}#lbz .tk img{width:80%;height:80%;object-fit:contain}
+#lbz .tk .pin{width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e4688,#0d1b3e 70%);border:2px solid #e9edf7;display:grid;place-items:center}#lbz .tk .pin{position:relative;overflow:hidden}#lbz .tk img{position:absolute;left:10%;top:10%;width:80%;height:80%;object-fit:contain}
 #lbz .ger{position:absolute;pointer-events:none}#lbz .ger svg{width:100%;height:100%}
 #lbz .cup{position:absolute;left:0;top:0;display:grid;place-items:center;font-size:24px;transition:transform .07s linear;z-index:3;filter:drop-shadow(0 0 6px #fff8)}
 .setas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.setas button{font:900 24px Mont,system-ui;border:0;border-radius:14px;padding:12px 0;background:#fb6a03;color:#fff;box-shadow:0 4px 0 #a94400;touch-action:manipulation}.setas button:active{transform:translateY(2px);box-shadow:0 2px 0 #a94400}
@@ -94,7 +94,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .ct .b{background:repeating-linear-gradient(45deg,#fb6a03 0 10px,#f07a1c 10px 20px);border:3px solid #fff3;font:900 34px Mont,system-ui;color:#fff}
 .ct .f{transform:rotateY(180deg);background:#fff;color:#14203f;font:800 14px/1.25 Mont,system-ui;padding:8px;text-align:center}
 .ct .f.bt2{background:#1a2a55}.ct .f .pin{width:min(92%,120px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e4688,#0d1b3e 70%);border:4px solid #e9edf7;box-shadow:inset 0 -6px 10px #0006,0 4px 10px #0007;display:grid;place-items:center}
-.ct .f .pin img{width:78%;height:78%;object-fit:contain}
+.ct .f .pin{position:relative;overflow:hidden}.ct .f .pin img{position:absolute;left:11%;top:11%;width:78%;height:78%;object-fit:contain}
 .ct.ok .f{box-shadow:0 0 0 3px var(--ok)}.ct.erro .f{box-shadow:0 0 0 3px var(--bad)}
 #caneca{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;background:radial-gradient(circle at 50% 40%,#3a2f6b,#181311 70%);text-align:center}
 #caneca h2{font-size:22px;font-weight:900}#caneca h2 em{font-style:normal;color:var(--sig)}
@@ -104,7 +104,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .cnc .bd{position:absolute;left:0;top:-7px;width:206px;height:16px;border-radius:50%;background:#e9ecf1;border:3px solid #fff;box-sizing:border-box;z-index:2}
 .cnc .cp b{position:absolute;left:0;right:0;top:14px;font-size:12px;font-weight:900;color:#0d1b3e;letter-spacing:.08em;text-align:center}
 .cnc .tl{position:absolute;width:88px;height:74px;border-radius:8px;display:grid;place-items:center;padding:5px;opacity:.12;transition:opacity .35s,transform .35s cubic-bezier(.3,1.6,.5,1);transform:scale(.7)}
-.cnc .tl.on{opacity:1;transform:none}.cnc .tl img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cnc .tl.on{opacity:1;transform:none}.cnc .tl{overflow:hidden}.cnc .tl img{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;display:block}
 .cnc .al{position:absolute;left:196px;top:62px;width:54px;height:128px;border:14px solid #fff;border-left:0;border-radius:0 50px 50px 0;box-shadow:4px 4px 0 #cfd4dc}
 .cnc .vp{position:absolute;left:78px;top:-46px;font-size:30px;opacity:.6}
 /* fase 3 antiga: quiz dos valores */
