@@ -133,11 +133,16 @@ SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on|
    Pontos: p por acerto (na hora da resposta) + pódio quando a disputa fecha (1º +20, 2º +10, 3º +5). Desempate: menos tempo. */
 SF.PODIO=[20,10,5];
 /* disputa SÓ PRÊMIO (16/12): qs = {"pr":"M$ 50,00","Q":[...]} -> q.pr; não soma nem tira pontos, sem pódio de pontos; 1º lugar leva o prêmio (acertos, depois tempo) */
-SF.ptsQuiz=(q,ok)=>q.pr?0:ok*(Number(q.p)||10)-(q.Q.length-ok)*(Number(q.e)||0);
-SF.quizzes=camp=>Object.keys((camp&&camp.qz)||{}).map(id=>{const q=Object.assign({id},camp.qz[id]);try{const j=JSON.parse(q.qs||'[]');if(Array.isArray(j))q.Q=j;else{q.Q=Array.isArray(j&&j.Q)?j.Q:[];if(j&&j.pr)q.pr=String(j.pr);}}catch(e){q.Q=[];}return q;}).sort((a,b)=>b.ini-a.ini);
+/* 🎮 JOGO como disputa (20/12): qs = {"jg":"pedido-gondola","Q":[]}; cada um joga 1 vez; a = pontos do jogo em base 4 (cabe na regra qr: só 0-3, até 40); ranking pelos pontos e depois pelo tempo; vale +p para quem termina + pódio */
+SF.JOGOS={'pedido-gondola':{n:'Do Pedido à Gôndola',u:'jogos/pedido-gondola.html',img:'jogos/pg/capa.jpg'}};
+SF.jgCod=n=>Math.max(0,Math.min(1e9,Math.round(Number(n)||0))).toString(4);SF.jgDec=a=>/^[0-3]{1,20}$/.test(String(a||''))?parseInt(a,4):0;
+SF.qzQtd=q=>q.jg?'🎮 '+((SF.JOGOS[q.jg]||{}).n||'Jogo')+' · 1 chance':SF.pl(q.Q.length,'pergunta','perguntas');
+SF.qzOk=(q,ok)=>q.jg?ok+' pts no jogo':SF.pl(ok,'certa','certas')+' de '+q.Q.length;
+SF.ptsQuiz=(q,ok)=>q.jg?(q.pr?0:(Number(q.p)||10)):q.pr?0:ok*(Number(q.p)||10)-(q.Q.length-ok)*(Number(q.e)||0);
+SF.quizzes=camp=>Object.keys((camp&&camp.qz)||{}).map(id=>{const q=Object.assign({id},camp.qz[id]);try{const j=JSON.parse(q.qs||'[]');if(Array.isArray(j))q.Q=j;else{q.Q=Array.isArray(j&&j.Q)?j.Q:[];if(j&&j.pr)q.pr=String(j.pr);if(j&&j.jg&&SF.JOGOS[j.jg])q.jg=String(j.jg);}}catch(e){q.Q=[];}return q;}).sort((a,b)=>b.ini-a.ini);
 SF.quizNoAr=(camp,T)=>{T=T||SF.agora();return SF.quizzes(camp).filter(q=>T>=q.ini&&T<q.fim);};
 SF.quizRank=(q,resp,time)=>{const R0=(resp&&resp[q.id])||{};time=time||{};
-  const L=Object.keys(R0).filter(u=>R0[u]&&R0[u].fim&&time[u]&&!SF.obs(time[u])).map(u=>{const r=R0[u];let ok=0;q.Q.forEach((x,i)=>{if(String(r.a||'')[i]===String(x.c))ok++;});return {u,n:time[u].n,l:time[u].l||'',ok,ms:r.fim-r.st,fim:r.fim};});
+  const L=Object.keys(R0).filter(u=>R0[u]&&R0[u].fim&&time[u]&&!SF.obs(time[u])).map(u=>{const r=R0[u];let ok=0;if(q.jg)ok=SF.jgDec(r.a);else q.Q.forEach((x,i)=>{if(String(r.a||'')[i]===String(x.c))ok++;});return {u,n:time[u].n,l:time[u].l||'',ok,ms:r.fim-r.st,fim:r.fim};});
   L.sort((a,b)=>b.ok-a.ok||a.ms-b.ms);L.forEach((x,i)=>x.pos=i+1);return L;};
 /* resultado de um desafio com bônus por pessoa (só fotos com bônus dentro do horário) */
 SF.desRank=(d,lista,time)=>{const P={};time=time||{};(lista||[]).forEach(f=>{if(f.t>=d.ini&&f.t<d.fim&&f.bon&&time[f.u]){const x=P[f.u]||(P[f.u]={u:f.u,n:time[f.u].n||'?',l:time[f.u].l||'',f:0,b:0,p:0});x.f++;x.b+=f.bon;x.p+=f.pts||0;}});
@@ -145,7 +150,7 @@ SF.desRank=(d,lista,time)=>{const P={};time=time||{};(lista||[]).forEach(f=>{if(
 SF.quizItens=(camp,resp,time,T)=>{T=T||SF.agora();const out=[];
   for(const q of SF.quizzes(camp)){if(q.pr)continue;const L=SF.quizRank(q,resp,time);const p=Number(q.p)||10;
     const e=Number(q.e)||0,ab=Number(q.ab)||0;
-    L.forEach(x=>{const pts=x.ok*p-(q.Q.length-x.ok)*e;if(pts)out.push({id:'qz-'+q.id+'-'+x.u,u:x.u,t:x.fim,tp:'q',pts,virtual:true,qz:q.tit,ok:x.ok,err:q.Q.length-x.ok});});
+    L.forEach(x=>{const pts=q.jg?p:x.ok*p-(q.Q.length-x.ok)*e;if(pts)out.push({id:'qz-'+q.id+'-'+x.u,u:x.u,t:x.fim,tp:'q',pts,virtual:true,qz:q.tit,ok:x.ok,err:q.Q.length-x.ok});});
     if(ab&&T>=q.fim){const fez={};L.forEach(x=>fez[x.u]=1);for(const u in time){if(fez[u]||(time[u].t||0)>q.fim||SF.obs(time[u]))continue;out.push({id:'qa-'+q.id+'-'+u,u,t:q.fim,tp:'qa',pts:-ab,virtual:true,qz:q.tit});}}
     if(T>=q.fim)L.filter(x=>x.ok>0).slice(0,3).forEach((x,i)=>out.push({id:'qb-'+q.id+'-'+x.u,u:x.u,t:q.fim,tp:'qb',pts:SF.PODIO[i],virtual:true,qz:q.tit,pos:i+1}));}
   return out;};
@@ -354,7 +359,7 @@ SF.lePerguntas=txt=>{const B=String(txt||'').split(/\n\s*\n/).map(b=>b.split('\n
   return B.map(b=>{const p=b[0],ops=b.slice(1,5);const c=ops.findIndex(o=>o.startsWith('*'));return {p,o:ops.map(o=>o.replace(/^\*\s*/,'')),c};}).filter(q=>q.c>=0&&q.o.length>=2);};
 /* imagem da disputa: upload (q.img), "-" = sem imagem, senão logo da marca escolhida */
 SF.LOGO_ESCURO={nh:1};
-SF.qzImg=q=>{if(!q)return null;if(q.img==='-')return null;if(q.img)return {src:q.img,foto:1};if(q.m&&q.m!=='time')return {src:SF.BASE+'quiz/logo/'+q.m+'.png',dark:!!SF.LOGO_ESCURO[q.m]};return null;};
+SF.qzImg=q=>{if(!q)return null;if(q.img==='-')return null;if(q.img)return {src:q.img,foto:1};if(q.jg&&SF.JOGOS[q.jg])return {src:SF.BASE+SF.JOGOS[q.jg].img,foto:1};if(q.m&&q.m!=='time'&&q.m!=='jogo')return {src:SF.BASE+'quiz/logo/'+q.m+'.png',dark:!!SF.LOGO_ESCURO[q.m]};return null;};
 SF.qzImgHtml=(q,tam)=>{const i=SF.qzImg(q);if(!i)return '';tam=tam||44;
   return '<span class="qzimg" style="flex:none;display:inline-grid;place-items:center;width:'+tam+'px;height:'+tam+'px;border-radius:'+Math.round(tam/4)+'px;overflow:hidden;background:'+(i.foto?'#0000':i.dark?'#241c19':'#fff')+';border:1px solid rgba(128,128,128,.25)"><img src="'+SF.esc(i.src)+'" alt="" style="width:100%;height:100%;object-fit:'+(i.foto?'cover':'contain')+';'+(i.foto?'':'padding:'+Math.round(tam/9)+'px;box-sizing:border-box')+'"></span>';};
 SF.marcaCache={};
@@ -796,10 +801,10 @@ SF.cardDesafio=async({d,lista,time,camp,link})=>{const T=SF.agora(),final=T>=d.f
   return SF.compartilhaImg(blob,'desafio-'+SF.slug(d.tit)+'.png',txt);};
 /* card do ranking de uma disputa de quiz (pedido do Áthila 17/12) */
 SF.cardQuiz=async({q,resp,time,camp,link})=>{const T=SF.agora(),final=T>=q.fim,L=SF.quizRank(q,resp,time);
-  const P=L.map(x=>({u:x.u,n:x.n,l:SF.pl(x.ok,'certa','certas')+' de '+q.Q.length+' · '+SF.fmtMs(x.ms),pts:q.pr?x.ok:SF.ptsQuiz(q,x.ok),pos:x.pos}));
+  const P=L.map(x=>({u:x.u,n:x.n,l:SF.qzOk(q,x.ok)+' · '+SF.fmtMs(x.ms),pts:q.pr||q.jg?x.ok:SF.ptsQuiz(q,x.ok),pos:x.pos}));
   const periodo='🧠 '+SF.fmtD(SF.dia(q.ini))+' · '+SF.hora(q.ini)+' às '+SF.hora(q.fim);
   const blob=await SF.cardRanking({P,todos:true,un:q.pr?'certas':'pts',titulo:q.tit,periodo,final,premio:q.pr?q.pr+' para o 1º':'',atual:(final?'Encerrada em ':'Atualizado em ')+(t=>SF.fmtD(SF.dia(t))+' às '+SF.hora(t))(final?q.fim:T)});
-  const g=L[0];const txt=(final?'🏆 *Resultado da disputa '+q.tit+'*':'⏱ *Disputa '+q.tit+' · parcial*')+'\n'+SF.titulo(camp)+' · '+periodo+'\n\n'+L.slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+SF.pl(p.ok,'certa','certas')+' · '+SF.fmtMs(p.ms)).join('\n')+(q.pr&&final&&g?'\n\n🏆 '+g.n+' leva '+q.pr+'!':'')+(final&&g?'\n\nParabéns, '+g.n+'! 👏':'\n\nAinda dá tempo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
+  const g=L[0];const txt=(final?'🏆 *Resultado da disputa '+q.tit+'*':'⏱ *Disputa '+q.tit+' · parcial*')+'\n'+SF.titulo(camp)+' · '+periodo+'\n\n'+L.slice(0,3).map((p,i)=>['🥇','🥈','🥉'][i]+' '+p.n+' · '+(q.jg?p.ok+' pts':SF.pl(p.ok,'certa','certas'))+' · '+SF.fmtMs(p.ms)).join('\n')+(q.pr&&final&&g?'\n\n🏆 '+g.n+' leva '+q.pr+'!':'')+(final&&g?'\n\nParabéns, '+g.n+'! 👏':'\n\nAinda dá tempo! 🚀')+(link?'\n\nJogue: '+link:'')+'\n\n@eitahlive';
   return SF.compartilhaImg(blob,'disputa-'+SF.slug(q.tit)+'.png',txt);};
 /* ---------- 💰 PRÊMIOS (pedido do Áthila 17/12): tudo que foi ganho e pago, visível para o time; só o gestor/dono marca como pago ----------
    automáticos (calculados): campeão de cada semana fechada, meta do time no mês, disputa "só prêmio" encerrada.

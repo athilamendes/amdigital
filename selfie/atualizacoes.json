@@ -1,5 +1,32 @@
 [
  {
+  "d": "2026-12-20",
+  "tit": "20 de dezembro",
+  "img": "atualizacoes/2026-12-20.jpg",
+  "itens": [
+   {
+    "t": "Jogo novo: Do Pedido à Gôndola",
+    "antes": "Só disputas de quiz",
+    "depois": "🎮 Jogo exclusivo com 11 etapas, do aeroporto até o consumidor comprar"
+   },
+   {
+    "t": "Como jogar",
+    "antes": "Não tinha jogo dentro do Champions",
+    "depois": "Aparece em Disputas do time: toque em Jogar. Só vale a 1ª partida"
+   },
+   {
+    "t": "Pontos no ranking",
+    "antes": "Só quiz e fotos",
+    "depois": "Jogou até o fim ganha pontos e os 3 melhores do jogo levam o pódio"
+   },
+   {
+    "t": "Rostos do time no jogo",
+    "antes": "Bonequinhos desenhados",
+    "depois": "O escritório usa o cabeção de quem está no Champions"
+   }
+  ]
+ },
+ {
   "d": "2026-12-19d",
   "tit": "19 de dezembro (parte 4)",
   "img": "atualizacoes/2026-12-19d.jpg",
