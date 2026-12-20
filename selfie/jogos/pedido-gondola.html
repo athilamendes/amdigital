@@ -64,6 +64,8 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 #escr .entra svg{width:100%;height:auto;display:block}
 #escr .entra.vem{opacity:1;bottom:calc(30% + 64px);width:104px;margin-left:-52px}#escr .entra.vem svg{animation:anda .22s 4 alternate}
 #escr .entra.sai{opacity:0}
+#escr .entra .cxa{position:absolute;left:-16%;right:-16%;top:26%;bottom:-3%;background:linear-gradient(#d3a26a,#b9854d);border:3px solid #8a5d33;border-radius:6px;display:grid;place-items:center;text-align:center;font:900 13px/1.1 Mont,system-ui;color:#c0392b;box-shadow:inset 0 10px 0 #0001;transition:transform .5s,opacity .5s}
+#escr .entra .cxa.cai{transform:translateX(70%) rotate(25deg);opacity:0}
 @keyframes anda{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-6px) rotate(2deg)}}
 #escr .jan{position:absolute;top:64px;width:22%;height:20%;background:linear-gradient(#bfe3ff,#e3f3ff);border:5px solid #fff;border-radius:6px;box-shadow:inset 0 0 0 2px #cfc4b6}
 #escr .jan.e{left:5%}#escr .jan.d{right:5%}#escr .jan::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:4px solid #fff}
@@ -126,6 +128,7 @@ button.bt:active{transform:translateY(3px);box-shadow:0 3px 0 #a94400}
 .ct .f .pin,#lbz .tk .pin{position:relative;overflow:hidden}.ct .f .pin .vimg,#lbz .tk .pin .vimg{left:12%;top:12%;width:76%;height:76%}
 .cnc .tl,#escr .vals .q{overflow:hidden}
 @media(max-width:340px){#procura span{font-size:12px}#procura b{font-size:14px}#procura .plq{width:70px}}
+#rk{display:grid;gap:6px;text-align:left}.rkt{font:900 16px Mont,system-ui;text-align:center}.rkf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.rkf input{min-width:0;font:600 16px system-ui;padding:10px;border-radius:12px;border:2px solid #0002}.rkf .bt{width:auto;margin:0;padding:10px 16px}.rkv{background:none;border:0;color:inherit;text-decoration:underline;font:600 13px system-ui;cursor:pointer}.rkl{display:grid;gap:3px}.rkl>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;background:#0000000d;font-size:14px}.rkl>div span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkl>div.eu{background:#ffc93366;font-weight:800}
 </style></head><body>
 <div id="app">
  <header><img src="../arte/logo-athila-branca.png" alt=""><div class="t"><b>Do Pedido à Gôndola</b><small id="hSub">Champions Mendes</small></div><div class="pt"><span id="hPts">0</span><small>PONTOS</small></div></header>
@@ -194,42 +197,47 @@ function voo(v){return new Promise(ok=>{
  const rl=relogio(seg+2,()=>{if(acabou)return;acabou=true;els[ia].classList.add('achou');els[ia].querySelector('.mala img').style.filter='none';toast('Ele passou! 😬',false);setTimeout(()=>ok({p:-erros*20,ok:false}),1100);});});}
 /* estação de trabalho: pessoa sentada digitando atrás da mesa; .de-pe levanta e bate palma */
 function estacao(o){o=Object.assign({pele:PELE[0],cab:CAB[0],roupa:ROUPA[0],cabelo:'curto'},o);
+ const rosto=o.cb?'<image href="'+o.cb+'" x="24" y="14" width="52" height="56" preserveAspectRatio="xMidYMax meet"/>':null;
  const cab=o.cabelo==='longo'?'<path d="M32 44q0-20 18-20t18 20v22h-6V42q-12-5-24 0v24h-6z" fill="'+o.cab+'"/>':'<path d="M33 42q1-17 17-17t17 17q-8-7-17-6t-17 6z" fill="'+o.cab+'"/>';
  const mao=(x,y)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="6" ry="7.5" fill="'+o.pele+'"/>';
  return '<svg class="est" viewBox="0 0 120 150">'+
  '<rect x="30" y="58" width="40" height="52" rx="10" fill="#2b2b33"/>'+ /* encosto da cadeira */
  '<g class="corpo"><path d="M28 80q0-14 22-14t22 14v70H28z" fill="'+o.roupa+'"/><path d="M44 66l6 7 6-7" fill="#fff"/>'+
- '<circle cx="50" cy="48" r="15" fill="'+o.pele+'"/>'+cab+'<circle cx="44" cy="49" r="1.9" fill="#222"/><circle cx="56" cy="49" r="1.9" fill="#222"/>'+
- '<path d="M44 56q6 5 12 0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>'+
+ (rosto||('<circle cx="50" cy="48" r="15" fill="'+o.pele+'"/>'+cab+'<circle cx="44" cy="49" r="1.9" fill="#222"/><circle cx="56" cy="49" r="1.9" fill="#222"/>'+
+ '<path d="M44 56q6 5 12 0" stroke="#7a3b2a" stroke-width="2" fill="none" stroke-linecap="round"/>'))+
  '<g class="palm"><g class="me" style="transform-box:fill-box;transform-origin:100% 100%"><path d="M30 82q-6 8 8 2l9-12" stroke="'+o.roupa+'" stroke-width="9" fill="none" stroke-linecap="round"/>'+mao(45,70)+'</g>'+
  '<g class="md" style="transform-box:fill-box;transform-origin:0 100%"><path d="M70 82q6 8-8 2l-9-12" stroke="'+o.roupa+'" stroke-width="9" fill="none" stroke-linecap="round"/>'+mao(55,70)+'</g></g></g>'+
  '<rect x="78" y="70" width="38" height="30" rx="3" fill="#1d1d24"/><rect class="tela" x="81" y="73" width="32" height="22" rx="2" fill="#3a4a7a"/><rect x="94" y="100" width="6" height="8" fill="#1d1d24"/><rect x="88" y="106" width="18" height="3" rx="1" fill="#1d1d24"/>'+
  '<rect x="0" y="108" width="120" height="9" rx="3" fill="#c08a5a"/><rect x="4" y="117" width="112" height="33" fill="#8a5d3f"/><rect x="4" y="117" width="112" height="4" fill="#6e4a32"/>'+
- '<rect x="30" y="104" width="34" height="5" rx="2" fill="#ddd"/>'+
+ '<rect x="30" y="104" width="34" height="5" rx="2" fill="#ddd"/>'+(o.nm?'<text x="60" y="138" text-anchor="middle" font-family="Mont,system-ui" font-weight="800" font-size="13" fill="#fff">'+o.nm.replace(/[<&"]/g,'').slice(0,12)+'</text>':'')+
  '<g class="dig"><g class="m1">'+mao(38,104)+'</g><g class="m2">'+mao(58,104)+'</g></g>'+
  '<rect x="6" y="101" width="12" height="8" rx="2" fill="#fff"/><path d="M18 103q5 0 3 4" stroke="#fff" stroke-width="2" fill="none"/></svg>';}
 function palmas(){const r=$('#escr').getBoundingClientRect();for(let i=0;i<7;i++){const d=document.createElement('div');d.className='clap';d.textContent='👏';d.style.left=(8+Math.random()*80)+'%';d.style.top=(40+Math.random()*35)+'%';d.style.animationDelay=(i*80)+'ms';$('#escr').append(d);setTimeout(()=>d.remove(),1400);}}
 /* ---------- ETAPA 2: escritório ---------- */
-async function fase2(){await intro(1,'O time <em>aplaude</em> de pé','Leve o gerente ao escritório. Quando <b>ele</b> entrar pela porta, toque em <b>LEVANTAR E APLAUDIR</b> o mais rápido possível. Se entrar outra pessoa, não toque!','👏');
+async function fase2(){await intro(1,'O time <em>aplaude</em> de pé','Leve o gerente ao escritório. Quando <b>ele</b> entrar pela porta, toque em <b>LEVANTAR E APLAUDIR</b> o mais rápido possível. Se entrar outra pessoa, não toque! Atenção: uma vez alguém entra <b>escondido atrás de uma caixa</b>. O gerente tem <b>cabelo grisalho e óculos</b>.','👏');
  M.innerHTML='<div id="escr"><img class="logo" src="../arte/logo-athila-branca.png" alt="Áthila Mendes Representações">'+'<div class="vals e">'+VAL.slice(0,3).map((v,i)=>'<div class="q" style="background:'+['#586682','#eebd1f','#e81f27'][i]+'"><i class="vimg" role="img" aria-label="'+v[1]+'" style="background-image:url(../arte/valores/'+v[0]+'.webp)"></i></div>').join('')+'</div><div class="vals d">'+VAL.slice(3).map((v,i)=>'<div class="q" style="background:'+['#e81f27','#586682','#eebd1f'][i]+'"><i class="vimg" role="img" aria-label="'+v[1]+'" style="background-image:url(../arte/valores/'+v[0]+'.webp)"></i></div>').join('')+'</div>'+'<div class="porta" id="porta"><div class="fol"></div></div><div class="fila tras" id="fT"></div><div class="entra" id="entra"></div><div class="fila frente" id="fF"></div><div class="dica" id="dica">Fique de olho na porta…</div></div><div class="hud"><span class="pill" id="pRod">🚪 1 de 5</span><span class="pill" id="pPts">+0</span></div><button class="bt" id="aplaude">👏 LEVANTAR E APLAUDIR</button>';
- const ROU=['#0d1b3e','#f0a020','#2a5bd7','#f0a020','#0d1b3e','#d83a3a'],st=i=>'<div class="p">'+estacao({pele:PELE[i%4],cab:CAB[(i+1)%5],roupa:ROU[i],cabelo:i%2?'longo':'curto'})+'</div>';
+ const ROU=['#0d1b3e','#f0a020','#2a5bd7','#f0a020','#0d1b3e','#d83a3a'],ROS=(()=>{try{return JSON.parse(localStorage.getItem('amd-cm-cabecas')||'[]');}catch(e){return [];}})(),st=i=>{const r=ROS[[0,2,3,4,5].indexOf(i)];return '<div class="p">'+estacao({pele:PELE[i%4],cab:CAB[(i+1)%5],roupa:ROU[i],cabelo:(r?r.sx==='f':i%2)?'longo':'curto',cb:r&&r.cb,nm:r&&r.n})+'</div>';};
  $('#fT').innerHTML=[0,2].map(st).join('');$('#fF').innerHTML=[3,4,5].map(st).join('');
  const GER={pele:PELE[1],cab:CAB[4],roupa:'#333',grav:'#c0392b',ocu:true,mala:null,cabelo:'curto'};
  const OUT=[['🧹 Limpeza',{roupa:'#16a085',cab:CAB[0],pele:PELE[2]}],['📦 Entregador',{roupa:'#f39c12',cab:CAB[1],pele:PELE[0]}],['☕ Copa',{roupa:'#e9e9e9',cab:CAB[2],pele:PELE[3],cabelo:'longo'}]];
- const ordem=mist([1,1,1,0,0]);let tot=0,ok=0,erro=0,tempos=[];const lin=[];
- for(let r=0;r<5;r++){$('#pRod').textContent='🚪 '+(r+1)+' de 5';$('#escr').classList.remove('de-pe');$('#porta').classList.remove('ab');$('#entra').className='entra';$('#dica').textContent='Fique de olho na porta…';
+ const ordem=mist([1,1,1,0,0]),RH=1+Math.floor(rnd()*4);ordem.splice(RH,0,rnd()<.5?1:0);/* uma rodada com alguém escondido atrás da caixa */
+ const NG=ordem.filter(x=>x).length;let tot=0,ok=0,erro=0,tempos=[];const lin=[];
+ for(let r=0;r<ordem.length;r++){$('#pRod').textContent='🚪 '+(r+1)+' de '+ordem.length;const esc=r===RH;$('#escr').classList.remove('de-pe');$('#porta').classList.remove('ab');$('#entra').className='entra';$('#dica').textContent='Fique de olho na porta…';
   await sleep(900+rnd()*2200);const ehG=ordem[r]===1,o=ehG?GER:pick(OUT);
-  $('#entra').innerHTML=pessoa(ehG?GER:Object.assign({grav:null,ocu:false},o[1]));$('#porta').classList.add('ab');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#entra').classList.add('vem')));const t0=performance.now();
-  $('#dica').textContent=ehG?'Chegou o gerente!':o[0]+'… não é o gerente';
+  /* escondido: só o alto da cabeça aparece (cabelo grisalho + óculos = gerente); quem não é o gerente pode ter um dos dois, nunca os dois */
+  const pe=ehG?GER:esc?Object.assign({grav:null},o[1],rnd()<.5?{cab:CAB[4],ocu:false}:{ocu:true}):Object.assign({grav:null,ocu:false},o[1]);
+  $('#entra').innerHTML=pessoa(pe)+(esc?'<div class="cxa">FRÁGIL<br>⬆⬆</div>':'');$('#porta').classList.add('ab');requestAnimationFrame(()=>requestAnimationFrame(()=>$('#entra').classList.add('vem')));const t0=performance.now();
+  $('#dica').textContent=esc?'📦 Alguém entrou atrás de uma caixa… é o gerente?':ehG?'Chegou o gerente!':o[0]+'… não é o gerente';
   const res=await new Promise(res=>{const lim=ehG?2200:1600;const to=setTimeout(()=>res(null),lim);$('#aplaude').onclick=()=>{clearTimeout(to);res(performance.now()-t0);};});
   $('#aplaude').onclick=null;
   if(ehG&&res!=null){const p=Math.max(10,Math.round(60-res/30));tot+=p;ok++;tempos.push(res);$('#escr').classList.add('de-pe');palmas();vibra(30);toast((res/1000).toFixed(2).replace('.',',')+' s · +'+p,true);}
   else if(ehG){toast('Demorou! 😴',false);}
-  else if(res!=null){tot-=30;erro++;$('#escr').classList.add('de-pe');toast('Não era ele! −30',false);vibra([30,40,30]);}
+  else if(res!=null){const pn=esc?10:30;tot-=pn;erro++;$('#escr').classList.add('de-pe');toast('Não era ele! −'+pn,false);vibra([30,40,30]);}
   else{tot+=10;toast('Boa! +10',true);}
-  $('#pPts').textContent=(tot>=0?'+':'')+tot;await sleep(1300);$('#entra').classList.add('sai');await sleep(250);}
+  if(esc){const cx=$('#entra .cxa');if(cx)cx.classList.add('cai');$('#dica').textContent=ehG?'Era o gerente!':'Era '+o[0].replace(/^\S+ /,'').toLowerCase()+'!';}
+  $('#pPts').textContent=(tot>=0?'+':'')+tot;await sleep(esc?1700:1300);$('#entra').classList.add('sai');await sleep(250);}
  tot=Math.max(0,tot);const md=tempos.length?(tempos.reduce((a,b)=>a+b,0)/tempos.length/1000).toFixed(2).replace('.',',')+' s':'–';
- await fim(1,tot,[['Aplausos na hora certa',ok+' de 3'],['Tempo médio',md],['Aplausos para a pessoa errada',String(erro)]]);}
+ await fim(1,tot,[['Aplausos na hora certa',ok+' de '+NG],['Tempo médio',md],['Aplausos para a pessoa errada',String(erro)]]);}
 /* ---------- ETAPA 3: caneca e valores ---------- */
 const VAL=[['dividir-crescer','Dividir = Crescer','Quem divide multiplica.'],
  ['visao-longo-prazo','Visão de longo prazo','Apaixone-se pelo futuro.'],
@@ -296,7 +304,29 @@ function labirinto(){return new Promise(ok=>{
  LB.onpointerup=LB.onpointercancel=()=>{sw=null;};
  const kb=e=>{const m={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(m!=null){e.preventDefault();vai(m);}if(fim)removeEventListener('keydown',kb);};addEventListener('keydown',kb);});}
 /* ---------- fim do exemplo ---------- */
-function resumo(){FASE=ETAPAS.length;etapas();M.innerHTML='<div class="tela" style="justify-content:flex-start;overflow:auto"><div class="cartao" style="gap:8px"><span class="num">FIM · '+ETAPAS.length+' ETAPAS</span><h1>Você fez <em>'+PTS+'</em> pontos</h1><p style="font-size:14px">Do aeroporto até o consumidor comprar: o ciclo completo do nosso trabalho.</p><div class="res" style="gap:4px">'+RES.map((p,i)=>'<div style="padding:6px 10px;font-size:14px"><span>'+ETAPAS[i][0]+' '+ETAPAS[i][1]+'</span><em>+'+(p||0)+'</em></div>').join('')+'</div><button class="bt" id="go">Jogar de novo</button></div></div>';$('#go').onclick=()=>location.reload();}
+function resumo(){FASE=ETAPAS.length;etapas();M.innerHTML='<div class="tela" style="justify-content:flex-start;overflow:auto"><div class="cartao" style="gap:8px"><span class="num">FIM · '+ETAPAS.length+' ETAPAS</span><h1>Você fez <em>'+PTS+'</em> pontos</h1><p style="font-size:14px">Do aeroporto até o consumidor comprar: o ciclo completo do nosso trabalho.</p><div class="res" style="gap:4px">'+RES.map((p,i)=>'<div style="padding:6px 10px;font-size:14px"><span>'+ETAPAS[i][0]+' '+ETAPAS[i][1]+'</span><em>+'+(p||0)+'</em></div>').join('')+'</div><div id="rk"></div><button class="bt" id="go">Jogar de novo</button></div></div>';$('#go').onclick=()=>location.reload();ranking();}
+/* 🏆 ranking do jogo (pedido do Áthila 20/12): cada partida terminada pode entrar no ranking com o nome; Firebase ranking/<chave> (mesma regra pública dos jogos do portal: só cria, não apaga) */
+const DB='https://amdigital-ranking-default-rtdb.firebaseio.com',T0=Date.now();
+const EUCM=(()=>{try{return JSON.parse(localStorage.getItem('amd-cm-eu')||'null');}catch(e){return null;}})();
+const RKEY=()=>'pedido-gondola'+(EUCM&&EUCM.c?'@'+String(EUCM.c).replace(/[.#$\[\]\/:]/g,'_'):'');
+const escH=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function rkLista(){try{const r=await fetch(DB+'/ranking/'+encodeURIComponent(RKEY())+'.json?orderBy=%22s%22&limitToLast=200',{cache:'no-store'});const d=await r.json();
+  const best={};Object.values(d||{}).forEach(e=>{if(!e||typeof e.s!=='number'||!e.n)return;const k=(e.x||e.n).toLowerCase();if(!best[k]||e.s>best[k].s||(e.s===best[k].s&&e.t<best[k].t))best[k]=e;});
+  return Object.values(best).sort((a,b)=>b.s-a.s||a.t-b.t);}catch(e){return null;}}
+async function rkMostra(meu){const R=$('#rk');R.innerHTML='<p style="font-size:13px;opacity:.8">Carregando o ranking…</p>';const L=await rkLista();
+  if(!L){R.innerHTML='<p style="font-size:13px">Sem internet agora: o ranking abre quando voltar.</p>';return;}
+  const eu=meu&&(meu.x||meu.n).toLowerCase(),pos=L.findIndex(e=>(e.x||e.n).toLowerCase()===eu);
+  R.innerHTML='<div class="rkt">🏆 Ranking'+(EUCM&&EUCM.tm?' · '+escH(EUCM.tm):'')+'</div><div class="rkl">'+L.slice(0,10).map((e,i)=>'<div class="'+(i===pos?'eu':'')+'"><b>'+(['🥇','🥈','🥉'][i]||(i+1)+'º')+'</b><span>'+escH(e.n)+'</span><em>'+e.s+'</em></div>').join('')+
+   (pos>=10?'<div class="eu"><b>'+(pos+1)+'º</b><span>'+escH(L[pos].n)+'</span><em>'+L[pos].s+'</em></div>':'')+'</div><p style="font-size:12px;opacity:.75;margin:2px 0 0">Vale a melhor partida de cada pessoa.</p>';}
+function ranking(){const R=$('#rk');const nm=(EUCM&&EUCM.n)||localStorage.getItem('amd-pg-nome')||'';
+  R.innerHTML='<div class="rkt">🏆 Entre no ranking</div><div class="rkf"><input id="rkN" maxlength="24" placeholder="Seu nome" value="'+escH(nm)+'"><button class="bt" id="rkB">Salvar</button></div><button id="rkV" class="rkv">Só ver o ranking</button>';
+  $('#rkV').onclick=()=>rkMostra(null);
+  $('#rkB').onclick=async()=>{const n=$('#rkN').value.trim().slice(0,24);if(!n){$('#rkN').focus();toast('Escreva seu nome',false);return;}localStorage.setItem('amd-pg-nome',n);
+   const o={n,s:PTS,t:Math.round((Date.now()-T0)/1000)};if(EUCM&&EUCM.u&&n===EUCM.n)o.x=String(EUCM.u).slice(0,40);if(EUCM&&EUCM.tm)o.c=EUCM.tm;
+   $('#rkB').disabled=true;$('#rkB').textContent='Salvando…';
+   try{const r=await fetch(DB+'/ranking/'+encodeURIComponent(RKEY())+'.json',{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw 0;toast('✅ Você entrou no ranking!');}
+   catch(e){toast('Sem internet: tente de novo',false);$('#rkB').disabled=false;$('#rkB').textContent='Salvar';return;}
+   rkMostra(o);};}
 async function inicio(){etapas();M.innerHTML='<div class="tela"><div class="cartao"><span class="num">JOGO EXCLUSIVO · CHAMPIONS MENDES</span><div class="ic">🚚</div><h1>Do Pedido <em>à Gôndola</em></h1><p>Do aeroporto até o consumidor comprar: viva <b>as '+ETAPAS.length+' etapas</b> do nosso trabalho. Cada etapa vale pontos por acerto e velocidade.</p><div class="prox" style="grid-template-columns:repeat('+ETAPAS.length+',1fr);gap:3px">'+ETAPAS.map(e=>'<span style="font-size:17px;opacity:1">'+e[0]+'</span>').join('')+'</div><button class="bt" id="go">▶ Jogar</button></div></div>';
  await new Promise(r=>$('#go').onclick=r);await fase1();await fase2();await fase3();await fase4();await fase5();await faseSino();await fase6();await fase7();await fase8();await fase9();await fase10();resumo();}
 </script><script src="pg/etapas-4-10.js?v=1220e"></script><script>inicio();</script></body></html>

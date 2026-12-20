@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1120z"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121a"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Champions Mendes</title>
 <meta name="description" content="Foto no cliente vale ponto. Selfie no cliente: 10 pontos. Campeão toda segunda.">
 <meta property="og:title" content="Champions Mendes · EITAH Live Games"><meta property="og:description" content="Missões do time valem pontos: Selfie Premiada, check-in da reunião e mais. Campeão toda segunda de manhã.">
@@ -410,9 +410,13 @@ $('eBtn').onclick=entrar;$('ePin').addEventListener('input',()=>{$('ePin').value
 async function gravaFoto(id,f,img,mi){const up=x=>SF.S.update(SF.R,{['fotos/'+C+'/'+id]:x,['img/'+C+'/'+id]:img,['mini/'+C+'/'+id]:mi});
   try{await up(f);}catch(e){if(f.ap&&/permission/i.test(e.code||e.message||'')){const g=Object.assign({},f);delete g.ap;await up(g);}else throw e;}}
 async function carrega(){if(C)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(SF.R+'/'+k+'/'+C));const [time,fotos,camp,resp,gx,avs,pg,cbs]=await Promise.all([SF.S.get(SF.R+'/time/'+C),SF.S.get(SF.R+'/fotos/'+C),SF.S.get(SF.R+'/camp/'+C),SF.S.get(SF.R+'/qr/'+C).catch(()=>null),SF.S.get(SF.R+'/gx/'+C).catch(()=>null),SF.S.get(SF.R+'/av/'+C).catch(()=>null),SF.S.get(SF.R+'/pg/'+C).catch(()=>null),SF.S.get(SF.R+'/cb/'+C).catch(()=>null)]);AVS=avs;SF.CB=Object.assign({},cbs||{});if(UID&&(avs||{})[UID]&&!(cbs||{})[UID])setTimeout(()=>SF.cabecaMigra(C,[UID]).then(n=>{if(n&&!$('app').hidden)desenha();}),5000);PG=pg||{};if(!SF.OFF)setTimeout(()=>SF.offMinis(C,fotos),4000);
-  if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();
+  if(camp)CAMP=camp;GX=gx||{};const J=SF.junta(time,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);EU=TIME[UID]||null;pintaTst();guardaCabecas();
   SF.AV=Object.assign({},AVS||{});for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}for(const u in ALIAS){if(SF.CB[u]&&!SF.CB[ALIAS[u]])SF.CB[ALIAS[u]]=SF.CB[u];}
   if(UID&&!(AVS||{})[UID]){try{const l=localStorage.getItem('amd-sf-av-'+C+'-'+UID);if(l){SF.AV[UID]=l;/* foto guardada só no celular antes da regra nova: envia agora */SF.S.set(SF.R+'/av/'+C+'/'+UID,l).then(()=>{try{localStorage.removeItem('amd-sf-av-'+C+'-'+UID);}catch(e){}}).catch(()=>{});}}catch(e){}}}
+/* rostos (cabeção) do time para os jogos exclusivos (selfie/jogos/): guardados no aparelho, mesmo endereço; só nome e rosto */
+function guardaCabecas(){try{const L=[];for(const u in TIME){const p=TIME[u];if(!p||!p.n||/^pre-/.test(u)||p.j||SF.obs(p)||!SF.CB[u])continue;L.push({n:String(p.n).split(' ')[0],cb:SF.CB[u],sx:SF.sexo(u)});}
+ try{if(EU&&EU.n)localStorage.setItem('amd-cm-eu',JSON.stringify({n:String(EU.n).slice(0,24),u:UID,c:C,tm:String((CAMP&&CAMP.nome)||'').slice(0,30)}));}catch(e){}
+ L.sort(()=>Math.random()-.5);const s=JSON.stringify(L.slice(0,10));if(s.length<1500000)localStorage.setItem('amd-cm-cabecas',s);}catch(e){}}
 function pintaTst(){const t=$('tstTag');if(!t)return;const on=!!(EU&&SF.obs(EU));t.hidden=!on;t.parentNode.classList.toggle('tst',on);}
 let ALIAS={},AVS={},PG={};
 function pedeLogin(){if(DEMO||!SF.auth||!SF.auth.currentUser||!SF.auth.currentUser.isAnonymous||!EU||EU.lg)return false;try{if(sessionStorage.getItem('amd-sf-sem-login'))return false;}catch(e){}
