@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121c"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -190,18 +190,18 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
           <div class="row"><button id="aoAbre">🖥️ Abrir a tela do quiz</button><button class="gh" id="aoFecha">Fechar a sala</button></div></div>
       </div></details>
       <details class="dob" id="dtQz"><summary>🧠 Nova disputa de quiz</summary><div class="dobC">
-      <p class="sub">Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.</p>
-      <label>Nome da disputa<input id="qTit" type="text" maxlength="40" placeholder="Ex.: Quem conhece a 3M?"></label>
-      <div class="grid2"><label>Perguntas de<select id="qM" class="sel"></select></label><label>Quantas perguntas<select id="qN" class="sel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
+      <p class="sub" id="qIntro">Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.</p>
+      <label id="qTitL">Nome da disputa<input id="qTit" type="text" maxlength="40" placeholder="Ex.: Quem conhece a 3M?"></label>
+      <div class="grid2"><label id="qML">Perguntas de<select id="qM" class="sel"></select></label><label>Quantas perguntas<select id="qN" class="sel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
       <div class="qimgc"><span style="display:block;font-weight:800;margin:4px 0 6px">Imagem da disputa</span><span class="row" style="align-items:center;gap:10px"><span id="qImgV"></span><span style="display:grid;gap:6px;flex:1;min-width:0"><em class="sub" id="qImgS" style="font-style:normal;font-size:13px"></em><span class="row" style="gap:6px"><label class="btn gh sm" style="margin:0">📷 Enviar imagem<input id="qImgF" type="file" accept="image/*" hidden></label><button class="gh sm" id="qImgX">Sem imagem</button></span></span></span></div>
-      <p class="sub" id="qqInfo" hidden></p><p class="sub" id="qjInfo" hidden>🎮 <b>Jogo como disputa:</b> cada um joga o jogo inteiro (11 etapas, uns 6 minutos) <b>uma vez só</b>. Quem terminar ganha os pontos de "Ganha quem jogar até o fim", e os 3 com mais pontos no jogo levam o pódio (1º +20, 2º +10, 3º +5). Empate = quem terminou mais rápido. Com prêmio preenchido, não conta pontos: o 1º leva o prêmio. Dê uns 60 minutos ou mais de duração.</p>
+      <p class="sub" id="qqInfo" hidden></p><p class="sub" id="qjInfo" hidden>⏱ O jogo leva uns 6 minutos: dê 60 minutos ou mais de duração. Com prêmio preenchido, não conta pontos: o 1º lugar leva o prêmio.</p>
       <label id="qTxtL" hidden>Perguntas do time (processos, produtos, políticas). Uma pergunta por bloco, com linha em branco entre elas. Primeira linha = pergunta; depois 2 a 4 respostas; a certa começa com *.
         <textarea id="qTxt" rows="9" class="sel" placeholder="Qual o prazo para lançar um pedido de cliente novo?&#10;*24 horas&#10;48 horas&#10;Uma semana&#10;&#10;Quem aprova desconto acima de 5%?&#10;O vendedor&#10;*O gerente&#10;A assistente"></textarea></label>
       <div class="grid2 nums2"><label>✅ Ganha por acerto<input id="qP" type="text" inputmode="numeric" value="10"></label><label>❌ Perde por erro<input id="qE" type="text" inputmode="numeric" value="0"></label>
         <label>🚫 Perde quem não jogar<input id="qAb" type="text" inputmode="numeric" value="0"></label><label>⏱ Dura (minutos)<input id="qDur" type="text" inputmode="numeric" value="30"></label></div>
       <label>🏆 Vale só prêmio (opcional)<input id="qPr" type="text" maxlength="30" placeholder="Ex.: M$ 50,00 — deixe vazio para valer pontos"></label>
-      <p class="sub" style="font-size:13px" id="qPrInfo">Com prêmio preenchido, a disputa <b>não conta pontos</b> (nem pódio nem punição): o 1º lugar (mais acertos; empate = mais rápido) leva o prêmio. Cada um joga 1 vez e a resposta certa não aparece durante o jogo, para ninguém passar cola.</p>
-      <p class="sub" style="font-size:13px">Use 0 para desligar o "perde por erro" ou a punição de quem não jogar. Pergunta sem resposta no tempo conta como erro. A punição de quem não jogar entra quando a disputa fecha.</p>
+      <p class="sub" style="font-size:13px" id="qPrInfo" data-qz="1">Com prêmio preenchido, a disputa <b>não conta pontos</b> (nem pódio nem punição): o 1º lugar (mais acertos; empate = mais rápido) leva o prêmio. Cada um joga 1 vez e a resposta certa não aparece durante o jogo, para ninguém passar cola.</p>
+      <p class="sub" style="font-size:13px" data-qz="1">Use 0 para desligar o "perde por erro" ou a punição de quem não jogar. Pergunta sem resposta no tempo conta como erro. A punição de quem não jogar entra quando a disputa fecha.</p>
       <div class="grid2 nums2"><label style="grid-column:1/-1">Começa<select id="qQuando" class="sel"><option value="agora">Agora</option><option value="data">Em um dia e hora</option></select></label><label id="qDiaL" hidden>Dia<input id="qDia" type="date"></label><label id="qHoraL" hidden>Hora<input id="qHora" type="time" value="09:00"></label></div>
       <div class="row"><button id="qCriar">Lançar disputa</button></div><p class="err" id="qErr"></p>
       </div></details>
@@ -305,7 +305,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121c"></script>
+<script src="../comum.js?v=1121d"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -431,8 +431,8 @@ function pintaPendAv(){const T=SF.agora(),w=SF.semana(T),wp=SF.addSem(w,-1);cons
   const b=$('rPendBt');if(b)b.onclick=()=>{SEMV=pp&&!pw?wp:w;SOPEND=true;aba('fotos');$('tabs').scrollIntoView({behavior:'smooth'});};}
 const DOB_BT={dtQz:'abQz',dtDes:'abDes',dtAo:'abAo'};
 function abreDob(id,foco){const d=$(id);if(DOB_BT[id]){const ab=!d.open;for(const k in DOB_BT){$(k).open=false;$(DOB_BT[k]).classList.remove('on');}if(!ab)return;$(DOB_BT[id]).classList.add('on');}d.open=true;setTimeout(()=>{d.scrollIntoView({behavior:'smooth',block:'start'});const f=foco&&$(foco);if(f)try{f.focus({preventScroll:true});}catch(e){}},60);}
-try{$('dtQz').after($('dtDes'));}catch(e){}for(const k in DOB_BT)$(k).addEventListener('toggle',()=>$(DOB_BT[k]).classList.toggle('on',$(k).open));$('abQz').onclick=()=>{if(/^jg:/.test($('qM').value)){const o=[...$('qM').options].find(x=>!/^jg:|^qq$|^time$/.test(x.value));$('qM').value=o?o.value:'time';if($('qTit').value==='Do Pedido à Gôndola')$('qTit').value='';if($('qDur').value==='120')$('qDur').value='30';qmTroca();}$('abJg').classList.remove('on');abreDob('dtQz','qTit');};
-$('abJg').onclick=()=>{const era=$('abJg').classList.contains('on');$('qM').value='jg:pedido-gondola';qmTroca();if(era){$('dtQz').open=false;return;}if($('dtQz').open)$('dtQz').open=false;abreDob('dtQz','qP');setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},90);};
+try{$('dtQz').after($('dtDes'));}catch(e){}for(const k in DOB_BT)$(k).addEventListener('toggle',()=>$(DOB_BT[k]).classList.toggle('on',$(k).open));$('abQz').onclick=()=>{qModo(false);if(/^jg:/.test($('qM').value)){const o=[...$('qM').options].find(x=>!/^jg:|^qq$|^time$/.test(x.value));$('qM').value=o?o.value:'time';if($('qTit').value==='Do Pedido à Gôndola')$('qTit').value='';if($('qDur').value==='120')$('qDur').value='30';qmTroca();}$('abJg').classList.remove('on');abreDob('dtQz','qTit');};
+$('abJg').onclick=()=>{const era=$('abJg').classList.contains('on');qModo(true);$('qM').value='jg:pedido-gondola';qmTroca();if(era){$('dtQz').open=false;return;}if($('dtQz').open)$('dtQz').open=false;abreDob('dtQz','qP');setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},90);};
 $('dtQz').addEventListener('toggle',()=>{if(!$('dtQz').open)$('abJg').classList.remove('on');else if(/^jg:/.test($('qM').value))setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},0);});$('abDes').onclick=()=>abreDob('dtDes','dTit');$('abAo').onclick=()=>abreDob('dtAo','aoTit');
 function qrUrl(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(8,2);}catch(e){return null;}}
 async function logoCard(){if(!CAMP.logo)return null;try{return (await SF.logoTime(CAMP.logo)).escuro;}catch(e){return null;}}
@@ -629,6 +629,12 @@ function qImgPinta(){const q={img:QIMG,m:mQ()};if(q.m==='jogo')q.jg=$('qM').valu
 async function leImgQz(f){return SF.comprimir(f,480,70000,.82);}
 $('qImgF').onchange=async()=>{const f=$('qImgF').files[0];$('qImgF').value='';if(!f)return;try{QIMG=await leImgQz(f);qImgPinta();}catch(e){$('qErr').textContent='Não consegui usar essa imagem: '+(e.message||e);}};
 $('qImgX').onclick=()=>{QIMG=QIMG&&QIMG!=='-'&&mQ()!=='time'?'':'-';qImgPinta();};
+/* modo jogo (pedido dele 20/12): botão 🎮 mostra só jogos, "Escolha o jogo" e textos do jogo; botão 🧠 volta tudo de quiz */
+let QM_TODAS='';function qModo(jg){const L=SF.T||{};if(!QM_TODAS)QM_TODAS=$('qM').innerHTML;
+  $('qM').innerHTML=jg?Object.keys(SF.JOGOS).map(k=>'<option value="jg:'+k+'">🎮 '+SF.esc(SF.JOGOS[k].n)+'</option>').join(''):QM_TODAS.replace(/<option value="jg:[^<]*<\/option>/g,'');
+  $('qML').firstChild.textContent=jg?'Escolha o jogo':'Perguntas de';$('qTitL').firstChild.textContent=jg?'Nome do desafio':'Nome da disputa';
+  $('qIntro').innerHTML=jg?'🎮 Cada pessoa joga o jogo inteiro <b>uma vez só</b>, dentro do prazo. Quem terminar ganha pontos, e os 3 com mais pontos no jogo levam o pódio (1º +20, 2º +10, 3º +5). Quando o desafio começa, aparece um aviso na tela de quem está com o Champions aberto.':'Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.';
+  document.querySelectorAll('#dtQz [data-qz]').forEach(x=>x.hidden=jg);$('qCriar').textContent=jg?'🎮 Lançar o jogo':'Lançar disputa';const im=document.querySelector('#dtQz .qimgc>span');if(im)im.textContent=jg?'Imagem do desafio':'Imagem da disputa';}
 function qmTroca(){if(QIMG==='-')QIMG='';qImgPinta();const m=$('qM').value,jg=/^jg:/.test(m);$('qTxtL').hidden=m!=='time'&&m!=='qq';$('qN').parentElement.hidden=m==='time'||jg;
   $('qP').parentElement.firstChild.textContent=jg?'✅ Ganha quem jogar até o fim':'✅ Ganha por acerto';$('qE').parentElement.hidden=jg;$('qjInfo').hidden=!jg;if(jg&&!$('qTit').value)$('qTit').value='Do Pedido à Gôndola';if(jg&&$('qDur').value==='30')$('qDur').value='120';
   const ids=Object.keys(TIME||{}),r=ids.filter(u=>SF.sobreN(TIME[u])>=1);$('qqInfo').hidden=m!=='qq';
