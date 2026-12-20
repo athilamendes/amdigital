@@ -33,6 +33,19 @@ const css=`
 #dono .lin b{font-size:12px;display:block;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dono .qs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}#dono .qs button{font:900 14px Mont,system-ui;border:0;border-radius:8px;padding:6px 0;background:#3a2f2a;color:#fff}
 #dono .qs button.on{background:#fb6a03}#dono .qs button.cer{box-shadow:0 0 0 3px #2fd36d}#dono .qs button.err{background:#ff6b70}
+/* sino do pedido (rolos com as logos; parar no tempo certo) */
+#sino{background:radial-gradient(circle at 50% 30%,#3a2f6b,#181311 75%);padding:92px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#sino .maq{width:100%;max-width:380px;background:#0d1b3e;border:4px solid #fb6a03;border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative}
+#sino .maq::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:3px;margin-top:-1px;background:#fb6a0388;pointer-events:none}
+#sino .rolo{height:120px;background:#fff;border-radius:10px;overflow:hidden;position:relative;box-shadow:inset 0 10px 14px -8px #0008,inset 0 -10px 14px -8px #0008}
+#sino .rolo.par{box-shadow:0 0 0 3px #2fd36d,inset 0 10px 14px -8px #0008,inset 0 -10px 14px -8px #0008}
+#sino .fita{position:absolute;left:0;right:0;top:0;will-change:transform}
+#sino .sb{height:80px;position:relative;margin:0 6px}#sino .sb .lgi{inset:10px 2px}
+#sino .tent{display:flex;gap:6px}#sino .tent i{width:14px;height:14px;border-radius:50%;background:#3a2f2a;border:2px solid #fff4}#sino .tent i.on{background:#fb6a03}#sino .tent i.ok{background:#2fd36d}#sino .tent i.err{background:#ff6b70}
+#sino .ped{display:flex;gap:8px;font-size:28px}#sino .ped span{opacity:.25}#sino .ped span.ok{opacity:1}
+#sino .sinoB{font-size:92px;line-height:1;border:0;background:none;cursor:pointer;filter:drop-shadow(0 6px 16px #ffd23f88);transform-origin:50% 10%}
+#sino .sinoB.toca{animation:balanca .18s 6 alternate}@keyframes balanca{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+#sino .ms{font-weight:900;font-size:18px;text-align:center;min-height:24px}
 /* 6 sistema */
 #sis{background:#dfe5ee;color:#14203f;padding:48px 10px 10px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
 #sis .jan{background:#fff;border-radius:10px;box-shadow:0 4px 14px #0002;overflow:auto}
@@ -138,9 +151,33 @@ window.fase5=async function(){await carrega();const B=marcas3();
   ac+=a;nl+=lin.length;PEDIDOS=PEDIDOS.concat(ped);toast(a===lin.length?'Pedido perfeito!':a+' de '+lin.length+' certos',a===lin.length);$('#hB').textContent='+'+tot;await sleep(1700);}
  await fim(4,tot,[['Linhas certas',ac+' de '+nl],['Pedidos anotados','3']]);};
 
-/* ---------- ETAPA 6: pedido no sistema (assistente comercial) ---------- */
+
+/* ---------- ETAPA 6: sino do pedido (ritual da empresa: fechou pedido, toca o sino) ---------- */
+function somSino(){try{const A=somSino.a||(somSino.a=new (window.AudioContext||window.webkitAudioContext)());const t=A.currentTime;
+ [[880,1],[1320,.5],[1760,.35],[2640,.2]].forEach(([f,v])=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25*v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(g).connect(A.destination);o.start(t);o.stop(t+1.7);});}catch(e){}}
+window.faseSino=async function(){await carrega();const B=marcas3(),S=B.concat(mist(MARCAS.filter(m=>!B.includes(m))).slice(0,2));
+ await intro(5,'Toque o <em>sino</em>!','Na empresa, quando fecha um pedido, a gente corre e <b>toca o sino</b>. Os rolos giram com as logos das marcas: toque em <b>PARAR</b> para travar cada rolo e deixe as <b>3 logos iguais</b> na linha. Acertou, o pedido fechou: toque o sino! São 3 pedidos, com 3 tentativas cada.','🔔');
+ let tot=0,fech=0;const SH=80;
+ for(let r=0;r<3;r++){let ok=false;
+  for(let a=0;a<3&&!ok;a++){
+   M.innerHTML='<div class="pg" id="sino"><div class="ped">'+[0,1,2].map(i=>'<span class="'+(i<fech?'ok':'')+'">🔔</span>').join('')+'</div><div class="ms" id="ms">Pedido '+(r+1)+' de 3 · tentativa '+(a+1)+' de 3</div>'+
+    '<div class="maq">'+[0,1,2].map(i=>'<div class="rolo" id="r'+i+'"><div class="fita"></div></div>').join('')+'</div>'+
+    '<div class="tent">'+[0,1,2].map(i=>'<i class="'+(i<a?'err':i===a?'on':'')+'"></i>').join('')+'</div><button class="bt" id="par" style="max-width:380px">✋ PARAR</button></div>'+hud('🔔 Pedido '+(r+1)+' de 3','+'+tot);
+   const N=S.length,vel=(3.2+r*1+a*.3)*SH;/* px por segundo */
+   const ro=[0,1,2].map(i=>{const f=$('#r'+i+' .fita');const ord=mist(S.slice());f.innerHTML=ord.concat(ord,ord).map(m=>'<div class="sb">'+lgH(m)+'</div>').join('');return {f,ord,y:Math.floor(rnd()*N)*SH,v:vel*(1+i*.12),par:false};});
+   let vivo=true,t0=performance.now();(function gira(t){if(!vivo)return;const dt=(t-t0)/1000;t0=t;ro.forEach(o=>{if(o.par)return;o.y=(o.y+o.v*dt)%(N*SH);o.f.style.transform='translateY('+(-(o.y)+20)+'px)';});requestAnimationFrame(gira);})(t0);
+   let k=0;await new Promise(res=>{$('#par').onclick=()=>{const o=ro[k];/* para na logo que está na linha agora (sem sorteio) */const idx=Math.round(o.y/SH)%N;o.y=idx*SH;o.par=true;o.f.style.transition='transform .12s ease-out';o.f.style.transform='translateY('+(-(o.y)+20)+'px)';o.idx=idx;vibra(15);k++;if(k===3)res();};});
+   vivo=false;$('#par').onclick=null;const L=ro.map(o=>o.ord[o.idx]);ok=L[0]===L[1]&&L[1]===L[2];
+   if(ok){ro.forEach((o,i)=>$('#r'+i).classList.add('par'));const p=[50,35,20][a];tot+=p;fech++;toast('Pedido fechado! +'+p,true);vibra(40);await sleep(900);
+    $('#par').outerHTML='<button class="sinoB" id="sn">🔔</button>';$('#ms').textContent='Corre e toque o sino!';const t1=performance.now();
+    await new Promise(res=>{const to=setTimeout(res,4000);$('#sn').onclick=()=>{clearTimeout(to);const rap=performance.now()-t1<2000;somSino();vibra([60,40,60]);$('#sn').classList.add('toca');const b=rap?15:5;tot+=b;toast('🔔 Blém! +'+b,true);setTimeout(res,1300);};});}
+   else{const iguais=L[0]===L[1]||L[1]===L[2]||L[0]===L[2];toast(iguais?'Quase! Só 2 iguais':'Não fechou',false);vibra([30,40,30]);await sleep(1300);}
+   $('#hB').textContent='+'+tot;}
+  if(!ok){toast('Esse pedido escapou 😕',false);await sleep(900);}}
+ await fim(5,tot,[['Pedidos fechados',fech+' de 3'],['Sino tocado',fech+'x 🔔']]);};
+/* ---------- ETAPA 7: pedido no sistema (assistente comercial) ---------- */
 window.fase6=async function(){await carrega();
- await intro(5,'Pedido no <em>sistema</em>','Você é a assistente comercial: digite no sistema as quantidades do pedido em papel, linha por linha, e envie para a fábrica. Rápido e sem erro! 45 segundos.','💻');
+ await intro(6,'Pedido no <em>sistema</em>','Você é a assistente comercial: digite no sistema as quantidades do pedido em papel, linha por linha, e envie para a fábrica. Rápido e sem erro! 45 segundos.','💻');
  const L=(PEDIDOS.length?PEDIDOS:mist(marcas3().flatMap(m=>itens(m,3))).map(x=>({...x,q:pick([2,4,6,8,10,12])}))).slice(0,8);
  const npd=1000+Math.floor(rnd()*8999);
  M.innerHTML='<div class="pg" id="sis"><div class="papel"><b>PEDIDO (papel) · '+LOJA+'</b><br>'+L.map(x=>x.q+' × '+nome(x)).join('<br>')+'</div>'+
@@ -153,11 +190,11 @@ window.fase6=async function(){await carrega();
     i++;buf='';$('#sT').textContent=i+'/'+L.length;$('#hB').textContent='+'+tot;if(i>=L.length){const bon=Math.round(rl.resta());tot+=bon;rl.para();toast('Enviado para a fábrica! +'+bon,true);setTimeout(res,1100);return;}}
    else if(buf.length<3)buf+=k;marca();});});
  M.querySelectorAll('.tec button').forEach(b=>b.onclick=null);await sleep(300);
- await fim(5,tot,[['Linhas digitadas certas',ac+' de '+L.length],['Bônus do tempo','sobra em segundos']]);};
+ await fim(6,tot,[['Linhas digitadas certas',ac+' de '+L.length],['Bônus do tempo','sobra em segundos']]);};
 
 /* ---------- ETAPA 7: fábrica (controle de qualidade) ---------- */
 window.fase7=async function(){await carrega();const B=marcas3(),F=B[0];
- await intro(6,'A <em>fábrica</em> produz','O pedido chegou na fábrica da '+F[1]+'. Na esteira, <b>tire as caixas com problema</b>: amassada, sem etiqueta ou com a marca errada. Caixa boa passa direto. 25 segundos.','🏭');
+ await intro(7,'A <em>fábrica</em> produz','O pedido chegou na fábrica da '+F[1]+'. Na esteira, <b>tire as caixas com problema</b>: amassada, sem etiqueta ou com a marca errada. Caixa boa passa direto. 25 segundos.','🏭');
  M.innerHTML='<div class="pg" id="fab"><div class="topo"><div class="lg">'+lgH(F)+'</div><div>Fábrica '+F[1]+'<small>Toque só nas caixas com problema</small></div></div><div class="faixa a" id="fx1" style="top:34%"></div><div class="faixa a" id="fx2" style="top:62%"></div>'+
   '<div class="leg"><div>📦 Boa: deixa passar</div><div>⚠️ Amassada ou sem etiqueta</div><div>🔁 Marca errada</div></div></div>'+hud('🏭 0 tiradas','+0');
  const A=$('#fab'),W=A.clientWidth,H=A.clientHeight;let tot=0,tir=0,esc=0,errou=0,vivo=true;const cxs=[];
@@ -168,11 +205,11 @@ window.fase7=async function(){await carrega();const B=marcas3(),F=B[0];
   if(t>prox){nova();prox=t+700-Math.min(350,(t-ini)/60);}
   cxs.forEach(d=>{if(d.saiu)return;d.x+=vel*dt;d.style.left=d.x+'px';if(d.x>W+10){d.saiu=1;d.remove();if(!d.feito&&d.tipo!=='boa'){tot-=10;esc++;toast('Passou com problema! −10',false);$('#hB').textContent=(tot>=0?'+':'')+tot;}}});requestAnimationFrame(anda);})(t0);
  await new Promise(res=>relogio(25,res));vivo=false;$('#fx1').classList.remove('a');$('#fx2').classList.remove('a');tot=Math.max(0,tot);await sleep(500);
- await fim(6,tot,[['Caixas com problema tiradas',String(tir)],['Passaram com problema',String(esc)],['Caixas boas tiradas por engano',String(errou)]]);};
+ await fim(7,tot,[['Caixas com problema tiradas',String(tir)],['Passaram com problema',String(esc)],['Caixas boas tiradas por engano',String(errou)]]);};
 
 /* ---------- ETAPA 8: caminhão (viagem até o depósito) ---------- */
 window.fase8=async function(){await carrega();const F=marcas3()[0];
- await intro(7,'O <em>caminhão</em> na estrada','O pedido foi para o caminhão. Leve a carga até o depósito do cliente: <b>toque à esquerda ou à direita</b> (ou deslize) para trocar de faixa, desvie dos buracos e cones e pegue ⛽. 25 segundos.','🚚');
+ await intro(8,'O <em>caminhão</em> na estrada','O pedido foi para o caminhão. Leve a carga até o depósito do cliente: <b>toque à esquerda ou à direita</b> (ou deslize) para trocar de faixa, desvie dos buracos e cones e pegue ⛽. 25 segundos.','🚚');
  M.innerHTML='<div class="pg" id="est"><div class="pista" id="pis"><i class="ln" style="left:calc(33.3% - 3px)"></i><i class="ln" style="left:calc(66.6% - 3px)"></i><div class="cam" id="cam"><div class="cab"></div><div class="bau">'+lgH(F)+'</div></div></div><div class="toq"><span>◀</span><span>▶</span></div><div class="meta"><i id="mt"></i></div></div>'+hud('🚚 0 km','+0');
  const P=$('#pis'),PW=P.clientWidth,PH=P.clientHeight,cam=$('#cam');let fx=1,tot=0,bat=0,gas=0,vivo=true,inv=0;const xF=f=>PW*(f*2+1)/6;const poe=()=>{cam.style.left=xF(fx)+'px';};poe();
  const muda=d=>{if(!vivo)return;fx=Math.max(0,Math.min(2,fx+d));poe();};
@@ -190,11 +227,11 @@ window.fase8=async function(){await carrega();const F=marcas3()[0];
   $('#mt').style.width=Math.min(100,el/D*100)+'%';$('#hA').textContent='🚚 '+Math.round(el/D*480)+' km';$('#hB').textContent=(tot>=0?'+':'')+tot;requestAnimationFrame(anda);})(t0);
  await new Promise(res=>relogio(D,res));vivo=false;M.onpointerdown=M.onpointerup=null;removeEventListener('keydown',kb);
  const base=Math.max(20,80-bat*10);tot=Math.max(0,tot+base);toast('Chegou ao depósito! 📦',true);await sleep(1200);
- await fim(7,tot,[['Chegada no depósito','+'+base],['Batidas',String(bat)],['⛽ Combustível',String(gas)]]);};
+ await fim(8,tot,[['Chegada no depósito','+'+base],['Batidas',String(bat)],['⛽ Combustível',String(gas)]]);};
 
 /* ---------- ETAPA 9: depósito do cliente (conferência) ---------- */
 window.fase9=async function(){await carrega();
- await intro(8,'O <em>depósito</em> recebe','A carga chegou no depósito do cliente. Confira cada volume com a <b>nota fiscal</b>: produto e quantidade iguais? Toque em <b>Confere</b> ou <b>Divergente</b>. 6 segundos cada.','📦');
+ await intro(9,'O <em>depósito</em> recebe','A carga chegou no depósito do cliente. Confira cada volume com a <b>nota fiscal</b>: produto e quantidade iguais? Toque em <b>Confere</b> ou <b>Divergente</b>. 6 segundos cada.','📦');
  const base=(PEDIDOS.length?PEDIDOS:mist(marcas3().flatMap(m=>itens(m,3))).map(x=>({...x,q:pick([2,4,6,8,10,12])}))).slice(0,8);
  const todosP=marcas3().flatMap(m=>(PRD[m[0]]||[]).map(x=>({m,n:x[0],f:x[1]})));
  const chk=base.map(x=>{const r=rnd();if(r<.25)return {nf:x,vem:{...x,q:x.q+pick([-2,2,4])},ok:false};if(r<.4){const o=pick(todosP.filter(y=>y.n!==x.n))||x;return {nf:x,vem:{...o,q:x.q},ok:o===x};}return {nf:x,vem:x,ok:true};});
@@ -206,11 +243,11 @@ window.fase9=async function(){await carrega();
   const r=await new Promise(res=>{const rl=relogio(6,()=>res(null));$('#bS').onclick=()=>{rl.para();res({v:true,t:rl.resta()});};$('#bN').onclick=()=>{rl.para();res({v:false,t:rl.resta()});};});
   if(r&&r.v===c.ok){const p=Math.round(12+r.t*1.5);tot+=p;ac++;vibra(20);toast('Certo! +'+p,true);}else{vibra([30,40,30]);toast(r?(c.ok?'Estava certo!':'Era divergente!'):'Tempo!',false);}
   await sleep(900);}
- await fim(8,tot,[['Conferências certas',ac+' de '+chk.length]]);};
+ await fim(9,tot,[['Conferências certas',ac+' de '+chk.length]]);};
 
 /* ---------- ETAPA 10: consumidor compra ---------- */
 window.fase10=async function(){await carrega();const B=marcas3();
- await intro(9,'O <em>consumidor</em> compra','A mercadoria voltou para a gôndola. Agora os clientes chegam: <b>toque no produto que ele pediu</b> antes da paciência acabar. 8 clientes, cada vez mais rápido.','🎉');
+ await intro(10,'O <em>consumidor</em> compra','A mercadoria voltou para a gôndola. Agora os clientes chegam: <b>toque no produto que ele pediu</b> antes da paciência acabar. 8 clientes, cada vez mais rápido.','🎉');
  const prat=mist(B.flatMap(m=>itens(m,2))).slice(0,6);
  M.innerHTML='<div class="pg" id="cons"><div class="cli" id="cli"></div><div class="estante">'+prat.map((x,i)=>'<div class="it" data-i="'+i+'">'+prH(x.f)+'<span>'+nome(x)+'</span></div>').join('')+'</div><div class="pac"><i id="pac"></i></div><div class="caixa" id="cx"></div></div>'+hud('🎉 Cliente 1 de 8','+0');
  let tot=0,ac=0;const its=M.querySelectorAll('#cons .it');
@@ -221,5 +258,5 @@ window.fase10=async function(){await carrega();const B=marcas3();
   if(r!=null){const p=Math.round(15+r*4);tot+=p;ac++;vibra(25);toast('Vendido! +'+p,true);$('#cx').insertAdjacentHTML('beforeend','<span>🛍️</span>');}else toast('O cliente foi embora 😕',false);
   $('#hB').textContent=(tot>=0?'+':'')+tot;await sleep(800);}
  its.forEach(el=>el.onclick=null);tot=Math.max(0,tot);
- await fim(9,tot,[['Clientes atendidos',ac+' de 8'],['Ciclo completo','Do Pedido à Gôndola ✔']]);};
+ await fim(10,tot,[['Clientes atendidos',ac+' de 8'],['Ciclo completo','Do Pedido à Gôndola ✔']]);};
 })();
