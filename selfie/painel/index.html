@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121b"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121c"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -173,7 +173,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
     </div>
 
     <div class="box" id="t-qz" hidden><h2>🎯 Desafios do time</h2>
-      <div class="tipoD"><button type="button" id="abQz"><b>🧠 Nova disputa de quiz</b><small>Cada um joga sozinho, 1 vez, dentro do prazo. Ganha quem acerta mais e mais rápido.</small></button><button type="button" id="abDes"><b>⚡ Novo desafio com bônus</b><small>Um horário em que cada selfie no cliente vale pontos a mais.</small></button><button type="button" id="abAo"><b>🎄 Quiz AO VIVO</b><small>Todos jogam juntos, na mesma hora, com placar na tela. Bom para reunião ou telão.</small></button></div>
+      <div class="tipoD"><button type="button" id="abJg"><b>🎮 Novo desafio de jogo</b><small>Lança o jogo "Do Pedido à Gôndola" para o time. Cada um joga 1 vez; quem fizer mais pontos leva o pódio.</small></button><button type="button" id="abQz"><b>🧠 Nova disputa de quiz</b><small>Cada um joga sozinho, 1 vez, dentro do prazo. Ganha quem acerta mais e mais rápido.</small></button><button type="button" id="abDes"><b>⚡ Novo desafio com bônus</b><small>Um horário em que cada selfie no cliente vale pontos a mais.</small></button><button type="button" id="abAo"><b>🎄 Quiz AO VIVO</b><small>Todos jogam juntos, na mesma hora, com placar na tela. Bom para reunião ou telão.</small></button></div>
       <details class="dob" id="dtAo"><summary>🎄 Quiz AO VIVO (todos juntos, placar na hora)</summary>
       <div id="aoBox" style="border:2px solid var(--roxo);border-radius:16px;padding:14px;display:grid;gap:10px;background:color-mix(in srgb,var(--roxo) 10%,transparent)">
         <b style="font-size:17px">🎄 Quiz AO VIVO (todos juntos, placar na hora)</b>
@@ -305,7 +305,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121b"></script>
+<script src="../comum.js?v=1121c"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -431,7 +431,9 @@ function pintaPendAv(){const T=SF.agora(),w=SF.semana(T),wp=SF.addSem(w,-1);cons
   const b=$('rPendBt');if(b)b.onclick=()=>{SEMV=pp&&!pw?wp:w;SOPEND=true;aba('fotos');$('tabs').scrollIntoView({behavior:'smooth'});};}
 const DOB_BT={dtQz:'abQz',dtDes:'abDes',dtAo:'abAo'};
 function abreDob(id,foco){const d=$(id);if(DOB_BT[id]){const ab=!d.open;for(const k in DOB_BT){$(k).open=false;$(DOB_BT[k]).classList.remove('on');}if(!ab)return;$(DOB_BT[id]).classList.add('on');}d.open=true;setTimeout(()=>{d.scrollIntoView({behavior:'smooth',block:'start'});const f=foco&&$(foco);if(f)try{f.focus({preventScroll:true});}catch(e){}},60);}
-try{$('dtQz').after($('dtDes'));}catch(e){}for(const k in DOB_BT)$(k).addEventListener('toggle',()=>$(DOB_BT[k]).classList.toggle('on',$(k).open));$('abQz').onclick=()=>abreDob('dtQz','qTit');$('abDes').onclick=()=>abreDob('dtDes','dTit');$('abAo').onclick=()=>abreDob('dtAo','aoTit');
+try{$('dtQz').after($('dtDes'));}catch(e){}for(const k in DOB_BT)$(k).addEventListener('toggle',()=>$(DOB_BT[k]).classList.toggle('on',$(k).open));$('abQz').onclick=()=>{if(/^jg:/.test($('qM').value)){const o=[...$('qM').options].find(x=>!/^jg:|^qq$|^time$/.test(x.value));$('qM').value=o?o.value:'time';if($('qTit').value==='Do Pedido à Gôndola')$('qTit').value='';if($('qDur').value==='120')$('qDur').value='30';qmTroca();}$('abJg').classList.remove('on');abreDob('dtQz','qTit');};
+$('abJg').onclick=()=>{const era=$('abJg').classList.contains('on');$('qM').value='jg:pedido-gondola';qmTroca();if(era){$('dtQz').open=false;return;}if($('dtQz').open)$('dtQz').open=false;abreDob('dtQz','qP');setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},90);};
+$('dtQz').addEventListener('toggle',()=>{if(!$('dtQz').open)$('abJg').classList.remove('on');else if(/^jg:/.test($('qM').value))setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},0);});$('abDes').onclick=()=>abreDob('dtDes','dTit');$('abAo').onclick=()=>abreDob('dtAo','aoTit');
 function qrUrl(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(8,2);}catch(e){return null;}}
 async function logoCard(){if(!CAMP.logo)return null;try{return (await SF.logoTime(CAMP.logo)).escuro;}catch(e){return null;}}
 /* card + texto: celular = compartilhar (imagem e texto juntos); computador = baixa o card, copia o texto e abre o WhatsApp */
