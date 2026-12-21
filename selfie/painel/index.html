@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121j"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -126,7 +126,7 @@ details.qiD>summary{cursor:pointer;font-weight:800;color:var(--signal)}details.q
 
   <div id="camp" hidden style="display:grid;gap:14px">
     <h1 id="cTit"></h1>
-    <div class="tabs" id="tabs"><button data-t="resumo" class="on"><i>📋</i>Resumo</button><button data-t="fotos"><i>📸</i>Fotos</button><button data-t="qz"><i>🎯</i>Desafios</button><button data-t="rank"><i>🏆</i>Ranking</button><button data-t="pg"><i>💰</i>Prêmios</button><button data-t="time"><i>👥</i>Time</button><button data-t="cfg"><i>⚙️</i>Configurar</button></div>
+    <div class="tabs" id="tabs"><button data-t="resumo" class="on"><i>📋</i>Resumo</button><button data-t="fotos"><i>📸</i>Fotos</button><button data-t="qz"><i>🎯</i>Desafios</button><button data-t="rank"><i>🏆</i>Ranking</button><button data-t="pg"><i>💰</i>Prêmios</button><button data-t="time"><i>👥</i>Time<b id="tQtdB" style="display:block;font-size:12px;color:var(--signal)"></b></button><button data-t="cfg"><i>⚙️</i>Configurar</button></div>
 
     <div class="box" id="t-resumo">
       <div id="rPendAv"></div>
@@ -221,7 +221,7 @@ details.qiD>summary{cursor:pointer;font-weight:800;color:var(--signal)}details.q
     <div class="box" id="t-pg" hidden><h2>💰 Prêmios do time</h2><p class="sub" style="margin:-4px 0 6px">O time vê esta lista no jogo, na aba 💰 Prêmios. Campeão da semana, meta do time e disputas com prêmio entram sozinhos. Só você marca como pago.</p>
       <details class="dob" id="dtPg"><summary>➕ Lançar outro prêmio</summary><div class="dobC"><label>Quem ganhou<select id="pgU"></select></label><label>Do quê (ex.: Bônus de vendas)<input type="text" id="pgO" maxlength="60"></label><label>Valor em MENDESCOIN<input type="number" id="pgV" min="0" step="0.01" inputmode="decimal"></label><label>Data<input type="date" id="pgD"></label><label class="ck"><input type="checkbox" id="pgP" checked> Já está pago</label><button type="button" id="pgAdd">Lançar prêmio</button><p class="err" id="pgErr"></p></div></details>
       <div id="pgLista"></div></div>
-    <div class="box" id="t-time" hidden><h2>Time</h2><p class="sub">Quem entrou no jogo. Remover tira a pessoa do ranking (as fotos ficam guardadas).</p><details id="tAdd" style="border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px"><summary style="font-weight:900;cursor:pointer">➕ Adicionar pessoa</summary>
+    <div class="box" id="t-time" hidden><h2>Time <span id="tQtd" style="color:var(--signal)"></span></h2><p class="sub" id="tQtdF" style="margin:-4px 0 8px;font-weight:800"></p><p class="sub">Quem entrou no jogo. Remover tira a pessoa do ranking (as fotos ficam guardadas).</p><details id="tAdd" style="border:2px dashed var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px"><summary style="font-weight:900;cursor:pointer">➕ Adicionar pessoa</summary>
         <p class="sub">Cadastre quem ainda não entrou e mande o convite. Quando a pessoa entrar com esse nome, ela cria o login dela (nome + 4 números).</p>
         <div class="grid2"><label>Nome e sobrenome<input id="tNome" type="text" maxlength="30" placeholder="Ex.: Ligiane Mendes"></label><label>Função<select id="tFun" class="sel"><option>Vendas</option><option>Assistente</option><option>Promotor</option><option>Gerência</option><option>Outro</option><option>Teste (não pontua)</option></select></label></div>
         <div class="row" style="margin-top:8px"><button id="tAddBtn">➕ Adicionar</button></div><p class="err" id="tAddErr"></p></details>
@@ -306,7 +306,7 @@ details.qiD>summary{cursor:pointer;font-weight:800;color:var(--signal)}details.q
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121i"></script>
+<script src="../comum.js?v=1121j"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -396,7 +396,7 @@ let RESP={};
 async function carrega(){if(C&&SF.S.segue)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(R+'/'+k+'/'+C));const [c,time,fotos,resp,gx,avs,pg,cbs]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null),SF.S.get(R+'/av/'+C).catch(()=>null),SF.S.get(R+'/pg/'+C).catch(()=>null),SF.S.get(R+'/cb/'+C).catch(()=>null)]);SF.AV=Object.assign({},avs||{});SF.CB=Object.assign({},cbs||{});if(!DEMO&&!SF.OFF){const fz=Object.keys(avs||{}).filter(u=>!(cbs||{})[u]);if(fz.length)setTimeout(()=>{const c0=C;SF.cabecaMigra(c0,fz).then(n=>{if(n&&C===c0){toast('🧑 '+(n===1?'1 cabeção pronto':n+' cabeções prontos')+' com a foto que já existia');try{aba(TAB);}catch(e){}}});},3000);}PG=pg||{};if(!SF.OFF&&!DEMO)setTimeout(()=>SF.offMinis(C,fotos),4000);
   /* pedido do Áthila 17/12: check-in das 08:10 até 08:16 (troca uma vez o horário antigo 08:00 até 08:01) */
   if(c&&c.reu&&c.reu.h==='08:00'&&c.reu.tol===1&&!DEMO&&!SF.OFF){try{if(!localStorage.getItem('amd-reu-0810-'+C)){await SF.S.update(R+'/camp/'+C+'/reu',{h:'08:10',tol:6,ab:0});Object.assign(c.reu,{h:'08:10',tol:6,ab:0});localStorage.setItem('amd-reu-0810-'+C,'1');}}catch(e){}}
-  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};FRAW=fotos||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}for(const u in ALIAS){if(SF.CB[u]&&!SF.CB[ALIAS[u]])SF.CB[ALIAS[u]]=SF.CB[u];}}
+  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};FRAW=fotos||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;try{pintaQtd();}catch(e){}RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}for(const u in ALIAS){if(SF.CB[u]&&!SF.CB[ALIAS[u]])SF.CB[ALIAS[u]]=SF.CB[u];}}
 let TALL={},ALIAS={},FRAW={};
 /* lixeira do Remover (21/12, pedido do Áthila): guarda neste aparelho o cadastro de quem foi removido, para voltar com o mesmo nome e função */
 const LIXK=()=>'amd-cm-lixo-'+C,lixoLe=()=>{try{return JSON.parse(localStorage.getItem(LIXK())||'{}')||{};}catch(e){return {};}},lixoPoe=(u,p)=>{try{const L=lixoLe();L[u]=Object.assign({},p,{rm:Date.now()});localStorage.setItem(LIXK(),JSON.stringify(L));}catch(e){}};
@@ -741,7 +741,10 @@ function edForm(u,ids){const p=TIME[u],fl=FUNS_P.includes(p.l)?p.l:(p.l||'Outro'
   '<label>É a mesma pessoa que… (juntar)<select name="j"><option value="">Não, é outra pessoa</option>'+ids.filter(x=>x!==u).map(x=>'<option value="'+x+'">'+SF.esc(TIME[x].n)+' · '+SF.esc(TIME[x].l||'')+'</option>').join('')+'</select></label>'+
   '<small class="sub">Juntar: os pontos e as fotos de <b>'+SF.esc(p.n)+'</b> passam para a pessoa escolhida, e este nome sai da lista.</small>'+
   '<div class="row"><button class="sm" type="submit">💾 Salvar</button><button class="gh sm" type="button" data-edx="1">Cancelar</button></div><p class="err"></p></form>';}
-function abaTime(){pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(TIME[a].n).localeCompare(TIME[b].n));
+/* quantidade de jogadores no topo (21/12, pedido do Áthila); jogador de teste não conta */
+function pintaQtd(){const L=Object.keys(TIME).filter(u=>!SF.obs(TIME[u])),n=L.length,por={};L.forEach(u=>{const l=TIME[u].l||'Outro';por[l]=(por[l]||0)+1;});
+  const tx=n+' '+(n===1?'jogador':'jogadores');if($('tQtd'))$('tQtd').textContent='· '+tx;if($('tQtdB'))$('tQtdB').textContent=n;if($('tQtdF'))$('tQtdF').textContent=Object.keys(por).sort((a,b)=>por[b]-por[a]).map(l=>l+' '+por[l]).join(' · ');}
+function abaTime(){pintaQtd();pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(TIME[a].n).localeCompare(TIME[b].n));
   const nf=u=>FOTOS.filter(f=>f.u===u&&!f.virtual&&SF.tipo(f)!=='r').length;
   const grupos={};ids.forEach(u=>{const k=SF.norm(TIME[u].n);(grupos[k]=grupos[k]||[]).push(u);});
   const dup=Object.values(grupos).filter(g=>g.length>1);
@@ -754,9 +757,9 @@ function abaTime(){pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(
   if(jun.length)h+='<p class="sub" style="margin-top:12px;font-weight:800">🔗 Entradas juntadas</p>'+jun.map(u=>'<div><span class="md">🔗</span><span><b>'+SF.esc(TALL[u].n)+'</b><em>'+(TALL[u].j?'juntada em ':'conta antiga de ')+SF.esc((TIME[ALIAS[u]]||TALL[ALIAS[u]]||{}).n||'?')+'</em></span>'+(TALL[u].j?'<button class="gh sm" data-sep="'+u+'">Separar</button>':'')+'</div>').join('');
   {const LX=lixoLe(),cal=SF.calcula(FRAW,CAMP),por={};cal.forEach(f=>{if(!f.u||f.virtual)return;const o=por[f.u]=por[f.u]||{n:0,p:0,t:0,cl:[]};if(SF.tipo(f)!=='r')o.n++;o.p+=f.pts||0;if(f.t>o.t)o.t=f.t;if(f.cli&&!o.cl.includes(f.cli))o.cl.push(f.cli);});
    const orf=[...new Set(Object.keys(por).concat(Object.keys(LX)))].filter(u=>!TALL[u]&&!ALIAS[u]&&!/^pre-/.test(u)).sort((a,b)=>((por[b]||{}).t||0)-((por[a]||{}).t||0));
-   if(orf.length)h+='<details class="dob" id="tRem" style="margin-top:12px"'+(tRemAb?' open':'')+'><summary>🗑️ Removidos do time · '+orf.length+'</summary><div class="dobC" style="display:grid;grid-template-columns:1fr;gap:8px;background:none;padding:8px 0 0"><p class="sub" style="margin:0">Fotos e pontos continuam guardados. Toque em ♻️ Voltar para pôr a pessoa de novo no time, com tudo o que ela já tinha.</p>'+orf.map(u=>{const x=por[u]||{n:0,p:0,t:0,cl:[]},lx=LX[u]||{},nm=lx.n||'';
+   if(orf.length)h='<details class="dob" id="tRem" style="margin-bottom:10px"'+(tRemAb?' open':'')+'><summary>🗑️ Removidos do time · '+orf.length+'</summary><div class="dobC" style="display:grid;grid-template-columns:1fr;gap:8px;background:none;padding:8px 0 0"><p class="sub" style="margin:0">Fotos e pontos continuam guardados. Toque em ♻️ Voltar para pôr a pessoa de novo no time, com tudo o que ela já tinha.</p>'+orf.map(u=>{const x=por[u]||{n:0,p:0,t:0,cl:[]},lx=LX[u]||{},nm=lx.n||'';
      return '<div class="tRow" style="display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center">'+SF.boneco(u,nm||'?',null,40)+'<span style="flex:1;min-width:150px"><b>'+(nm?SF.esc(nm):'Nome não guardado')+'</b><em>'+(lx.l?SF.esc(lx.l)+' · ':'')+x.n+' foto(s) · '+x.p+' pts'+(x.t?' · última '+SF.fmtD(SF.dia(x.t))+' '+SF.hora(x.t):'')+(lx.rm?' · removido '+SF.fmtD(SF.dia(lx.rm))+' '+SF.hora(lx.rm):'')+(x.cl.length?' · '+SF.esc(x.cl.slice(-3).join(', ')):'')+'</em></span>'+
-       '<span class="tBts"><button class="sm" data-vt="'+u+'">♻️ Voltar</button></span><form class="tEd tVolta" data-vu="'+u+'" hidden style="flex-basis:100%"><label>Nome<input name="n" maxlength="30" value="'+SF.esc(nm)+'" placeholder="Nome da pessoa"></label><label>Função<select name="l">'+FUNS_P.map(f=>'<option'+(f===(lx.l||'Vendas')?' selected':'')+'>'+SF.esc(f)+'</option>').join('')+'</select></label><div class="row" style="display:flex;gap:8px;padding:0;background:none"><button class="sm" type="submit" style="flex:1">♻️ Voltar para o time</button><button class="gh sm" type="button" data-vx="1">Cancelar</button></div><p class="err"></p></form></div>';}).join('')+'</div></details>';}
+       '<span class="tBts"><button class="sm" data-vt="'+u+'">♻️ Voltar</button></span><form class="tEd tVolta" data-vu="'+u+'" hidden style="flex-basis:100%"><label>Nome<input name="n" maxlength="30" value="'+SF.esc(nm)+'" placeholder="Nome da pessoa"></label><label>Função<select name="l">'+FUNS_P.map(f=>'<option'+(f===(lx.l||'Vendas')?' selected':'')+'>'+SF.esc(f)+'</option>').join('')+'</select></label><div class="row" style="display:flex;gap:8px;padding:0;background:none"><button class="sm" type="submit" style="flex:1">♻️ Voltar para o time</button><button class="gh sm" type="button" data-vx="1">Cancelar</button></div><p class="err"></p></form></div>';}).join('')+'</div></details>'+h;}
   $('tLista').innerHTML=h;
   {const d=$('tRem');if(d)d.addEventListener('toggle',()=>{tRemAb=d.open;});}
   $('tLista').querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const f=$('tLista').querySelector('form[data-vu="'+b.dataset.vt+'"]');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('[name=n]').focus();});
