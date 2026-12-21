@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -85,6 +85,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 #dLista .pnOn,#qLista .pnOn{outline:3px solid var(--signal);background:rgba(251,106,3,.10)!important}
 .tipoD{display:grid;gap:8px;margin:4px 0 10px}.tipoD button{display:grid;gap:3px;text-align:left;background:var(--card2)!important;color:var(--ink)!important;border:2px solid var(--line)!important;border-radius:14px;padding:12px 14px!important}
 .tipoD button b{font-size:17px}.tipoD button small{font-size:13.5px;color:var(--muted);font-weight:600}.tipoD button.on{border-color:var(--signal)!important;background:color-mix(in srgb,var(--signal) 14%,var(--card2))!important}
+details.qiD>summary{cursor:pointer;font-weight:800;color:var(--signal)}details.qiD{font-size:14.5px}
 #dtQz>summary,#dtDes>summary,#dtAo>summary{display:none}#dtQz:not([open]),#dtDes:not([open]),#dtAo:not([open]){display:none}#dtQz[open],#dtDes[open],#dtAo[open]{outline:3px solid var(--signal);border-radius:16px}
 .cdC{grid-template-columns:44px minmax(0,1fr)!important}.cdH{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;width:100%}.cdH b{grid-column:1}.cdH em{grid-column:1}.cdH i{grid-column:2;grid-row:1/3;font-style:normal;font-size:12.5px;font-weight:800;color:var(--signal);white-space:nowrap}
 .cdAb{outline:2px solid var(--signal);outline-offset:-2px}
@@ -194,7 +195,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
       <label id="qTitL">Nome da disputa<input id="qTit" type="text" maxlength="40" placeholder="Ex.: Quem conhece a 3M?"></label>
       <div class="grid2"><label id="qML">Perguntas de<select id="qM" class="sel"></select></label><label>Quantas perguntas<select id="qN" class="sel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label></div>
       <div class="qimgc"><span style="display:block;font-weight:800;margin:4px 0 6px">Imagem da disputa</span><span class="row" style="align-items:center;gap:10px"><span id="qImgV"></span><span style="display:grid;gap:6px;flex:1;min-width:0"><em class="sub" id="qImgS" style="font-style:normal;font-size:13px"></em><span class="row" style="gap:6px"><label class="btn gh sm" style="margin:0">📷 Enviar imagem<input id="qImgF" type="file" accept="image/*" hidden></label><button class="gh sm" id="qImgX">Sem imagem</button></span></span></span></div>
-      <p class="sub" id="qqInfo" hidden></p><p class="sub" id="qjInfo" hidden>⏱ O jogo leva uns 6 minutos: dê 60 minutos ou mais de duração. Com prêmio preenchido, não conta pontos: o 1º lugar leva o prêmio.</p>
+      <p class="sub" id="qqInfo" hidden></p><p class="sub" id="qjInfo" hidden>⏱ Jogo de uns 6 min: dê 60 min ou mais. Com prêmio, só o 1º leva (sem pontos).</p>
       <label id="qTxtL" hidden>Perguntas do time (processos, produtos, políticas). Uma pergunta por bloco, com linha em branco entre elas. Primeira linha = pergunta; depois 2 a 4 respostas; a certa começa com *.
         <textarea id="qTxt" rows="9" class="sel" placeholder="Qual o prazo para lançar um pedido de cliente novo?&#10;*24 horas&#10;48 horas&#10;Uma semana&#10;&#10;Quem aprova desconto acima de 5%?&#10;O vendedor&#10;*O gerente&#10;A assistente"></textarea></label>
       <div class="grid2 nums2"><label>✅ Ganha por acerto<input id="qP" type="text" inputmode="numeric" value="10"></label><label>❌ Perde por erro<input id="qE" type="text" inputmode="numeric" value="0"></label>
@@ -305,7 +306,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121g"></script>
+<script src="../comum.js?v=1121h"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -432,7 +433,7 @@ function pintaPendAv(){const T=SF.agora(),w=SF.semana(T),wp=SF.addSem(w,-1);cons
 const DOB_BT={dtQz:'abQz',dtDes:'abDes',dtAo:'abAo'};
 function abreDob(id,foco){const d=$(id);if(DOB_BT[id]){const ab=!d.open;for(const k in DOB_BT){$(k).open=false;$(DOB_BT[k]).classList.remove('on');}if(!ab)return;$(DOB_BT[id]).classList.add('on');}d.open=true;setTimeout(()=>{d.scrollIntoView({behavior:'smooth',block:'start'});const f=foco&&$(foco);if(f)try{f.focus({preventScroll:true});}catch(e){}},60);}
 try{$('dtQz').after($('dtDes'));}catch(e){}for(const k in DOB_BT)$(k).addEventListener('toggle',()=>$(DOB_BT[k]).classList.toggle('on',$(k).open));$('abQz').onclick=()=>{qModo(false);if(/^jg:/.test($('qM').value)){const o=[...$('qM').options].find(x=>!/^jg:|^qq$|^time$/.test(x.value));$('qM').value=o?o.value:'time';if($('qTit').value==='Do Pedido à Gôndola')$('qTit').value='';if($('qDur').value==='120')$('qDur').value='30';qmTroca();}$('abJg').classList.remove('on');abreDob('dtQz','qTit');};
-$('abJg').onclick=()=>{const era=$('abJg').classList.contains('on');qModo(true);$('qM').value='jg:pedido-gondola';qmTroca();if(era){$('dtQz').open=false;return;}if($('dtQz').open)$('dtQz').open=false;abreDob('dtQz','qP');setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},90);};
+$('abJg').onclick=()=>{if(qPronto.fechado){qPronto.fechado=0;abreDob('dtQz','qCriar');setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},90);return;}const era=$('abJg').classList.contains('on');qModo(true);$('qM').value='jg:pedido-gondola';qmTroca();if(era){$('dtQz').open=false;return;}if($('dtQz').open)$('dtQz').open=false;abreDob('dtQz','qP');setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},90);};
 $('dtQz').addEventListener('toggle',()=>{if(!$('dtQz').open)$('abJg').classList.remove('on');else if(/^jg:/.test($('qM').value))setTimeout(()=>{$('abQz').classList.remove('on');$('abJg').classList.add('on');},0);});$('abDes').onclick=()=>abreDob('dtDes','dTit');$('abAo').onclick=()=>abreDob('dtAo','aoTit');
 function qrUrl(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createDataURL(8,2);}catch(e){return null;}}
 async function logoCard(){if(!CAMP.logo)return null;try{return (await SF.logoTime(CAMP.logo)).escuro;}catch(e){return null;}}
@@ -633,7 +634,7 @@ $('qImgX').onclick=()=>{QIMG=QIMG&&QIMG!=='-'&&mQ()!=='time'?'':'-';qImgPinta();
 let QM_TODAS='';function qModo(jg){const L=SF.T||{};if(!QM_TODAS)QM_TODAS=$('qM').innerHTML;
   $('qM').innerHTML=jg?Object.keys(SF.JOGOS).map(k=>'<option value="jg:'+k+'">🎮 '+SF.esc(SF.JOGOS[k].n)+'</option>').join(''):QM_TODAS.replace(/<option value="jg:[^<]*<\/option>/g,'');
   $('qML').firstChild.textContent=jg?'Escolha o jogo':'Perguntas de';$('qTitL').firstChild.textContent=jg?'Nome do desafio':'Nome da disputa';
-  $('qIntro').innerHTML=jg?'🎮 Cada pessoa joga o jogo inteiro <b>uma vez só</b>, dentro do prazo. Quem terminar ganha pontos, e os 3 com mais pontos no jogo levam o pódio (1º +20, 2º +10, 3º +5). Quando o desafio começa, aparece um aviso na tela de quem está com o Champions aberto.':'Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.';
+  $('qIntro').innerHTML='<details class="qiD"><summary>ℹ️ Como funciona</summary>'+(jg?'🎮 Cada pessoa joga o jogo inteiro <b>uma vez só</b>, dentro do prazo. Quem terminar ganha pontos, e os 3 com mais pontos no jogo levam o pódio (1º +20, 2º +10, 3º +5). Quando o desafio começa, aparece um aviso na tela de quem está com o Champions aberto.':'Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.')+'</details>';
   document.querySelectorAll('#dtQz [data-qz]').forEach(x=>x.hidden=jg);$('qCriar').textContent=jg?'🎮 Lançar o jogo':'Lançar disputa';const im=document.querySelector('#dtQz .qimgc>span');if(im)im.textContent=jg?'Imagem do desafio':'Imagem da disputa';}
 function qmTroca(){if(QIMG==='-')QIMG='';qImgPinta();const m=$('qM').value,jg=/^jg:/.test(m);$('qTxtL').hidden=m!=='time'&&m!=='qq';$('qN').parentElement.hidden=m==='time'||jg;
   $('qP').parentElement.firstChild.textContent=jg?'✅ Ganha quem jogar até o fim':'✅ Ganha por acerto';$('qE').parentElement.hidden=jg;$('qjInfo').hidden=!jg;if(jg){const nj=(SF.JOGOS[m.slice(3)]||{}).n;if(nj&&(!$('qTit').value||Object.values(SF.JOGOS).some(J=>J.n===$('qTit').value)))$('qTit').value=nj;}if(jg&&$('qDur').value==='30')$('qDur').value='120';
@@ -660,7 +661,8 @@ async function qPronto(){const id=new URLSearchParams(location.search).get('pron
   try{const P=await (await fetch(SF.BASE+'quiz/prontos/'+id+'.json',{cache:'no-store'})).json();
     if(P.jg&&SF.JOGOS[P.jg]){qModo(true);$('abJg').classList.add('on');$('qM').value='jg:'+P.jg;}else $('qM').value='time';$('qTit').value=P.tit||'';qmTroca();$('qTxt').value=P.txt||'';$('qPr').value=P.pr||'';if(P.dur)$('qDur').value=P.dur;$('qP').value=10;$('qE').value=0;$('qAb').value=0;
     if(P.img){const b=await (await fetch(SF.BASE+'quiz/prontos/'+P.img)).blob();QIMG=await new Promise((ok,er)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=er;f.readAsDataURL(b);});qImgPinta();}
-    $('dtQz').open=true;toast('📦 Desafio pronto carregado: confira e toque em Lançar disputa.');$('qCriar').scrollIntoView({behavior:'smooth',block:'center'});$('qCriar').style.outline='3px solid var(--ok)';}
+    /* pedido do Áthila (21/12): o formulário NÃO abre sozinho (rolagem enorme); o botão do desafio fica marcado e abre já preenchido */
+    qPronto.fechado=1;$('dtQz').open=false;const bt=P.jg&&SF.JOGOS[P.jg]?$('abJg'):$('abQz');bt.classList.add('on');bt.style.outline='3px solid var(--ok)';bt.scrollIntoView({behavior:'smooth',block:'center'});$('qCriar').style.outline='3px solid var(--ok)';toast('📦 Desafio pronto carregado: toque no botão marcado para conferir e lançar.');}
   catch(e){$('qErr').textContent='Não consegui carregar o desafio pronto: '+(e.message||e);}}
 /* botão Lançar: mostra que está trabalhando, avisa qualquer erro perto do botão e não fica mudo se a internet travar */
 {const qe0=$('qErr');new MutationObserver(()=>{if(qe0.textContent)qe0.scrollIntoView({behavior:'smooth',block:'center'});}).observe(qe0,{childList:true,characterData:true,subtree:true});}
