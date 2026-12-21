@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121g"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -305,7 +305,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121f"></script>
+<script src="../comum.js?v=1121g"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -636,7 +636,7 @@ let QM_TODAS='';function qModo(jg){const L=SF.T||{};if(!QM_TODAS)QM_TODAS=$('qM'
   $('qIntro').innerHTML=jg?'🎮 Cada pessoa joga o jogo inteiro <b>uma vez só</b>, dentro do prazo. Quem terminar ganha pontos, e os 3 com mais pontos no jogo levam o pódio (1º +20, 2º +10, 3º +5). Quando o desafio começa, aparece um aviso na tela de quem está com o Champions aberto.':'Todo mundo responde as mesmas perguntas. Cada acerto vale pontos; quem acertar mais e mais rápido ganha o pódio (1º +20, 2º +10, 3º +5). Quando a disputa começa, aparece um aviso na tela de quem está com o jogo aberto.';
   document.querySelectorAll('#dtQz [data-qz]').forEach(x=>x.hidden=jg);$('qCriar').textContent=jg?'🎮 Lançar o jogo':'Lançar disputa';const im=document.querySelector('#dtQz .qimgc>span');if(im)im.textContent=jg?'Imagem do desafio':'Imagem da disputa';}
 function qmTroca(){if(QIMG==='-')QIMG='';qImgPinta();const m=$('qM').value,jg=/^jg:/.test(m);$('qTxtL').hidden=m!=='time'&&m!=='qq';$('qN').parentElement.hidden=m==='time'||jg;
-  $('qP').parentElement.firstChild.textContent=jg?'✅ Ganha quem jogar até o fim':'✅ Ganha por acerto';$('qE').parentElement.hidden=jg;$('qjInfo').hidden=!jg;if(jg&&!$('qTit').value)$('qTit').value='Do Pedido à Gôndola';if(jg&&$('qDur').value==='30')$('qDur').value='120';
+  $('qP').parentElement.firstChild.textContent=jg?'✅ Ganha quem jogar até o fim':'✅ Ganha por acerto';$('qE').parentElement.hidden=jg;$('qjInfo').hidden=!jg;if(jg){const nj=(SF.JOGOS[m.slice(3)]||{}).n;if(nj&&(!$('qTit').value||Object.values(SF.JOGOS).some(J=>J.n===$('qTit').value)))$('qTit').value=nj;}if(jg&&$('qDur').value==='30')$('qDur').value='120';
   const ids=Object.keys(TIME||{}),r=ids.filter(u=>SF.sobreN(TIME[u])>=1);$('qqInfo').hidden=m!=='qq';
   $('qqInfo').innerHTML='🎉 <b>'+r.length+' de '+ids.length+'</b> pessoas já responderam sobre si (no jogo, quadro "Quem é quem?"). O quiz sorteia as respostas e pergunta "quem é?", com os nomes do time como opções. Suas perguntas abaixo (opcional) entram junto.'+(ids.length-r.length?'<br>Falta: '+SF.esc(ids.filter(u=>SF.sobreN(TIME[u])<1).map(u=>TIME[u].n).join(', ')):'');}
 $('qM').onchange=qmTroca;
@@ -658,7 +658,7 @@ function avisaPremio(q,btn){const antes=SF.agora()<q.ini;
 /* desafio pronto por link: painel/?pronto=<id> (selfie/quiz/prontos/<id>.json: tit, pr, dur, img, txt) preenche o formulário */
 async function qPronto(){const id=new URLSearchParams(location.search).get('pronto');if(!id||!/^[a-z0-9-]{1,40}$/.test(id)||qPronto.feito)return;qPronto.feito=1;
   try{const P=await (await fetch(SF.BASE+'quiz/prontos/'+id+'.json',{cache:'no-store'})).json();
-    $('qTit').value=P.tit||'';$('qM').value='time';qmTroca();$('qTxt').value=P.txt||'';$('qPr').value=P.pr||'';if(P.dur)$('qDur').value=P.dur;$('qP').value=10;$('qE').value=0;$('qAb').value=0;
+    if(P.jg&&SF.JOGOS[P.jg]){qModo(true);$('abJg').classList.add('on');$('qM').value='jg:'+P.jg;}else $('qM').value='time';$('qTit').value=P.tit||'';qmTroca();$('qTxt').value=P.txt||'';$('qPr').value=P.pr||'';if(P.dur)$('qDur').value=P.dur;$('qP').value=10;$('qE').value=0;$('qAb').value=0;
     if(P.img){const b=await (await fetch(SF.BASE+'quiz/prontos/'+P.img)).blob();QIMG=await new Promise((ok,er)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=er;f.readAsDataURL(b);});qImgPinta();}
     $('dtQz').open=true;toast('📦 Desafio pronto carregado: confira e toque em Lançar disputa.');$('qCriar').scrollIntoView({behavior:'smooth',block:'center'});$('qCriar').style.outline='3px solid var(--ok)';}
   catch(e){$('qErr').textContent='Não consegui carregar o desafio pronto: '+(e.message||e);}}
