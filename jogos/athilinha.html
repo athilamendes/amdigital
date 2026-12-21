@@ -540,11 +540,11 @@ const G={id:'athilinha',time:180,semTempo:1,maxVidas:5,aspect:[.6,2.1],timeup:'F
     else if(M.ex==='alto'){this.plats.push({x:b0+2.7,y:GY-.5,w:.5},{x:b0+3.6,y:GY-.62,w:.5});this.coinLine(b0+2.76,GY-.57,3,.38);this.coinLine(b0+3.66,GY-.69,3,.38);this.items.push({x:b0+3.85,y:GY-.8,k:'ideia'});for(const dd of[2.9,3.5,4.2])this.mon(b0+dd,M.mon);}
     else if(M.ex==='molas'){for(const dd of[2.6,3.5])this.molas.push({x:b0+dd,w:.09,c:0});this.plats.push({x:b0+2.95,y:GY-.42,w:.45},{x:b0+3.85,y:GY-.42,w:.45});this.coinLine(b0+3,GY-.49,3,.35);this.coinLine(b0+3.9,GY-.49,3,.35);this.mon(b0+4.5,M.mon);}
     else{/* escuro */this.coinLine(b0+2.6,GY-.07,8,2);for(const dd of[3,3.8,4.5])this.mon(b0+dd,M.mon);}
-    gaps.push([b0+4.95,b0+6.05]);this.plats.push({x:b0+5,y:GY-.12,w:.38,mv:{a:b0+4.97,b:b0+5.65,sp:1.5+this.salaN*.05,t:0}});this.coinArc(b0+5.5,GY-.33,4,.6);
+    gaps.push([b0+4.95,b0+6.05]);this.plats.push({x:b0+5.08,y:GY-.1,w:.32},{x:b0+5.6,y:GY-.1,w:.32});this.coinArc(b0+5.5,GY-.33,4,.6);
     this.ground=[];let ga=b0-3;for(const [g1,g2] of gaps){this.ground.push({a:ga,b:g1});ga=g2;}this.ground.push({a:ga,b:b0+10.5});
     const hp=3+Math.min(2,Math.floor(this.salaN/4));this.boss={x:b0+8.1,y:GY,vy:0,vx:-(.16+this.salaN*.01),hp,max:hp,inv:0,cd:2.2,a:b0+6.7,b:b0+8.7,on:0,dead:0,k:M.mon,nome:CHEFE[M.mon]};this.proj=[];
-    this.portas.push({x:b0+9.15,w:.17,h:.3,b:d.b,saida:1,locked:1});this.portas.push({x:b0+.04,w:.17,h:.3,b:d.b,saida:1,volta:1});
-    this.cam=this.px-.38*W/H/ZM;this.msg={t:M.nome.toUpperCase(),sub:M.dica+'. Saída no fim da sala',life:2.8,pose:'c_'+d.b+'0'};this.pts(100,this.px,GY-.3,'Entrou no mundo '+BNOME[d.b]+'!');SND.gold();},
+    this.portas.push({x:b0+9.15,w:.17,h:.3,b:d.b,saida:1,locked:0});this.portas.push({x:b0+.04,w:.17,h:.3,b:d.b,saida:1,volta:1});
+    this.cam=this.px-.38*W/H/ZM;this.msg={t:M.nome.toUpperCase(),sub:M.dica+'. A saída fica no fim da sala, e o chefão vale +1000',life:2.8,pose:'c_'+d.b+'0'};this.pts(100,this.px,GY-.3,'Entrou no mundo '+BNOME[d.b]+'!');SND.gold();},
   sair(){const S=this.salva,n=this.coins-S.coins0,b=this.mundo.b;Object.assign(this,{ground:S.ground,plats:S.plats,obs:S.obs,ens:S.ens,items:S.items,ms:S.ms,qbs:S.qbs,molas:S.molas,portas:S.portas,fins:S.fins,placas:S.placas,faltas:S.faltas,chuvas:S.chuvas,obras:S.obras,gx:S.gx,maxPx:S.maxPx});
     this.px=S.door.x+S.door.w/2;this.vx=0;this.y=GY;this.vy=0;this.mundo=null;this.boss=null;this.proj=[];this.salva=null;this.cam=this.px-.38*W/H/ZM;this.inv=1;
     this.msg={t:'DE VOLTA!',sub:n+' '+(n===1?'item':'itens')+' '+BNOME[b]+' no mundo da marca',life:2,pose:'joinha'};SND.gold();},
@@ -652,7 +652,7 @@ const G={id:'athilinha',time:180,semTempo:1,maxVidas:5,aspect:[.6,2.1],timeup:'F
     /* chegada da fase */
     if(!this.mundo&&px>=this.fEnd&&this.clear<=0){this.fasesOk++;this.clear=2.4;this.pts(5000,px,GY-.3,null);this.life=Math.min(100,this.life+30);SND.end();this.items=[];this.ens=[];}
     /* pontos por distância */
-    this.acc=(this.acc||0)+dt*(4+this.lvl()*6)*Math.max(0,this.vx/VMAX);if(this.acc>=1){const n=Math.floor(this.acc);this.acc-=n;this.pts(n,0,0,null);}},
+},
   pts(n,x,y,txt){const m=this.dobro>0?2:1;api.add(n*m,this.sx(x),y*H,txt===null?null:(txt||'+'+n*m)+(m>1&&txt?' x2':''),m>1?AC.gold:'#fff');},
   sx(wx){return (wx-this.cam)*H},
   confetti(dt){this.cf=(this.cf||0)+dt;if(this.cf>.08){this.cf=0;api.burst(rnd(0,W),H*.05,[AC.gold,AC.orange,'#2fd27a','#4fc3ff','#ff5fa2'],3,.25);}},
