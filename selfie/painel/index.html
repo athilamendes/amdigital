@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121f"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -305,7 +305,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121e"></script>
+<script src="../comum.js?v=1121f"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -313,7 +313,7 @@ const Q=new URLSearchParams(location.search);
 const DEMO=Q.get('demo')==='1';
 const QC=Q.get('c');
 const R=SF.R;
-let MASTER=false,CAMPS={},C=null,CAMP=null,TIME={},FOTOS=[],TCOD='',GCOD='',TAB=new URLSearchParams(location.search).get('pronto')?'qz':'resumo',SEMV=null,SOPEND=true;
+let MASTER=false,CAMPS={},C=null,CAMP=null,TIME={},FOTOS=[],TCOD='',GCOD='',TAB=(new URLSearchParams(location.search).get('pronto')||new URLSearchParams(location.search).get('ao'))?'qz':'resumo',SEMV=null,SOPEND=true;
 const MINI={};
 SF.tema();
 SF.toast=t=>toast(t);function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600);}
@@ -542,7 +542,7 @@ function aoTot(){const p=aoPrLe(),nr=p.rl.split(',').filter(Boolean).length,t=p.
 $('aoM').onchange=()=>{$('aoTxtL').hidden=false;};
 async function pintaAo(){aoPrCampos();
   if(!$('aoM').options.length)$('aoM').innerHTML='<option value="qq">🎉 Quem é quem? (respostas do time) + as minhas</option><option value="time">✍️ Só as minhas perguntas</option>';
-  try{await aoCarrega();}catch(e){}const on=AO&&AO.st&&AO.st.f!=='off';$('aoNovo').hidden=!!on;$('aoSala').hidden=!on;if(on)$('dtAo').open=true;
+  try{await aoCarrega();}catch(e){}const on=AO&&AO.st&&AO.st.f!=='off';$('aoNovo').hidden=!!on;$('aoSala').hidden=!on;if(on||(new URLSearchParams(location.search).get('ao')&&!pintaAo.ja)){$('dtAo').open=true;pintaAo.ja=1;const b=$('abAo');if(b)b.classList.add('on');setTimeout(()=>{try{$('dtAo').scrollIntoView({block:'start'});}catch(e){}},200);}
   if(on){const nl=Object.keys(AR.lobby||{}).length,f=AO.st.f;$('aoInfo').textContent='🟢 Sala aberta: '+AO.tit+' · '+nl+' pessoa(s) na sala · '+(f==='lobby'?'esperando começar':f==='fim'?'campeão revelado':'pergunta '+(AO.st.i+1)+' de '+AO.n);}}
 $('aoCria').onclick=async()=>{$('aoErr').textContent='';const m=$('aoM').value,n=parseInt($('aoN').value,10)||20,d=Math.max(5,Math.min(120,parseInt($('aoD').value,10)||20)),tit=$('aoTit').value.trim()||SF.AO_TIT,seed=Math.floor(Math.random()*2e9)+1,r=SF.rnd(seed);
   let Qs=[];try{const P=SF.lePerguntas($('aoTxt').value).map(x=>{const o=SF.embaralha(x.o.map((_,i)=>i),r);return {p:x.p,o:o.map(i=>x.o[i]),c:o.indexOf(x.c)};});
