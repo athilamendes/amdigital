@@ -358,6 +358,8 @@ function drawRun(c,x,y,s,ph){const J=RIG.J,sc=s/RIG.REF,F=legAng(J.Fh,J.Fk,J.Fa,
   /* perna da frente */
   c.save();c.translate(J.Fh[0],J.Fh[1]);c.rotate(F.dT);c.translate(-J.Fh[0],-J.Fh[1]);piece(c,'Fs',J.Fk,F.dK);piece(c,'Ft',null,0);c.restore();
   piece(c,'aF',[262,172],-RD(26)*Math.sin(2*Math.PI*ph));
+  if(window.__bota){const im=IMG.c_botina;if(im&&im.complete&&im.naturalWidth){c.save();c.shadowColor=AC.gold;c.shadowBlur=18;
+    for(const [L,a] of [[fB,B.dT+B.dK],[fF,F.dT+F.dK]]){c.save();c.translate(L.ax,L.ay);c.rotate(a*.35);c.drawImage(im,-50,-58,150,109);c.restore();}c.restore();}}
   c.restore();}
 const G={id:'athilinha',time:180,aspect:[.6,2.1],timeup:'Fim do tempo!',
   reset(){this.cam=0;this.y=GY;this.vy=0;this.jumps=0;this.lives=3;this.life=100;this.inv=0;this.hurt=0;this.tt=0;this.run=0;this.land=0;
@@ -429,8 +431,8 @@ const G={id:'athilinha',time:180,aspect:[.6,2.1],timeup:'Fim do tempo!',
   startCart(){this.cart=7;this.carros++;this.msg={t:'CARRINHO CASTERINE!',sub:'Rodas Casterine: atropele cones, caixas e objeções',life:1.9,pose:'c_ca0'};SND.gold();api.flash(AC.orange,.2);},
   /* caixa ?: cada cabeçada solta produtos que pulam para fora e caem no chão */
   surp(q){const X=q.x+q.w/2,Y=q.y-.03,nb=this.nb();this.pts(20,X,Y,null);
-    for(let i=0;i<2;i++)this.items.push({x:X,y:Y,k:'moeda',b:nb.b,v:i,fall:1,gr:.3,vx:.1+i*.14+Math.random()*.06,vy:-1-Math.random()*.35});
-    const r=Math.random();if(r<.3){const k=this.cart<=0&&!this.mundo&&r<.1?'carro':this.life<100&&r<.2?'cora':'dobro';this.items.push({x:X,y:Y,k,fall:1,gr:.3,vx:.05,vy:-1.25});}
+    for(let i=0;i<2;i++)this.items.push({x:X,y:Y,k:'moeda',b:nb.b,v:i,fall:1,gr:.3,ttl:4.5,vx:.1+i*.14+Math.random()*.06,vy:-1-Math.random()*.35});
+    const r=Math.random();if(r<.3){const k=this.cart<=0&&!this.mundo&&r<.1?'carro':this.life<100&&r<.2?'cora':'dobro';this.items.push({x:X,y:Y,k,fall:1,gr:.3,ttl:4.5,vx:.05,vy:-1.25});}
     SND.pop(6);api.burst(this.sx(X),Y*H,[AC.gold,'#fff'],10,.4);},
   groundAt(x){for(const g of this.ground)if(x>=g.a&&x<=g.b)return true;return false},
   /* ---------- controles ---------- */
@@ -467,7 +469,7 @@ const G={id:'athilinha',time:180,aspect:[.6,2.1],timeup:'Fim do tempo!',
     this.px=S.door.x+S.door.w/2;this.vx=0;this.y=GY;this.vy=0;this.mundo=null;this.salva=null;this.cam=this.px-.38*W/H;this.inv=1;
     this.msg={t:'DE VOLTA!',sub:n+' '+(n===1?'item':'itens')+' '+BNOME[b]+' no mundo da marca',life:2,pose:'joinha'};SND.gold();},
   /* ---------- passo ---------- */
-  update(dt){this.tt+=dt;if(this.msg&&(this.msg.life-=dt)<=0)this.msg=null;if(this.low>0)this.low-=dt;if(this.land>0)this.land-=dt;if(this.lastBt>0)this.lastBt-=dt;if(this.call&&(this.call.life-=dt)<=0)this.call=null;
+  update(dt){this.tt+=dt;if(this.msg&&(this.msg.life-=dt*.6)<=0)this.msg=null;if(this.low>0)this.low-=dt;if(this.land>0)this.land-=dt;if(this.lastBt>0)this.lastBt-=dt;if(this.call&&(this.call.life-=dt)<=0)this.call=null;
     for(const p of this.pops||[])p.t+=dt;if(this.pops)this.pops=this.pops.filter(p=>p.t<.8);for(const q of this.qbs||[])if(q.bump>0)q.bump-=dt;for(const m of this.molas||[])if(m.c>0)m.c-=dt;
     if(this.clear>0){this.clear-=dt;this.confetti(dt);if(this.clear<=0){this.fase++;if(this.fase>2){this.fase=0;this.volta++;}api.extra('Fase',String(this.fase+1+this.volta*3));
         this.newFase(this.fEnd+1.8);this.msg={t:'Fase '+(this.fase+1+this.volta*3)+': '+FASES[this.fase].nome,sub:this.volta?'Volta '+(this.volta+1)+', mais rápido!':null,life:1.8};}return;}
@@ -522,7 +524,7 @@ const G={id:'athilinha',time:180,aspect:[.6,2.1],timeup:'Fim do tempo!',
         if(this.pw&&this.pw.k==='capacete'){this.pts(50,px,top,'Capacete 3M protegeu!');SND.ok(3);}else this.hit('Tijolo! Faltou o capacete');}}
     this.tij=this.tij.filter(b=>b.y<GY);
     /* itens que caem das caixas */
-    for(const it of this.items){if(it.gr>0)it.gr-=dt;if(!it.fall)continue;const oy2=it.y;it.vy+=GRAV*dt;it.x+=it.vx*dt;it.y+=it.vy*dt;const fl=.04;
+    for(const it of this.items){if(it.gr>0)it.gr-=dt;if(it.ttl!==undefined&&!it.got&&(it.ttl-=dt)<=0){it.got=1;api.burst(this.sx(it.x),it.y*H,['#ffffff88'],5,.25);continue;}if(!it.fall)continue;const oy2=it.y;it.vy+=GRAV*dt;it.x+=it.vx*dt;it.y+=it.vy*dt;const fl=.04;
       if(it.vy>0){let sf=null;if(this.groundAt(it.x)&&it.y>=GY-fl&&oy2<=GY-fl+.02)sf=GY-fl;for(const p of [...this.plats,...this.qbs])if(it.x>p.x&&it.x<p.x+p.w&&it.y>=p.y-fl&&oy2<=p.y-fl+.005)sf=p.y-fl;
         if(sf!==null){it.y=sf;it.fall=0;}}if(it.y>1.2)it.got=1;}
     /* itens */
@@ -577,7 +579,7 @@ const G={id:'athilinha',time:180,aspect:[.6,2.1],timeup:'Fim do tempo!',
         c.fillStyle='#c24f00';c.fillRect(x-w*.1,gy-h*.08,w*1.2,h*.08);}
       else{c.fillStyle='#c98a4b';c.fillRect(x,gy-h,w,h);c.fillStyle='#a8703a';c.fillRect(x,gy-h,w,h*.16);c.strokeStyle='#7a4f27';c.lineWidth=2;c.strokeRect(x+1,gy-h+1,w-2,h-2);
         c.fillStyle='#e8c38f';c.fillRect(x+w*.42,gy-h,w*.16,h);c.fillStyle='#7a4f27';c.font=FD(h*.32);c.textAlign='center';c.textBaseline='middle';c.fillText('FRÁGIL',x+w/2,gy-h*.45,w*.9);}}
-    for(const it of this.items||[]){if(it.got)continue;const x=this.sx(it.x),y=it.y*H+(it.fall?0:Math.sin(t*4+it.x*9)*H*.006),r=H*.022;if(x<-30||x>W+30)continue;
+    for(const it of this.items||[]){if(it.got)continue;const x=this.sx(it.x),y=it.y*H+(it.fall?0:Math.sin(t*4+it.x*9)*H*.006),r=H*.022;if(it.ttl!==undefined&&it.ttl<1.6&&Math.floor(t*(it.ttl<.7?16:8))%2)continue;if(x<-30||x>W+30)continue;
       if(it.k==='prod'){const sz=H*.1,im=IMG[it.m.img];c.save();c.shadowColor=AC.gold;c.shadowBlur=18;fitImg(c,im,x,y-sz*.1,sz*1.25,sz*1.25);c.restore();
         c.fillStyle=AC.orange;api.rr(c,x-sz*.6,y+sz*.55,sz*1.2,sz*.3,6);c.fill();c.fillStyle='#fff';c.font=FD(sz*.24);c.textAlign='center';c.textBaseline='middle';c.fillText('PEGUE!',x,y+sz*.71);continue;}
       if(it.k==='carro'){const sz=H*.09;c.save();c.shadowColor='#fff';c.shadowBlur=16;fitImg(c,IMG.c_ca0,x,y-sz*.2,sz*1.15,sz*1.15);c.restore();
@@ -631,7 +633,8 @@ const G={id:'athilinha',time:180,aspect:[.6,2.1],timeup:'Fim do tempo!',
     else if(this.land>0)nm='aterrissa';
     else if(state==='play'&&Math.abs(this.vx||0)<.04)nm='empe';
     else nm='corre';
-    if(nm==='corre')drawRun(c,x,y,s,((this.run||0)*.17)%1);else drawPose(c,nm,x,y+bob,s,rot);done();
+    window.__bota=this.pw&&this.pw.k==='bota'&&state==='play';
+    if(nm==='corre')drawRun(c,x,y,s,((this.run||0)*.17)%1);else{drawPose(c,nm,x,y+bob,s,rot);if(window.__bota&&!rot){const im=IMG.c_botina;c.save();c.shadowColor=AC.gold;c.shadowBlur=24;for(const dx of[-.08,.07])fitImg(c,im,x+dx*s+s*.03,y+bob-s*.07,s*.38,s*.28);c.restore();}}window.__bota=0;done();
     if(this.pw&&state==='play'){const k=this.pw.k,f=this.face||1;if(k==='bota'){c.save();c.globalAlpha=.5+Math.sin(t*10)*.2;c.strokeStyle=AC.gold;c.lineWidth=3;c.beginPath();c.ellipse(x,y-s*.02,s*.2,s*.05,0,0,7);c.stroke();c.restore();}
       else if(k==='capacete')fitImg(c,IMG.c_capacete,x+f*s*.02,y-s*.92,s*.32,s*.26);else if(k==='pistola')drawGun(c,x+f*s*.2,y-s*.5,s*.22);else fitImg(c,IMG[PW[k].img],x+f*s*.2,y-s*.5,s*.18,s*.18);}
     c.globalAlpha=1;
