@@ -134,7 +134,8 @@ SF.faltas=(fotos,time,camp,T)=>{T=T||SF.agora();const R0=SF.reu(camp);if(!R0.on|
 SF.PODIO=[20,10,5];
 /* disputa SÓ PRÊMIO (16/12): qs = {"pr":"M$ 50,00","Q":[...]} -> q.pr; não soma nem tira pontos, sem pódio de pontos; 1º lugar leva o prêmio (acertos, depois tempo) */
 /* 🎮 JOGO como disputa (20/12): qs = {"jg":"pedido-gondola","Q":[]}; cada um joga 1 vez; a = pontos do jogo em base 4 (cabe na regra qr: só 0-3, até 40); ranking pelos pontos e depois pelo tempo; vale +p para quem termina + pódio */
-SF.JOGOS={'pedido-gondola':{n:'Do Pedido à Gôndola',u:'jogos/pedido-gondola.html',img:'jogos/pg/capa.jpg'}};
+SF.JOGOS={'pedido-gondola':{n:'Do Pedido à Gôndola',u:'jogos/pedido-gondola.html',img:'jogos/pg/capa.jpg',d:'Do aeroporto até o consumidor comprar: 11 etapas do nosso trabalho, uns 6 minutos.',e:'11 etapas'},
+  'athilinha':{n:'Aventura do Athilinha',u:'../jogos/athilinha.html',img:'../cards/aventura-do-athilinha.jpg',d:'Plataforma com o Athilinha: 12 mundos das marcas, chefões e perguntas dos produtos. 5 vidas, sem limite de tempo.',e:'5 vidas'}};
 SF.jgCod=n=>Math.max(0,Math.min(1e9,Math.round(Number(n)||0))).toString(4);SF.jgDec=a=>/^[0-3]{1,20}$/.test(String(a||''))?parseInt(a,4):0;
 SF.qzQtd=q=>q.jg?'🎮 '+((SF.JOGOS[q.jg]||{}).n||'Jogo')+' · 1 chance':SF.pl(q.Q.length,'pergunta','perguntas');
 SF.qzOk=(q,ok)=>q.jg?ok+' pts no jogo':SF.pl(ok,'certa','certas')+' de '+q.Q.length;

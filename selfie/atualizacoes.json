@@ -1,5 +1,32 @@
 [
  {
+  "d": "2026-12-21",
+  "tit": "21 de dezembro",
+  "img": "atualizacoes/2026-12-21.jpg",
+  "itens": [
+   {
+    "t": "Jogo novo: Aventura do Athilinha",
+    "antes": "Só o Do Pedido à Gôndola como jogo de disputa",
+    "depois": "🎮 Aventura do Athilinha também pode virar disputa do time"
+   },
+   {
+    "t": "Como lançar",
+    "antes": "Desafios > 🎮 Jogo tinha um jogo só",
+    "depois": "Desafios > 🎮 Jogo: escolha Aventura do Athilinha na lista"
+   },
+   {
+    "t": "Partida igual para todos",
+    "antes": "—",
+    "depois": "Todo o time joga o mesmo caminho. Só vale a 1ª partida"
+   },
+   {
+    "t": "Pontos no ranking",
+    "antes": "—",
+    "depois": "Jogou até o fim ganha pontos e os 3 melhores levam o pódio"
+   }
+  ]
+ },
+ {
   "d": "2026-12-20",
   "tit": "20 de dezembro",
   "img": "atualizacoes/2026-12-20.jpg",

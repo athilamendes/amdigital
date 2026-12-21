@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121d"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121e"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -305,7 +305,7 @@ body.adm .topo{top:calc(env(safe-area-inset-top,0px) + 34px);padding-top:8px}
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121d"></script>
+<script src="../comum.js?v=1121e"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -647,8 +647,8 @@ function avisaGrupo(q,btn){if(q.jg)return avisaJogo(q,btn);if(q.pr)return avisaP
   L.push(['⏰ '+(antes?'Começa '+SF.quando(q.ini):'No ar agora'),'até '+SF.hora(q.fim)]);
   mandaCard(btn,async()=>SF.cardInfo({selo:antes?'⏰ DISPUTA AGENDADA':'⚔️ DISPUTA NO AR!',cor:antes?'#7a2cf0':'#fa285c',img:im&&im.src,imgFundo:true,titulo:q.tit,sub:'Quem acertar mais e mais rápido leva o pódio',linhas:L,caixa:{rot:'Jogue até as',val:SF.hora(q.fim),qr:qrUrl(linkTime())},rodape:SF.titulo(CAMP)}),txt,'disputa.png');}
 function avisaJogo(q,btn){const antes=SF.agora()<q.ini,J=SF.JOGOS[q.jg]||{n:'Jogo'};
-  const txt='🎮 *JOGO NO AR!*\n\n🚚 *'+q.tit+'*\nDo aeroporto até o consumidor comprar: 11 etapas do nosso trabalho, uns 6 minutos.\n⏰ '+(antes?'Começa '+SF.quando(q.ini)+' e vai':'No ar até')+' '+SF.quando(q.fim)+'\n\n'+(q.pr?'🥇 Quem fizer mais pontos leva *'+q.pr+'*':'✅ Jogou até o fim: +'+(q.p||10)+' pontos no ranking\n🏅 Os 3 melhores no jogo: 🥇 +20 🥈 +10 🥉 +5')+(q.ab?'\n😴 Quem não jogar: −'+q.ab:'')+'\n☝️ Só vale a *1ª partida*: jogue com calma!\n\nAbra o Champions Mendes e toque em Jogar: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
-  const im=SF.qzImg(q),L=[['🎮 '+J.n,'11 etapas'],q.pr?['🥇 1º lugar',q.pr]:['✅ Jogou até o fim','+'+(q.p||10)+' pts'],q.pr?['📌 Ranking','não conta pontos']:['🏅 Pódio 🥇 +20 🥈 +10 🥉 +5','bônus'],['☝️ Chance','só a 1ª partida'],['⏰ '+(antes?'Começa '+SF.quando(q.ini):'No ar agora'),'até '+SF.quando(q.fim)]];
+  const txt='🎮 *JOGO NO AR!*\n\n🚚 *'+q.tit+'*\n'+(J.d||'Do aeroporto até o consumidor comprar: 11 etapas do nosso trabalho, uns 6 minutos.')+'\n⏰ '+(antes?'Começa '+SF.quando(q.ini)+' e vai':'No ar até')+' '+SF.quando(q.fim)+'\n\n'+(q.pr?'🥇 Quem fizer mais pontos leva *'+q.pr+'*':'✅ Jogou até o fim: +'+(q.p||10)+' pontos no ranking\n🏅 Os 3 melhores no jogo: 🥇 +20 🥈 +10 🥉 +5')+(q.ab?'\n😴 Quem não jogar: −'+q.ab:'')+'\n☝️ Só vale a *1ª partida*: jogue com calma!\n\nAbra o Champions Mendes e toque em Jogar: '+linkTime()+'\n\n'+SF.titulo(CAMP)+' · @eitahlive';
+  const im=SF.qzImg(q),L=[['🎮 '+J.n,J.e||'11 etapas'],q.pr?['🥇 1º lugar',q.pr]:['✅ Jogou até o fim','+'+(q.p||10)+' pts'],q.pr?['📌 Ranking','não conta pontos']:['🏅 Pódio 🥇 +20 🥈 +10 🥉 +5','bônus'],['☝️ Chance','só a 1ª partida'],['⏰ '+(antes?'Começa '+SF.quando(q.ini):'No ar agora'),'até '+SF.quando(q.fim)]];
   if(q.ab)L.splice(3,0,['😴 Quem não jogar','−'+q.ab+' pts']);
   mandaCard(btn,async()=>SF.cardInfo({selo:antes?'⏰ JOGO AGENDADO':'🎮 JOGO NO AR!',cor:antes?'#7a2cf0':'#fb6a03',img:im&&im.src,imgFundo:true,titulo:q.tit,sub:'Faça mais pontos que o time e suba no ranking',linhas:L,caixa:{rot:'Jogue até',val:SF.quando(q.fim),qr:qrUrl(linkTime())},rodape:SF.titulo(CAMP)}),txt,'jogo.png');}
 function avisaPremio(q,btn){const antes=SF.agora()<q.ini;

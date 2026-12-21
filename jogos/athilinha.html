@@ -301,6 +301,10 @@ function coleta(c,b,v,x,y,r,t){c.save();const sc=1+Math.sin(t*5+x*.02)*.05;c.tra
     c.lineWidth=Math.max(2,r*.12);c.strokeStyle=AC.gold;c.stroke();if(!fitImg(c,IMG['l_'+b],0,0,w*.86,h*.72)){c.fillStyle=BCK[b];c.font=FD(h*.5);c.textAlign='center';c.textBaseline='middle';c.fillText(BNOME[b],0,0,w*.9);}}
   else{c.shadowColor='#fff';c.shadowBlur=r*.5;fitImg(c,IMG['c_'+b+v],0,0,r*2.9,r*2.9);c.shadowColor='#0008';c.shadowBlur=r*.25;fitImg(c,IMG['c_'+b+v],0,0,r*2.9,r*2.9);}
   c.restore();}
+/* versão do Champions Mendes (21/12, pedido dele): aberto em selfie/ como disputa com ?dz=1&s=<semente>; mesma partida para todos e avisa os pontos ao terminar */
+const DZ=new URLSearchParams(location.search).get('dz')==='1'&&parent!==window;
+if(DZ){let a=(+new URLSearchParams(location.search).get('s')||1)>>>0;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  let foi=0;setInterval(()=>{if(state==='result'){if(!foi){foi=1;try{parent.postMessage({pgFim:api.score},location.origin);}catch(e){}}}else if(state==='play')foi=0;},400);}
 const GY=.82,GRAV=3.4,VJ=1.22,VJ2=1.02,SZ=.2,PX=.27,FLEN=14,VMAX=.34;
 /* mundos das marcas (21/12, pedido dele): portas levam para salas de cada marca */
 /* um mundo para cada fabricante (21/12, pedido dele): entrar é opcional, pela porta com a logo */
