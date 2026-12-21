@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121j"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121k"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -306,7 +306,7 @@ details.qiD>summary{cursor:pointer;font-weight:800;color:var(--signal)}details.q
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121j"></script>
+<script src="../comum.js?v=1121k"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -695,7 +695,7 @@ async function pgCardAbre(x){let d=$('pgPop');if(d)d.remove();d=document.createE
   try{const r=await SF.cardPago({x,camp:CAMP});const u=URL.createObjectURL(r.blob);d.querySelector('.pv').innerHTML='<img src="'+u+'" alt="Card do prêmio pago">';
     const bt=d.querySelector('.ok');bt.disabled=false;bt.onclick=()=>mandaCard(bt,async()=>r.blob,r.txt,r.nome);}
   catch(e){d.querySelector('.pv').textContent='Não consegui gerar o card.';}}
-function abaPg(){SF.pgCss();const L=SF.premiosLista({lista:FOTOS,time:TIME,camp:CAMP,resp:RESP,gx:GX,pg:PG});$('pgLista').innerHTML=SF.premiosHtml(L,true);
+function abaPg(){SF.pgCss();if(!abaPg.ao){abaPg.ao=1;aoCarrega().then(()=>{if(TAB==='pg')abaPg();}).catch(()=>{});}const L=SF.premiosLista({lista:FOTOS,time:TIME,camp:CAMP,resp:RESP,gx:GX,pg:PG,ao:AO,ar:AR});$('pgLista').innerHTML=SF.premiosHtml(L,true);
   if(!$('pgD').value)$('pgD').value=SF.dia(SF.agora());
   $('pgU').innerHTML='<option value="">— escolha —</option><option value="time">🤝 Conta do time</option>'+Object.keys(TIME).filter(u=>!SF.obs(TIME[u])&&!/^pre-/.test(u)).sort((a,b)=>String(TIME[a].n).localeCompare(TIME[b].n)).map(u=>'<option value="'+SF.esc(u)+'">'+SF.esc(TIME[u].n)+'</option>').join('');
   $('pgLista').querySelectorAll('[data-pg]').forEach(b=>b.onclick=async()=>{const x=L.find(z=>z.k===b.dataset.pg);if(!x)return;b.disabled=true;
@@ -703,6 +703,11 @@ function abaPg(){SF.pgCss();const L=SF.premiosLista({lista:FOTOS,time:TIME,camp:
     try{if(x.man){const up={st:b.dataset.st};if(o.pt)up.pt=o.pt;await SF.S.update(R+'/pg/'+C+'/'+x.k,up);if(b.dataset.st==='pend')await SF.S.remove(R+'/pg/'+C+'/'+x.k+'/pt');}
       else await SF.S.set(R+'/pg/'+C+'/'+x.k,o);PG=await SF.S.get(R+'/pg/'+C)||{};abaPg();if(b.dataset.st==='pago')pgCardAbre(Object.assign({},x,{pt:o.pt||SF.agora()}));else toast('↩️ Voltou para a pagar');}
     catch(e){b.disabled=false;toast('Não salvou: '+erroTxt(e));}});
+  {const T=SF.agora(),Q=SF.quizzes(CAMP).filter(q=>!q.pr&&q.fim&&q.fim<=T&&T-q.fim<45*864e5).sort((a,b)=>b.fim-a.fim);
+   if(Q.length){const ab=abaPg.gAb;$('pgLista').insertAdjacentHTML('beforeend','<details class="dob" id="pgGan"'+(ab?' open':'')+' style="margin-top:10px"><summary>🏁 Ganhadores dos desafios · '+Q.length+'</summary><div class="dobC" style="display:grid;gap:8px"><p class="sub" style="margin:0">Pagou alguém por um desafio? Toque em 💰 Lançar: o prêmio entra na lista e soma no total pago.</p>'+
+     Q.map(q=>{const P=SF.quizRank(q,RESP,TIME).slice(0,3);return '<div style="background:var(--card2);border-radius:12px;padding:8px 10px;display:grid;gap:6px"><b style="font-size:15px">'+(q.jg?'🎮 ':'🧠 ')+SF.esc(q.tit)+' <small style="color:var(--muted)">· '+SF.fmtD(SF.dia(q.fim))+'</small></b>'+(P.length?P.map((p,i)=>'<div style="display:flex;align-items:center;gap:8px">'+SF.boneco(p.u,p.n,null,30)+'<span style="flex:1;font-weight:800">'+['🥇','🥈','🥉'][i]+' '+SF.esc(p.n)+'</span><button type="button" class="sm" data-pgl="'+SF.esc(p.u)+'" data-pgo="'+SF.esc(['🥇 1º','🥈 2º','🥉 3º'][i]+' · '+(q.jg?'🎮 ':'🧠 ')+q.tit)+'">💰 Lançar</button></div>').join(''):'<em class="sub">Ninguém jogou.</em>')+'</div>';}).join('')+'</div></details>');
+     $('pgGan').addEventListener('toggle',()=>{abaPg.gAb=$('pgGan').open;});
+     $('pgLista').querySelectorAll('[data-pgl]').forEach(b=>b.onclick=()=>{$('pgU').value=b.dataset.pgl;$('pgO').value=b.dataset.pgo.slice(0,60);$('pgV').value='';$('pgP').checked=true;$('dtPg').open=true;$('dtPg').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('pgV').focus(),350);toast('Escreva o valor e toque em Lançar prêmio');});}}
   $('pgLista').querySelectorAll('[data-pgx]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/pg/'+C+'/'+b.dataset.pgx);PG=await SF.S.get(R+'/pg/'+C)||{};abaPg();}catch(e){toast('Não apagou: '+erroTxt(e));}}));}
 
 function abaDes(){const L=SF.desafios(CAMP),T=SF.agora();if(!$('dDia').value)$('dDia').value=SF.dia(T);

@@ -811,13 +811,16 @@ SF.cardQuiz=async({q,resp,time,camp,link})=>{const T=SF.agora(),final=T>=q.fim,L
    automáticos (calculados): campeão de cada semana fechada, meta do time no mês, disputa "só prêmio" encerrada.
    gravados em selfie/pg/<time>/<id> {t,o,v,st:'pago'|'pend',n,u?,k?,pt?}: id = k do automático (marcar pago) ou chave (prêmio lançado à mão) */
 SF.valorTxt=t=>{const m=String(t||'').replace(/\.(?=\d{3})/g,'').match(/(\d+(?:,\d+)?)/);return m?Number(m[1].replace(',','.')):0;};
-SF.premiosLista=({lista,time,camp,resp,gx,pg,T})=>{T=T||SF.agora();time=time||{};pg=pg||{};const out=[],ja={};
+SF.premiosLista=({lista,time,camp,resp,gx,pg,T,ao,ar})=>{T=T||SF.agora();time=time||{};pg=pg||{};const out=[],ja={};
   const add=o=>{const g=pg[o.k];if(g){o.st=g.st||'pend';if(g.pt)o.pt=g.pt;if(g.v!=null)o.v=Number(g.v)||0;}else o.st='pend';out.push(o);ja[o.k]=1;};
   const pv=SF.valorTxt(SF.premio(camp));
   if(pv)SF.campeoes(lista,time,T).forEach(h=>add({k:'sem-'+h.w,auto:1,t:SF.apura(h.w),u:h.c.u,n:h.c.n,o:'🏆 Campeão da semana '+SF.fmtSem(h.w),v:pv}));
   try{SF.contaTime(lista,time,camp,gx,T).ent.forEach(x=>add({k:'mes-'+x.m,auto:1,t:SF.fimMes(x.m),n:'Conta do time',o:'🤝 Meta do time · '+SF.nomeMes(x.m),v:Number(x.v)||0}));}catch(e){}
   SF.quizzes(camp).forEach(q=>{if(!q.pr||T<q.fim)return;const g=SF.quizRank(q,resp,time)[0];if(!g)return;add({k:'qz-'+q.id,auto:1,t:q.fim,u:g.u,n:g.n,o:'🧠 Disputa '+q.tit,v:SF.valorTxt(q.pr)});});
-  for(const id in pg){if(ja[id])continue;const g=pg[id];if(!g||g.k)continue;out.push({k:id,man:1,t:g.t,u:g.u||null,n:g.n||'',o:g.o||'',v:Number(g.v)||0,st:g.st||'pend',pt:g.pt});}
+  /* 21/12 (pedido do Áthila): prêmios do Quiz AO VIVO entram sozinhos quando o quiz termina */
+  try{if(ao&&ao.st&&(ao.st.f==='fim'||ao.st.f==='off')&&ar&&Object.keys(ar).length){const ti=ao.tit||'Quiz AO VIVO',t0=Number(ao.t0)||T;SF.aoPremios(ao,ar,time).forEach((x,i)=>{if(x.u&&x.v>0)add({k:'ao-'+t0+'-'+i,auto:1,t:t0,u:x.u,n:x.n,o:'🎄 '+ti+' · '+x.t,v:Number(x.v)||0});});}}catch(e){}
+  /* prêmio automático já gravado (pago ou não) continua na lista mesmo se a origem sumiu (ex.: sala do quiz ao vivo reaberta) */
+  for(const id in pg){if(ja[id])continue;const g=pg[id];if(!g)continue;if(g.k){out.push({k:id,auto:1,t:g.t||g.pt||T,u:g.u||null,n:g.n||'',o:g.o||'',v:Number(g.v)||0,st:g.st||'pend',pt:g.pt});continue;}out.push({k:id,man:1,t:g.t,u:g.u||null,n:g.n||'',o:g.o||'',v:Number(g.v)||0,st:g.st||'pend',pt:g.pt});}
   return out.sort((a,b)=>(a.st==='pago')-(b.st==='pago')||b.t-a.t);};
 SF.premiosHtml=(L,adm)=>{const e=SF.esc,T=SF.agora(),m=SF.mes(T),pago=L.filter(x=>x.st==='pago'),pend=L.filter(x=>x.st!=='pago');const som=A=>A.reduce((s,x)=>s+(x.v||0),0);
   const tot='<div class="pgTot"><div><em>Pago em '+SF.nomeMes(m)+'</em><b>'+SF.moeda(som(pago.filter(x=>SF.mes(x.pt||x.t)===m)))+'</b></div><div><em>Pago no total</em><b>'+SF.moeda(som(pago))+'</b></div><div class="pd"><em>A pagar</em><b>'+SF.moeda(som(pend))+'</b></div></div>';
