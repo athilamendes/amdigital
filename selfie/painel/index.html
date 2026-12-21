@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta name="sf-v" content="1121h"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="pt-BR"><head><meta name="sf-v" content="1121i"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel · Champions Mendes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#181311">
@@ -306,7 +306,7 @@ details.qiD>summary{cursor:pointer;font-weight:800;color:var(--signal)}details.q
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1121h"></script>
+<script src="../comum.js?v=1121i"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -396,8 +396,10 @@ let RESP={};
 async function carrega(){if(C&&SF.S.segue)['time','fotos','camp','qr','gx'].forEach(k=>SF.S.segue(R+'/'+k+'/'+C));const [c,time,fotos,resp,gx,avs,pg,cbs]=await Promise.all([SF.S.get(R+'/camp/'+C),SF.S.get(R+'/time/'+C),SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null),SF.S.get(R+'/av/'+C).catch(()=>null),SF.S.get(R+'/pg/'+C).catch(()=>null),SF.S.get(R+'/cb/'+C).catch(()=>null)]);SF.AV=Object.assign({},avs||{});SF.CB=Object.assign({},cbs||{});if(!DEMO&&!SF.OFF){const fz=Object.keys(avs||{}).filter(u=>!(cbs||{})[u]);if(fz.length)setTimeout(()=>{const c0=C;SF.cabecaMigra(c0,fz).then(n=>{if(n&&C===c0){toast('🧑 '+(n===1?'1 cabeção pronto':n+' cabeções prontos')+' com a foto que já existia');try{aba(TAB);}catch(e){}}});},3000);}PG=pg||{};if(!SF.OFF&&!DEMO)setTimeout(()=>SF.offMinis(C,fotos),4000);
   /* pedido do Áthila 17/12: check-in das 08:10 até 08:16 (troca uma vez o horário antigo 08:00 até 08:01) */
   if(c&&c.reu&&c.reu.h==='08:00'&&c.reu.tol===1&&!DEMO&&!SF.OFF){try{if(!localStorage.getItem('amd-reu-0810-'+C)){await SF.S.update(R+'/camp/'+C+'/reu',{h:'08:10',tol:6,ab:0});Object.assign(c.reu,{h:'08:10',tol:6,ab:0});localStorage.setItem('amd-reu-0810-'+C,'1');}}catch(e){}}
-  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}for(const u in ALIAS){if(SF.CB[u]&&!SF.CB[ALIAS[u]])SF.CB[ALIAS[u]]=SF.CB[u];}}
-let TALL={},ALIAS={};
+  GX=gx||{};CAMP=c||{};CAMPS[C]=CAMP;TALL=time||{};FRAW=fotos||{};const J=SF.junta(TALL,fotos,resp);ALIAS=J.alias;TIME=J.time;RESP=J.resp;FOTOS=SF.tudo(J.fotos,TIME,CAMP,undefined,RESP);for(const u in ALIAS){if(SF.AV[u]&&!SF.AV[ALIAS[u]])SF.AV[ALIAS[u]]=SF.AV[u];}for(const u in ALIAS){if(SF.CB[u]&&!SF.CB[ALIAS[u]])SF.CB[ALIAS[u]]=SF.CB[u];}}
+let TALL={},ALIAS={},FRAW={};
+/* lixeira do Remover (21/12, pedido do Áthila): guarda neste aparelho o cadastro de quem foi removido, para voltar com o mesmo nome e função */
+const LIXK=()=>'amd-cm-lixo-'+C,lixoLe=()=>{try{return JSON.parse(localStorage.getItem(LIXK())||'{}')||{};}catch(e){return {};}},lixoPoe=(u,p)=>{try{const L=lixoLe();L[u]=Object.assign({},p,{rm:Date.now()});localStorage.setItem(LIXK(),JSON.stringify(L));}catch(e){}};
 async function abreCamp(id){C=id;GALK=null;if(SF.OFF)SF.offFaixa(C);desenhaCamps();$('camp').hidden=false;
   try{await carrega();TCOD=await SF.S.get(R+'/tcod/'+C)||'';GCOD=MASTER?(await SF.S.get(R+'/cod/'+C)||''):'';}catch(e){toast('Erro: '+erroTxt(e));return;}
   if(!SEMV)SEMV=SF.semana(SF.agora());
@@ -731,7 +733,7 @@ $('dCriar').onclick=async()=>{$('dErr').textContent='';const tit=$('dTit').value
   try{await SF.S.set(R+'/camp/'+C+'/des/'+SF.S.chave(),{tit,ini,fim,b});$('dTit').value='';await carrega();abaDes();toast('Desafio agendado!');}catch(e){$('dErr').textContent='Não salvou: '+erroTxt(e);}};
 function abaHall(){pintaConta();
   const H=SF.campeoes(FOTOS,TIME);$('hLista').innerHTML=H.length?H.map(h=>'<div class="p1">'+SF.boneco(h.c.u,h.c.n,1,40)+'<span><b>'+SF.esc(h.c.n)+'</b><em>Semana '+SF.fmtSem(h.w)+' · '+SF.esc(SF.premio(CAMP))+(h.seg?' · 2º '+SF.esc(h.seg.n)+' ('+h.seg.pts+')':'')+'</em></span><strong>'+h.c.pts+'</strong></div>').join(''):'<p class="sub">O primeiro campeão sai na '+SF.txtApura()+'.</p>';}
-let TED=null;const FUNS_P=['Vendas','Promotor','Assistente','Gerência','Outro','Teste (não pontua)'];
+let TED=null,tRemAb=false;const FUNS_P=['Vendas','Promotor','Assistente','Gerência','Outro','Teste (não pontua)'];
 function edForm(u,ids){const p=TIME[u],fl=FUNS_P.includes(p.l)?p.l:(p.l||'Outro');
   return '<form class="tEd" data-f="'+u+'"><label>Nome<input name="n" maxlength="30" value="'+SF.esc(p.n)+'"></label>'+
   '<label>Função<select name="l">'+FUNS_P.concat(FUNS_P.includes(fl)?[]:[fl]).map(f=>'<option'+(f===fl?' selected':'')+'>'+SF.esc(f)+'</option>').join('')+'</select></label>'+
@@ -750,14 +752,26 @@ function abaTime(){pintaAbonos();const ids=Object.keys(TIME).sort((a,b)=>String(
   if(pre.length)h+='<p class="sub" style="margin-top:12px;font-weight:800">✉️ Convidados (ainda não entraram)</p>'+pre.map(u=>'<div><span class="md">✉️</span><span><b>'+SF.esc(TALL[u].n)+'</b><em>'+SF.esc(TALL[u].l||'')+' · ainda não criou o login</em></span><span class="tBts"><button class="sm" data-cv="'+u+'">📲 Convidar</button><button class="gh sm" data-u="'+u+'">Remover</button></span></div>').join('');
   const jun=Object.keys(ALIAS).filter(u=>TALL[u]);
   if(jun.length)h+='<p class="sub" style="margin-top:12px;font-weight:800">🔗 Entradas juntadas</p>'+jun.map(u=>'<div><span class="md">🔗</span><span><b>'+SF.esc(TALL[u].n)+'</b><em>'+(TALL[u].j?'juntada em ':'conta antiga de ')+SF.esc((TIME[ALIAS[u]]||TALL[ALIAS[u]]||{}).n||'?')+'</em></span>'+(TALL[u].j?'<button class="gh sm" data-sep="'+u+'">Separar</button>':'')+'</div>').join('');
+  {const LX=lixoLe(),cal=SF.calcula(FRAW,CAMP),por={};cal.forEach(f=>{if(!f.u||f.virtual)return;const o=por[f.u]=por[f.u]||{n:0,p:0,t:0,cl:[]};if(SF.tipo(f)!=='r')o.n++;o.p+=f.pts||0;if(f.t>o.t)o.t=f.t;if(f.cli&&!o.cl.includes(f.cli))o.cl.push(f.cli);});
+   const orf=[...new Set(Object.keys(por).concat(Object.keys(LX)))].filter(u=>!TALL[u]&&!ALIAS[u]&&!/^pre-/.test(u)).sort((a,b)=>((por[b]||{}).t||0)-((por[a]||{}).t||0));
+   if(orf.length)h+='<details class="dob" id="tRem" style="margin-top:12px"'+(tRemAb?' open':'')+'><summary>🗑️ Removidos do time · '+orf.length+'</summary><div class="dobC" style="display:grid;grid-template-columns:1fr;gap:8px;background:none;padding:8px 0 0"><p class="sub" style="margin:0">Fotos e pontos continuam guardados. Toque em ♻️ Voltar para pôr a pessoa de novo no time, com tudo o que ela já tinha.</p>'+orf.map(u=>{const x=por[u]||{n:0,p:0,t:0,cl:[]},lx=LX[u]||{},nm=lx.n||'';
+     return '<div class="tRow" style="display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center">'+SF.boneco(u,nm||'?',null,40)+'<span style="flex:1;min-width:150px"><b>'+(nm?SF.esc(nm):'Nome não guardado')+'</b><em>'+(lx.l?SF.esc(lx.l)+' · ':'')+x.n+' foto(s) · '+x.p+' pts'+(x.t?' · última '+SF.fmtD(SF.dia(x.t))+' '+SF.hora(x.t):'')+(lx.rm?' · removido '+SF.fmtD(SF.dia(lx.rm))+' '+SF.hora(lx.rm):'')+(x.cl.length?' · '+SF.esc(x.cl.slice(-3).join(', ')):'')+'</em></span>'+
+       '<span class="tBts"><button class="sm" data-vt="'+u+'">♻️ Voltar</button></span><form class="tEd tVolta" data-vu="'+u+'" hidden style="flex-basis:100%"><label>Nome<input name="n" maxlength="30" value="'+SF.esc(nm)+'" placeholder="Nome da pessoa"></label><label>Função<select name="l">'+FUNS_P.map(f=>'<option'+(f===(lx.l||'Vendas')?' selected':'')+'>'+SF.esc(f)+'</option>').join('')+'</select></label><div class="row" style="display:flex;gap:8px;padding:0;background:none"><button class="sm" type="submit" style="flex:1">♻️ Voltar para o time</button><button class="gh sm" type="button" data-vx="1">Cancelar</button></div><p class="err"></p></form></div>';}).join('')+'</div></details>';}
   $('tLista').innerHTML=h;
-  $('tLista').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{await SF.S.remove(R+'/time/'+C+'/'+b.dataset.u);await carrega();abaTime();}catch(e){toast('Erro: '+erroTxt(e));}}));
+  {const d=$('tRem');if(d)d.addEventListener('toggle',()=>{tRemAb=d.open;});}
+  $('tLista').querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const f=$('tLista').querySelector('form[data-vu="'+b.dataset.vt+'"]');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('[name=n]').focus();});
+  $('tLista').querySelectorAll('form.tVolta').forEach(f=>{f.querySelector('[data-vx]').onclick=()=>{f.hidden=true;};f.onsubmit=async e=>{e.preventDefault();const u=f.dataset.vu,n=f.querySelector('[name=n]').value.trim().slice(0,30),er=f.querySelector('.err');er.textContent='';
+    if(n.length<2){er.textContent='Escreva o nome da pessoa (do jeito que ela entra no jogo).';f.querySelector('[name=n]').focus();return;}
+    const lx=lixoLe()[u]||{},o={n,l:f.querySelector('[name=l]').value,k:TCOD,t:lx.t||SF.agora()};if(lx.lg)o.lg=lx.lg;if(lx.eu)o.eu=lx.eu;if(lx.de)o.de=lx.de;
+    try{try{await SF.S.set(R+'/time/'+C+'/'+u,o);}catch(e1){await SF.S.set(R+'/time/'+C+'/'+u,{n,l:o.l,k:TCOD,t:o.t});}
+      try{const L=lixoLe();delete L[u];localStorage.setItem(LIXK(),JSON.stringify(L));}catch(x){}await carrega();abaTime();toast('♻️ '+n+' voltou para o time, com as fotos e os pontos.');}catch(err){er.textContent='Não salvou: '+erroTxt(err);}};});
+  $('tLista').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>duas(b,async()=>{try{if(TALL[b.dataset.u])lixoPoe(b.dataset.u,TALL[b.dataset.u]);await SF.S.remove(R+'/time/'+C+'/'+b.dataset.u);await carrega();abaTime();}catch(e){toast('Erro: '+erroTxt(e));}}));
   $('tLista').querySelectorAll('[data-junta]').forEach(b=>b.onclick=()=>duas(b,async()=>{const m=b.dataset.m,up={};b.dataset.junta.split(',').filter(u=>u!==m).forEach(u=>{up['time/'+C+'/'+u+'/j']=m;});
     try{await SF.S.update(R,up);await carrega();abaTime();toast('🔗 Juntado! Agora é uma pessoa só no ranking.');}catch(e){toast('Erro: '+erroTxt(e));}}));
   $('tLista').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{TED=TED===b.dataset.ed?null:b.dataset.ed;abaTime();const f=$('tLista').querySelector('.tEd');if(f)f.querySelector('input').focus();});
   $('tLista').querySelectorAll('[data-tf]').forEach(b=>b.onclick=async()=>{const u=b.dataset.tf;if(await SF.trocaFoto({u,n:TIME[u].n,c:C,R}))abaTime();});
   $('tLista').querySelectorAll('[data-edx]').forEach(b=>b.onclick=()=>{TED=null;abaTime();});
-  $('tLista').querySelectorAll('.tEd').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const u=f.dataset.f,n=f.n.value.trim().replace(/\s+/g,' '),l=f.l.value,j=f.j.value,er=f.querySelector('.err');
+  $('tLista').querySelectorAll('.tEd:not(.tVolta)').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const u=f.dataset.f,n=f.n.value.trim().replace(/\s+/g,' '),l=f.l.value,j=f.j.value,er=f.querySelector('.err');
     if(!n){er.textContent='Escreva o nome.';return;}const up={};if(n!==TIME[u].n)up['time/'+C+'/'+u+'/n']=n.slice(0,30);if(l!==TIME[u].l)up['time/'+C+'/'+u+'/l']=l;if(j)up['time/'+C+'/'+u+'/j']=j;
     if(f.sx&&f.sx.value!==SF.sexo(u)&&SF.AV[u])up['av/'+C+'/'+u]=SF.avSx(SF.AV[u],f.sx.value);
     if(!Object.keys(up).length){TED=null;abaTime();return;}
