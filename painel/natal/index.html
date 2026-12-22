@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Ganhadores do Desafio de Natal · EITAH Live Games</title><link rel="icon" href="../../marca/eitah-live-games-icone.svg" type="image/svg+xml">
+<style>
+:root{--bg:#181311;--pn:#241c19;--ln:#4a3a33;--tx:#fff;--mu:#c2b5ad;--or:#fb6a03;--ok:#2fd27a;--bad:#ff8a8d;color-scheme:dark}
+html[data-tema=claro]{--bg:#faf6f3;--pn:#fff;--ln:#dccfc7;--tx:#231a16;--mu:#6b5a50;--or:#c14f00;--ok:#0c8a48;--bad:#b3141f;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--tx);font:600 16px/1.35 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px;display:grid;gap:10px}a{color:var(--or)}h1{font-size:25px;line-height:1.1;margin:0}h2{font-size:19px;margin:8px 0 0}p{margin:0}.sub{color:var(--mu);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,.b{font:800 15px/1 inherit;font-family:inherit;border:0;border-radius:10px;padding:11px 13px;background:var(--or);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+html:not([data-tema=claro]) button,html:not([data-tema=claro]) .b{color:#181311}.g{background:none!important;border:2px solid var(--ln)!important;color:var(--tx)!important}
+.it{background:var(--pn);border:2px solid var(--ln);border-radius:12px;overflow:hidden}.it[open]{border-color:var(--or)}.it.pago{border-color:var(--ok)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:9px 11px}summary::-webkit-details-marker{display:none}summary i{font-style:normal;font-weight:900;font-size:20px;color:var(--or)}summary b{display:block}summary u{text-decoration:none;font-weight:900;font-size:19px}
+.dt{padding:0 11px 11px;display:grid;gap:8px}.px{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}.av{color:var(--bad);font-size:14px}.ok{color:var(--ok)}
+.er{color:var(--bad)}#lista,#res,#fora{display:grid;gap:6px}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between"><a href="../../painel-geral/">‹ Painel geral</a><button class="g" id="tema">☀️</button></div>
+<h1>🎄 Ganhadores do Desafio de Natal</h1><p class="sub">Os 20 primeiros, com WhatsApp e Pix. Só você consegue ver. O mesmo WhatsApp ou o mesmo Pix conta uma vez só.</p>
+<section id="entrar" class="row"><button id="login">Entrar com Google</button></section><p class="er" id="er"></p>
+<section id="app" hidden style="display:grid;gap:10px"><p id="st"></p><div class="row"><button id="at">↻ Atualizar</button><button class="g" id="cop">📋 Copiar lista</button><button class="g" id="csv">⬇ Planilha</button><button class="g" id="sair">Sair</button></div>
+<div id="lista"></div><h2>Próximos da fila</h2><p class="sub">Entram se alguém do top 20 for retirado.</p><div id="res"></div><h2>Para conferir</h2><p class="sub">Resultados sem cadastro correspondente. Não ocupam vaga de ganhador.</p><div id="fora"></div></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const FIM=Date.parse('2026-12-25T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
+const $=i=>document.getElementById(i),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=n=>Number(n).toLocaleString('pt-BR');
+const R=document.documentElement;try{if(localStorage.getItem('eitah-tema')==='claro')R.dataset.tema='claro';}catch(e){}
+$('tema').onclick=()=>{const c=R.dataset.tema!=='claro';if(c)R.dataset.tema='claro';else delete R.dataset.tema;try{localStorage.setItem('eitah-tema',c?'claro':'escuro');}catch(e){}};
+const dt=t=>new Date(t).toLocaleString('pt-BR',{timeZone:'America/Fortaleza',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),zap=w=>{const l=String(w).replace(/^55/,'');return`(${l.slice(0,2)}) ${l.slice(2,-4)}-${l.slice(-4)}`;};
+let PG={};try{PG=JSON.parse(localStorage.getItem('natal-pagos'))||{};}catch(e){}
+const hex=async(t,n)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].slice(0,n);
+const pidDe=async s=>(await hex(s,8)).map(v=>v.toString(16).padStart(2,'0')).join('');
+let G=[],F=[];
+/* junta ranking (público) com cadastros (privado) e deixa uma posição por pessoa: mesmo WhatsApp OU mesmo Pix = mesma pessoa */
+async function apura(rk,ct){const C={};for(const [sid,c] of Object.entries(ct||{})){if(!c||c.jogo!==JOGO)continue;const a=String(c.autorizou||'').split('|');if(a[0]!=='PIX')continue;C[await pidDe(sid)]={sid,n:a[3]||c.n,l:c.l||'',w:String(c.w),tp:a[1],px:a[2],nov:/sim/.test(a[4]||''),t:c.t};}
+  const E=Object.entries(rk||{}).filter(([,e])=>e&&typeof e.s==='number').map(([k,e])=>({k,pid:k.split('-')[0],...e})).sort((a,b)=>b.s-a.s||a.t-b.t);
+  const pai={},ach=x=>pai[x]===undefined||pai[x]===x?x:(pai[x]=ach(pai[x]));for(const p in C){const c=C[p];for(const y of['w'+c.w,'x'+c.px.replace(/^\+55/,'')])pai[ach(y)]=ach(p);}
+  const g={},fora=[];for(const e of E){const c=C[e.pid],pt=String(e.x||'').split('|').map(Number),av=[];
+    if(pt.length!==5||pt.some(v=>!(v>=0&&v<=1000))||pt.reduce((a,b)=>a+b,0)!==e.s||e.s>5000)av.push('A soma dos 5 desafios não bate com o total: resultado falso ou com defeito.');else if(e.s>4850)av.push('Pontuação muito alta. Vale conferir antes de pagar.');
+    if(e.t>FIM+1000){continue;}
+    if(!c){fora.push({...e,av:['Sem cadastro.']});continue;}
+    const id=ach(e.pid);if(!g[id])g[id]={id,e,c,av,ks:[],zs:new Set()};g[id].ks.push(e.k);g[id].zs.add(c.w);}
+  return{G:Object.values(g).sort((a,b)=>b.e.s-a.e.s||a.e.t-b.e.t),F:fora,cad:Object.keys(C).length};}
+const cart=(x,i)=>{const c=x.c;return`<details class="it${i<PR&&PG[x.id]?' pago':''}" data-i="${i}"><summary><i>${i+1}º</i><span><b>${esc(c.n)}${x.av.length?' ⚠️':''}</b><span class="sub">${esc(c.l||'Sem loja')}${PG[x.id]?' · <span class="ok">✓ Pix feito</span>':''}</span></span><u>${num(x.e.s)}</u></summary><div class="dt">
+ <div class="px"><span><span class="sub">Pix (${esc(c.tp)})</span><br>${esc(c.px)}</span><button data-a="pix">Copiar</button></div>${x.av.map(a=>`<p class="av">⚠️ ${esc(a)}</p>`).join('')}
+ <p class="sub">5 desafios: ${esc(String(x.e.x).split('|').join(' · '))}<br>Feito em ${dt(x.e.t)} · ${x.ks.length} resultado${x.ks.length>1?'s':''} enviado${x.ks.length>1?'s':''}${x.zs.size>1?' · mais de um WhatsApp com o mesmo Pix, contado uma vez só':''}</p>
+ <div class="row"><a class="b" target="_blank" rel="noopener" href="https://wa.me/${esc(c.w)}">WhatsApp ${esc(zap(c.w))}</a>${i<PR?`<button class="g" data-a="pago">${PG[x.id]?'Desmarcar Pix':'✓ Marcar Pix feito'}</button>`:''}<button class="g" data-a="tira">Retirar do ranking</button></div></div></details>`;};
+function pinta(cad){$('st').innerHTML=`<b>${num(G.length)}</b> pessoas no ranking · <b>${num(cad)}</b> cadastros · ${Date.now()>FIM?'<b class="ok">Encerrado: resultado final</b>':'parcial, vale até 25/12, 23h59'}`;
+  $('lista').innerHTML=G.slice(0,PR).map(cart).join('')||'<p class="sub">Ninguém jogou ainda.</p>';$('res').innerHTML=G.slice(PR,PR+10).map((x,i)=>cart(x,i+PR)).join('')||'<p class="sub">Ninguém ainda.</p>';
+  $('fora').innerHTML=F.slice(0,30).map((e,i)=>`<div class="px" style="background:var(--pn)"><span>${esc(e.n)} · ${num(e.s)}</span><button class="g" data-f="${i}">Retirar</button></div>`).join('')||'<p class="sub">Nada para conferir.</p>';}
+firebase.initializeApp({apiKey:"AIzaSyD49KlB2KADnbM-1ZGErwHPo90vhnMT6fc",authDomain:"amdigital-ranking.firebaseapp.com",databaseURL:"https://amdigital-ranking-default-rtdb.firebaseio.com",projectId:"amdigital-ranking",appId:"1:310400905922:web:481adc832514ce78c8815b"});
+const db=firebase.database(),auth=firebase.auth();
+async function carrega(){$('er').textContent='';$('st').textContent='Carregando…';try{const [r,c]=await Promise.all([db.ref('ranking/'+CH).once('value'),db.ref('contatos').once('value')]);const z=await apura(r.val(),c.val());G=z.G;F=z.F;pinta(z.cad);}catch(e){$('st').textContent='';$('er').textContent='Não consegui ler. Confira se entrou com a sua conta e se está com internet.';}}
+$('login').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{$('er').textContent='Não deu para entrar: '+(e.message||e.code);});
+$('sair').onclick=()=>auth.signOut();$('at').onclick=carrega;auth.onAuthStateChanged(u=>{$('entrar').hidden=!!u;$('app').hidden=!u;if(u)carrega();});
+const copia=(t,b)=>navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copiado ✓';setTimeout(()=>b.textContent=o,1400);}).catch(()=>{$('er').textContent='Não consegui copiar.';});
+async function apaga(ks){const u={};ks.forEach(k=>u[k]=null);await db.ref('ranking/'+CH).update(u);carrega();}
+let conf=null;function certeza(b,f){if(conf===b){conf=null;f();return;}conf=b;const o=b.textContent;b.textContent='Toque de novo para confirmar';setTimeout(()=>{if(conf===b)conf=null;b.textContent=o;},3500);}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)return certeza(b,()=>apaga([F[+b.dataset.f].k]));const a=b.dataset.a;if(!a)return;const x=G[+b.closest('.it').dataset.i];
+  if(a==='pix')copia(x.c.px,b);if(a==='tira')certeza(b,()=>apaga(x.ks));if(a==='pago'){PG[x.id]=!PG[x.id];try{localStorage.setItem('natal-pagos',JSON.stringify(PG));}catch(z){}carrega();}});
+$('cop').onclick=e=>copia(G.slice(0,PR).map((x,i)=>`${i+1}º ${x.c.n} · ${num(x.e.s)} pts · ${zap(x.c.w)} · Pix ${x.c.tp}: ${x.c.px}`).join('\n'),e.target);
+$('csv').onclick=()=>{const q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"';};const t='\ufeff'+[['Posição','Nome','Loja','Pontos','5 desafios','Data','WhatsApp','Tipo do Pix','Pix','Quer novidades','Pix feito']].concat(G.map((x,i)=>[i+1,x.c.n,x.c.l,x.e.s,x.e.x,dt(x.e.t),zap(x.c.w),x.c.tp,x.c.px,x.c.nov?'sim':'não',PG[x.id]?'sim':'não'])).map(l=>l.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='desafio-de-natal.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
+</script></body></html>
