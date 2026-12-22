@@ -78,6 +78,7 @@ p{margin:0;font-size:17px;line-height:1.3}
 .ln{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;flex:none;align-items:center}
 /* ---- árvore ---- */
 #arv{flex:1 1 0;min-height:230px;width:100%;position:relative}
+#np{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 40px/1.02 var(--d);color:#fff;white-space:nowrap;letter-spacing:.02em;text-transform:uppercase;pointer-events:none}#np b{font-weight:400;-webkit-text-stroke:.045em #fff;paint-order:stroke fill;filter:drop-shadow(0 .05em .03em #0008)}html[data-tema=claro] #np b{filter:drop-shadow(0 0 .02em #0d2350) drop-shadow(0 .035em 0 #0d2350) drop-shadow(0 0 .05em #0d2350)}
 #cena{position:absolute;left:0;right:0;margin:auto;top:0;bottom:0}
 #cena svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .bola{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;padding:0;cursor:pointer;color:#fff;font-family:var(--d);display:grid;place-items:center;
@@ -335,7 +336,7 @@ const DES=[
 const POS=[[50,25],[36,43],[62,46],[27,66],[53,69]];
 function arvore(jog){const g=(y,w,h,c)=>`<path d="M50 ${y}C${50+w*.35} ${y+h*.5} ${50+w*.7} ${y+h*.8} ${50+w} ${y+h}Q${50+w*.7} ${y+h+5} ${50+w*.5} ${y+h+1}Q${50+w*.25} ${y+h+7} 50 ${y+h+2}Q${50-w*.25} ${y+h+7} ${50-w*.5} ${y+h+1}Q${50-w*.7} ${y+h+5} ${50-w} ${y+h}C${50-w*.7} ${y+h*.8} ${50-w*.35} ${y+h*.5} 50 ${y}Z" fill="${c}"/>`;
   const lz=[];[[34,30,36],[25,45,51],[18,62,70],[14,79,87]].forEach(([a,y,yy],r)=>{for(let k=0;k<=6;k++){const u=k/6,x=a+(100-2*a)*u,yv=y+(yy-y)*4*u*(1-u);lz.push(`<circle class="luz" cx="${x}" cy="${yv}" r="1.1" fill="${['#ffd23f','#ff6b6b','#7cd6ff','#fff'][(k+r)%4]}"/>`);}});
-  return `<div id="arv" class="${jog?'jog':''}"><div id="cena"><svg viewBox="0 0 100 112" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="106" rx="70" ry="6" fill="var(--neve)"/><rect x="44" y="90" width="12" height="17" rx="2" fill="#6b3d1e"/>
+  return `<div id="arv" class="${jog?'jog':''}">${jog?'<div id="np"><b>Natal Premiado</b><b>Áthila Mendes</b></div>':''}<div id="cena"><svg viewBox="0 0 100 112" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="106" rx="70" ry="6" fill="var(--neve)"/><rect x="44" y="90" width="12" height="17" rx="2" fill="#6b3d1e"/>
   ${g(54,42,36,'#0b5c33')}${g(36,35,32,'#0f7340')}${g(20,27,26,'#148a4c')}${g(7,19,22,'#1ba35c')}${lz.join('')}
   <path id="est" d="M50 -3l2.9 6.2 6.8.8-5 4.6 1.4 6.7-6.1-3.4-6.1 3.4 1.4-6.7-5-4.6 6.8-.8z" fill="#ffd23f" stroke="#d99a00" stroke-width=".7"/>
   <g><rect x="10" y="97" width="15" height="12" rx="1.5" fill="#1f7ae0"/><path d="M17.5 97v12M10 102h15" stroke="#ffd23f" stroke-width="2"/><rect x="27" y="101" width="11" height="9" rx="1.5" fill="#d3202f"/><path d="M32.5 101v9" stroke="#fff" stroke-width="2"/></g></svg>
@@ -344,7 +345,9 @@ function arvore(jog){const g=(y,w,h,c)=>`<path d="M50 ${y}C${50+w*.35} ${y+h*.5}
 let chegou=false;/* entra andando com o saco, acena e mostra a árvore */
 function vida(jog){const n=$('noel');if(!n)return;if(jog){P.pts.some(x=>x!=null)?Noel.por(n,[{p:'comemora',s:3.4},{p:'aponta',e:1,s:6.4},{p:'joinha',s:4}],{volta:1}):Noel.por(n,[{p:'aponta',e:1,s:6},{p:'joinha',s:4}],{volta:0});return;}
   const f=[{p:'acena',s:4},{p:'aponta',e:1,s:3.3},{p:'joinha',s:3}];if(chegou)Noel.por(n,f,{volta:0});else{chegou=true;Noel.por(n,[{p:'saco',de:-innerWidth},...f],{volta:1});}}
-function medeArv(){const a=$('arv'),c=$('cena');if(!a)return;const w=a.clientWidth,h=a.clientHeight-10;let aw=Math.min(h*100/112,w*.86);const k=lim(h/(aw*1.12),1,1.32),ah=aw*1.12*k;$('est').setAttribute('transform',`translate(0 ${4.5*(1-1/k)}) scale(1 ${1/k})`);c.style.width=aw+'px';c.style.height=ah+'px';c.style.top='auto';c.style.bottom='0';
+function medeArv(){const a=$('arv'),c=$('cena');if(!a)return;const w=a.clientWidth,np=$('np'),h=a.clientHeight-10-(np?92:0);let aw=Math.min(h*100/112,w*.86);const k=lim(h/(aw*1.12),1,1.32),ah=aw*1.12*k;$('est').setAttribute('transform',`translate(0 ${4.5*(1-1/k)}) scale(1 ${1/k})`);c.style.width=aw+'px';c.style.height=ah+'px';c.style.top='auto';c.style.bottom='0';
+  /* título preenche o espaço que sobra acima da estrela */
+  if(np){const s=a.clientHeight-ah*1.045-6;let f=Math.min(w*.185,s/2.08);np.style.fontSize=f+'px';const l=np.firstChild.offsetWidth;if(l>w-8)f*=(w-8)/l;np.style.fontSize=f+'px';np.style.height=s+'px';}
   /* árvore à esquerda, Athilinha à direita, sem cobrir as bolinhas */
   const nh=Math.min(ah*.56,w*.62),nw=nh*.6,folga=Math.max(0,(w-aw-nw*.72)/2);c.style.left=folga+'px';c.style.right='auto';const n=$('noel');n.style.height=nh+'px';n.style.width=nw+'px';n.style.right=Math.max(-6,folga-nw*.1)+'px';
   const b=lim(aw*.175,46,96);c.querySelectorAll('.bola').forEach(e=>{e.style.width=e.style.height=b+'px';e.style.fontSize=b*.33+'px';});}
