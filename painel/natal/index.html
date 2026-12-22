@@ -23,7 +23,8 @@ summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-const FIM=Date.parse('2026-12-29T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
+/* INI: ranking zerado em 22/12 (antes disso eram testes) */
+const INI=1797977802360,FIM=Date.parse('2026-12-29T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
 const $=i=>document.getElementById(i),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=n=>Number(n).toLocaleString('pt-BR');
 const R=document.documentElement;try{if(localStorage.getItem('eitah-tema')==='claro')R.dataset.tema='claro';}catch(e){}
 $('tema').onclick=()=>{const c=R.dataset.tema!=='claro';if(c)R.dataset.tema='claro';else delete R.dataset.tema;try{localStorage.setItem('eitah-tema',c?'claro':'escuro');}catch(e){}};
@@ -38,7 +39,7 @@ async function apura(rk,ct){const C={};for(const [sid,c] of Object.entries(ct||{
   const pai={},ach=x=>pai[x]===undefined||pai[x]===x?x:(pai[x]=ach(pai[x]));for(const p in C){const c=C[p];for(const y of['w'+c.w,'x'+c.px.replace(/^\+55/,'')])pai[ach(y)]=ach(p);}
   const g={},fora=[];for(const e of E){const c=C[e.pid],pt=String(e.x||'').split('|').map(Number),av=[];
     if(pt.length!==5||pt.some(v=>!(v>=0&&v<=1000))||pt.reduce((a,b)=>a+b,0)!==e.s||e.s>5000)av.push('A soma dos 5 desafios não bate com o total: resultado falso ou com defeito.');else if(e.s>4850)av.push('Pontuação muito alta. Vale conferir antes de pagar.');
-    if(e.t>FIM+1000){continue;}
+    if(e.t<INI||e.t>FIM+1000){continue;}
     if(!c){fora.push({...e,av:['Sem cadastro.']});continue;}
     const id=ach(e.pid);if(!g[id])g[id]={id,e,c,av,ks:[],zs:new Set()};g[id].ks.push(e.k);g[id].zs.add(c.w);}
   return{G:Object.values(g).sort((a,b)=>b.e.s-a.e.s||a.e.t-b.e.t),F:fora,cad:Object.keys(C).length};}
