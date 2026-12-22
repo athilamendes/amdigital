@@ -172,11 +172,10 @@ addEventListener('storage',e=>{if(e.key==='eitah-tema'){if(e.newValue==='claro')
    Músicas: canções de Natal em domínio público (Jingle Bells, Deck the Halls, We Wish You) e um tema de suspense próprio. */
 const Som=(()=>{let C=null,mst,mus,fx,ru,on=true,seq=null,tm=0;try{on=localStorage.getItem('natal-som')!=='0';}catch(e){}
 const hz=m=>440*Math.pow(2,(m-69)/12);
-function liga(){if(!C){const K=window.AudioContext||window.webkitAudioContext;if(!K)return false;try{C=new K();}catch(e){return false;}
+function liga(){if(!C){if(!on)return false;const K=window.AudioContext||window.webkitAudioContext;if(!K)return false;/* iPhone: o tipo da sessão é definido UMA vez, antes do contexto; trocar depois muda a taxa de amostragem e o som sai acelerado (reclamação de 22/12) */
+    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}try{C=new K();}catch(e){return false;}
     const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;mst=C.createGain();mst.gain.value=on?.9:0;mus=C.createGain();mus.gain.value=.42;fx=C.createGain();fx.gain.value=.7;mus.connect(mst);fx.connect(mst);mst.connect(cp).connect(C.destination);
     ru=C.createBuffer(1,C.sampleRate,C.sampleRate);const d=ru.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-  /* iPhone: respeita a chave do silencioso e não corta a música que a pessoa estiver ouvindo */
-  try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
   if(C.state!=='running'&&on&&!document.hidden)C.resume().catch(()=>{});return true;}
 /* uma nota: tipo de onda, frequência, início, duração, volume, para onde desliza, saída */
 function nota(t,f,q,d,v,f2,s){if(!C)return;const o=C.createOscillator(),g=C.createGain();o.type=t;o.frequency.setValueAtTime(f,q);if(f2)o.frequency.exponentialRampToValueAtTime(f2,q+d);g.gain.setValueAtTime(.0001,q);g.gain.exponentialRampToValueAtTime(v,q+.006);g.gain.exponentialRampToValueAtTime(.0001,q+d);o.connect(g).connect(s||fx);o.start(q);o.stop(q+d+.03);}
@@ -185,18 +184,18 @@ const sino=(m,q,d,v,s)=>{const f=hz(m);nota('sine',f,q,d,v,0,s);nota('sine',f*2.
 /* músicas: [nota, tempos]; baixo por compasso */
 const JB=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],[77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5]],
  M={festa:{b:4,v:112,n:[...JB,[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],...JB,[79,1],[79,1],[77,1],[74,1],[72,4]],c:[48,48,48,48,53,48,50,55,48,48,48,48,53,48,55,48],t:'sino'},
-  memoria:{b:4,v:126,n:[[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2],[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2],
+  memoria:{b:4,v:92,n:[[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2],[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[74,.5],[76,.5],[77,.5],[74,.5],[76,1.5],[74,.5],[72,1],[71,1],[72,2],
     [74,1.5],[76,.5],[77,1],[74,1],[76,1.5],[77,.5],[79,1],[74,1],[76,.5],[78,.5],[79,1],[81,.5],[83,.5],[84,1],[83,1],[81,1],[79,2],[79,1.5],[77,.5],[76,1],[74,1],[72,1],[74,1],[76,1],[72,1],[81,.5],[81,.5],[81,.5],[81,.5],[79,1.5],[77,.5],[76,1],[74,1],[72,2]],c:[48,48,55,48,48,48,55,48,55,48,50,55,48,48,53,48],t:'pulo'},
-  tempo:{b:4,v:138,n:[[69,.5],[0,.5],[69,.5],[72,.5],[71,.5],[0,.5],[68,1],[69,.5],[0,.5],[69,.5],[72,.5],[74,.5],[0,.5],[71,1],[72,.5],[0,.5],[72,.5],[76,.5],[74,.5],[0,.5],[71,1],[69,.5],[71,.5],[72,.5],[71,.5],[68,2]],c:[45,45,41,40],t:'suspense'},
-  rolos:{b:4,v:196,n:[...JB,[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],...JB,[79,1],[79,1],[77,1],[74,1],[72,4]],c:[48,48,48,48,53,48,50,55,48,48,48,48,53,48,55,48],t:'fliper'},
-  luz:{b:4,v:150,n:[[64,.5],[67,.5],[71,.5],[67,.5],[74,.5],[71,.5],[67,.5],[71,.5],[64,.5],[67,.5],[72,.5],[67,.5],[76,.5],[72,.5],[67,.5],[72,.5],[62,.5],[66,.5],[69,.5],[66,.5],[74,.5],[69,.5],[66,.5],[69,.5],[63,.5],[66,.5],[71,.5],[66,.5],[75,.5],[71,.5],[66,.5],[71,.5]],c:[40,48,50,47],t:'neon'},
-  encaixe:{b:3,v:158,ini:[[67,1]],n:[[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[69,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],[76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,2],[67,1],
+  tempo:{b:4,v:80,n:[[69,.5],[0,.5],[69,.5],[72,.5],[71,.5],[0,.5],[68,1],[69,.5],[0,.5],[69,.5],[72,.5],[74,.5],[0,.5],[71,1],[72,.5],[0,.5],[72,.5],[76,.5],[74,.5],[0,.5],[71,1],[69,.5],[71,.5],[72,.5],[71,.5],[68,2]],c:[45,45,41,40],t:'suspense'},
+  rolos:{b:4,v:116,n:[...JB,[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],...JB,[79,1],[79,1],[77,1],[74,1],[72,4]],c:[48,48,48,48,53,48,50,55,48,48,48,48,53,48,55,48],t:'fliper'},
+  luz:{b:4,v:88,n:[[64,.5],[67,.5],[71,.5],[67,.5],[74,.5],[71,.5],[67,.5],[71,.5],[64,.5],[67,.5],[72,.5],[67,.5],[76,.5],[72,.5],[67,.5],[72,.5],[62,.5],[66,.5],[69,.5],[66,.5],[74,.5],[69,.5],[66,.5],[69,.5],[63,.5],[66,.5],[71,.5],[66,.5],[75,.5],[71,.5],[66,.5],[71,.5]],c:[40,48,50,47],t:'neon'},
+  encaixe:{b:3,v:112,ini:[[67,1]],n:[[72,1],[72,.5],[74,.5],[72,.5],[71,.5],[69,1],[69,1],[69,1],[74,1],[74,.5],[76,.5],[74,.5],[72,.5],[71,1],[67,1],[67,1],[76,1],[76,.5],[77,.5],[76,.5],[74,.5],[72,1],[69,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,2],[67,1],
     [72,1],[72,1],[72,1],[71,2],[71,1],[72,1],[71,1],[69,1],[67,2],[74,1],[76,1],[74,1],[72,1],[79,1],[67,1],[67,.5],[67,.5],[69,1],[74,1],[71,1],[72,2],[67,1]],c:[48,53,50,55,48,53,55,48,48,55,53,55,48,48,55,48],t:'sino'}};
 function toca(n){if(!C)return;if(seq&&seq.n===n)return;cala();const m=M[n];if(!m)return;const s=60/m.v,L=m.n.reduce((a,x)=>a+x[1],0);seq={n,m,s,L,i:0,t:C.currentTime+.08,bt:0,tb:C.currentTime+.08,out:C.createGain()};seq.out.connect(mus);
   if(m.ini)for(const[x,d]of m.ini){voz(m.t,x,seq.t,d*s,seq.out);seq.t+=d*s;seq.tb+=d*s;}
-  const q=seq;tm=setInterval(()=>{if(seq!==q)return;const at=C.currentTime+.35;if(q.t<C.currentTime-.5){const d=C.currentTime+.1-q.t;q.t+=d;q.tb+=d;}
-    while(q.t<at){const[x,d]=m.n[q.i%m.n.length];if(x)voz(m.t,x,q.t,d*s,q.out);q.t+=d*s;q.i++;}
-    while(q.tb<at){base(m,q.bt,q.tb,s,q.out);q.bt++;q.tb+=s/2;}},90);}
+  const q=seq;tm=setInterval(()=>{if(seq!==q)return;const at=C.currentTime+.6;if(C.state!=='running')return;const ja=C.currentTime;
+    while(q.t<at){const[x,d]=m.n[q.i%m.n.length];if(x&&q.t>=ja)voz(m.t,x,q.t,d*s,q.out);q.t+=d*s;q.i++;}
+    while(q.tb<at){if(q.tb>=ja)base(m,q.bt,q.tb,s,q.out);q.bt++;q.tb+=s/2;}},90);}
 function voz(t,m,q,d,s){if(t==='sino'){sino(m+12,q,Math.max(.5,d*1.5),.2,s);nota('triangle',hz(m),q,d*.9,.13,0,s);}
   else if(t==='pulo'){nota('triangle',hz(m),q,Math.min(.26,d),.32,0,s);nota('square',hz(m+12),q,.07,.04,0,s);}
   else if(t==='suspense'){nota('sawtooth',hz(m-12),q,d*.8,.06,0,s);nota('triangle',hz(m),q,d*.7,.2,0,s);}
@@ -205,13 +204,13 @@ function voz(t,m,q,d,s){if(t==='sino'){sino(m+12,q,Math.max(.5,d*1.5),.2,s);nota
 /* baixo, bumbo e guizos, de meio em meio tempo */
 function base(m,k,q,s,o){const p=m.b*2,c=m.c[(k/p|0)%m.c.length],r=k%p,ter=m.t==='suspense'&&c===45||m.t==='neon'&&c===40?3:4;
   if(r===0){nota('triangle',hz(c-12),q,s*.9,.5,0,o);nota('sine',120,q,.14,.5,45,o);}
-  else if(m.b===3?(r===2||r===4):r===4){nota('triangle',hz(m.b===3?c+7:c-5),q,s*.7,.34,0,o);if(m.b===4)chiado(q,.09,.16,'bandpass',1800,0,o);}
+  else if(m.b===3?(r===2||r===4):r===4){nota('triangle',hz(m.b===3?c+7:c-5),q,s*.7,.34,0,o);}
   if(r%2===0&&r)for(const x of[c+12,c+12+ter,c+19])nota('triangle',hz(x),q,s*.35,.05,0,o);
-  chiado(q,.05,r%2?.05:.1,'highpass',7500,0,o);if(m.t==='neon'&&r%2===0)nota('sine',110,q,.1,.4,45,o);}
+  if(r%2===0)chiado(q,.05,.06,'highpass',7500,0,o);}
 function cala(){clearInterval(tm);if(seq){const g=seq.out;try{g.gain.setTargetAtTime(0,C.currentTime,.06);setTimeout(()=>g.disconnect(),500);}catch(e){}}seq=null;}
 const F=f=>(...a)=>{if(!on||!liga()||C.state==='closed')return;try{f(C.currentTime+.005,...a);}catch(e){}};
 const E=[72,74,76,79,81,84,86,88];
-const s={toca:n=>{if(liga())toca(n);},cala,liga,
+const s={toca:n=>{if(on&&liga())toca(n);},cala,liga,
  get on(){return on;},troca(){on=!on;try{localStorage.setItem('natal-som',on?'1':'0');}catch(e){}liga();if(C)mst.gain.setTargetAtTime(on?.9:0,C.currentTime,.03);if(on)solta();return on;},
  tic:F(q=>{nota('triangle',620,q,.07,.4,880);}),
  botao:F(q=>{nota('square',440,q,.06,.12);nota('square',880,q+.06,.1,.12);}),
@@ -223,10 +222,10 @@ const s={toca:n=>{if(liga())toca(n);},cala,liga,
  pega:F(q=>nota('sine',380,q,.1,.5,820)),
  poe:F((q,n=1)=>{nota('sine',240,q,.12,.6,90);sino(E[Math.min(n,8)-1]+12,q+.03,.9,.4);}),
  revela:F(q=>{for(let i=0;i<7;i++)sino(79+[0,4,7,12,16,19,24][i],q+.08+i*.05,.6,.22);chiado(q,.4,.2,'highpass',2500,9000);}),
- clique:F(q=>{nota('square',1500,q,.018,.07);}),
+ clique:F(q=>{nota('sine',900,q,.02,.07);}),
  trava:F((q,b)=>{nota('sine',170,q,.16,.9,55);chiado(q,.07,.4,'lowpass',1800);if(b)[79,84,88,91].forEach((m,i)=>nota('square',hz(m),q+.07+i*.06,.1,.14));else{nota('sawtooth',190,q+.08,.25,.16,95);}}),
  moedas:F(q=>{for(let i=0;i<14;i++){const t=q+i*.07+Math.random()*.02;nota('square',988,t,.05,.1);nota('square',1319,t+.045,.12,.1);}}),
- pisca:F(q=>{nota('square',392,q,.07,.12);nota('triangle',784,q,.07,.25);}),
+ pisca:F(q=>{nota('sine',523,q,.06,.16);}),
  verde:F(q=>{nota('sine',330,q,.12,.5,1320);sino(88,q+.06,.4,.4);}),
  ini:F(q=>{nota('square',523,q,.09,.16);nota('square',1046,q+.08,.16,.16);}),
  freio:F(q=>{nota('sine',1400,q,.05,.5);nota('sine',180,q,.2,.8,60);chiado(q,.12,.35,'highpass',3000);}),
@@ -236,8 +235,8 @@ const s={toca:n=>{if(liga())toca(n);},cala,liga,
  fim:F(q=>{[[67,0],[67,.14],[67,.28],[72,.42],[76,.7],[72,.84],[76,.98],[79,1.12]].forEach(([m,t],i)=>{const d=i>6?.9:.2;nota('square',hz(m),q+t,d,.13);nota('square',hz(m-5),q+t,d,.08);nota('triangle',hz(m-24),q+t,d,.35);});[84,88,91,96].forEach((m,i)=>sino(m,q+1.12+i*.09,1.2,.25));s.palmas();})};
 s.no=s.erro;
 /* fala gravada: devolve o relógio da voz (segundos) para a boca acompanhar; sem som liberado, o relógio anda igual */
-s.voz=async(uri)=>{let t0=performance.now(),q0=null,b=null,fim=false;const o={t:()=>q0!=null?C.currentTime-q0-Math.min(.4,C.outputLatency||0):(performance.now()-t0)/1000,para(){fim=true;try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}if(b)try{b.stop();}catch(e){}}};
-  try{liga();if(!C)return o;/* a pessoa pediu para ouvir: no iPhone a fala sai mesmo com a chave no silencioso */try{if(on&&navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}const by=atob(uri.split(',')[1]),u=new Uint8Array(by.length);for(let i=0;i<u.length;i++)u[i]=by.charCodeAt(i);const bf=await new Promise((r,j)=>C.decodeAudioData(u.buffer,r,j));
+s.voz=async(uri)=>{let t0=performance.now(),q0=null,b=null,fim=false;const o={t:()=>q0!=null?C.currentTime-q0-Math.min(.4,C.outputLatency||0):(performance.now()-t0)/1000,para(){fim=true;if(b)try{b.stop();}catch(e){}}};
+  try{liga();if(!C)return o;const by=atob(uri.split(',')[1]),u=new Uint8Array(by.length);for(let i=0;i<u.length;i++)u[i]=by.charCodeAt(i);const bf=await new Promise((r,j)=>C.decodeAudioData(u.buffer,r,j));
     if(C.state!=='running')await Promise.race([C.resume(),new Promise(r=>setTimeout(r,500))]);t0=performance.now();if(fim||C.state!=='running')return o;
     b=C.createBufferSource();b.buffer=bf;const g=C.createGain();g.gain.value=.95;b.connect(g).connect(mst);q0=C.currentTime+.05;b.start(q0);}catch(e){}return o;};
 /* o navegador só libera som depois do primeiro toque */
