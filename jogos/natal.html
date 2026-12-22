@@ -86,7 +86,7 @@ p{margin:0;font-size:17px;line-height:1.3}
 .jog .bola:not(.feita){animation:pul 1.1s ease-in-out infinite}
 .bola.feita{box-shadow:0 0 0 4px #ffd23f,0 0 20px 6px #ffd23faa,inset -6px -8px 14px #0005}
 @keyframes pul{50%{transform:translate(-50%,-50%) scale(1.09)}}
-#noel{position:absolute;bottom:0;right:0;height:52%}.nbx{position:relative;pointer-events:none}#noel.nbx{position:absolute}.ncv{position:absolute;display:block;max-width:none;pointer-events:none;will-change:transform}
+#noel{position:absolute;bottom:0;right:0;height:52%}.nbx{position:relative;pointer-events:none}#noel.nbx{position:absolute}.nsb{position:absolute;left:8%;right:8%;bottom:-3%;height:8%;border-radius:50%;background:radial-gradient(closest-side,#0007,#0000);pointer-events:none}.excl{background:#ffd23f;color:#3b0a10;border-radius:12px;padding:5px 12px 4px;text-align:center;font-size:14.5px;font-weight:600;line-height:1.1;width:100%}.excl b{display:block;font:400 25px/1 var(--d);letter-spacing:.02em}.ncv{position:absolute;display:block;max-width:none;pointer-events:none;will-change:transform}
 .luz{animation:pis 1.4s infinite}.luz:nth-child(2n){animation-delay:.7s}@keyframes pis{50%{opacity:.25}}
 /* ---- formulário e ranking ---- */
 form{width:100%;max-width:440px;display:grid;gap:8px;text-align:left}
@@ -160,7 +160,7 @@ const S={ok(){bip(880,.1);setTimeout(()=>bip(1320,.14),80);},no(){bip(170,.22,'s
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let u=0;(function q(n){requestAnimationFrame(q);if(n-u<33)return;const d=Math.min(.1,(n-u)/1000);u=n;x.clearRect(0,0,c.width,c.height);x.fillStyle='#fff';x.beginPath();for(const f of F){f.y+=f.v*d;f.a+=d;f.x+=Math.sin(f.a)*.4;if(f.y>c.height+5){f.y=-5;f.x=rnd(0,c.width);}x.moveTo(f.x+f.r,f.y);x.arc(f.x,f.y,f.r,0,7);}x.fill();})(0);})();
 /* ---------- Athilinha com movimento de gente ----------
    Cada pose é uma malha com "ossos": o desenho dobra no ombro, cotovelo, pescoço, quadril, joelho e tornozelo, quadro a quadro (WebGL). Camadas e pálpebras vêm do rig.py. */
-const Noel=(()=>{const H0=560,PAS=14,sm=(a,b,v)=>{v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v);},sin=Math.sin,PI=Math.PI,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const Noel=(()=>{const H0=560,PAS=12,sm=(a,b,v)=>{v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v);},sin=Math.sin,PI=Math.PI,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* peso ao longo do osso A->B: 0 antes de s0 px, 1 depois de s1 px */
 const osso=(ax,ay,bx,by,s0,s1)=>{const L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L;return(x,y)=>sm(s0,s1,(x-ax)*ux+(y-ay)*uy);};
 /* peso perto de um segmento */
@@ -187,7 +187,7 @@ const POSE={
    {l:['braco'],p:[116,200],w:osso(116,196,56,188,2,44),a:t=>10*pulo(t).y+7*onda(t,1.18,.12)},
    {l:['corpo'],p:[322,168],w:e(osso(322,172,322,60,0,44),(x,y)=>sm(268,284,x)),a:t=>9*onda(t,1.18,.5)},
    {l:['corpo'],p:[268,190],w:e(osso(268,195,325,150,4,46),(x,y)=>sm(262,282,x)),a:t=>-10*pulo(t).y-7*onda(t,1.18,.62)},
-   pom(90,84,84,126),cab(205,184,(x,y)=>1-sm(254,272,x),t=>4*onda(t,.59)+2*onda(t,1.18,.3))],
+   pom(90,84,84,126,t=>6*onda(t,.62)+22*(pulo(t).y-pulo(Math.max(0,t-.09)).y)),cab(205,184,(x,y)=>1-sm(254,272,x),t=>4*onda(t,.59)+2*onda(t,1.18,.3)-5*(pulo(t).y-pulo(Math.max(0,t-.12)).y))],
   q:t=>3*onda(t,.59,.1),sx:t=>4*onda(t,.59),d:t=>pulo(t).d,y:t=>pulo(t).y*46},
  joinha:{w:291,ly:['corpo','olho'],cx:150,ops:[
    {l:['corpo'],p:[284,284],w:e(perto(238,180,246,248,30,62)),a:t=>gesto(t,3.4,2)*7*onda(t,1.5)+1.5*onda(t,.3)},
@@ -214,6 +214,17 @@ const POSE={
    {l:['corpo'],p:[215,190],w:e((x,y)=>1-sm(90,165,x),(x,y)=>sm(140,180,y)),a:t=>1.8*onda(t,2*CAD,.35)},
    pom(94,86,85,120,t=>10*onda(t,2*CAD,.2)),cab(225,176,(x,y)=>1,t=>2*onda(t,2*CAD,.1))],
   q:t=>1.6*onda(t,2*CAD,.05)+1.5,sx:()=>0,d:()=>0,y:t=>5*Math.abs(sin((t*CAD+.02)*2*PI))}};
+/* pontos do corpo em cada pose: gorro, cabeça, olhos, queixo, ombros, cotovelos, mãos, cinto, casaco, joelhos, tornozelos, botas e pompom.
+   Na troca de gesto cada ponto viaja da pose antiga para a nova, então o corpo se move em vez de a imagem trocar. */
+const PTS={acena:'160,3 97,75 238,90 161,102 202,97 190,180 112,205 262,195 66,240 290,260 40,140 300,345 112,310 212,312 265,310 98,370 275,375 110,440 225,440 105,490 232,490 90,532 245,532 72,123',comemora:'190,3 108,75 255,90 171,100 214,96 205,180 130,190 262,185 60,185 325,160 38,90 325,45 128,305 215,307 280,305 100,365 300,360 120,430 255,430 110,480 265,480 80,532 290,532 84,126',joinha:'150,3 68,75 232,90 142,105 185,112 150,182 55,215 225,205 8,285 275,285 80,325 240,205 98,318 150,320 222,318 60,370 243,370 95,440 210,440 90,490 215,490 66,532 238,532 55,116',pensa:'130,3 45,75 190,80 120,100 161,88 145,165 75,180 215,180 65,250 235,245 100,208 155,165 80,290 153,290 222,290 52,350 245,350 80,420 200,420 75,475 212,475 50,532 235,532 22,160',aponta:'120,3 38,80 178,85 116,98 155,90 150,170 75,200 205,170 65,270 245,180 190,225 310,85 100,305 187,297 238,285 80,360 268,345 90,430 225,420 85,480 225,475 60,532 250,532 23,160',saco:'180,3 118,80 265,80 196,96 235,87 225,160 150,190 285,190 145,270 305,250 235,205 320,340 200,290 272,292 295,290 118,350 300,360 140,420 270,420 105,470 275,475 95,525 300,525 85,120'},PAR=[0,2,1,4,3,5,7,6,9,8,11,10,14,13,12,16,15,18,17,20,19,22,21,23];
+for(const k in PTS)PTS[k]=PTS[k].split(' ').map(p=>p.split(',').map(Number));
+const pts=(n,e)=>{const w=POSE[n].w,p=PTS[n].map(([x,y])=>[e?w/2-x:x-w/2,y]);return e?PAR.map(i=>p[i]):p;};
+function rumo(a,ea,b,eb){const M=malha(a),A=pts(a,ea),B=pts(b,eb);if(!!ea!==!!eb){A.pop();B.pop();}
+  if(a==='saco'){A.push([(ea?1:-1)*117,230],[(ea?1:-1)*150,170],[(ea?1:-1)*130,310]);const c=B[6],d=B[12],m=[(c[0]+d[0])/2+18,250];B.push(m,[m[0],225],[m[0],275]);}
+  const R=new Float32Array(M.N*2),w=M.P.w;for(let k=0;k<M.N;k++){const x=ea?w/2-M.X[k]:M.X[k]-w/2,y=M.Y[k];let s=0,u=0,v=0;for(let i=0;i<A.length;i++){const dx=x-A[i][0],dy=y-A[i][1],q=1/Math.pow(dx*dx+dy*dy+60,1.6);s+=q;u+=q*(B[i][0]-A[i][0]);v+=q*(B[i][1]-A[i][1]);}R[k*2]=u/s;R[k*2+1]=v/s;}
+  return R;}
+/* anda em ritmo firme, desacelera no fim e para com o pé apoiado; o passo acompanha a distância e o pé não escorrega */
+function anda(D,vel,s){const td=Math.min(1,D/vel),T=D/vel+td/2;let d=s>=T?D:s<=T-td?s*vel:D-vel*(T-s)*(T-s)/(2*td);const fim=(Math.ceil(D/vel*CAD)+1-.05)/CAD;return{T,falta:D-d,t:fim-(D-d)/vel};}
 let gl,prog,loc,vb,ib,cv,ok=false,quad=0;const MA={},TX={};
 function malha(n){if(MA[n])return MA[n];const P=POSE[n],nx=Math.ceil(P.w/PAS),ny=Math.ceil(H0/PAS),N=(nx+1)*(ny+1),X=new Float32Array(N),Y=new Float32Array(N),I=[];
   for(let j=0,k=0;j<=ny;j++)for(let i=0;i<=nx;i++,k++){X[k]=Math.min(P.w,i*PAS);Y[k]=Math.min(H0,j*PAS);if(i<nx&&j<ny){const a=k,b=k+1,c=k+nx+1,d=c+1;I.push(a,b,c,b,d,c);}}
@@ -230,8 +241,8 @@ function liga(){cv=document.createElement('canvas');cv.className='ncv';cv.setAtt
   vb=gl.createBuffer();ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.enableVertexAttribArray(loc.v);gl.vertexAttribPointer(loc.v,4,gl.FLOAT,false,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   cv.addEventListener('webglcontextlost',v=>{v.preventDefault();ok=false;});cv.addEventListener('webglcontextrestored',()=>{for(const k in TX)delete TX[k];gl=null;ok=liga();if(cena)por(cena.el,cena.fila,cena.op);});return true;}
 /* margem em volta do boneco (em alturas) para braço e pulo não cortarem */
-const MX=.3,MT=.2,MB=.03;let cena=null;
-function desenha(n,t,al,esp,extra){const M=malha(n),P=M.P,tx=tex(n);if(tx.pr<P.ly.length)return false;const f=calmo?.25:1,q=P.q(t)*f*PI/180,sx=P.sx(t)*f,d=P.d(t)*(calmo?.4:1)+(extra||0),dy=(P.y?P.y(t):0)*(calmo?0:1),br=sin(t*.29*2*PI)*(calmo?.6:1),cq=Math.cos(q),sq=sin(q);
+const MX=.3,MT=.2,MB=.03;let cena=null;const sb=document.createElement('div');sb.className='nsb';
+function desenha(n,t,al,esp,extra,mf,ms){const M=malha(n),P=M.P,tx=tex(n);if(tx.pr<P.ly.length)return false;const f=calmo?.25:1,q=P.q(t)*f*PI/180,sx=P.sx(t)*f,d=P.d(t)*(calmo?.4:1)+(extra||0),dy=(P.y?P.y(t):0)*(calmo?0:1),br=sin(t*.29*2*PI)*(calmo?.6:1),cq=Math.cos(q),sq=sin(q);
   for(const l of P.ly){let a=al;if(l==='olho'){const u=(t+1.3)%3.7,b=Math.max(1-Math.abs(u-3.4)/.09,(t%11>7.4?1-Math.abs(u-3.12)/.08:0));if(b<=0)continue;a*=Math.min(1,b*1.6);}
     const ops=M.C[l].map(c=>{const g=c.o.a(t)*(calmo&&!P.anda?.25:1)*PI/180;return[c.W,c.o.p[0],c.o.p[1],g];}),V=M.V;
     for(let k=0;k<M.N;k++){let x=M.X[k],y=M.Y[k];const y0=y;
@@ -239,22 +250,26 @@ function desenha(n,t,al,esp,extra){const M=malha(n),P=M.P,tx=tex(n);if(tx.pr<P.l
       /* respira: peito sobe e abre */const D=M.D[k];y-=br*2.4*D;x+=(x-P.cx)*br*.009*sm(120,220,y0)*(1-sm(260,330,y0));
       if(!P.anda||l==='corpo'||l==='olho'){const w=P.anda?1:M.T[k];if(w>.001){const g=q*w,c=w===1?cq:Math.cos(g),s=w===1?sq:sin(g),a=x-P.cx,b=y-375;x=P.cx+a*c-b*s;y=375+a*s+b*c;}}
       if(!P.anda){x+=sx*M.B[k]+M.K[k]*Math.max(0,d)*9;y+=d*20*M.B[k];}
-      y-=dy;V[k*4]=esp?P.w-x:x;V[k*4+1]=y;V[k*4+2]=M.X[k]/P.w;V[k*4+3]=M.Y[k]/H0;}
+      y-=dy;V[k*4]=(esp?P.w-x:x)+(mf?mf[k*2]*ms:0);V[k*4+1]=y+(mf?mf[k*2+1]*ms:0);V[k*4+2]=M.X[k]/P.w;V[k*4+3]=M.Y[k]/H0;}
     gl.bindTexture(gl.TEXTURE_2D,tx.t[l]);gl.bufferData(gl.ARRAY_BUFFER,V,gl.DYNAMIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,M.I,gl.DYNAMIC_DRAW);
     /* centro do boneco fica no centro da caixa */const wT=cena.lw+2*MX*H0,hT=H0*(1+MT+MB),ox=(wT-P.w)/2;gl.uniform4f(loc.m,2/wT,-2/hT,ox*2/wT-1,1-MT*H0*2/hT);gl.uniform1f(loc.a,a);gl.drawElements(gl.TRIANGLES,M.I.length,gl.UNSIGNED_SHORT,0);}
   return true;}
 /* fila: [{p:'saco',de:-300,s:2},{p:'acena',s:6},...]; de = de onde vem andando (px da tela); depois do último volta ao "volta" */
 function por(el,fila,op={}){if(!el)return;if(!cv)ok=liga();el.classList.add('nbx');
   if(!ok){el.innerHTML=`<img src="${IMG[fila[fila.length-1].p]}" alt="" style="height:100%">`;return;}
-  cancelAnimationFrame(quad);el.append(cv);fila=fila.map(f=>({...f}));fila.forEach(f=>tex(f.p));cena={el,fila,op,i:0,t0:0,ant:null,ta:0,lw:365};let ult=0;
+  cancelAnimationFrame(quad);el.append(sb,cv);fila=fila.map(f=>({...f}));fila.forEach(f=>tex(f.p));cena={el,fila,op,i:0,t0:0,ant:null,ta:0,lw:365};let ult=0;
   const roda=n=>{if(!cv.isConnected||cena.el!==el)return;quad=requestAnimationFrame(roda);const s=n/1000,h=el.clientHeight;if(!h)return;const c=cena;let f=c.fila[c.i];if(TX[f.p].pr<POSE[f.p].ly.length)return;if(!c.t0)c.t0=s;
     const k=h/H0,dp=Math.min(2.5,devicePixelRatio||1),cw=Math.round((c.lw+2*MX*H0)*k*dp),ch=Math.round(H0*(1+MT+MB)*k*dp);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;cv.style.width=cw/dp+'px';cv.style.height=ch/dp+'px';cv.style.left=(el.clientWidth-cw/dp)/2+'px';cv.style.top=-MT*h+'px';}
     gl.viewport(0,0,cw,ch);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     /* velocidade do andar = tamanho do passo, para o pé não escorregar */
-    const vel=2*2*188*sin(17*PI/180)*.92*CAD*k;let dur=f.s;if(f.de!=null)dur=calmo?.01:Math.abs(f.de)/vel;
-    if(s-c.t0>=dur&&(c.i<c.fila.length-1||op.volta!=null)){c.ant=f;c.ta=s-c.t0;c.i=c.i<c.fila.length-1?c.i+1:op.volta;c.t0=s;f=c.fila[c.i];c.tr=s;}
-    const t=s-c.t0;let x=0;if(f.de!=null)x=f.de*Math.max(0,1-t/(calmo?.01:Math.abs(f.de)/vel));cv.style.transform=x?`translateX(${x}px)`:'';
-    const tr=c.ant?lim((s-c.tr)/.26,0,1):1,ag=c.ant?sin(lim((s-c.tr)/.42,0,1)*PI)*.7:0;if(tr<1)desenha(c.ant.p,c.ta+(s-c.tr),1-sm(.35,1,tr),!!c.ant.e,ag);desenha(f.p,t,sm(0,.6,tr),!!f.e,ag);};
+    const vel=2*2*188*sin(17*PI/180)*.92*CAD*k;const an=(q,u)=>calmo?{T:.01,falta:0,t:0}:anda(Math.abs(q.de),vel,u);const dur=f.de!=null?an(f,0).T:f.s;
+    if(s-c.t0>=dur&&(c.i<c.fila.length-1||op.volta!=null)){c.ant=f;c.ta=s-c.t0;c.i=c.i<c.fila.length-1?c.i+1:op.volta;c.t0=s;f=c.fila[c.i];c.tr=s;c.ida=rumo(c.ant.p,c.ant.e,f.p,f.e);c.vem=rumo(f.p,f.e,c.ant.p,c.ant.e);}
+    let t=s-c.t0,x=0;if(f.de!=null){const a=an(f,t);x=Math.sign(f.de)*a.falta;t=a.t;}cv.style.transform=x?`translateX(${x}px)`:'';
+    const tr=c.ant?lim((s-c.tr)/.48,0,1):1,ag=c.ant?sin(lim((s-c.tr)/.6,0,1)*PI)*.45:0,m=sm(0,1,tr);
+    if(tr<1){const o=c.ant,ta=o.de!=null?an(o,1e6).t:c.ta+(s-c.tr);
+      if(tr<.6)desenha(o.p,ta,1-sm(.52,.6,tr),!!o.e,ag,c.ida,m);if(tr>.42)desenha(f.p,t,sm(.42,.53,tr),!!f.e,ag,c.vem,1-m);}
+    else desenha(f.p,t,1,!!f.e,ag);
+    const al=POSE[f.p].y&&f.de==null?POSE[f.p].y(t)/46:0;sb.style.transform=`translateX(${x}px) scale(${1-.3*lim(al,0,1)})`;sb.style.opacity=.9-.45*lim(al,0,1);};
   quad=requestAnimationFrame(roda);}
 return{por,desenha};})();
 
@@ -307,21 +322,23 @@ function arvore(jog){const g=(y,w,h,c)=>`<path d="M50 ${y}C${50+w*.35} ${y+h*.5}
   ${DES.map((d,i)=>{const f=jog&&P.pts[i]!=null;return `<button class="bola${f?' feita':''}" data-i="${i}" ${jog&&!f?'':'tabindex="-1"'} aria-label="Bolinha ${i+1}: ${d.n}" style="left:${POS[i][0]}%;top:${POS[i][1]/1.12+2}%;background:radial-gradient(circle at 32% 26%,#fff8,${CORES[i]} 42%)"><i>${f?'✓':d.i}</i><span>${f?num(P.pts[i]):i+1}</span></button>`;}).join('')}
   </div><div id="noel" role="img" aria-label="Athilinha de Papai Noel"></div></div>`;}
 let chegou=false;/* entra andando com o saco, acena e mostra a árvore */
-function vida(jog){const n=$('noel');if(!n)return;if(jog){P.pts.some(x=>x!=null)?Noel.por(n,[{p:'comemora',s:3.4},{p:'aponta',e:1,s:5},{p:'joinha',s:4}],{volta:1}):Noel.por(n,[{p:'aponta',e:1,s:6},{p:'joinha',s:4}],{volta:0});return;}
-  const f=[{p:'acena',s:5},{p:'aponta',e:1,s:4},{p:'joinha',s:3.6}];if(chegou)Noel.por(n,f,{volta:0});else{chegou=true;Noel.por(n,[{p:'saco',de:-(n.offsetLeft+n.offsetWidth)},...f],{volta:1});}}
+function vida(jog){const n=$('noel');if(!n)return;if(jog){P.pts.some(x=>x!=null)?Noel.por(n,[{p:'comemora',s:3.4},{p:'aponta',e:1,s:6.4},{p:'joinha',s:4}],{volta:1}):Noel.por(n,[{p:'aponta',e:1,s:6},{p:'joinha',s:4}],{volta:0});return;}
+  const f=[{p:'acena',s:4},{p:'aponta',e:1,s:3.3},{p:'joinha',s:3}];if(chegou)Noel.por(n,f,{volta:0});else{chegou=true;Noel.por(n,[{p:'saco',de:-innerWidth},...f],{volta:1});}}
 function medeArv(){const a=$('arv'),c=$('cena');if(!a)return;const w=a.clientWidth,h=a.clientHeight-10;let aw=Math.min(h*100/112,w*.86);const k=lim(h/(aw*1.12),1,1.32),ah=aw*1.12*k;$('est').setAttribute('transform',`translate(0 ${4.5*(1-1/k)}) scale(1 ${1/k})`);c.style.width=aw+'px';c.style.height=ah+'px';c.style.top='auto';c.style.bottom='0';
   /* árvore à esquerda, Athilinha à direita, sem cobrir as bolinhas */
   const nh=Math.min(ah*.56,w*.62),nw=nh*.6,folga=Math.max(0,(w-aw-nw*.72)/2);c.style.left=folga+'px';c.style.right='auto';const n=$('noel');n.style.height=nh+'px';n.style.width=nw+'px';n.style.right=Math.max(-6,folga-nw*.1)+'px';
   const b=lim(aw*.175,46,96);c.querySelectorAll('.bola').forEach(e=>{e.style.width=e.style.height=b+'px';e.style.fontSize=b*.33+'px';});}
-addEventListener('resize',medeArv);
+addEventListener('resize',medeArv);const olhaArv=window.ResizeObserver&&new ResizeObserver(()=>medeArv());
 const falta=()=>{let s=Math.max(0,CFG.fim-Date.now())/6e4|0;const d=s/1440|0,h=(s%1440)/60|0,m=s%60;return d?`${d} dia${d>1?'s':''} e ${h} h`:h?`${h} h e ${m} min`:`${m} min`;};
-const REG=`<details><summary>📋 Regras do desafio</summary><ul><li>Vale até <b>29/12/2026, às 23h59</b> (horário de Brasília).</li><li>São 5 desafios, até 1.000 pontos cada. Jogue quantas vezes quiser: vale o seu <b>melhor resultado</b>.</li><li>Os <b>20 primeiros</b> ganham 50 MENDESCOIN cada, <b>M$ 50</b>, pagos no Pix pela Áthila Mendes. Total: M$ 1.000. Cada M$ 1 vale 1 real.</li><li>Empate: fica na frente quem fez os pontos primeiro.</li><li><b>Uma posição por pessoa.</b> O mesmo WhatsApp ou o mesmo Pix aparece uma vez só, com o melhor resultado, e ganha um prêmio só.</li><li>Os resultados são conferidos e o Pix é pago em <b>30/12/2026</b>. Pontuação falsa sai do ranking.</li><li>Menor de 18 anos: o Pix precisa ser do responsável.</li><li>Jogar é livre, sem cadastro. Para entrar no ranking e concorrer, é <b>obrigatório</b> preencher nome, loja, função, WhatsApp e Pix.</li><li>WhatsApp e Pix não aparecem no ranking. Só a organização vê.</li></ul></details>`;
+const EXCL='<div class="excl">Campanha exclusiva para clientes da<b>Áthila Mendes Representações</b></div>';
+const REG=`<details><summary>📋 Regras do desafio</summary><ul><li><b>Campanha exclusiva para clientes da Áthila Mendes Representações.</b></li><li>Vale até <b>29/12/2026, às 23h59</b> (horário de Brasília).</li><li>São 5 desafios, até 1.000 pontos cada. Jogue quantas vezes quiser: vale o seu <b>melhor resultado</b>.</li><li>Os <b>20 primeiros</b> ganham 50 MENDESCOIN cada, <b>M$ 50</b>, pagos no Pix pela Áthila Mendes. Total: M$ 1.000. Cada M$ 1 vale 1 real.</li><li>Empate: fica na frente quem fez os pontos primeiro.</li><li><b>Uma posição por pessoa.</b> O mesmo WhatsApp ou o mesmo Pix aparece uma vez só, com o melhor resultado, e ganha um prêmio só.</li><li>Os resultados são conferidos e o Pix é pago em <b>30/12/2026</b>. Pontuação falsa sai do ranking.</li><li>Menor de 18 anos: o Pix precisa ser do responsável.</li><li>Jogar é livre, sem cadastro. Para entrar no ranking e concorrer, é <b>obrigatório</b> preencher nome, loja, função, WhatsApp e Pix.</li><li>WhatsApp e Pix não aparecem no ranking. Só a organização vê.</li></ul></details>`;
 function inicio(){P=null;const f=acabou();tela(`<h1>Desafio de Natal <em>do Athilinha</em></h1>
-  <div class="premio"><img class="nota" src="${IMG.nota}" alt="50 MENDESCOIN"><div><b>20 prêmios de M$ 50 no Pix</b><span>${f?'Desafio encerrado. Veja quem ganhou!':'50 MENDESCOIN para cada um dos 20 primeiros. Termina em '+falta()+'.'}</span></div></div>
+  ${EXCL}
+  <div class="premio"><img class="nota" src="${IMG.nota}" alt="50 MENDESCOIN"><div><b>20 prêmios de M$ 50</b><span>${f?'Desafio encerrado. Veja quem ganhou!':'No Pix, para os 20 primeiros. Termina em '+falta()+'.'}</span></div></div>
   ${arvore(false)}
   <div class="ln">${f?'':'<button class="bt" id="jg">JOGAR</button>'}<button class="bt ${f?'':'p'}" id="rk">🏆 Ranking</button></div>
   ${J?`<p style="font-size:15px;flex:none">Jogando como <b>${esc(J.n)}</b>${meu()?' · melhor: '+num(meu()):''} · <a href="#" id="tr" style="color:var(--ouro)">trocar</a></p>`:''}${REG}`);
-  medeArv();vida(false);if($('jg'))$('jg').onclick=comeca;$('rk').onclick=()=>ranking();M.querySelectorAll('.bola').forEach(b=>b.onclick=()=>$('jg')&&$('jg').click());
+  medeArv();if(olhaArv){olhaArv.disconnect();olhaArv.observe($('arv'));}vida(false);if($('jg'))$('jg').onclick=comeca;$('rk').onclick=()=>ranking();M.querySelectorAll('.bola').forEach(b=>b.onclick=()=>$('jg')&&$('jg').click());
   if($('tr'))$('tr').onclick=e=>{e.preventDefault();cadastro();};}
 /* ---------- cadastro: jogar é livre; só pede os dados no fim, para entrar no ranking e concorrer (pedido do Áthila, 22/12) ---------- */
 const cpfOk=c=>{if(!/^\d{11}$/.test(c)||/^(\d)\1+$/.test(c))return false;for(const n of[9,10]){let s=0;for(let i=0;i<n;i++)s+=c[i]*(n+1-i);if((s*10%11)%10!=c[n])return false;}return true;};
@@ -358,7 +375,7 @@ function cadastro(pts){let tp='zap';const tot=pts?pts.reduce((a,b)=>a+b,0):0;tel
 /* ---------- partida ---------- */
 function comeca(){P={pts:[null,null,null,null,null]};hub();}
 function hub(){const r=P.pts.filter(x=>x==null).length;if(!r)return final();
-  tela(`<h2>${r===5?'Toque numa bolinha':r===1?'Falta só 1!':'Faltam '+r+' bolinhas'}</h2>${arvore(true)}`);medeArv();vida(true);
+  tela(`<h2>${r===5?'Toque numa bolinha':r===1?'Falta só 1!':'Faltam '+r+' bolinhas'}</h2>${arvore(true)}`);medeArv();if(olhaArv){olhaArv.disconnect();olhaArv.observe($('arv'));}vida(true);
   M.querySelectorAll('.bola:not(.feita)').forEach(b=>b.onclick=()=>{S.tic();intro(+b.dataset.i);});}
 function intro(i){const d=DES[i];tela(`<div style="flex:1"></div><h2 style="color:var(--ouro)">${d.i} ${d.t}</h2><div class="pose" id="ps1"></div><p style="font-size:20px;max-width:24em">${d.d}</p><button class="bt v" id="vai">COMEÇAR</button><div style="flex:1"></div>`);
   Noel.por($('ps1'),i===0?[{p:'pensa',s:99}]:[{p:'aponta',s:5},{p:'joinha',s:3.6}],{volta:0});
@@ -419,13 +436,13 @@ async function resultado(pts){const tot=pts.reduce((a,b)=>a+b,0),val=!acabou()&&
   let env=Promise.resolve(true);if(val&&rec){J.best=tot;J.bt=Date.now();ls.s('natal-jog',J);const o={n:J.n,l:J.l||'',s:tot,x:pts.join('|'),j:CFG.jogo,t:TS};env=poe(`ranking/${CFG.chave}/${J.pid}-${J.wh}-${J.ph}-${J.bt.toString(36)}`,o);}
   const v=tela(`<h2>${rec?'Seu melhor resultado!':'Fim de jogo!'}</h2><div style="display:flex;align-items:center;justify-content:center;gap:10px;flex:none"><div id="ps1" style="height:clamp(110px,20vh,190px);aspect-ratio:.6;flex:none"></div><div><div class="gr" style="font-size:clamp(60px,19vw,104px)">${num(tot)}</div><p id="ps">Calculando sua posição…</p></div></div>
   <div class="ln"><button class="bt" id="dn">JOGAR DE NOVO</button><button class="bt v" id="cp" style="font-size:22px">📲 Chamar amigos</button></div>${!J&&!acabou()?'<button class="bt p" id="qr" style="border-color:var(--ouro)">Mudei de ideia: quero concorrer</button>':''}<div class="rk" id="lr"></div><button class="bt p" id="vt">Início</button>`);
-  if(acabou())$('dn').hidden=true;if($('qr'))$('qr').onclick=()=>cadastro(pts);Noel.por($('ps1'),[{p:'saco',de:-170},{p:'comemora',s:7},{p:'joinha',s:4}],{volta:1});$('dn').onclick=comeca;$('vt').onclick=inicio;$('cp').onclick=()=>compartilha(tot);const eu=corre;pinta();
+  if(acabou())$('dn').hidden=true;if($('qr'))$('qr').onclick=()=>cadastro(pts);Noel.por($('ps1'),[{p:'saco',de:-170},{p:'comemora',s:6.8},{p:'joinha',s:4}],{volta:1});$('dn').onclick=comeca;$('vt').onclick=inicio;$('cp').onclick=()=>compartilha(tot);const eu=corre;pinta();
   const foi=await env,bx=await baixa();if(eu!==corre)return;pinta();const p=lista().findIndex(euSou)+1;
   $('ps').innerHTML=acabou()?'O desafio já encerrou.':!J?'Você jogou sem participar da campanha. Estes pontos não entram no ranking.':!foi||!bx?'Sem internet agora. Seu resultado está salvo e entra no ranking quando a conexão voltar.':(rec?'':'Seu melhor é '+num(meu())+'. ')+(p&&p<=PR?`Você está em <b style="color:var(--ouro)">${p}º lugar</b>, entre os premiados!`:p?`Você está em <b>${p}º lugar</b>. Faltam ${num(lista()[PR-1].s-meu()+1)} pontos para o top 20.`:'Continue tentando para entrar no ranking!');}
 function pinta(){const b=$('lr');if(!b)return;const L=lista(),i=J?L.findIndex(euSou):-1,ln=(e,k)=>`<div class="${k===i?'eu':''}"><i>${k+1}º</i><span style="min-width:0"><b>${esc(e.n)}</b>${e.l?`<small>${esc(e.l)}</small>`:''}</span><u>${num(e.s)}</u></div>`;
   let h=L.slice(0,PR).map(ln).join('');for(let k=L.length;k<PR;k++)h+=`<div class="vz"><i>${k+1}º</i><b>Seja você!</b><u>M$ 50</u></div>`;if(i>=PR)h+=ln(L[i],i);b.innerHTML=h;}
 async function ranking(){tela(`<h2>🏆 Top 20</h2><p>${acabou()?'Resultado final, em conferência.':'Os 20 primeiros ganham <b>M$ 50 no Pix</b> cada.'}</p><div class="rk" id="lr"></div><p id="ms" style="font-size:14px"></p><button class="bt p" id="vt">Voltar</button>`);$('vt').onclick=inicio;pinta();const eu=corre;$('ms').textContent='Atualizando…';await manda();const ok=await baixa();if(eu!==corre)return;$('ms').textContent=ok?'':'Sem internet: mostrando o último ranking salvo.';pinta();}
-function compartilha(t){const s=`🎄 Fiz ${num(t)} pontos no Desafio de Natal do Athilinha! Duvido você passar.\n\n🏆 Os 20 primeiros ganham 50 MENDESCOIN (M$ 50) no Pix. Vale até 29/12, 23h59.\n\n${CFG.link}`;
+function compartilha(t){const s=`🎄 Fiz ${num(t)} pontos no Desafio de Natal do Athilinha! Duvido você passar.\n\n🏆 Os 20 primeiros ganham 50 MENDESCOIN (M$ 50) no Pix. Vale até 29/12, 23h59.\n\n⭐ Campanha exclusiva para clientes da Áthila Mendes Representações.\n\n${CFG.link}`;
   if(navigator.share)navigator.share({text:s}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(s),'_blank');}
 inicio();
 </script></body></html>
