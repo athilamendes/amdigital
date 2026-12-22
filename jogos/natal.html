@@ -405,7 +405,7 @@ const DES=[
  {n:'Memória',i:'🧠',t:'Ache os 6 pares',d:'Toque nas bolinhas e ache os <b>6 pares iguais</b>. Quanto mais rápido, mais pontos.',f:memoria},
  {n:'5 segundos',i:'⏱️',t:'Pare em 5,00',d:'Aperte para começar e pare o tempo em <b>5,00 segundos</b> cravados. Cada centésimo conta.',f:tempo},
  {n:'Pare na marca',i:'🎰',t:'Pare na marca',d:'Os rolos giram. Aperte PARE quando a <b>marca da Áthila Mendes</b> passar no meio. São 3 rolos.',f:rolos},
- {n:'Luz verde',i:'🚦',t:'Só na luz verde',d:'Toque só quando a <b>bola ficar verde</b>. Cuidado: o <b>nome escrito nela engana</b>! Olhe a cor, não leia. Tocar na cor errada tira pontos.',f:luz},
+ {n:'Luz verde',i:'🚦',t:'Só na luz verde',d:'Toque só quando a <b>bola ficar verde</b>. Cuidado: o <b>nome escrito nela engana</b>! Olhe a cor, não leia. A cada verde fica <b>mais rápido</b>. Tocar na cor errada tira pontos.',f:luz},
  {n:'Encaixe',i:'🎄',t:'Monte a árvore',d:'Arraste cada bolinha para o <b>lugar do mesmo desenho</b>. Três lugares estão <b>escondidos com “?”</b>: tente até acertar para revelar a marca.',f:encaixe}];
 const POS=[[50,25],[36,43],[62,46],[27,66],[53,69]];
 function arvore(jog){const g=(y,w,h,c)=>`<path d="M50 ${y}C${50+w*.35} ${y+h*.5} ${50+w*.7} ${y+h*.8} ${50+w} ${y+h}Q${50+w*.7} ${y+h+5} ${50+w*.5} ${y+h+1}Q${50+w*.25} ${y+h+7} 50 ${y+h+2}Q${50-w*.25} ${y+h+7} ${50-w*.5} ${y+h+1}Q${50-w*.7} ${y+h+5} ${50-w} ${y+h}C${50-w*.7} ${y+h*.8} ${50-w*.35} ${y+h*.5} 50 ${y}Z" fill="${c}"/>`;
@@ -509,15 +509,17 @@ function rolos(A,fim,vivo){const SIM=['AM','🎅','🎁','⭐','🔔','🍬'],V=
     if(at===3&&ac0===3)S.moedas();
     if(at===3)setTimeout(()=>fim(soma,ac0===3?'3 marcas da Áthila Mendes!':`${ac0} de 3 na marca`),900);};}
 /* 4. luz verde: 5 verdes, 200 pontos cada; perde com a demora; cor errada tira 100.
-   Pegadinha (pedido do Áthila, 22/12): o nome escrito nunca é o da cor da bola; a bola verde traz outro nome e as outras muitas vezes dizem VERDE */
+   Pegadinha (pedido do Áthila, 22/12): o nome escrito nunca é o da cor da bola; a bola verde traz outro nome e as outras muitas vezes dizem VERDE.
+   Velocidade cresce a cada verde (pedido dele, 22/12): VL = [menor e maior tempo de cada cor, tempo do verde] em ms; a 1ª é fácil, a 5ª quase impossível */
 function luz(A,fim,vivo){A.innerHTML='<div class="crono"><button class="sinal" id="sn"></button><div class="pts5">'+'<i></i>'.repeat(5)+'</div></div>';$('dc').textContent='Olhe a cor da bola, não o nome';
   const C={VERMELHO:'#d81f33',AMARELO:'#f2b600',AZUL:'#1f6fe0',ROXO:'#8a2fd0',BRANCO:'#dfe5ee'},NC=Object.keys(C),B=[...A.querySelectorAll('.pts5 i')];let n=0,pt=0,vd=0,er=0,rs=[],tm,ult='',real='';
   const cor=(q,t)=>{real=q;$('sn').dataset.c=q;$('sn').style.setProperty('--c',q==='VERDE'?'#0fa345':C[q]||'#64748b');$('sn').textContent=t;};
+  const VL=[[700,900,1300],[520,660,900],[380,480,680],[270,340,520],[190,230,400]],nivel=()=>$('dc').textContent=`Velocidade ${n+1} de 5 · olhe a cor, não o nome`;
   const um=l=>l[Math.random()*l.length|0];
-  const roda=q=>{if(!vivo())return;vd=0;S.pisca();if(q<=0){cor('VERDE',um(NC));requestAnimationFrame(()=>vd=performance.now());tm=setTimeout(()=>{if(!vivo())return;passa(false);},1200);return;}
-    const k=um(NC.filter(x=>x!==ult));ult=k;cor(k,Math.random()<.5?'VERDE':um(NC.filter(x=>x!==k)));tm=setTimeout(()=>roda(q-1),rnd(480,800));};
-  const passa=ok=>{clearTimeout(tm);B[n].className=ok?'ok':'no';ok?S.verde():S.no();n++;$('hu').textContent=n+' de 5';if(n===5){vd=0;const m=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:0;setTimeout(()=>fim(Math.max(0,pt-100*er),`${rs.length} de 5 verdes`+(m?` · reação média de ${dec(m/1000)} s`:'')+(er?` · ${er} erro${er>1?'s':''}`:'')),500);n=9;return;}vd=0;ult='';cor('','');tm=setTimeout(()=>roda(1+Math.random()*5|0),450);};
-  $('hu').textContent='0 de 5';cor('','');tm=setTimeout(()=>roda(3),700);
+  const roda=q=>{if(!vivo())return;vd=0;S.pisca();if(q<=0){cor('VERDE',um(NC));requestAnimationFrame(()=>vd=performance.now());tm=setTimeout(()=>{if(!vivo())return;passa(false);},VL[n][2]);return;}
+    const k=um(NC.filter(x=>x!==ult));ult=k;cor(k,Math.random()<.5?'VERDE':um(NC.filter(x=>x!==k)));tm=setTimeout(()=>roda(q-1),rnd(VL[n][0],VL[n][1]));};
+  const passa=ok=>{clearTimeout(tm);B[n].className=ok?'ok':'no';ok?S.verde():S.no();n++;$('hu').textContent=n+' de 5';if(n===5){vd=0;const m=rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:0;setTimeout(()=>fim(Math.max(0,pt-100*er),`${rs.length} de 5 verdes`+(m?` · reação média de ${dec(m/1000)} s`:'')+(er?` · ${er} erro${er>1?'s':''}`:'')),500);n=9;return;}vd=0;ult='';cor('','');nivel();tm=setTimeout(()=>roda(2+Math.random()*(2+n)|0),450);};
+  $('hu').textContent='0 de 5';cor('','');nivel();tm=setTimeout(()=>roda(3),700);
   $('sn').onpointerdown=e=>{e.preventDefault();if(n>4)return;if(vd){const r=performance.now()-vd;if(r<90)return;rs.push(r);pt+=lim(200-(r-320)*.28,50,200);passa(true);}else if(real&&real!=='VERDE'){er++;S.no();$('sn').classList.remove('treme');void $('sn').offsetWidth;$('sn').classList.add('treme');}};}
 /* 5. encaixe: 8 bolinhas; 3 lugares sorteados ficam escondidos com “?” e só revelam a marca quando a bolinha certa entra (pedido do Áthila, 22/12);
    11 s ou menos = 1000 (3 s a mais por causa das tentativas); perde 24 por segundo; 45 s de limite */
