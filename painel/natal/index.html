@@ -24,7 +24,7 @@ summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 /* INI: ranking zerado em 22/12 (antes disso eram testes) */
-const INI=1797977802360,FIM=Date.parse('2026-12-29T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
+const INI=1797978149864,FIM=Date.parse('2026-12-29T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
 const $=i=>document.getElementById(i),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=n=>Number(n).toLocaleString('pt-BR');
 const R=document.documentElement;try{if(localStorage.getItem('eitah-tema')==='claro')R.dataset.tema='claro';}catch(e){}
 $('tema').onclick=()=>{const c=R.dataset.tema!=='claro';if(c)R.dataset.tema='claro';else delete R.dataset.tema;try{localStorage.setItem('eitah-tema',c?'claro':'escuro');}catch(e){}};
