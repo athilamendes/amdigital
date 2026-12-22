@@ -164,15 +164,16 @@ $('tema').onclick=()=>{const c=R.dataset.tema!=='claro';if(c)R.dataset.tema='cla
 if(window!==window.parent)$('tema').hidden=true;
 addEventListener('storage',e=>{if(e.key==='eitah-tema'){if(e.newValue==='claro')R.dataset.tema='claro';else delete R.dataset.tema;pT();}});
 /* ---------- som ---------- */
+/* REGRA (pedido do Áthila, 22/12): som SÓ durante os desafios; abertura, árvore, cadastro e ranking ficam em silêncio. */
 /* ---------- sons de jogo: tudo gerado na hora (WebAudio), funciona sem internet ----------
    Músicas: canções de Natal em domínio público (Jingle Bells, Deck the Halls, We Wish You) e um tema de suspense próprio. */
 const Som=(()=>{let C=null,mst,mus,fx,ru,on=true,seq=null,tm=0;try{on=localStorage.getItem('natal-som')!=='0';}catch(e){}
 const hz=m=>440*Math.pow(2,(m-69)/12);
 function liga(){if(!C){const K=window.AudioContext||window.webkitAudioContext;if(!K)return false;try{C=new K();}catch(e){return false;}
-    const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;mst=C.createGain();mst.gain.value=on?.9:0;mus=C.createGain();mus.gain.value=.85;fx=C.createGain();fx.gain.value=.9;mus.connect(mst);fx.connect(mst);mst.connect(cp).connect(C.destination);
+    const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;mst=C.createGain();mst.gain.value=on?.9:0;mus=C.createGain();mus.gain.value=.42;fx=C.createGain();fx.gain.value=.7;mus.connect(mst);fx.connect(mst);mst.connect(cp).connect(C.destination);
     ru=C.createBuffer(1,C.sampleRate,C.sampleRate);const d=ru.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
-  /* iPhone: toca mesmo com a chave lateral no silencioso (quem não quiser usa o botão de som) */
-  try{if(navigator.audioSession)navigator.audioSession.type=on?'playback':'ambient';}catch(e){}
+  /* iPhone: respeita a chave do silencioso e não corta a música que a pessoa estiver ouvindo */
+  try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
   if(C.state!=='running'&&on&&!document.hidden)C.resume().catch(()=>{});return true;}
 /* uma nota: tipo de onda, frequência, início, duração, volume, para onde desliza, saída */
 function nota(t,f,q,d,v,f2,s){if(!C)return;const o=C.createOscillator(),g=C.createGain();o.type=t;o.frequency.setValueAtTime(f,q);if(f2)o.frequency.exponentialRampToValueAtTime(f2,q+d);g.gain.setValueAtTime(.0001,q);g.gain.exponentialRampToValueAtTime(v,q+.006);g.gain.exponentialRampToValueAtTime(.0001,q+d);o.connect(g).connect(s||fx);o.start(q);o.stop(q+d+.03);}
@@ -398,7 +399,7 @@ function lista(){const L=RK.slice();if(J&&J.best&&!RK.some(e=>euSou(e)&&e.s>=J.b
 const meu=()=>{const e=lista().find(euSou);return e?e.s:0;};
 /* ---------- telas ---------- */
 let P=null,corre=0; /* P = partida {pts:[5]} */
-function tela(h,cls=''){corre++;M.innerHTML=`<section class="tela ${cls}">${h}</section>`;$('casa').hidden=!P;$('som').style.marginLeft=P?'0':'auto';$('tema').hidden=!!P||window!==window.parent;S.tema(P?null:'festa');const p=$('pt');p.hidden=!P;if(P)p.innerHTML=num(P.pts.reduce((a,b)=>a+(b||0),0))+' <small>pts</small>';return M.firstChild;}
+function tela(h,cls=''){corre++;M.innerHTML=`<section class="tela ${cls}">${h}</section>`;$('casa').hidden=!P;$('som').style.marginLeft=P?'0':'auto';$('tema').hidden=!!P||window!==window.parent;S.tema(null);const p=$('pt');p.hidden=!P;if(P)p.innerHTML=num(P.pts.reduce((a,b)=>a+(b||0),0))+' <small>pts</small>';return M.firstChild;}
 $('casa').onclick=()=>{P=null;inicio();};
 const CORES=['#e0263a','#1f7ae0','#e08a00','#17a057','#9333d6'];
 const DES=[
@@ -455,7 +456,7 @@ function cadastro(pts){let tp='zap';const tot=pts?pts.reduce((a,b)=>a+b,0):0;tel
  const ph={doc:'Digite o CPF ou CNPJ',mail:'Digite o e-mail',ale:'Chave aleatória ou outro celular'};
  $('fc').onclick=e=>{const b=e.target.closest('button');if(!b)return;tp=b.dataset.t;[...$('fc').children].forEach(x=>x.classList.toggle('on',x===b));const i=$('fp');i.hidden=tp==='zap';i.value='';i.placeholder=ph[tp]||'';i.inputMode=tp==='doc'?'numeric':tp==='mail'?'email':'text';if(!i.hidden)i.focus();};
  $('fv').onclick=()=>pts?resultado(pts):inicio();
- $('fm').onsubmit=async e=>{e.preventDefault();const er=(t,id)=>{$('fe').textContent=t;S.no();if(id)$(id).focus();};
+ $('fm').onsubmit=async e=>{e.preventDefault();const er=(t,id)=>{$('fe').textContent=t;if(id)$(id).focus();};
   const n=$('fn').value.replace(/\s+/g,' ').trim(),w=fone($('fw').value),l=$('fl').value.replace(/\s+/g,' ').trim(),fu=$('fu').value.replace(/\s+/g,' ').trim();let px=$('fp').value.trim(),tn;
   if(n.length<5||!n.includes(' '))return er('Escreva seu nome e sobrenome.','fn');if(!w)return er('Confira o WhatsApp: DDD + 9 números.','fw');if(l.length<2)return er('Escreva o nome da loja.','fl');if(fu.length<2)return er('Escreva a sua função na loja.','fu');
   if(tp==='zap'){px='+55'+w;tn='Celular';}
@@ -468,18 +469,18 @@ function cadastro(pts){let tp='zap';const tot=pts?pts.reduce((a,b)=>a+b,0):0;tel
   J={sid:id.sid,pid:id.pid,wh:await cod(w),ph:await cod(px.replace(/^\+55/,'')),n:nr,l,best:0};ls.s('natal-jog',J);
   /* ficha privada: só o dono lê (contatos/). "autorizou" leva o Pix porque esse campo é o que cabe */
   poe('contatos/'+id.sid,{n:nr,l,c:fu,w:'55'+w,jogo:CFG.jogo,x:'Pix no painel do Natal',t:TS,autorizou:['PIX',tn,px,n.replace(/\|/g,' '),$('fo').checked?'novidades: sim':'novidades: não',LGPD].join('|').slice(0,300)});
-  S.ok();pts?resultado(pts):comeca();};}
+  pts?resultado(pts):comeca();};}
 /* ---------- partida ---------- */
 $('som').onclick=()=>{S.troca();pS();};const pS=()=>{$('som').textContent=S.on?'🔊':'🔇';$('som').setAttribute('aria-pressed',S.on);};pS();
 function comeca(){P={pts:[null,null,null,null,null]};hub();}
 function hub(){const r=P.pts.filter(x=>x==null).length;if(!r)return final();
-  tela(`<h2>${r===5?'Toque numa bolinha':r===1?'Falta só 1!':'Faltam '+r+' bolinhas'}</h2>${arvore(true)}`);S.tema('festa');medeArv();if(olhaArv){olhaArv.disconnect();olhaArv.observe($('arv'));}vida(true);
-  M.querySelectorAll('.bola:not(.feita)').forEach(b=>b.onclick=()=>{S.botao();intro(+b.dataset.i);});}
+  tela(`<h2>${r===5?'Toque numa bolinha':r===1?'Falta só 1!':'Faltam '+r+' bolinhas'}</h2>${arvore(true)}`);medeArv();if(olhaArv){olhaArv.disconnect();olhaArv.observe($('arv'));}vida(true);
+  M.querySelectorAll('.bola:not(.feita)').forEach(b=>b.onclick=()=>{intro(+b.dataset.i);});}
 function intro(i){const d=DES[i];tela(`<div style="flex:1"></div><h2 style="color:var(--ouro)">${d.i} ${d.t}</h2><div class="pose" id="ps1"></div><p style="font-size:20px;max-width:24em">${d.d}</p><button class="bt v" id="vai">COMEÇAR</button><div style="flex:1"></div>`);
   Noel.por($('ps1'),i===0?[{p:'pensa',s:99}]:[{p:'aponta',s:5},{p:'joinha',s:3.6}],{volta:0});
   $('vai').onclick=()=>{S.comeca();const s=tela(`<div class="hud"><b>${d.i} ${d.n}</b><u id="hu"></u></div><div id="area"></div><p class="dica" id="dc"></p>`);s.style.overflow='hidden';S.tema(['memoria','tempo','rolos','luz','encaixe'][i]);const eu=corre;d.f($('area'),(p,t)=>{if(eu!==corre)return;fimDes(i,lim(Math.round(p),0,1000),t);},()=>eu===corre);};}
 function fimDes(i,p,t){P.pts[i]=p;const m=p>=900?['Espetacular!','comemora']:p>=650?['Muito bem!','joinha']:p>=300?['Boa!','joinha']:['Na próxima vai!','pensa'];
-  tela(`<div style="flex:1"></div><h2>${m[0]}</h2><div class="pose" id="ps1"></div><div class="gr">+${num(p)}</div><p style="font-size:19px">${t}</p><button class="bt v" id="ct">${P.pts.every(x=>x!=null)?'VER RESULTADO':'PRÓXIMA BOLINHA'}</button><div style="flex:1"></div>`);S.nota(p);$('ct').onclick=()=>{S.botao();hub();};Noel.por($('ps1'),[{p:m[1],s:99}]);}
+  tela(`<div style="flex:1"></div><h2>${m[0]}</h2><div class="pose" id="ps1"></div><div class="gr">+${num(p)}</div><p style="font-size:19px">${t}</p><button class="bt v" id="ct">${P.pts.every(x=>x!=null)?'VER RESULTADO':'PRÓXIMA BOLINHA'}</button><div style="flex:1"></div>`);S.nota(p);$('ct').onclick=()=>{hub();};Noel.por($('ps1'),[{p:m[1],s:99}]);}
 /* últimos 10 segundos: bipe de pressa, uma vez por segundo */
 let uB=0;const aperta=z=>{const k=Math.ceil(z);if(k<=10&&k>0&&k!==uB)S.corre();uB=k;};
 /* relógio de cada desafio: para sozinho quando a tela muda */
@@ -538,7 +539,7 @@ function encaixe(A,fim,vivo){const w=A.clientWidth,h=A.clientHeight,b=Math.min(w
   $('dc').textContent='No “?”, tente até acertar';
   const t=relogio(vivo,s=>{if(acab)return false;$('hu').textContent=dec(s,1)+' s';aperta(45-s);if(s>=45){acab=true;fim(ok*12,`O tempo acabou: ${ok} de 8 bolinhas`);return false;}});}
 /* ---------- fim e ranking ---------- */
-function final(){const pts=P.pts.slice();P=null;S.fim();!J&&!acabou()?cadastro(pts):resultado(pts);}
+function final(){const pts=P.pts.slice();P=null;!J&&!acabou()?cadastro(pts):resultado(pts);}
 async function resultado(pts){const tot=pts.reduce((a,b)=>a+b,0),val=!acabou()&&!!J,rec=val&&tot>meu();
   let env=Promise.resolve(true);if(val&&rec){J.best=tot;J.bt=Date.now();ls.s('natal-jog',J);const o={n:J.n,l:J.l||'',s:tot,x:pts.join('|'),j:CFG.jogo,t:TS};env=poe(`ranking/${CFG.chave}/${J.pid}-${J.wh}-${J.ph}-${J.bt.toString(36)}`,o);}
   const v=tela(`<h2>${rec?'Seu melhor resultado!':'Fim de jogo!'}</h2><div style="display:flex;align-items:center;justify-content:center;gap:10px;flex:none"><div id="ps1" style="height:clamp(110px,20vh,190px);aspect-ratio:.6;flex:none"></div><div><div class="gr" style="font-size:clamp(60px,19vw,104px)">${num(tot)}</div><p id="ps">Calculando sua posição…</p></div></div>
