@@ -2055,7 +2055,7 @@ async function destBusca(){if(navigator.onLine===false)return;const m=await cliG
 /* 23/12 (pedido do Áthila): quem recebe o agradecimento chega direto no ranking (#ranking). Mostra o desafio em destaque e deixa escolher os outros.
    Só entram desafios que a pessoa já pode abrir: os desligados e os de cliente com senha não digitada neste aparelho ficam de fora. Lê apenas ranking/ (nome, cargo, loja e resultado), que já é público. */
 /* lim: do limite em diante só valem os 3 primeiros resultados de cada pessoa (igual ao CFG.lim do Natal e ao painel dos ganhadores) */
-const NATAL_RK={k:'natal-athilinha-2026',ini:1797978149864,lim:0/*LIM*/,s:'desafio-de-natal-do-athilinha'};
+const NATAL_RK={k:'natal-athilinha-2026',ini:1797978149864,lim:1798036272000,s:'desafio-de-natal-do-athilinha'};
 async function rkpDados(){const r=await fetch(DBC+'/ranking.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json()||{},oc=loadOrd().ocultos||[],O=[];
   const marcas=[...BRAND,...EXT].map(b=>[slug(b.name),b]).sort((a,b)=>b[0].length-a[0].length);
   for(const k in d){const L=Object.entries(d[k]||{}).filter(([,e])=>e&&typeof e.s==='number'&&e.n);if(!L.length)continue;

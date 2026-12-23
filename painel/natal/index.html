@@ -25,7 +25,7 @@ summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent;t
 <script>
 /* INI: ranking zerado em 22/12 (antes disso eram testes) */
 /* LIM: 3 tentativas por pessoa (23/12), contadas a partir deste horário; igual ao CFG.lim do desafio */
-const LIM=0/*LIM*/,TENT=3,INI=1797978149864,FIM=Date.parse('2026-12-29T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
+const LIM=1798036272000,TENT=3,INI=1797978149864,FIM=Date.parse('2026-12-29T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
 const $=i=>document.getElementById(i),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=n=>Number(n).toLocaleString('pt-BR');
 const R=document.documentElement;try{if(localStorage.getItem('eitah-tema')==='claro')R.dataset.tema='claro';}catch(e){}
 $('tema').onclick=()=>{const c=R.dataset.tema!=='claro';if(c)R.dataset.tema='claro';else delete R.dataset.tema;try{localStorage.setItem('eitah-tema',c?'claro':'escuro');}catch(e){}};
