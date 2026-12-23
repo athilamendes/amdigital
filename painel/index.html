@@ -729,7 +729,7 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
 function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&okEmp(c.l)&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}
 function desenhaC(){const L=filtraC();
   $('nC').textContent=L.length;$('mC').textContent=C.length?(L.length<C.length?L.length+' de '+C.length+' contatos no filtro':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
-  $('tC').innerHTML=L.map(c=>`<tr><td data-l="Data">${dt(c.t)}</td><td data-l="Nome"><b>${esc(c.n)}</b></td><td data-l="Cargo">${esc(c.c)||'–'}</td><td data-l="Empresa">${esc(c.l)||'–'}</td><td data-l="WhatsApp" class="zz"><a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener">💬 ${esc(zap(c.w))}</a></td><td data-l="Jogo">${esc(c.jogo)}</td><td data-l="Resultado">${esc(c.x)}</td></tr>`).join('');}
+  $('tC').innerHTML=L.map(c=>`<tr><td data-l="Data">${dt(c.t)}</td><td data-l="Nome"><b>${esc(c.n)}</b></td><td data-l="Cargo">${esc(c.c)||'–'}</td><td data-l="Empresa">${esc(c.l)||'–'}</td><td data-l="WhatsApp" class="zz"><a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener" data-agr="${esc(c.id)}">💬 ${esc(zap(c.w))}</a>${window.AGR?AGR.selo(c):''}</td><td data-l="Desafio">${esc(c.jogo)}</td><td data-l="Resultado">${esc(c.x)}</td></tr>`).join('');}
 $('busca').oninput=desenhaC;
 $('fM').onchange=()=>{$('fJ').value='';tudo();};$('fJ').onchange=tudo;$('fE').onchange=tudo;
 $('fP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P=b.dataset.p;$('fP').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('fD').hidden=P!=='per';tudo();});
@@ -863,6 +863,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
   if(fim){F(900,36);x.fillStyle='#ffc933';x.fillText('⏰ '+fim,60,1096);}
   x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e participe agora','900',50,W-180);x.fillText('Toque no link e participe agora',W/2,1195);
   x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);return c;}
+ window.DSF={quebra,cabe};
  const botoes=on=>['dsZap','dsCopC','dsBx'].forEach(i=>$(i).disabled=!on);
  async function card(){const n=++vez,v=vale(at)?at:null;botoes(0);CD=null;try{const c=await arte(v),bl=(t,q)=>new Promise(r=>c.toBlob(r,t,q)),jpg=await bl('image/jpeg',.92),png=await bl('image/png');if(n!==vez||!jpg||!png)return;
    const nome='convite-'+(v?v.s:'portal')+'.jpg';if($('dsImg').src)URL.revokeObjectURL($('dsImg').src);CD={png,nome,file:new File([jpg],nome,{type:'image/jpeg'}),url:URL.createObjectURL(jpg)};$('dsImg').src=CD.url;botoes(1);}catch(e){if(n===vez)msg('Não consegui montar o card. Confira a internet e abra de novo.',1);}}
@@ -884,6 +885,58 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
 #dsF{-webkit-appearance:none;appearance:none;min-height:46px;max-width:100%}
 .dsC{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center;margin-top:12px;padding:10px;border:2px solid var(--line);border-radius:16px;max-width:520px}.dsC img{width:100%;aspect-ratio:4/5;border-radius:10px;background:var(--bg);display:block}.dsC>div{display:grid;gap:7px;min-width:0}.dsC b{font-size:14px}.dsC button{font-size:13.5px;padding:.7em .3em;width:100%}
 #dsD>.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dsD .row button{font-size:14px;padding:.75em .4em}</style>
+<script id="agradecer">
+/* 23/12 (pedido do Áthila): agradecer quem jogou. O toque no WhatsApp do contato pergunta se quer mandar o card.
+   O WhatsApp não deixa o site mandar imagem direto para um número: a conversa certa abre com o texto e o link /obrigado/ (a prévia do link é o card), e o card com o nome fica copiado.
+   Quem já recebeu fica em internas/cod/obg-<whatsapp> = DDMM (só o dono lê e grava; sem regra nova no Firebase). */
+(function(){const $=id=>document.getElementById(id),LINK='https://athilamendes.github.io/amdigital/obrigado/';let OB={};
+ const semNov=c=>/novidades: n[ãa]o/i.test(c.autorizou||''),foi=c=>OB[c.w];
+ const nome=c=>{const p=String(c.n||'').trim().split(/\s+/)[0]||'';return p?p[0].toUpperCase()+p.slice(1).toLowerCase():'amigo';};
+ const desafio=c=>{const d=(partes(c.jogo).desafio||c.jogo||'').trim();return !d?'por aceitar o desafio':/^desafios /i.test(d)?'por participar dos '+d:/^desafio /i.test(d)?'por participar do '+d:'por aceitar o desafio '+d;};
+ const texto=c=>`💛 *Valeu, ${nome(c)}!*\nParabéns ${desafio(c)}. Acompanhe o ranking e volte quando quiser 👇\n${LINK}`;
+ const dm=x=>x.slice(0,2)+'/'+x.slice(2);
+ window.AGR={selo:c=>foi(c)?`<span class="agS">💛 Agradecido ${dm(OB[c.w])}</span>`:semNov(c)?'<span class="agS">Não quer novidades</span>':''};
+ async function le(){const v=(await firebase.database().ref('internas/cod').once('value')).val()||{};OB={};for(const k in v)if(k.startsWith('obg-'))OB[k.slice(4)]=String(v[k]);desenhaC();}
+ async function marca(c,on){const d=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'}).replace(/\D/g,'');if(on)OB[c.w]=d;else delete OB[c.w];desenhaC();
+  await firebase.database().ref('internas/cod/obg-'+c.w)[on?'set':'remove'](...(on?[d]:[]));}
+ async function arte(c){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),B=u=>new URL(u,location.href).href;
+  try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 60px Montserrat')));}catch(e){}
+  const [ath,eit]=await Promise.all([carregaImg(B('../cards/athilinha-joinha.webp')),carregaImg(B('../marca/eitah-live-games.svg'))]);if(!ath)throw 0;const F=(p,s)=>x.font=`${p} ${s}px Montserrat, Inter, system-ui, sans-serif`;
+  x.fillStyle='#181311';x.fillRect(0,0,W,H);let g=x.createRadialGradient(800,520,0,800,520,800);g.addColorStop(0,'#6a26d6');g.addColorStop(.5,'rgba(74,28,150,.7)');g.addColorStop(1,'rgba(24,19,17,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(800,540,0,800,540,270);g.addColorStop(0,'#fb6a03');g.addColorStop(1,'#fa1652');x.fillStyle=g;x.beginPath();x.arc(800,540,270,0,7);x.fill();
+  const ah=1240,aw=ath.naturalWidth*ah/ath.naturalHeight;x.drawImage(ath,W-aw-14,80,aw,ah);
+  g=x.createLinearGradient(0,790,0,930);g.addColorStop(0,'rgba(24,19,17,0)');g.addColorStop(1,'#181311');x.fillStyle=g;x.fillRect(0,790,W,H-790);
+  if(eit)x.drawImage(eit,60,56,350,eit.naturalHeight*350/eit.naturalWidth);
+  x.textBaseline='alphabetic';x.textAlign='left';let y=300;F(900,29);const et='★ PARABÉNS PELO DESAFIO',ew=x.measureText(et).width+44;x.fillStyle='#ffc933';rr(x,60,y,ew,58,16);x.fill();x.fillStyle='#181311';x.fillText(et,82,y+39);y+=92;
+  x.save();x.shadowColor='rgba(24,19,17,.85)';x.shadowBlur=22;x.fillStyle='#fff';F(900,104);x.fillText('Valeu,',60,y+84);y+=104;const n=DSF.cabe(x,nome(c)+'!',900,104,44,480,120,1);x.fillStyle='#ffc933';x.fillText(n.L[0],60,y+84);y+=128;
+  const d=DSF.cabe(x,'Parabéns '+desafio(c)+'.',800,42,28,400,290,1.22);x.fillStyle='#fff';d.L.forEach((l,i)=>x.fillText(l,60,y+d.s*.9+i*d.s*1.22));x.restore();
+  const t=DSF.cabe(x,'Acompanhe o ranking e volte para se superar quando quiser.',800,46,32,W-120,130,1.18);x.fillStyle='#fff';t.L.forEach((l,i)=>x.fillText(l,60,960+t.s*.9+i*t.s*1.18));
+  x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e jogue de novo','900',50,W-180);x.fillText('Toque no link e jogue de novo',W/2,1195);
+  x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);
+  const bl=(t,q)=>new Promise(r=>cv.toBlob(r,t,q));return{png:await bl('image/png'),jpg:await bl('image/jpeg',.92)};}
+ function fecha(){const o=$('conv');if(o)o.remove();}
+ function abre(c){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';d.className='agr';const tx=texto(c),nav='https://wa.me/'+c.w;let CD=null;
+  d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">Enviar o card de agradecimento para ${esc(c.n)}?</h2>${foi(c)?`<p class="sub">💛 Já recebeu em ${dm(OB[c.w])}.</p>`:semNov(c)?'<p class="sub">⚠️ Essa pessoa marcou que não quer receber novidades.</p>':''}
+   <img alt="Card de agradecimento"><pre></pre>
+   <div class="row"><button class="btn zap" type="button" data-c="sim">💛 Sim, enviar</button><button class="gh" type="button" data-c="nao">Não, só conversar</button></div>
+   <button class="lk" type="button" data-c="card" disabled>Mandar a imagem com o nome (você escolhe a pessoa)</button>
+   <p class="ok-msg" role="status"></p></div>`;
+  d.querySelector('pre').textContent=tx;document.body.appendChild(d);const ok=(h)=>{d.querySelector('.ok-msg').innerHTML=h;},q=n=>d.querySelector(`[data-c=${n}]`);
+  arte(c).then(b=>{if(!d.isConnected)return;const u=URL.createObjectURL(b.jpg);CD={png:b.png,file:new File([b.jpg],'valeu-'+slugJ(nome(c))+'.jpg',{type:'image/jpeg'}),u};d.querySelector('img').src=u;q('card').disabled=false;}).catch(()=>ok('Não consegui montar o card, mas o agradecimento com o link funciona.'));
+  const feito=extra=>{marca(c,true).catch(()=>ok('Não deu para salvar a marca. Confira a internet.'));ok(`✅ Marquei que ${esc(nome(c))} já recebeu. <button class="lk" type="button" data-c="desf">Não enviei</button>${extra||''}`);};
+  d.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const a=b.dataset.c;
+   if(a==='fecha')return fecha();
+   if(a==='nao'){window.open(nav,'_blank','noopener');return fecha();}
+   if(a==='desf'){marca(c,false).catch(()=>{});return ok('Certo, tirei a marca.');}
+   if(a==='sim'){let cp=false;if(CD)try{navigator.clipboard.write([new ClipboardItem({'image/png':CD.png})]).catch(()=>{});cp=true;}catch(_){}
+     window.open(nav+'?text='+encodeURIComponent(tx),'_blank','noopener');return feito(cp?'<br><small>O card com o nome ficou copiado: na conversa, segure o dedo no campo e toque em Colar para mandar junto.</small>':'');}
+   if(a==='card'&&CD){try{if(navigator.canShare&&navigator.canShare({files:[CD.file]})){await navigator.share({files:[CD.file],text:tx});return feito();}}catch(er){if(er&&er.name==='AbortError')return;}
+     const k=document.createElement('a');k.href=CD.u;k.download=CD.file.name;document.body.appendChild(k);k.click();k.remove();ok('✅ Card baixado para você anexar na conversa.');}});}
+ $('tC').addEventListener('click',e=>{const a=e.target.closest('a[data-agr]');if(!a)return;const c=C.find(x=>x.id===a.dataset.agr);if(!c)return;e.preventDefault();abre(c);});
+ auth.onAuthStateChanged(u=>{if(u)le().catch(()=>{});});
+})();
+</script>
+<style>.agS{display:inline-block;margin:4px 0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}#conv .lk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit}#conv.agr .bx>.lk{display:block;margin:12px auto 0;font-size:14px}#conv.agr img{max-height:46vh;width:auto;max-width:100%;margin:auto}#conv.agr .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#conv.agr .row button{font-size:15px;padding:.85em .3em;margin:0;width:100%}#conv.agr .ok-msg:empty{display:none}</style>
 <style id="scli-css">:is(#scli,#sdest,#sord) details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}:is(#scli,#sdest,#sord) details>summary.scS::before{content:"▸ "}:is(#scli,#sdest,#sord) details[open]>summary.scS::before{content:"▾ "}:is(#scli,#sdest,#sord) details[open]>summary.scS{color:#f28c1e}
 .scR{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:8px 10px}.scN{flex:1 1 140px;font-weight:700}.scV{font-size:1.5rem;letter-spacing:.18em;font-variant-numeric:tabular-nums;min-width:4.6em}.scR button{padding:.45em .8em}</style>
 </body></html>
