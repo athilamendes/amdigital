@@ -149,7 +149,7 @@ h1 span{color:var(--hi);text-shadow:0 2px 0 #0006}
   <h1>Arthur <span>no Camp</span></h1>
   <div class="demo"><div class="it emo">🏋️</div><div class="it emo">🥋</div><div class="it emo">📅</div></div>
   <p class="lead">8 semanas até a noite da luta. Monte o treino de cada semana: <b>boxe, wrestling, jiu-jitsu, muay thai, cardio ou descanso</b>. Treinar demais machuca, de menos cansa. No fim, <b>a luta</b>!</p>
-  <button class="btn" id="go">JOGAR</button>
+  <button class="btn" id="go">COMEÇAR O DESAFIO</button>
   <div class="modes" id="modes"></div>
   <p class="rec" id="rec0"></p>
 </div>
@@ -474,7 +474,7 @@ function salaCode(){try{const S=acha('AMDSala');if(S&&S.codigo){const c=S.codigo
   try{if(window.parent!==window)h+='&'+parent.location.hash;}catch(e){}try{h+='&'+topWin().location.hash;}catch(e){}const m=/[#&]sala=([A-Za-z0-9]{6})/.exec(h);return m?m[1].toUpperCase():null;}
 /* chama o botão ⚔️ Desafiar do portal (convite pelo WhatsApp e sala online) */
 function desafiar(){try{const d=topWin().document;const b=d.querySelector('.amdsala-bt:not([hidden])');if(b){b.click();return true;}}catch(e){}
-  const t='🥊 Bora lutar no octógono da Liga Octo? Joga comigo: '+(function(){try{return topWin().location.href.split('#')[0]}catch(e){return 'https://athilamendes.github.io/amdigital/'}})()+'#jogo=arthur-no-octogono\n\n_EITAH Live Games_';
+  const t='🥊 Bora lutar no octógono da Liga Octo? Te desafio: '+(function(){try{return topWin().location.href.split('#')[0]}catch(e){return 'https://athilamendes.github.io/amdigital/'}})()+'#jogo=arthur-no-octogono\n\n_EITAH Live Games_';
   try{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}catch(e){}return false;}
 function salaResultado(o){try{const S=acha('AMDSala');if(S&&S.resultado){S.resultado(o);return true;}}catch(e){}return false;}
 /* ranking padrão do portal (formulário, Top 3, imagem para postar) */
@@ -859,7 +859,7 @@ async function imagem(o){const W=1080,H=1920,c=document.createElement('canvas');
   const Q=qrMatriz(o.link);if(Q){const n=Q.length,cs=qs/n;x.fillStyle='#181311';Q.forEach((r,qy)=>r.forEach((d,qx)=>{if(d)x.fillRect(px+28+qx*cs,py+28+qy*cs,cs+.5,cs+.5);}));}
   const tx=Q?px+28+qs+28:px+30,tw=px+pw-30-tx,cx=tx+tw/2;
   x.fillStyle='#181311';cabe(x,'Duvido você me superar!','900',48,tw);x.fillText('Duvido você me superar!',cx,py+82);
-  x.fillStyle='#7a2cf0';cabe(x,'Jogue também: aponte a câmera','800',34,tw);x.fillText('Jogue também: aponte a câmera',cx,py+136);
+  x.fillStyle='#7a2cf0';cabe(x,'Aceite o desafio: aponte a câmera','800',34,tw);x.fillText('Aceite o desafio: aponte a câmera',cx,py+136);
   const lk=o.link.replace(/^https?:\/\//,'');x.font='700 30px Inter, system-ui, sans-serif';let l1=lk,l2='';
   if(x.measureText(lk).width>tw){const c=lk.indexOf('/')>0?lk.slice(0,lk.lastIndexOf('/',lk.length-2)+1):lk;l1=c;l2=lk.slice(c.length);}
   x.fillStyle='#30241f';cabe(x,l1,'700',30,tw);x.fillText(l1,cx,py+(l2?196:206));if(l2){cabe(x,l2,'700',30,tw);x.fillText(l2,cx,py+236);}}
@@ -877,23 +877,23 @@ function copia(t,doc){doc=doc||document;const velho=()=>{try{const i=doc.createE
 function amLogo(){const i=document.querySelector('.amd img,img[alt*="Áthila"],img[alt*="Athila"]');return i?i.src:null;}
 async function compartilhar(o,modo,pronta){o=Object.assign({link:linkDe(),am:amLogo()},o);const blob=await(pronta||imagem(o));if(!blob)return;
   const nome='resultado-'+slug(o.jogo||'jogo')+'.png',file=new File([blob],nome,{type:'image/png'});
-  const txt=(o.pos>=0&&o.pos<3?`🏆 Fiquei em ${o.pos+1}º lugar no ranking`:`🎮 Fiz ${o.texto}`)+` no ${o.jogo}${o.camp?' (campanha '+o.camp+')':''}! Duvido você me superar 😎\n`+(o.sem?'':`🎮 Jogue também: ${o.link}\n`)+IG;
+  const txt=(o.pos>=0&&o.pos<3?`🏆 Fiquei em ${o.pos+1}º lugar no ranking`:`🎮 Fiz ${o.texto}`)+` no ${o.jogo}${o.camp?' (campanha '+o.camp+')':''}! Duvido você me superar 😎\n`+(o.sem?'':`🎮 Aceite o desafio: ${o.link}\n`)+IG;
   if(modo!=='baixar'){try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return 'ok';}}catch(e){if(e&&e.name==='AbortError')return 'cancelou';}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);return 'baixou';}
 function botoes(box,o){poeCss(box.ownerDocument);const d=box.ownerDocument.createElement('div');d.className='amdrksh';
   /* card com link (QR + link do jogo) ou só o resultado; na campanha interna começa sem link */
   let sem=naInt();
-  d.innerHTML='<div class="op" role="group" aria-label="O que vai no card"><button type="button" data-o="link">🔗 Com link para jogar</button><button type="button" data-o="sem">🖼️ Só o resultado</button><small></small></div>'+
+  d.innerHTML='<div class="op" role="group" aria-label="O que vai no card"><button type="button" data-o="link">🔗 Com link para o desafio</button><button type="button" data-o="sem">🖼️ Só o resultado</button><small></small></div>'+
     '<button class="sh" type="button">📸 Postar meu resultado</button><button class="gh" type="button">⬇ Baixar imagem</button><div class="dica" hidden></div>';
   /* a imagem já fica pronta antes do toque (no iPhone o compartilhar precisa sair logo depois do toque) */
   let pre=null;const prepara=()=>{const dd=Object.assign({link:linkDe(),am:amLogo(),sem,camp:naInt()?(INT.nome||INT.id):''},o());if(!dd.logo&&naInt()&&INT.logo)dd.logo=INT.logo;pre={dd,img:imagem(dd)};return pre;};setTimeout(()=>{if(!pre&&d.isConnected)prepara();},80);
   const dica=d.querySelector('.dica'),op=d.querySelector('.op'),ops=op.querySelectorAll('button');
   const pinta=()=>{ops.forEach(b=>{const on=(b.dataset.o==='sem')===sem;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-    op.querySelector('small').textContent=sem?'O card sai sem QR Code e sem link.':'O card leva QR Code e link: quem vê já joga.';};pinta();
+    op.querySelector('small').textContent=sem?'O card sai sem QR Code e sem link.':'O card leva QR Code e link: quem vê já entra no desafio.';};pinta();
   ops.forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.o==='sem';if(n===sem)return;sem=n;pinta();dica.hidden=true;prepara();}));
   const [b1,b2]=d.querySelectorAll('.sh,.gh');const vai=(b,m)=>{const p=pre||prepara();
     if(!p.dd.sem){copia(p.dd.link,box.ownerDocument);
-      dica.innerHTML='🔗 <b>Link do desafio copiado!</b><br>No Story do Instagram: toque em figurinhas ☺ › <b>Link</b> e cole. Quem tocar já joga.';dica.hidden=false;}
+      dica.innerHTML='🔗 <b>Link do desafio copiado!</b><br>No Story do Instagram: toque em figurinhas ☺ › <b>Link</b> e cole. Quem tocar já entra no desafio.';dica.hidden=false;}
     const t=b.textContent;b.textContent='Preparando…';compartilhar(p.dd,m,p.img).finally(()=>{b.textContent=t;});};
   b1.addEventListener('click',()=>vai(b1));b2.addEventListener('click',()=>vai(b2,'baixar'));box.append(d);return d;}
 /* ---------- painel por cima (jogos das marcas) ---------- */
@@ -914,7 +914,7 @@ function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isF
   w.innerHTML='<div class="bx"></div>';(document.body||document.documentElement).append(w);const b=w.querySelector('.bx');
   b.innerHTML=head+'<div class="ms n">…</div>';
   const segue=()=>{if(!w.isConnected)return;const pos=posicao(k,v,menor);
-    if(pos>2){const L3=lista(k,menor);show(-1,L3.length>=3?`Faltou pouco! O 3º lugar fez ${L3[2].x}.`:'Jogue de novo e entre no ranking!');return;}
+    if(pos>2){const L3=lista(k,menor);show(-1,L3.length>=3?`Faltou pouco! O 3º lugar fez ${L3[2].x}.`:'Repita o desafio e entre no ranking!');return;}
     b.innerHTML=head+`<div class="ms">Você entrou no ranking: ${pos+1}º lugar!</div>`;
     form(b,{onSave:(e,wpp)=>{e.s=v;e.x=String(o.texto!=null?o.texto:v);eu=e;meuPos=add(k,e,menor,{w:wpp,jogo:o.jogo});show(meuPos);},onSkip:()=>show(-1)});};
   /* com internet, confere o ranking de todos antes de dizer a posição (no máximo 2,5 s) */
@@ -956,15 +956,15 @@ function portao(id,motivo){if(!DB||!document.body)return;const v=document.getEle
     <p class="tx">${motivo==='mudou'?'O código desta campanha mudou. Digite o código novo.':'Digite o código de 4 números que você recebeu da sua equipe.'}</p>
     <input class="cod" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="••••" aria-label="Código de 4 números">
     <div class="er"></div><button class="ok" type="button">Entrar na campanha</button>
-    <button class="zr" type="button">Jogar sem a campanha</button>
+    <button class="zr" type="button">Continuar sem a campanha</button>
     <div class="on">Sem cadastro e sem senha pessoal. Este aparelho lembra o código.</div></div>`;
   document.body.append(w);const q=s=>w.querySelector(s),inp=q('.cod'),er=q('.er'),ok=q('.ok');let nome=nome0;
   const fecha=()=>{w.remove();};
   q('.zr').onclick=()=>{fecha();sai();};
-  const trava=(msg)=>{inp.hidden=true;ok.hidden=true;q('.tx').textContent=msg;q('.zr').textContent='Jogar sem a campanha';q('.zr').style.cssText='font-size:17px';};
+  const trava=(msg)=>{inp.hidden=true;ok.hidden=true;q('.tx').textContent=msg;q('.zr').textContent='Continuar sem a campanha';q('.zr').style.cssText='font-size:17px';};
   getJ(`internas/pub/${id}.json`).then(r=>{if(!w.isConnected)return;
-    if(r.ok&&r.d&&r.d.nome){nome=r.d.nome;jogos0=r.d.jogos||null;vis0=r.d;q('.nm').textContent=nome;if(r.d.ativo===false)trava('Esta campanha foi encerrada. Você pode jogar normalmente, fora da campanha.');}
-    else if(r.ok){q('.nm').textContent='Campanha não encontrada';trava('Confira o link com quem mandou. Você pode jogar normalmente, fora da campanha.');}
+    if(r.ok&&r.d&&r.d.nome){nome=r.d.nome;jogos0=r.d.jogos||null;vis0=r.d;q('.nm').textContent=nome;if(r.d.ativo===false)trava('Esta campanha foi encerrada. Você pode fazer o desafio normalmente, fora da campanha.');}
+    else if(r.ok){q('.nm').textContent='Campanha não encontrada';trava('Confira o link com quem mandou. Você pode fazer o desafio normalmente, fora da campanha.');}
     else if(!r.st){if(!nome0)q('.nm').textContent='Sem internet';er.textContent='Para entrar na campanha, conecte o celular à internet.';}});
   inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);er.textContent='';if(inp.value.length===4)vai();});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vai();}});
@@ -1012,7 +1012,7 @@ function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.class
   const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),fora=m&&!liberado(m[1]);let av=document.getElementById('amdintfora');
   if(fora&&!av&&!document.getElementById('amdint')){poeCss(document);av=document.createElement('div');av.id='amdint';av.dataset.fora=1;
     av.innerHTML=`<div class="bx"><div class="tt">🔒 Campanha ${esc(INT.nome||INT.id)}</div><div class="nm">Este desafio não faz parte da campanha</div>
-      <p class="tx">Escolha um dos desafios liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os desafios da campanha</button><button class="zr" type="button">Jogar fora da campanha</button></div>`;
+      <p class="tx">Escolha um dos desafios liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os desafios da campanha</button><button class="zr" type="button">Desafio fora da campanha</button></div>`;
     ['click','pointerdown','touchstart','keydown'].forEach(t=>av.addEventListener(t,e=>e.stopPropagation()));
     av.querySelector('.ok').onclick=()=>{av.remove();const b=document.getElementById('bback')&&!document.getElementById('brandv').hidden?document.getElementById('bback'):document.getElementById('back');
       if(b)b.click();else location.hash='';};
