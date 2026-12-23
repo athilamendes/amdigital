@@ -176,7 +176,8 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
       <label>Botão<input id="dsB" maxlength="24"></label>
       <label>Sai do ar no fim do dia (opcional)<input id="dsF" type="date"></label></div>
     <div class="row"><button id="dsOk">⭐ Pôr em destaque</button><button class="gh" id="dsTira">Tirar o banner</button></div>
-    <div class="row"><button class="btn zap" id="dsZap">Convite no WhatsApp</button><button class="gh" id="dsCop">Copiar convite</button></div>
+    <div class="dsC"><img id="dsImg" alt="Card do convite"><div><b>Convite: card + texto</b>
+      <button class="btn zap" id="dsZap" disabled>📲 Enviar card + texto</button><button class="gh" id="dsCopC" disabled>🖼 Copiar card</button><button class="gh" id="dsCop">📝 Copiar texto</button><button class="gh" id="dsBx" disabled>⬇ Baixar card</button></div></div>
     <p class="ok-msg" id="dsMsg" role="status"></p></details></section>
   <section class="box" id="sord"><details id="orD"><summary class="scS">🎮 Jogos do portal: ordem e quem aparece</summary>
     <p class="sub">Vale para todo mundo que abrir o portal. A chave liga e desliga o jogo na hora. Para mudar a ordem, arraste pelo ☰ ou use as setas (⤒ leva para o topo) e salve.</p>
@@ -826,17 +827,52 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
  async function le(){const x=(await firebase.database().ref(REF).once('value')).val();if(!x)at=PADRAO;else if(x.ativo===false)at=null;else{try{at=JSON.parse(x.jogos);}catch(e){at=null;}}agora();}
  function jogos(){return new Promise(ok=>{let n=0;(function q(){if((JOGOS&&JOGOS.length)||++n>60)return ok(JOGOS||[]);setTimeout(q,300);})();});}
  async function abre(){try{await le();lista=await jogos();const g={};lista.forEach(j=>(g[j.g]=g[j.g]||[]).push(j));
-   $('dsJ').innerHTML='<option value="">Escolha…</option>'+Object.keys(g).map(k=>`<optgroup label="${esc(k)}">${g[k].map(j=>`<option value="${esc(j.s)}">${esc(j.n)}</option>`).join('')}</optgroup>`).join('');poe(vale(at)?at:{});}
+   $('dsJ').innerHTML='<option value="">Escolha…</option>'+Object.keys(g).map(k=>`<optgroup label="${esc(k)}">${g[k].map(j=>`<option value="${esc(j.s)}">${esc(j.n)}</option>`).join('')}</optgroup>`).join('');poe(vale(at)?at:{});card();}
    catch(e){msg('Não consegui ler o destaque. Confira a internet.',1);}}
- $('dsJ').onchange=()=>{const j=lista.find(x=>x.s===$('dsJ').value);if(!j)return;if(j.s===PADRAO.s&&vale(PADRAO))poe(PADRAO);else poe({s:j.s,t:j.n});msg('');};
+ $('dsJ').onchange=()=>{const j=lista.find(x=>x.s===$('dsJ').value);if(!j)return;if(j.s===PADRAO.s&&vale(PADRAO))poe(PADRAO);else poe({s:j.s,t:j.n});msg('Toque em ⭐ Pôr em destaque para o card do convite mudar também.');};
  const lido=()=>{const f=$('dsF').value;return{s:$('dsJ').value,t:$('dsT').value.trim(),d:$('dsX').value.replace(/\s+/g,' ').trim(),b:$('dsB').value.trim()||'Jogar agora',f:f?Date.parse(f+'T23:59:59-03:00'):0};};
  const grava=(v,ativo)=>firebase.database().ref(REF).set({nome:'Destaque do portal',ativo,t:Date.now(),jogos:JSON.stringify(v||{})});
  $('dsOk').onclick=async()=>{const v=lido();if(!v.s)return msg('Escolha o jogo.',1);if(!v.t)return msg('Escreva o título.',1);if(v.f&&v.f<Date.now())return msg('Essa data já passou.',1);
-   $('dsOk').disabled=true;try{await grava(v,true);at=v;agora();msg('✅ Pronto! Já está no topo do portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}$('dsOk').disabled=false;};
- $('dsTira').onclick=async()=>{try{await grava(null,false);at=null;agora();msg('Banner retirado do portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}};
- const convite=()=>{const v=vale(at)?at:null;return(v?'⭐ *'+v.t+'*\n'+(v.d?v.d+'\n':''):'⭐ *EITAH Live Games*\n')+'\n👉 '+LINK+'\n\n@eitahlive';};
- $('dsZap').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(convite()),'_blank');
- $('dsCop').onclick=async()=>{try{await navigator.clipboard.writeText(convite());msg('✅ Convite copiado. O link é sempre o mesmo.');}catch(e){msg('Não deu para copiar.',1);}};
+   $('dsOk').disabled=true;try{await grava(v,true);at=v;agora();card();msg('✅ Pronto! Já está no topo do portal e o card do convite foi atualizado.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}$('dsOk').disabled=false;};
+ $('dsTira').onclick=async()=>{try{await grava(null,false);at=null;agora();card();msg('Banner retirado do portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}};
+ const convite=()=>{const v=vale(at)?at:null;return '🔥 *O Athilinha te desafia!*\n\n'+(v?'⭐ *'+v.t+'*\n'+(v.d?v.d+'\n':'')+(v.f?'⏰ Até '+new Date(v.f).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})+'\n':''):'🎮 Desafios rápidos, ranking e disputa ao vivo com os amigos.\n')+'\n👉 Toque no link e participe:\n'+LINK+'\n\n@eitahlive';};
+ /* 23/12 (pedido do Áthila): o convite leva o CARD (sempre com o Athilinha) junto com o texto. Fica pronto antes do toque, porque o iPhone só envia ou copia na hora do toque. */
+ let CD=null,vez=0;
+ const mesmo=v=>v.s===PADRAO.s&&v.t===PADRAO.t&&v.d===PADRAO.d&&dia(v.f)===dia(PADRAO.f);
+ function quebra(x,t,w){const o=[];let l='';t.split(' ').forEach(p=>{const n=l?l+' '+p:p;if(l&&x.measureText(n).width>w){o.push(l);l=p;}else l=n;});if(l)o.push(l);return o;}
+ function cabe(x,t,peso,max,min,w,h,lh){for(let s=max;;s-=2){x.font=`${peso} ${s}px Montserrat, Inter, system-ui, sans-serif`;const L=quebra(x,t,w);if(s<=min||(L.length*s*lh<=h&&L.every(l=>x.measureText(l).width<=w)))return{s,L};}}
+ async function arte(v){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),B=u=>new URL(u,location.href).href;
+  const pronto=!v?'../cards/portal.jpg':mesmo(v)?'../cards/'+PADRAO.s+'.jpg':'';
+  if(pronto){const im=await carregaImg(B(pronto));if(!im)throw 0;x.drawImage(im,0,0,W,H);return c;}
+  try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 60px Montserrat')));}catch(e){}
+  const ath=await carregaImg(B('../cards/athilinha-aponta.webp'));if(!ath)throw 0;
+  const eit=await carregaImg(B('../marca/eitah-live-games.svg')),j=(lista.length?lista:await jogos()).find(q=>q.s===v.s),lg=j&&j.img?await carregaImg(j.img):null;
+  const F=(p,s)=>x.font=`${p} ${s}px Montserrat, Inter, system-ui, sans-serif`;
+  x.fillStyle='#181311';x.fillRect(0,0,W,H);let g=x.createRadialGradient(800,520,0,800,520,800);g.addColorStop(0,'#6a26d6');g.addColorStop(.5,'rgba(74,28,150,.7)');g.addColorStop(1,'rgba(24,19,17,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(800,540,0,800,540,270);g.addColorStop(0,'#fb6a03');g.addColorStop(1,'#fa1652');x.fillStyle=g;x.beginPath();x.arc(800,540,270,0,7);x.fill();
+  const ah=1240,aw=ath.naturalWidth*ah/ath.naturalHeight;x.drawImage(ath,W-aw-20,80,aw,ah);
+  g=x.createLinearGradient(0,790,0,930);g.addColorStop(0,'rgba(24,19,17,0)');g.addColorStop(1,'#181311');x.fillStyle=g;x.fillRect(0,790,W,H-790);
+  if(eit){const w=350;x.drawImage(eit,60,56,w,eit.naturalHeight*w/eit.naturalWidth);}
+  x.textBaseline='alphabetic';x.textAlign='left';let y=270;
+  F(900,29);const et='★ DESTAQUE DO MOMENTO',ew=x.measureText(et).width+44;x.fillStyle='#ffc933';rr(x,60,y,ew,58,16);x.fill();x.fillStyle='#181311';x.fillText(et,82,y+39);y+=84;
+  if(lg){const k=Math.min(330/lg.naturalWidth,105/lg.naturalHeight),w=lg.naturalWidth*k,h=lg.naturalHeight*k;x.fillStyle=j.dk?'#181311':'#fff';rr(x,60,y,w+48,h+36,22);x.fill();x.drawImage(lg,84,y+18,w,h);y+=h+62;}
+  const T=cabe(x,v.t,900,96,40,500,Math.min(400,850-y),1.02);x.fillStyle='#fff';x.save();x.shadowColor='rgba(24,19,17,.85)';x.shadowBlur=22;T.L.forEach((l,i)=>x.fillText(l,60,y+T.s*.8+i*T.s*1.02));x.restore();
+  const fim=v.f?'Até '+new Date(v.f).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'}):'';
+  const D=cabe(x,v.d||'Desafio rápido no celular. Jogue e mostre quem manda no ranking!',800,50,32,W-120,fim?150:205,1.18),dy=900+((fim?150:205)-D.L.length*D.s*1.18)/2;x.fillStyle='#fff';D.L.forEach((l,i)=>x.fillText(l,60,dy+D.s*.9+i*D.s*1.18));
+  if(fim){F(900,36);x.fillStyle='#ffc933';x.fillText('⏰ '+fim,60,1096);}
+  x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e participe agora','900',50,W-180);x.fillText('Toque no link e participe agora',W/2,1195);
+  x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Uma experiência EITAH Live',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);return c;}
+ const botoes=on=>['dsZap','dsCopC','dsBx'].forEach(i=>$(i).disabled=!on);
+ async function card(){const n=++vez,v=vale(at)?at:null;botoes(0);CD=null;try{const c=await arte(v),bl=(t,q)=>new Promise(r=>c.toBlob(r,t,q)),jpg=await bl('image/jpeg',.92),png=await bl('image/png');if(n!==vez||!jpg||!png)return;
+   const nome='convite-'+(v?v.s:'portal')+'.jpg';if($('dsImg').src)URL.revokeObjectURL($('dsImg').src);CD={png,nome,file:new File([jpg],nome,{type:'image/jpeg'}),url:URL.createObjectURL(jpg)};$('dsImg').src=CD.url;botoes(1);}catch(e){if(n===vez)msg('Não consegui montar o card. Confira a internet e abra de novo.',1);}}
+ const baixa=()=>{const a=document.createElement('a');a.href=CD.url;a.download=CD.nome;document.body.appendChild(a);a.click();a.remove();};
+ const copiaT=()=>{try{return navigator.clipboard.writeText(convite());}catch(e){return Promise.reject(e);}};
+ $('dsZap').onclick=async()=>{if(!CD)return;copiaT().catch(()=>{});
+  try{if(navigator.canShare&&navigator.canShare({files:[CD.file]})){await navigator.share({files:[CD.file],text:convite()});msg('✅ Card enviado. Se o texto não foi junto, é só colar: ele já está copiado.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  baixa();msg('✅ Card baixado e texto copiado. No WhatsApp, anexe o card e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(convite()),'_blank','noopener');};
+ $('dsCopC').onclick=async()=>{if(!CD)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':CD.png})]);msg('✅ Card copiado. Cole na conversa e depois toque em Copiar texto para a legenda.');}catch(e){baixa();msg('Este aparelho não copia imagem. Baixei o card para você.');}};
+ $('dsCop').onclick=()=>copiaT().then(()=>msg('✅ Texto copiado, já com o link do portal.'),()=>msg('Não deu para copiar.',1));
+ $('dsBx').onclick=()=>{if(CD){baixa();msg('✅ Card baixado.');}};
  let foi=false;$('dsD').addEventListener('toggle',()=>{if($('dsD').open&&!foi){foi=true;abre();}});
  auth.onAuthStateChanged(u=>{if(u)le().catch(()=>{});});
 })();
@@ -844,6 +880,8 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
 <style>#dsD[open]{display:grid;gap:12px}#dsD>.row,#dsD>.dsG{margin-top:10px}#dsAg{font-size:.85rem;font-weight:600;opacity:.75}
 .dsG{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dsG label{display:grid;gap:4px;font-size:12.5px;font-weight:800;color:var(--muted);min-width:0;align-content:end}.dsG .tt{grid-column:1/-1}
 .dsG input,.dsG textarea,.dsG select{font:600 15px/1.35 Montserrat,system-ui,sans-serif;padding:.55em .7em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0;box-sizing:border-box;resize:vertical}
+#dsF{-webkit-appearance:none;appearance:none;min-height:46px;max-width:100%}
+.dsC{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center;margin-top:12px;padding:10px;border:2px solid var(--line);border-radius:16px;max-width:520px}.dsC img{width:100%;aspect-ratio:4/5;border-radius:10px;background:var(--bg);display:block}.dsC>div{display:grid;gap:7px;min-width:0}.dsC b{font-size:14px}.dsC button{font-size:13.5px;padding:.7em .3em;width:100%}
 #dsD>.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dsD .row button{font-size:14px;padding:.75em .4em}</style>
 <style id="scli-css">:is(#scli,#sdest,#sord) details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}:is(#scli,#sdest,#sord) details>summary.scS::before{content:"▸ "}:is(#scli,#sdest,#sord) details[open]>summary.scS::before{content:"▾ "}:is(#scli,#sdest,#sord) details[open]>summary.scS{color:#f28c1e}
 .scR{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:8px 10px}.scN{flex:1 1 140px;font-weight:700}.scV{font-size:1.5rem;letter-spacing:.18em;font-variant-numeric:tabular-nums;min-width:4.6em}.scR button{padding:.45em .8em}</style>
