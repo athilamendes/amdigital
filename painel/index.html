@@ -462,7 +462,7 @@ function txtRkParcial(id,g,top,t){const L=g.L.slice(0,top),lin=L.map((e,i)=>`${p
     return `*🏆 Resultado final · ${IP[id].nome}*\n🎮 ${g.j}\n${premioTxt(id)}_Campanha encerrada_\n\n`+lin+
     `\n\n🎉 Parabéns, ${nm}! ${pod.length>1?'Vocês mandaram':'Você mandou'} muito bem.\n👏 Obrigado a todo o time que jogou e fez essa campanha acontecer!\n_EITAH Live Games_`;}
   return `*🏆 Ranking parcial · ${IP[id].nome}*\n🎮 ${g.j}\n${premioTxt(id)}_Atualizado em ${quando(t)}_\n\n`+lin+
-    `\n\nAinda dá tempo de subir no ranking! Jogue de novo:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
+    `\n\nAinda dá tempo de subir no ranking! Aceite o desafio de novo:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
 async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
   const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',L=g.L.slice(0,top),N=L.length,fim=encerrada(id);
   /* fundo escuro da marca com brilho roxo e laranja */
@@ -501,7 +501,7 @@ async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createEl
     x.drawImage(pim,bx+14,by+14,iw,bh-28);const tx=bx+14+iw+24,tw=bx+bw-24-tx,cx=tx+tw/2;
     x.fillStyle='#ffc933';const t1=fim?'O CAMPEÃO LEVOU':'O CAMPEÃO LEVA';cabeTxt(x,t1,'900',34,tw);x.fillText(t1,cx,by+66);x.fillStyle='#ffffff';cabeTxt(x,PR.t,'900',50,tw);x.fillText(PR.t,cx,by+124);}
   /* rodapé */
-  const rod=fim?(N>1?'🎉 Parabéns aos campeões!':'🎉 Parabéns ao campeão!'):'🎮 Ainda dá tempo de subir! Jogue de novo';
+  const rod=fim?(N>1?'🎉 Parabéns aos campeões!':'🎉 Parabéns ao campeão!'):'🎮 Ainda dá tempo de subir! Aceite de novo';
   if(fim){const fg=x.createLinearGradient(70,0,W-70,0);fg.addColorStop(0,'#f0a81c');fg.addColorStop(.5,LAR);fg.addColorStop(1,ROXO);x.fillStyle=fg;}else x.fillStyle=LAR;
   rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,rod,'900',34,W-200);x.fillText(rod,W/2,H-69);
   return new Promise(r=>c.toBlob(r,'image/png'));}
@@ -843,7 +843,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  function quebra(x,t,w){const o=[];let l='';t.split(' ').forEach(p=>{const n=l?l+' '+p:p;if(l&&x.measureText(n).width>w){o.push(l);l=p;}else l=n;});if(l)o.push(l);return o;}
  function cabe(x,t,peso,max,min,w,h,lh){for(let s=max;;s-=2){x.font=`${peso} ${s}px Montserrat, Inter, system-ui, sans-serif`;const L=quebra(x,t,w);if(s<=min||(L.length*s*lh<=h&&L.every(l=>x.measureText(l).width<=w)))return{s,L};}}
  async function arte(v){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),B=u=>new URL(u,location.href).href;
-  const pronto=!v?'../cards/portal.jpg?v=5':mesmo(v)?'../cards/'+PADRAO.s+'.jpg?v=a4':'';
+  const pronto=!v?'../cards/portal.jpg?v=6':mesmo(v)?'../cards/'+PADRAO.s+'.jpg?v=a4':'';
   if(pronto){const im=await carregaImg(B(pronto));if(!im)throw 0;x.drawImage(im,0,0,W,H);return c;}
   try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 60px Montserrat')));}catch(e){}
   const ath=await carregaImg(B('../cards/athilinha-aponta.webp?v=3'));if(!ath)throw 0;
@@ -859,7 +859,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
   if(lg){const k=Math.min(330/lg.naturalWidth,105/lg.naturalHeight),w=lg.naturalWidth*k,h=lg.naturalHeight*k;x.fillStyle=j.dk?'#181311':'#fff';rr(x,60,y,w+48,h+36,22);x.fill();x.drawImage(lg,84,y+18,w,h);y+=h+62;}
   const T=cabe(x,v.t,900,96,40,500,Math.min(400,850-y),1.02);x.fillStyle='#fff';x.save();x.shadowColor='rgba(24,19,17,.85)';x.shadowBlur=22;T.L.forEach((l,i)=>x.fillText(l,60,y+T.s*.8+i*T.s*1.02));x.restore();
   const fim=v.f?'Até '+new Date(v.f).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'}):'';
-  const D=cabe(x,v.d||'Desafio rápido no celular. Jogue e mostre quem manda no ranking!',800,50,32,W-120,fim?150:205,1.18),dy=900+((fim?150:205)-D.L.length*D.s*1.18)/2;x.fillStyle='#fff';D.L.forEach((l,i)=>x.fillText(l,60,dy+D.s*.9+i*D.s*1.18));
+  const D=cabe(x,v.d||'Desafio rápido no celular. Aceite e mostre quem manda no ranking!',800,50,32,W-120,fim?150:205,1.18),dy=900+((fim?150:205)-D.L.length*D.s*1.18)/2;x.fillStyle='#fff';D.L.forEach((l,i)=>x.fillText(l,60,dy+D.s*.9+i*D.s*1.18));
   if(fim){F(900,36);x.fillStyle='#ffc933';x.fillText('⏰ '+fim,60,1096);}
   x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e participe agora','900',50,W-180);x.fillText('Toque no link e participe agora',W/2,1195);
   x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);return c;}
@@ -915,7 +915,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
   x.save();x.shadowColor='rgba(24,19,17,.85)';x.shadowBlur=22;x.fillStyle='#fff';F(900,104);x.fillText('Valeu,',60,y+84);y+=104;const n=DSF.cabe(x,nome(c)+'!',900,104,44,480,120,1);x.fillStyle='#ffc933';x.fillText(n.L[0],60,y+84);y+=128;
   const d=DSF.cabe(x,'Parabéns '+desafio(c)+'.',800,42,28,400,290,1.22);x.fillStyle='#fff';d.L.forEach((l,i)=>x.fillText(l,60,y+d.s*.9+i*d.s*1.22));x.restore();
   const t=DSF.cabe(x,'Acompanhe o ranking e volte para se superar quando quiser.',800,46,32,W-120,130,1.18);x.fillStyle='#fff';t.L.forEach((l,i)=>x.fillText(l,60,960+t.s*.9+i*t.s*1.18));
-  x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e jogue de novo','900',50,W-180);x.fillText('Toque no link e jogue de novo',W/2,1195);
+  x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e aceite outro desafio','900',50,W-180);x.fillText('Toque no link e aceite outro desafio',W/2,1195);
   x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);
   const bl=(t,q)=>new Promise(r=>cv.toBlob(r,t,q));return{png:await bl('image/png'),jpg:await bl('image/jpeg',.92)};}
  function fecha(){const o=$('conv');if(o)o.remove();}
