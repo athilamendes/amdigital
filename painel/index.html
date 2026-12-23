@@ -904,9 +904,9 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  const semNov=c=>{const u=C.find(x=>x.w===c.w)||c;return /novidades: n[ãa]o/i.test(u.autorizou||'');},foi=c=>OB[c.w];
  const nome=c=>{const p=String(c.n||'').trim().split(/\s+/)[0]||'',k=NM[slugJ(p).replace(/-/g,'')];return k?k:/^[^AEIOUÁÉÍÓÚÂÊÔÃÕ]{2,3}$/i.test(p)?p.toUpperCase():p?p[0].toUpperCase()+p.slice(1).toLowerCase():'amigo';};
  const desafio=c=>{const d=(partes(c.jogo).desafio||c.jogo||'').trim();return !d?'por aceitar o desafio':/^desafios /i.test(d)?'por participar dos '+d:/^desafio /i.test(d)?'por participar do '+d:'por aceitar o desafio '+d;};
- /* nome conhecido tem página própria em /obrigado/<nome>, com a imagem já com o nome; os outros vão com o card pronto pelo Compartilhar */
+ /* nome conhecido tem página própria em /obrigado/<nome>, com a imagem já com o nome; os outros usam a arte sem nome de /obrigado/ e o card com o nome vai pelo Colar */
  const chave=c=>{const k=slugJ(String(c.n||'').trim().split(/\s+/)[0]||'').replace(/-/g,'');return NM[k]?k:'';};
- const texto=c=>`💛 *Valeu, ${nome(c)}!*\nParabéns ${desafio(c)}. Acompanhe o ranking e volte quando quiser 👇\n${LINK}${chave(c)?'obrigado/'+chave(c):'#ranking'}`;
+ const texto=c=>`💛 *Valeu, ${nome(c)}!*\nParabéns ${desafio(c)}. Acompanhe o ranking e volte quando quiser 👇\n${LINK}obrigado/${chave(c)}`;
  const dm=x=>x.slice(0,2)+'/'+x.slice(2);
  window.AGR={selo:c=>foi(c)?`<span class="agS">💛 Agradecido ${dm(OB[c.w])}</span>`:'',nao:semNov,dia:c=>foi(c)?dm(OB[c.w]):''};
  async function le(){const v=(await firebase.database().ref('internas/cod').once('value')).val()||{};OB={};for(const k in v)if(k.startsWith('obg-'))OB[k.slice(4)]=String(v[k]);desenhaC();}
@@ -928,7 +928,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
   x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);
   const bl=(t,q)=>new Promise(r=>cv.toBlob(r,t,q));return{png:await bl('image/png'),jpg:await bl('image/jpeg',.92)};}
  function fecha(){const o=$('conv');if(o)o.remove();}
- function abre(c){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';d.className='agr';const tx=texto(c),nav='https://wa.me/'+c.w,COLA='📋 <b>Card copiado.</b> Na conversa, segure o dedo no campo, toque em <b>Colar</b> e envie.';let CD=null,copiou=false;
+ function abre(c){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';d.className='agr';const tx=texto(c),nav='https://wa.me/'+c.w,COLA='📋 <b>Card copiado.</b> '+(chave(c)?'Se a miniatura com o nome não aparecer na conversa, segure':'Na conversa, segure')+' o dedo no campo, toque em <b>Colar</b> e envie.';let CD=null,copiou=false;
   d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">Enviar agradecimento para ${esc(c.n)}?</h2>${foi(c)?`<p class="sub">💛 Já recebeu em ${dm(OB[c.w])}.</p>`:''}
    <img alt="Card de agradecimento"><pre></pre>
    <p class="dica" role="status"></p>
@@ -936,6 +936,8 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
    <button class="lk" type="button" data-c="card" disabled>Mandar card + texto juntos (você escolhe a pessoa)</button>
    <p class="ok-msg" role="status"></p></div>`;
   d.querySelector('pre').textContent=tx;document.body.appendChild(d);const ok=(h)=>{d.querySelector('.ok-msg').innerHTML=h;},q=n=>d.querySelector(`[data-c=${n}]`);
+  /* pede a página e a imagem da miniatura antes, para o servidor já estar com elas prontas quando o WhatsApp buscar */
+  {const k=chave(c);fetch('../obrigado/'+k,{cache:'no-store'}).catch(()=>{});new Image().src=k?'../obrigado/n/'+k+'.jpg?v=3':'../cards/obrigado.jpg?v=3';}
   /* A cópia começa no toque que abriu esta janela e termina com ela na frente: se o WhatsApp abrir antes, o iPhone cancela a cópia e só o texto chega. */
   const A=arte(c),pronto=t=>{if(!d.isConnected)return;d.querySelector('.dica').innerHTML=t;const b=q('sim');b.disabled=false;b.textContent='💛 Sim, enviar';};
   let cop;try{cop=navigator.clipboard.write([new ClipboardItem({'image/png':A.then(b=>b.png)})]);}catch(_){cop=Promise.reject(_);}
