@@ -333,6 +333,14 @@ body.reorder .card .num{display:none}
 html.amdint-on #dest,html.amdint-on #picone{display:none!important}
 @media (max-width:620px){.menu:has(#dest:not([hidden])){gap:16px}.menu:has(#dest:not([hidden])) .hero>p:not(.qinfo){display:none}}
 @media (min-width:621px){#dest{grid-template-columns:150px 1fr;padding:14px}#dest .im{width:150px;grid-row:1/3}#dest .tx{align-self:end}#dest p{font-size:16px}#dest .go{grid-column:2;width:auto;justify-self:start;padding:.75em 1.8em}#dest.semfoto .go{grid-column:1}}
+#rkp{position:fixed;inset:0;z-index:9000;background:var(--bg,#181311);color:var(--fg,#fff);overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px));font-family:var(--font)}
+body:has(#rkp) #eitah-tema-btn{display:none!important}
+#rkp .in{width:min(100%,560px);margin:0 auto;display:grid;gap:10px}#rkp .cb{display:flex;align-items:center;gap:10px}#rkp .cb h2{margin:0;flex:1;font-size:24px;font-weight:900;line-height:1.1}
+#rkp select,#rkp button{font:800 15px/1.2 var(--font);border-radius:12px;padding:.8em .8em;border:2px solid var(--line);background:transparent;color:inherit;width:100%;min-width:0}#rkp option{color:#181311}#rkp .cb button{width:44px;height:44px;padding:0;flex:none}
+#rkp .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rkp .si{background:#fb6a03;border-color:#fb6a03;color:#181311}
+#rkp ol{list-style:none;margin:0;padding:0}#rkp li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-weight:800;font-size:15.5px}
+#rkp li i{font-style:normal;font-weight:900;font-size:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}#rkp li.p1 i{background:#ffc933;color:#181311;border-color:#ffc933}#rkp li.p2 i{background:#d5d8e8;color:#181311;border-color:#d5d8e8}#rkp li.p3 i{background:#e09a5b;color:#181311;border-color:#e09a5b}
+#rkp li small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}#rkp li span{overflow-wrap:anywhere}#rkp li b{white-space:nowrap}#rkp li.eu{background:rgba(251,106,3,.18);border-radius:10px}#rkp .av{margin:0;color:var(--muted);font-weight:600;font-size:14px}
 #icone{position:fixed;inset:0;z-index:10000;background:rgba(12,9,8,.78);display:grid;align-items:end;justify-items:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));font-family:var(--font)}
 #icone .bx{width:min(100%,420px);background:#241c19;color:#fff;border:2px solid #fb6a03;border-radius:20px;padding:16px;display:grid;gap:12px}
 #icone .cb{display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center}#icone .cb img{width:60px;height:60px;border-radius:14px;display:block}
@@ -360,7 +368,7 @@ html.amdint-on #dest,html.amdint-on #picone{display:none!important}
     <div class="eyebrow">Desafios para o balcão</div>
     <h1>Escolha seu desafio</h1>
     <p>Desafios para você interagir com seus clientes no dia a dia. Rápidos, de toque, e cada rodada dura até 1 minuto.</p>
-    <div class="herobtns"><button id="picone" type="button" hidden><img src="icons/icon-192.png" alt=""><span><b>Salva o ícone dos DESAFIOS no celular</b><small>Abra num toque, sem procurar o link</small></span><i aria-hidden="true">›</i></button><button class="chipbtn sharebtn" id="pshare"><svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Compartilhar o portal</button><button class="chipbtn" id="reord" hidden>⇅ Reordenar desafios</button><button class="chipbtn" id="fs">Tela cheia</button></div>
+    <div class="herobtns"><button id="picone" type="button" hidden><img src="icons/icon-192.png" alt=""><span><b>Salva o ícone dos DESAFIOS no celular</b><small>Abra num toque, sem procurar o link</small></span><i aria-hidden="true">›</i></button><button class="chipbtn" id="verrk">🏆 Ver o ranking</button><button class="chipbtn sharebtn" id="pshare"><svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Compartilhar o portal</button><button class="chipbtn" id="reord" hidden>⇅ Reordenar desafios</button><button class="chipbtn" id="fs">Tela cheia</button></div>
     <div class="busca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="qbusca" type="search" placeholder="Buscar desafio: digite parte do nome" aria-label="Buscar desafio" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qlimpa" type="button" aria-label="Limpar busca" hidden>×</button></div><p class="qinfo" id="qinfo" aria-live="polite" hidden></p>
     <div class="reordbar" id="reordbar" hidden><span>Use as setas para mudar a ordem. A ordem fica salva neste aparelho.</span><button class="chipbtn" id="reorddef">Voltar à ordem original</button><button class="chipbtn sharebtn" id="reordok">✓ Pronto</button></div>
   </div>
@@ -522,7 +530,7 @@ const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(12,9
 #amdint .ok:disabled{opacity:.6}
 #amdint .zr{font-family:Inter,system-ui,sans-serif;background:none;border:0;color:#c2b5ad;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
 #amdint-topo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:0 0 14px;padding:.7em 1em;border-radius:14px;border:2px solid #3ddc84;background:rgba(61,220,132,.12);font:600 15px/1.35 Inter,system-ui,sans-serif;text-align:center}
-html.amdint-on .sec:has(>.how),html.amdint-on #pshare,html.amdint-on #share,html.amdint-on #bshare{display:none!important}
+html.amdint-on .sec:has(>.how),html.amdint-on #pshare,html.amdint-on #verrk,html.amdint-on #share,html.amdint-on #bshare{display:none!important}
 #amdint-topo b{font-weight:900}#amdint-topo .tl{flex-basis:100%;max-width:min(260px,70%);max-height:96px;width:auto;height:auto;object-fit:contain;margin:0 auto 2px;display:block}
 #amdint-topo{border-color:var(--signal,#3ddc84);background:color-mix(in srgb,var(--signal,#3ddc84) 12%,transparent)}
 #amdint .lg{justify-self:center}#amdint .lg img{max-width:220px;max-height:110px;width:auto;height:auto;object-fit:contain;display:block}#amdint-topo button{background:none;border:0;color:inherit;opacity:.75;font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
@@ -2039,6 +2047,35 @@ $('dest').addEventListener('click',()=>{const d=destAtual(),f=d&&findBySlug(d.s)
 async function destBusca(){if(navigator.onLine===false)return;const m=await cliGet('internas/pub/portal-destaque.json');if(!m.ok)return;let v;
   try{const x=await m.r.json();if(!x)v=DEST0;else if(x.ativo===false)v={};else{const j=JSON.parse(x.jogos||'{}');v={s:String(j.s||''),t:String(j.t||''),d:String(j.d||''),b:String(j.b||''),f:+j.f||0};}}catch(e){return;}
   if(JSON.stringify(v)!==JSON.stringify(DEST)){DEST=v;destPinta();}try{localStorage.setItem('amd-dest',JSON.stringify({v}));}catch(e){}}
+/*RANKING*/
+/* 23/12 (pedido do Áthila): quem recebe o agradecimento chega direto no ranking (#ranking). Mostra o desafio em destaque e deixa escolher os outros.
+   Só entram desafios que a pessoa já pode abrir: os desligados e os de cliente com senha não digitada neste aparelho ficam de fora. Lê apenas ranking/ (nome, cargo, loja e resultado), que já é público. */
+const NATAL_RK={k:'natal-athilinha-2026',ini:1797978149864,s:'desafio-de-natal-do-athilinha'};
+async function rkpDados(){const r=await fetch(DBC+'/ranking.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json()||{},oc=loadOrd().ocultos||[],O=[];
+  const marcas=[...BRAND,...EXT].map(b=>[slug(b.name),b]).sort((a,b)=>b[0].length-a[0].length);
+  for(const k in d){const L=Object.entries(d[k]||{}).filter(([,e])=>e&&typeof e.s==='number'&&e.n);if(!L.length)continue;
+    if(k===NATAL_RK.k){const v=new Set();const T=L.filter(([,e])=>e.s<=5000&&e.t>=NATAL_RK.ini&&e.t<=Date.parse('2026-12-30T00:00:00-03:00')).sort((a,b)=>b[1].s-a[1].s||a[1].t-b[1].t).filter(([i])=>{const[p,w,x]=i.split('-'),ks=['i'+p,'w'+w,'x'+x];const rep=ks.some(q=>v.has(q));ks.forEach(q=>v.add(q));return !rep;}).map(([,e])=>({n:e.n,l:e.l,x:e.s.toLocaleString('pt-BR')+' pts'}));
+      if(T.length&&!oc.includes('natal'))O.push({nm:'Natal Premiado Áthila Mendes',s:NATAL_RK.s,L:T,t:Infinity});continue;}
+    let id=null,s='',nm='';if(GAMES[k]){id=k;s=slug(GAMES[k].name);nm=GAMES[k].name;}
+    else{const m=marcas.find(([a])=>k==='m_'+a||k.startsWith('m_'+a+'-'))||(k.startsWith('m_octo-')?marcas.find(([,b])=>b.id===({camp:'campmma',carreira:'octogono',lutas:'octogono',manopla:'manopla',pesagem:'pesagem'})[k.slice(7)]):null);if(!m)continue;id=m[1].id;s=m[0];nm=[...new Set(String((L.find(([,e])=>e.j)||[,{}])[1].j||m[1].name).split(' · '))].join(' · ');}
+    if(oc.includes(id)||!cliLiberado(id))continue;
+    const menor=L.some(([,e])=>e.m),v=new Set();const T=L.map(([,e])=>e).sort((a,b)=>(menor?a.s-b.s:b.s-a.s)||a.t-b.t).filter(e=>{const q=nt0(e.n);if(v.has(q))return false;v.add(q);return true;});
+    O.push({nm,s,L:T.map(e=>({n:e.n,l:e.l,x:e.x||String(e.s)})),t:Math.max(...L.map(([,e])=>e.t||0))});}
+  return O.sort((a,b)=>b.t-a.t);}
+const nt0=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function rkpAbre(){if($('rkp'))return;const w=h('div','');w.id='rkp';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Ranking dos desafios');
+  w.innerHTML='<div class="in"><div class="cb"><h2>🏆 Ranking</h2><button type="button" class="x" aria-label="Fechar">✕</button></div><select aria-label="Escolha o desafio" hidden></select><div class="bt"><button type="button" class="si" hidden>Aceitar o desafio</button><button type="button" class="to">Ver os desafios</button></div><p class="av" role="status">Carregando o ranking…</p><ol></ol></div>';
+  const q=x=>w.querySelector(x),sel=q('select'),av=q('.av');let O=[],at=null;const ov=document.body.style.overflow;document.body.style.overflow='hidden';
+  const fecha=()=>{w.remove();document.body.style.overflow=ov;removeEventListener('keydown',esc0);if(/[#&]ranking\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);},esc0=e=>{if(e.key==='Escape')fecha();};addEventListener('keydown',esc0);
+  q('.x').onclick=q('.to').onclick=fecha;q('.si').onclick=()=>{const f=at&&findBySlug(at.s);fecha();if(!f)return;if(f[0]==='ext')openBrand(f[1]);else openGame(f[1]);};
+  const eu=(()=>{try{return nt0((JSON.parse(localStorage.getItem('amd-cad')||'{}')||{}).n);}catch(e){return '';}})();
+  const pinta=()=>{at=O[+sel.value||0];const i=eu?at.L.findIndex(e=>nt0(e.n)===eu):-1;q('ol').innerHTML=at.L.slice(0,20).map((e,j)=>`<li class="p${j+1}${j===i?' eu':''}"><i>${j+1}º</i><span>${esc(e.n)}${e.l?`<small>${esc(e.l)}</small>`:''}</span><b>${esc(e.x)}</b></li>`).join('');
+    av.textContent=(at.L.length>20?'Os 20 melhores de '+at.L.length+'. ':'')+(i>=0?`Você está em ${i+1}º lugar.`:'');av.hidden=!av.textContent;q('.si').hidden=!findBySlug(at.s);};
+  sel.onchange=pinta;document.body.append(w);q('.x').focus({preventScroll:true});
+  rkpDados().then(L=>{O=L;if(!O.length){av.textContent='Ainda não tem ninguém no ranking. Seja o primeiro!';return;}sel.innerHTML=O.map((o,i)=>`<option value="${i}">${esc(o.nm)}</option>`).join('');sel.hidden=false;
+    const m=/[#&]ranking=([a-z0-9-]+)/.exec(location.hash),d=destAtual(),a=m&&O.findIndex(o=>o.s===m[1]||slug(o.nm)===m[1]);const p=a>=0&&m?a:d?O.findIndex(o=>o.s===d.s):-1;sel.value=String(p>=0?p:0);pinta();}).catch(()=>{av.textContent='Não consegui carregar o ranking. Confira a internet e tente de novo.';});}
+$('verrk').addEventListener('click',rkpAbre);
+const rkpHash=()=>{if(/[#&]ranking\b/.test(location.hash))rkpAbre();};addEventListener('hashchange',rkpHash);document.addEventListener('DOMContentLoaded',rkpHash);
 /*ICONE*/
 /* convite para pôr o ícone na tela do celular: aparece ao voltar ao portal depois de jogar (15 s ou mais), no máximo 3 vezes e com 7 dias de intervalo; o botão "Salva o ícone dos DESAFIOS no celular" fica sempre à mão */
 let icEv=null;const icLe=()=>{try{return JSON.parse(localStorage.getItem('amd-icone')||'{}')||{};}catch(e){return {};}},icPoe=o=>{try{localStorage.setItem('amd-icone',JSON.stringify(Object.assign(icLe(),o)));}catch(e){}};

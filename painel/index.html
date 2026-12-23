@@ -906,7 +906,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  const desafio=c=>{const d=(partes(c.jogo).desafio||c.jogo||'').trim();return !d?'por aceitar o desafio':/^desafios /i.test(d)?'por participar dos '+d:/^desafio /i.test(d)?'por participar do '+d:'por aceitar o desafio '+d;};
  /* nome conhecido tem página própria em /obrigado/<nome>, com a imagem já com o nome; os outros vão com o card pronto pelo Compartilhar */
  const chave=c=>{const k=slugJ(String(c.n||'').trim().split(/\s+/)[0]||'').replace(/-/g,'');return NM[k]?k:'';};
- const texto=c=>`💛 *Valeu, ${nome(c)}!*\nParabéns ${desafio(c)}. Acompanhe o ranking e volte quando quiser 👇\n${LINK}${chave(c)?'obrigado/'+chave(c):''}`;
+ const texto=c=>`💛 *Valeu, ${nome(c)}!*\nParabéns ${desafio(c)}. Acompanhe o ranking e volte quando quiser 👇\n${LINK}${chave(c)?'obrigado/'+chave(c):'#ranking'}`;
  const dm=x=>x.slice(0,2)+'/'+x.slice(2);
  window.AGR={selo:c=>foi(c)?`<span class="agS">💛 Agradecido ${dm(OB[c.w])}</span>`:'',nao:semNov,dia:c=>foi(c)?dm(OB[c.w]):''};
  async function le(){const v=(await firebase.database().ref('internas/cod').once('value')).val()||{};OB={};for(const k in v)if(k.startsWith('obg-'))OB[k.slice(4)]=String(v[k]);desenhaC();}
