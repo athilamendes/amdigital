@@ -36,15 +36,22 @@ select,input[type=date]{font:700 15px Montserrat,system-ui,sans-serif;padding:.6
 .fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fil label{display:grid;gap:4px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:.45em .9em;font-size:14px;background:transparent;border:2px solid var(--line);color:var(--muted)}.chips button.on{background:var(--signal);border-color:var(--signal);color:var(--bg)}
 input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .9em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:220px;flex:1}
+#tC .lc,#tC .mb{display:none}
 @media (max-width:640px){
   body{padding:12px}h1{font-size:22px}.num{font-size:28px}.box{padding:13px}
   .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stats .box{padding:10px}.stats .sub{font-size:11.5px;line-height:1.25}
   .fil{grid-template-columns:1fr}select{width:100%}.chips button{flex:1 1 auto}
   .row>button[id^=csv]{width:100%}
   table{min-width:0}thead{display:none}tbody,tr,td{display:block}
-  #tC tr{background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
-  #tC td{border:0;padding:2px 0;font-size:14px}#tC td::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-  #tC td.zz{grid-column:1/-1}#tC td.zz a{display:inline-block;background:var(--ok);color:#05300f;padding:.45em .9em;border-radius:10px;margin-top:4px}
+  /* contatos em 2 linhas (nome; cargo e empresa) com o botão ao lado; o toque na linha abre os detalhes */
+  #tC tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  #tC td{border:0;padding:0;font-size:14px;min-width:0;display:none}
+  #tC td.nm,#tC td.mm{display:block;grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tC td.nm{grid-row:1}#tC td.nm b::before{content:"▸ ";color:var(--muted)}
+  #tC td.mm{grid-row:2;color:var(--muted);font-size:12.5px}
+  #tC td.zz{display:block;grid-column:2;grid-row:1/3}#tC .ln,#tC .zz .agS{display:none}#tC .lc{display:inline}
+  #tC td.zz a,#tC td.zz .agX{display:grid;place-items:center;width:112px;height:40px;padding:0;border-radius:10px;font-size:13px}#tC td.zz a{background:var(--ok);color:#05300f}#tC td.zz a.ja{background:transparent;border:2px solid var(--line);color:var(--muted)}
+  #tC tr.ab{background:var(--bg);border-radius:12px;padding:8px 10px;margin:4px 0;border:2px solid var(--signal)}#tC tr.ab td.nm,#tC tr.ab td.mm{white-space:normal}#tC tr.ab td.nm b::before{content:"▾ ";color:var(--signal)}
+  #tC tr.ab td.dd{display:flex;gap:8px;grid-column:1/-1;font-size:13px;margin-top:4px}#tC tr.ab td.dd::before{content:attr(data-l);flex:0 0 76px;font-weight:800;color:var(--muted)}
   #tR tr{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 0;border-bottom:1px solid var(--line)}#tR td{border:0;padding:1px 0}
   #tR td:nth-child(2){grid-column:1;color:var(--muted);font-size:13px}#tR td:nth-child(3){grid-row:1;grid-column:2;text-align:right}
   #tR td:nth-child(4){grid-column:1;color:var(--muted);font-size:12px}#tR td:nth-child(5){grid-row:2/4;grid-column:2;text-align:right}
@@ -729,7 +736,9 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
 function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&okEmp(c.l)&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}
 function desenhaC(){const L=filtraC();
   $('nC').textContent=L.length;$('mC').textContent=C.length?(L.length<C.length?L.length+' de '+C.length+' contatos no filtro':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
-  $('tC').innerHTML=L.map(c=>`<tr><td data-l="Data">${dt(c.t)}</td><td data-l="Nome"><b>${esc(c.n)}</b></td><td data-l="Cargo">${esc(c.c)||'–'}</td><td data-l="Empresa">${esc(c.l)||'–'}</td><td data-l="WhatsApp" class="zz">${window.AGR&&AGR.nao(c)?`<span class="agX">🚫 ${esc(zap(c.w))}</span><span class="agS agV">Não quer receber</span>`:`<a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener" data-agr="${esc(c.id)}">💬 ${esc(zap(c.w))}</a>${window.AGR?AGR.selo(c):''}`}</td><td data-l="Desafio">${esc(c.jogo)}</td><td data-l="Resultado">${esc(c.x)}</td></tr>`).join('');}
+  $('tC').innerHTML=L.map(c=>{const nao=window.AGR&&AGR.nao(c),ja=window.AGR&&AGR.dia(c),num=esc(zap(c.w)),ab=aberto===c.id;return `<tr data-id="${esc(c.id)}"${ab?' class="ab"':''}><td class="dd" data-l="Data">${dt(c.t)}</td><td class="nm"><b tabindex="0" role="button" aria-expanded="${ab}">${esc(c.n)}</b></td><td>${esc(c.c)||'–'}</td><td>${esc(c.l)||'–'}</td><td class="mm mb">${[c.c,c.l].filter(Boolean).map(esc).join(' · ')||'–'}</td><td class="zz">${nao?`<span class="agX"><span class="ln">🚫 ${num}</span><span class="lc">🚫 Não quer</span></span><span class="agS agV">Não quer receber</span>`:`<a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener" data-agr="${esc(c.id)}"${ja?' class="ja"':''}><span class="ln">💬 ${num}</span><span class="lc">${ja?'💛 '+ja:'💬 WhatsApp'}</span></a>${window.AGR?AGR.selo(c):''}`}</td><td class="dd mb" data-l="Número">${num}</td><td class="dd" data-l="Desafio">${esc(c.jogo)}</td><td class="dd" data-l="Resultado">${esc(c.x)}</td></tr>`;}).join('');}
+let aberto='';const abreC=e=>{const t=e.target.closest('#tC tr');if(!t||e.target.closest('.zz'))return;aberto=aberto===t.dataset.id?'':t.dataset.id;document.querySelectorAll('#tC tr').forEach(x=>{const a=x.dataset.id===aberto;x.classList.toggle('ab',a);x.querySelector('.nm b').setAttribute('aria-expanded',a);});};
+$('tC').addEventListener('click',abreC);$('tC').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nm')){e.preventDefault();abreC(e);}});
 $('busca').oninput=desenhaC;
 $('fM').onchange=()=>{$('fJ').value='';tudo();};$('fJ').onchange=tudo;$('fE').onchange=tudo;
 $('fP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P=b.dataset.p;$('fP').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('fD').hidden=P!=='per';tudo();});
@@ -899,7 +908,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  const chave=c=>{const k=slugJ(String(c.n||'').trim().split(/\s+/)[0]||'').replace(/-/g,'');return NM[k]?k:'';};
  const texto=c=>`💛 *Valeu, ${nome(c)}!*\nParabéns ${desafio(c)}. Acompanhe o ranking e volte quando quiser 👇\n${LINK}${chave(c)?'obrigado/'+chave(c):''}`;
  const dm=x=>x.slice(0,2)+'/'+x.slice(2);
- window.AGR={selo:c=>foi(c)?`<span class="agS">💛 Agradecido ${dm(OB[c.w])}</span>`:'',nao:semNov};
+ window.AGR={selo:c=>foi(c)?`<span class="agS">💛 Agradecido ${dm(OB[c.w])}</span>`:'',nao:semNov,dia:c=>foi(c)?dm(OB[c.w]):''};
  async function le(){const v=(await firebase.database().ref('internas/cod').once('value')).val()||{};OB={};for(const k in v)if(k.startsWith('obg-'))OB[k.slice(4)]=String(v[k]);desenhaC();}
  async function marca(c,on){const d=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'}).replace(/\D/g,'');if(on)OB[c.w]=d;else delete OB[c.w];desenhaC();
   await firebase.database().ref('internas/cod/obg-'+c.w)[on?'set':'remove'](...(on?[d]:[]));}
