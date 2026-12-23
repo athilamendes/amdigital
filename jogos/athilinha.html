@@ -479,7 +479,7 @@ const G={id:'athilinha',time:180,semTempo:1,maxVidas:5,aspect:[.6,2.1],timeup:'F
       const ol=wrapT(c,Q.q.o[k],bw-fs*2.6).slice(0,6),lh=fs*1.1;let oy=by+bh/2-(ol.length-1)*lh/2;for(const l of ol){c.fillText(l,bx+bw/2+fs*.6,oy,bw-fs*2.3);oy+=lh;}}
     if(Q.sel>=0){
       if(Q.t-Q.at>.6){const bw=pw*.6,bh2=fs*2.4,by=Math.min(py+ph-bh2-fs*.5,L.cy-fs*.2);c.fillStyle=AC.orange;api.rr(c,W/2-bw/2,by,bw,bh2,12);c.fill();c.fillStyle='#fff';c.font=FD(fs*1.4);c.fillText('CONTINUAR ▶',W/2,by+bh2/2);}}
-    else{c.fillStyle='#ffffffaa';c.font=FB(fs*.85,'700');c.fillText('Leia com calma: o jogo está pausado',W/2,py+ph-fs*1.3,pw*.9);}
+    else{c.fillStyle='#ffffffaa';c.font=FB(fs*.85,'700');c.fillText('Leia com calma: o desafio está pausado',W/2,py+ph-fs*1.3,pw*.9);}
     c.restore();},
   placa(c,q,t){const x=this.sx(q.x),gy=GY*H,w=H*.13,h=H*.11;if(x<-w||x>W+w)return;c.save();c.fillStyle='#5d4037';c.fillRect(x-H*.006,gy-H*.2,H*.012,H*.2);
     c.globalAlpha=q.used?.5:1;c.fillStyle=AC.purple;api.rr(c,x-w/2,gy-H*.2-h,w,h,10);c.fill();c.strokeStyle=AC.gold;c.lineWidth=3;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
@@ -516,7 +516,7 @@ const G={id:'athilinha',time:180,semTempo:1,maxVidas:5,aspect:[.6,2.1],timeup:'F
   /* ---------- dano ---------- */
   hit(txt){if(this.inv>0||this.cart>0||this.moto||(this.pw&&this.pw.k==='estrela'))return;this.life-=34;this.inv=1.4;this.hurt=.5;api.shake(9);api.flash('#ff5d5d',.28);SND.bad();
     const sx=this.sx(this.px);api.text(sx,(this.y-SZ)*H,txt,'#ffb4b4');if(this.life<=0)this.loseLife();else if(this.life<40){this.low=2.2;}},
-  loseLife(){this.lives--;api.extra('Fase',String(this.fase+1+this.volta*3));if(this.lives<=0){this.life=0;api.end('Fim de jogo!');return;}
+  loseLife(){this.lives--;api.extra('Fase',String(this.fase+1+this.volta*3));if(this.lives<=0){this.life=0;api.end('Fim do desafio!');return;}
     this.life=100;this.dead=1.1;SND.bad();api.flash('#000',.5);this.msg={t:'Perdeu uma vida!',sub:'Restam '+this.lives,life:1.6,pose:'pensa'};},
   respawn(){/* volta no próximo chão firme */const px=this.px;let best=null;for(const g of [...this.ground].sort((a,b)=>a.a-b.a)){if(g.b-.4>px){best=g;break;}}
     if(this.mundo){if(!this.groundAt(px)||this.y>GY+.05){best=null;for(const g of this.ground)if(g.b<=px+.05&&(!best||g.b>best.b))best=g;if(best)this.px=best.b-.25;}}else if(best)this.px=Math.max(px,best.a+.15);this.vx=0;this.y=GY-.4;this.vy=0;this.jumps=1;this.inv=2;
@@ -1298,7 +1298,7 @@ function botoes(box,o){poeCss(box.ownerDocument);const d=box.ownerDocument.creat
   ops.forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.o==='sem';if(n===sem)return;sem=n;pinta();dica.hidden=true;prepara();}));
   const [b1,b2]=d.querySelectorAll('.sh,.gh');const vai=(b,m)=>{const p=pre||prepara();
     if(!p.dd.sem){copia(p.dd.link,box.ownerDocument);
-      dica.innerHTML='🔗 <b>Link do jogo copiado!</b><br>No Story do Instagram: toque em figurinhas ☺ › <b>Link</b> e cole. Quem tocar já joga.';dica.hidden=false;}
+      dica.innerHTML='🔗 <b>Link do desafio copiado!</b><br>No Story do Instagram: toque em figurinhas ☺ › <b>Link</b> e cole. Quem tocar já joga.';dica.hidden=false;}
     const t=b.textContent;b.textContent='Preparando…';compartilhar(p.dd,m,p.img).finally(()=>{b.textContent=t;});};
   b1.addEventListener('click',()=>vai(b1));b2.addEventListener('click',()=>vai(b2,'baixar'));box.append(d);return d;}
 /* ---------- painel por cima (jogos das marcas) ---------- */
@@ -1312,9 +1312,9 @@ function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isF
   const show=(hl,msg)=>{const b=w.querySelector('.bx');const L=lista(k,menor);b.innerHTML=head+(hl>=0?`<div class="ms">${hl+1}º lugar no ranking!</div>`:msg?`<div class="ms n">${esc(msg)}</div>`:'')+`<div class="rk">${rows(L,hl)}</div>`+
       (DB?`<div class="on">${naInt()?'Ranking só de quem tem o código da campanha':'Ranking de todos os jogadores'}</div>`:'');
     botoes(b,()=>({jogo:o.jogo,texto:String(o.texto!=null?o.texto:v),pos:meuPos,e:eu,logo:o.logo}));
-    b.insertAdjacentHTML('beforeend','<div class="rw"><button class="ok" type="button">Continuar</button></div>'+(!DB&&L.length?'<button class="zr" type="button">Zerar ranking deste jogo</button>':''));
+    b.insertAdjacentHTML('beforeend','<div class="rw"><button class="ok" type="button">Continuar</button></div>'+(!DB&&L.length?'<button class="zr" type="button">Zerar ranking deste desafio</button>':''));
     const ok=b.querySelector('.ok');ok.onclick=()=>w.remove();
-    const z=b.querySelector('.zr');if(z){let armed=0;z.onclick=()=>{if(!armed){armed=1;z.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;z.textContent='Zerar ranking deste jogo';},3000);return;}zerar(k);show(-1);};}
+    const z=b.querySelector('.zr');if(z){let armed=0;z.onclick=()=>{if(!armed){armed=1;z.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;z.textContent='Zerar ranking deste desafio';},3000);return;}zerar(k);show(-1);};}
     if(hl<0&&!msg)busca(k,menor).then(ch=>{if(ch&&w.isConnected){const r=b.querySelector('.rk');if(r)r.innerHTML=rows(lista(k,menor),-1);}});};
   w.innerHTML='<div class="bx"></div>';(document.body||document.documentElement).append(w);const b=w.querySelector('.bx');
   b.innerHTML=head+'<div class="ms n">…</div>';
@@ -1425,7 +1425,7 @@ function dadosLiga(){const id=INT.id,cod=INT.cod,pre=`internas/rank/${id}/${cod}
 const ptsTxt=n=>Number(n||0).toLocaleString('pt-BR')+' pts';
 /* identificação: nome + loja (uma vez só por campanha) */
 function formEu(box,{titulo,botao,onOk,onSkip,skip}){poeCss(box.ownerDocument);const d=box.ownerDocument,f=d.createElement('form');f.className='amdrkf amdligaf';f.noValidate=true;const eu=ls.get('amd-liga-eu',{})[INT.id]||{};
-  f.innerHTML=`<div class="lgt">${esc(titulo||'🏬 Liga das Lojas')}</div><p class="lgx">Diga seu nome e a sua loja uma vez só. Cada jogo seu soma pontos para a sua loja.</p>
+  f.innerHTML=`<div class="lgt">${esc(titulo||'🏬 Liga das Lojas')}</div><p class="lgx">Diga seu nome e a sua loja uma vez só. Cada desafio seu soma pontos para a sua loja.</p>
     <input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome" value="${esc(eu.n||'')}">
     <select name="l" aria-label="Sua loja"><option value="">Escolha a sua loja ▾</option>${INT.liga.lojas.map(l=>`<option${normL(l)===normL(eu.l)?' selected':''}>${esc(l)}</option>`).join('')}</select>
     <input name="w" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" enterkeyhint="done" placeholder="WhatsApp com DDD (opcional)" aria-label="WhatsApp">
@@ -1460,7 +1460,7 @@ function abrePlacar(){if(!naLiga())return;poeCss(document);let w=document.getEle
   ['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
   const lg=INT.liga,eu=euLiga();let fi=faseAt(),T=null;
   w.innerHTML=`<div class="bx"><div class="tt">🏬 Liga das Lojas</div><div class="nm">${esc(INT.nome||'')}</div><div class="ch"></div><div class="cx"><p class="lx">Carregando…</p></div>
-    <p class="on">${lg.regra==='media'?'Pontos da loja = média dos seus jogadores (loja pequena disputa de igual com a grande).':'Pontos da loja = soma dos pontos dos seus jogadores.'} Em cada jogo, o melhor resultado vale 100 pontos e os outros valem proporcional.</p>
+    <p class="on">${lg.regra==='media'?'Pontos da loja = média dos seus jogadores (loja pequena disputa de igual com a grande).':'Pontos da loja = soma dos pontos dos seus jogadores.'} Em cada desafio, o melhor resultado vale 100 pontos e os outros valem proporcional.</p>
     ${eu?`<p class="on">Você joga por <b>${esc(eu.l)}</b> como ${esc(eu.n)} · <button type="button" class="tr">trocar</button></p>`:''}
     <div class="rw"><button class="ok" type="button">Fechar</button></div></div>`;
   document.body.append(w);const q=s=>w.querySelector(s);q('.ok').onclick=()=>w.remove();w.addEventListener('click',e=>{if(e.target===w)w.remove();});
@@ -1469,7 +1469,7 @@ function abrePlacar(){if(!naLiga())return;poeCss(document);let w=document.getEle
     q('.ch').querySelectorAll('button').forEach(b=>b.onclick=()=>{fi=+b.dataset.f;chips();desenha();});};
   const desenha=()=>{if(!T)return;const P=placarLiga(T,lg,fi),mx=Math.max(1,...P.lojas.map(x=>x.p));
     q('.cx').innerHTML=`<div class="lj">${P.lojas.map((x,i)=>`<div class="lr${eu&&x.l===eu.l?' eu':''}${i<3&&x.p>0?' p'+(i+1):''}"><div class="md">${i+1}º</div><div class="nm2">${esc(x.l)}<small>${x.n} ${x.n===1?'jogador':'jogadores'}</small><i style="width:${Math.round(100*x.p/mx)}%"></i></div><div class="sc">${ptsTxt(x.p)}</div></div>`).join('')}</div>
-      <div class="tt2">⭐ Destaques ${eu?'da '+esc(eu.l):'da liga'}</div><div class="lj">${(eu?P.jog.filter(j=>j.l===eu.l):P.jog).slice(0,5).map((j,i)=>`<div class="lr pp${eu&&normL(j.n)===normL(eu.n)&&j.l===eu.l?' eu':''}"><div class="md">${i+1}º</div><div class="nm2">${esc(j.n)}<small>${esc(j.l)} · ${j.jg} ${j.jg===1?'jogo':'jogos'}</small></div><div class="sc">${ptsTxt(j.p)}</div></div>`).join('')||'<p class="lx">Ninguém jogou ainda. Seja o primeiro!</p>'}</div>`;};
+      <div class="tt2">⭐ Destaques ${eu?'da '+esc(eu.l):'da liga'}</div><div class="lj">${(eu?P.jog.filter(j=>j.l===eu.l):P.jog).slice(0,5).map((j,i)=>`<div class="lr pp${eu&&normL(j.n)===normL(eu.n)&&j.l===eu.l?' eu':''}"><div class="md">${i+1}º</div><div class="nm2">${esc(j.n)}<small>${esc(j.l)} · ${j.jg} ${j.jg===1?'desafio':'desafios'}</small></div><div class="sc">${ptsTxt(j.p)}</div></div>`).join('')||'<p class="lx">Ninguém jogou ainda. Seja o primeiro!</p>'}</div>`;};
   chips();dadosLiga().then(({T:t,ok})=>{T=t;if(!ok&&!Object.keys(t).length){q('.cx').innerHTML='<p class="lx">Sem internet agora. Conecte e abra de novo.</p>';return;}desenha();});}
 /* ao entrar na campanha da liga: pergunta nome e loja logo de cara */
 function cadastroLiga(trocar){if(!naLiga()||(!trocar&&euLiga())||!document.body)return;poeCss(document);let w=document.getElementById('amdligacad');if(w)w.remove();
@@ -1482,7 +1482,7 @@ const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl)||INT.jogos.some(
 /* 18/12 (pedido dele): quem entrou pelo código da campanha interna não precisa da senha do cliente (o bloco SENHA-CLIENTE lê isto) */
 window.amdNaInt=naInt;
 /* jogos de dentro de uma marca (ex.: desafios-3m/pega-fita): a campanha pode liberar só alguns */
-const subNome=el=>{const b=(el.querySelector('b,h3,strong')||el).cloneNode(true);b.querySelectorAll('.nv,small,.tag,.badge').forEach(x=>x.remove());return limpa(b.textContent).replace(/^jogo\s*\d+\s*[·.:-]\s*/i,'').trim();};
+const subNome=el=>{const b=(el.querySelector('b,h3,strong')||el).cloneNode(true);b.querySelectorAll('.nv,small,.tag,.badge').forEach(x=>x.remove());return limpa(b.textContent).replace(/^(?:jogo|desafio)\s*\d+\s*[·.:-]\s*/i,'').trim();};
 const subItens=doc=>[...doc.querySelectorAll('.mode,button.g[data-i],a.j')].filter(e=>!e.closest('[hidden]'));
 function filtraSub(doc){try{const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),b=m&&m[1];if(!b)return;
   const L=naInt()&&INT.jogos&&!INT.jogos.includes(b)?INT.jogos.filter(x=>x.startsWith(b+'/')).map(x=>x.slice(b.length+1)):null;
@@ -1498,14 +1498,14 @@ function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.class
   if(naInt()){const mn=document.getElementById('menu'),g=document.getElementById('g-brand')||document.getElementById('g-quick'),sec=g&&g.closest('section');
     if(mn&&(!topo||topo.parentNode!==mn)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';mn.prepend(topo);}
     else if(!mn&&sec&&(!topo||topo.nextElementSibling!==sec)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';sec.before(topo);}
-    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'jogo liberado':'jogos liberados'}`:''}</span>${naLiga()?`<button type="button" class="pl">📊 Placar das lojas${euLiga()?' · '+esc(euLiga().l):''}</button>`:''}<button type="button" class="sai">Sair da campanha</button>`+premioHtml(premio(),'p');
+    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'desafio liberado':'desafios liberados'}`:''}</span>${naLiga()?`<button type="button" class="pl">📊 Placar das lojas${euLiga()?' · '+esc(euLiga().l):''}</button>`:''}<button type="button" class="sai">Sair da campanha</button>`+premioHtml(premio(),'p');
       if(topo.dataset.t!==t){topo.dataset.t=t;topo.innerHTML=t;topo.querySelector('.sai').onclick=sai;const pl=topo.querySelector('.pl');if(pl)pl.onclick=abrePlacar;}}}
   else if(topo)topo.remove();
   /* jogo aberto que não está na campanha */
   const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),fora=m&&!liberado(m[1]);let av=document.getElementById('amdintfora');
   if(fora&&!av&&!document.getElementById('amdint')){poeCss(document);av=document.createElement('div');av.id='amdint';av.dataset.fora=1;
-    av.innerHTML=`<div class="bx"><div class="tt">🔒 Campanha ${esc(INT.nome||INT.id)}</div><div class="nm">Este jogo não faz parte da campanha</div>
-      <p class="tx">Escolha um dos jogos liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os jogos da campanha</button><button class="zr" type="button">Jogar fora da campanha</button></div>`;
+    av.innerHTML=`<div class="bx"><div class="tt">🔒 Campanha ${esc(INT.nome||INT.id)}</div><div class="nm">Este desafio não faz parte da campanha</div>
+      <p class="tx">Escolha um dos desafios liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os desafios da campanha</button><button class="zr" type="button">Jogar fora da campanha</button></div>`;
     ['click','pointerdown','touchstart','keydown'].forEach(t=>av.addEventListener(t,e=>e.stopPropagation()));
     av.querySelector('.ok').onclick=()=>{av.remove();const b=document.getElementById('bback')&&!document.getElementById('brandv').hidden?document.getElementById('bback'):document.getElementById('back');
       if(b)b.click();else location.hash='';};
@@ -1522,7 +1522,7 @@ window.AMDRank={fim,lista,posicao,add,busca,zerar,rows,form,botoes,compartilhar,
 /* ---------- vigia automático: acha a tela de resultado dos jogos das marcas (também dentro dos quadros) ---------- */
 const TELAS=[{r:'result',f:'final',s:'sum'},{r:'tres',f:'tfinal',s:'tsum'},{r:'win',f:'winval',t:1},{r:'miss',f:'missval',t:1}];
 const PORTAL=()=>!!window.AMD; /* no portal os jogos rápidos já têm o ranking próprio: vigia só os quadros */
-const limpa=t=>String(t||'').replace(/\s+/g,' ').replace(/NOVO$/,'').replace(/^Jogo\s*\d+\s*[·:.-]\s*/i,'').trim();
+const limpa=t=>String(t||'').replace(/\s+/g,' ').replace(/NOVO$/,'').replace(/^(?:jogo|desafio)\s*\d+\s*[·:.-]\s*/i,'').trim();
 const vis=el=>{if(!el||el.hidden)return false;try{const v=el.ownerDocument.defaultView;let e=el;while(e&&e.nodeType===1){if(e.hidden||v.getComputedStyle(e).display==='none')return false;e=e.parentElement;}return true;}catch(_){return false;}};
 function marca(doc){/* nome da marca = título do quadro aberto no portal (ou o título da página) */
   try{let w=doc.defaultView,last=w;while(w&&w!==window&&w.parent!==w){last=w;w=w.parent;}

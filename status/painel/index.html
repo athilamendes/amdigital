@@ -81,7 +81,7 @@ body:has(#tema) #eitah-tema-btn{display:none!important}
 <!--tema-botao-inicio--><div id="temaw"><button id="tema" type="button"></button></div><script>(function(){const b=document.getElementById('tema'),r=document.documentElement;
 const pinta=()=>{b.textContent=r.dataset.tema==='claro'?'🌙 Fundo escuro':'☀️ Fundo claro';};pinta();
 b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tema;else r.dataset.tema='claro';try{localStorage.setItem('eitah-tema',r.dataset.tema==='claro'?'claro':'escuro');}catch(e){}pinta();});})();</script><!--tema-botao-fim--><main>
-<div class="demo" id="demo" hidden>MODO DEMONSTRAÇÃO: você está vendo como dono (EITAH Live Games) e como cliente ao mesmo tempo. Nada vai para a internet. <a href="../?c=demo" style="color:#181311">Abrir o jogo da equipe de exemplo ›</a></div>
+<div class="demo" id="demo" hidden>MODO DEMONSTRAÇÃO: você está vendo como dono (EITAH Live Games) e como cliente ao mesmo tempo. Nada vai para a internet. <a href="../?c=demo" style="color:#181311">Abrir o desafio da equipe de exemplo ›</a></div>
 <a class="hub" id="hub" href="../../painel-geral/" hidden>‹ Painel geral · <b>EITAH Live Games</b></a>
 <div class="marca-eitah"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games" width="362" height="144"></div>
 <header class="top"><img src="../logo.png" alt=""><div><h1>Painel · <span>Status do WhatsApp Premiado</span></h1><p class="sub" id="quem">Sua audiência vale pontos</p></div></header>
@@ -150,7 +150,7 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
       <div class="wrap"><table id="tEq"><thead><tr><th>Nome</th><th></th><th>Setor</th><th>WhatsApp</th><th>Entrou em</th></tr></thead><tbody></tbody></table></div></div>
 
     <form id="t-config" hidden style="display:grid;gap:12px">
-      <div class="box" style="background:var(--card2)"><h3>Logo do cliente</h3><p class="sub">Aparece grande no topo do jogo da equipe e no cartaz. PNG com fundo transparente fica melhor. Sem logo, aparece o nome do cliente em letras grandes.</p>
+      <div class="box" style="background:var(--card2)"><h3>Logo do cliente</h3><p class="sub">Aparece grande no topo do desafio da equipe e no cartaz. PNG com fundo transparente fica melhor. Sem logo, aparece o nome do cliente em letras grandes.</p>
         <div class="row"><div id="kLogoV" style="background:#fff;border-radius:12px;padding:8px 12px;min-width:120px;min-height:64px;display:grid;place-items:center;color:#777;font-size:13px">sem logo</div>
           <label class="btn" style="text-transform:none;letter-spacing:0;font-size:15px;color:#181311;display:inline-block">Escolher logo<input type="file" accept="image/*" id="kLogo" hidden></label>
           <button type="button" class="bad" id="kLogoX">Tirar logo</button></div><p class="err" id="kLogoE"></p></div>

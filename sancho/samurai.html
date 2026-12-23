@@ -248,7 +248,7 @@ function inicio(){$('ov').hidden=false;$('ov').innerHTML=`<div class="card"><div
   ${melhor?`<div style="font-weight:800">Seu recorde: ${melhor} pontos</div>`:''}<button class="btn" id="go">Começar</button></div>`;
   $('go').onclick=()=>{$('ov').hidden=true;tam();novo();};}
 function acaba(){if(G.fim)return;G.fim=true;SOM.fim();const rec=G.pts>melhor;if(rec){melhor=G.pts;ls.set('sancho-samurai-rec',melhor);}
-  setTimeout(()=>{$('ov').hidden=false;$('ov').innerHTML=`<div class="card" id="result"><div style="font-size:48px">${G.cortes>=40?'🏆':'⚔️'}</div><h2>${G.cortes>=40?'Mestre samurai!':G.cortes>=20?'Faixa preta!':'Fim de jogo!'}</h2>
+  setTimeout(()=>{$('ov').hidden=false;$('ov').innerHTML=`<div class="card" id="result"><div style="font-size:48px">${G.cortes>=40?'🏆':'⚔️'}</div><h2>${G.cortes>=40?'Mestre samurai!':G.cortes>=20?'Faixa preta!':'Fim do desafio!'}</h2>
     <div class="big" style="color:var(--pk)">${G.pts} pontos</div><div style="font-weight:800">${G.cortes} frutas cortadas</div>${rec?'<div class="tag" style="--c:var(--ok);justify-self:center">Novo recorde!</div>':''}
     <button class="btn" id="de">Jogar de novo</button></div>`;$('de').onclick=()=>{$('ov').hidden=true;novo();};
     if(typeof amdRank==='function')amdRank({id:'samurai-do-palco',jogo:'Samurai do Palco',valor:G.pts,texto:G.pts+' pontos · '+G.cortes+' frutas'});},700);}
@@ -515,7 +515,7 @@ function botoes(box,o){poeCss(box.ownerDocument);const d=box.ownerDocument.creat
   ops.forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.o==='sem';if(n===sem)return;sem=n;pinta();dica.hidden=true;prepara();}));
   const [b1,b2]=d.querySelectorAll('.sh,.gh');const vai=(b,m)=>{const p=pre||prepara();
     if(!p.dd.sem){copia(p.dd.link,box.ownerDocument);
-      dica.innerHTML='🔗 <b>Link do jogo copiado!</b><br>No Story do Instagram: toque em figurinhas ☺ › <b>Link</b> e cole. Quem tocar já joga.';dica.hidden=false;}
+      dica.innerHTML='🔗 <b>Link do desafio copiado!</b><br>No Story do Instagram: toque em figurinhas ☺ › <b>Link</b> e cole. Quem tocar já joga.';dica.hidden=false;}
     const t=b.textContent;b.textContent='Preparando…';compartilhar(p.dd,m,p.img).finally(()=>{b.textContent=t;});};
   b1.addEventListener('click',()=>vai(b1));b2.addEventListener('click',()=>vai(b2,'baixar'));box.append(d);return d;}
 /* ---------- painel por cima (jogos das marcas) ---------- */
@@ -529,9 +529,9 @@ function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isF
   const show=(hl,msg)=>{const b=w.querySelector('.bx');const L=lista(k,menor);b.innerHTML=head+(hl>=0?`<div class="ms">${hl+1}º lugar no ranking!</div>`:msg?`<div class="ms n">${esc(msg)}</div>`:'')+`<div class="rk">${rows(L,hl)}</div>`+
       (DB?`<div class="on">${naInt()?'Ranking só de quem tem o código da campanha':'Ranking de todos os jogadores'}</div>`:'');
     botoes(b,()=>({jogo:o.jogo,texto:String(o.texto!=null?o.texto:v),pos:meuPos,e:eu,logo:o.logo}));
-    b.insertAdjacentHTML('beforeend','<div class="rw"><button class="ok" type="button">Continuar</button></div>'+(!DB&&L.length?'<button class="zr" type="button">Zerar ranking deste jogo</button>':''));
+    b.insertAdjacentHTML('beforeend','<div class="rw"><button class="ok" type="button">Continuar</button></div>'+(!DB&&L.length?'<button class="zr" type="button">Zerar ranking deste desafio</button>':''));
     const ok=b.querySelector('.ok');ok.onclick=()=>w.remove();
-    const z=b.querySelector('.zr');if(z){let armed=0;z.onclick=()=>{if(!armed){armed=1;z.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;z.textContent='Zerar ranking deste jogo';},3000);return;}zerar(k);show(-1);};}
+    const z=b.querySelector('.zr');if(z){let armed=0;z.onclick=()=>{if(!armed){armed=1;z.textContent='Toque de novo para zerar';setTimeout(()=>{armed=0;z.textContent='Zerar ranking deste desafio';},3000);return;}zerar(k);show(-1);};}
     if(hl<0&&!msg)busca(k,menor).then(ch=>{if(ch&&w.isConnected){const r=b.querySelector('.rk');if(r)r.innerHTML=rows(lista(k,menor),-1);}});};
   w.innerHTML='<div class="bx"></div>';(document.body||document.documentElement).append(w);const b=w.querySelector('.bx');
   b.innerHTML=head+'<div class="ms n">…</div>';
@@ -611,7 +611,7 @@ function iniciaInt(){const novo=lerInt(),id=novo||ss.get('amd-int');if(!id||!DB)
 /* campanha com jogos escolhidos: o cardápio mostra só esses jogos; jogo de fora aberto pelo link avisa */
 const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl)||INT.jogos.some(x=>x.startsWith(sl+'/'));
 /* jogos de dentro de uma marca (ex.: desafios-3m/pega-fita): a campanha pode liberar só alguns */
-const subNome=el=>{const b=(el.querySelector('b,h3,strong')||el).cloneNode(true);b.querySelectorAll('.nv,small,.tag,.badge').forEach(x=>x.remove());return limpa(b.textContent).replace(/^jogo\s*\d+\s*[·.:-]\s*/i,'').trim();};
+const subNome=el=>{const b=(el.querySelector('b,h3,strong')||el).cloneNode(true);b.querySelectorAll('.nv,small,.tag,.badge').forEach(x=>x.remove());return limpa(b.textContent).replace(/^(?:jogo|desafio)\s*\d+\s*[·.:-]\s*/i,'').trim();};
 const subItens=doc=>[...doc.querySelectorAll('.mode,button.g[data-i],a.j')].filter(e=>!e.closest('[hidden]'));
 function filtraSub(doc){try{const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),b=m&&m[1];if(!b)return;
   const L=naInt()&&INT.jogos&&!INT.jogos.includes(b)?INT.jogos.filter(x=>x.startsWith(b+'/')).map(x=>x.slice(b.length+1)):null;
@@ -627,14 +627,14 @@ function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.class
   if(naInt()){const mn=document.getElementById('menu'),g=document.getElementById('g-brand')||document.getElementById('g-quick'),sec=g&&g.closest('section');
     if(mn&&(!topo||topo.parentNode!==mn)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';mn.prepend(topo);}
     else if(!mn&&sec&&(!topo||topo.nextElementSibling!==sec)){if(topo)topo.remove();topo=document.createElement('div');topo.id='amdint-topo';sec.before(topo);}
-    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'jogo liberado':'jogos liberados'}`:''}</span><button type="button">Sair da campanha</button>`;
+    if(topo){const t=(INT.logo?`<img class="tl" alt="${esc(INT.nome)}" src="${esc(INT.logo)}">`:'')+`<span>🔒 <b>Campanha ${esc(INT.nome||INT.id)}</b>${INT.jogos?` · ${INT.jogos.length} ${INT.jogos.length===1?'desafio liberado':'desafios liberados'}`:''}</span><button type="button">Sair da campanha</button>`;
       if(topo.dataset.t!==t){topo.dataset.t=t;topo.innerHTML=t;topo.querySelector('button').onclick=sai;}}}
   else if(topo)topo.remove();
   /* jogo aberto que não está na campanha */
   const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),fora=m&&!liberado(m[1]);let av=document.getElementById('amdintfora');
   if(fora&&!av&&!document.getElementById('amdint')){poeCss(document);av=document.createElement('div');av.id='amdint';av.dataset.fora=1;
-    av.innerHTML=`<div class="bx"><div class="tt">🔒 Campanha ${esc(INT.nome||INT.id)}</div><div class="nm">Este jogo não faz parte da campanha</div>
-      <p class="tx">Escolha um dos jogos liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os jogos da campanha</button><button class="zr" type="button">Jogar fora da campanha</button></div>`;
+    av.innerHTML=`<div class="bx"><div class="tt">🔒 Campanha ${esc(INT.nome||INT.id)}</div><div class="nm">Este desafio não faz parte da campanha</div>
+      <p class="tx">Escolha um dos desafios liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os desafios da campanha</button><button class="zr" type="button">Jogar fora da campanha</button></div>`;
     ['click','pointerdown','touchstart','keydown'].forEach(t=>av.addEventListener(t,e=>e.stopPropagation()));
     av.querySelector('.ok').onclick=()=>{av.remove();const b=document.getElementById('bback')&&!document.getElementById('brandv').hidden?document.getElementById('bback'):document.getElementById('back');
       if(b)b.click();else location.hash='';};
@@ -651,7 +651,7 @@ window.AMDRank={fim,lista,posicao,add,busca,zerar,rows,form,botoes,compartilhar,
 /* ---------- vigia automático: acha a tela de resultado dos jogos das marcas (também dentro dos quadros) ---------- */
 const TELAS=[{r:'result',f:'final',s:'sum'},{r:'tres',f:'tfinal',s:'tsum'},{r:'win',f:'winval',t:1},{r:'miss',f:'missval',t:1}];
 const PORTAL=()=>!!window.AMD; /* no portal os jogos rápidos já têm o ranking próprio: vigia só os quadros */
-const limpa=t=>String(t||'').replace(/\s+/g,' ').replace(/NOVO$/,'').replace(/^Jogo\s*\d+\s*[·:.-]\s*/i,'').trim();
+const limpa=t=>String(t||'').replace(/\s+/g,' ').replace(/NOVO$/,'').replace(/^(?:jogo|desafio)\s*\d+\s*[·:.-]\s*/i,'').trim();
 const vis=el=>{if(!el||el.hidden)return false;try{const v=el.ownerDocument.defaultView;let e=el;while(e&&e.nodeType===1){if(e.hidden||v.getComputedStyle(e).display==='none')return false;e=e.parentElement;}return true;}catch(_){return false;}};
 function marca(doc){/* nome da marca = título do quadro aberto no portal (ou o título da página) */
   try{let w=doc.defaultView,last=w;while(w&&w!==window&&w.parent!==w){last=w;w=w.parent;}

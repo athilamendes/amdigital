@@ -80,7 +80,7 @@ const pinta=()=>{b.textContent=r.dataset.tema==='claro'?'🌙 Fundo escuro':'☀
 b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tema;else r.dataset.tema='claro';try{localStorage.setItem('eitah-tema',r.dataset.tema==='claro'?'claro':'escuro');}catch(e){}pinta();});})();</script><!--tema-botao-fim--><main>
 <header>
   <div class="marca"><img class="logo" src="../marca/eitah-live-games.svg" alt="EITAH Live Games" width="362" height="144"></div>
-  <p class="sub" style="margin-top:8px">Painel geral: jogos, ranking, contatos e campanhas num lugar só.</p>
+  <p class="sub" style="margin-top:8px">Painel geral: desafios, ranking, contatos e campanhas num lugar só.</p>
 </header>
 
 <section class="box" id="carregando"><p class="sub">Carregando…</p></section>
@@ -92,27 +92,27 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 <div id="app" hidden style="display:grid;gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button></div>
   <section class="box" id="acessos">
-    <h2>📈 Acessos aos jogos</h2>
+    <h2>📈 Acessos aos desafios</h2>
     <p class="sub" id="acMsg">Carregando os acessos…</p>
     <div id="acBox" hidden style="display:grid;gap:14px">
       <div class="ac-tiles" id="acTiles"></div>
       <div><p class="sub" style="font-size:13px;margin:0 0 2px">Pessoas por dia, últimos 14 dias (toque numa barra)</p>
         <div class="ac-dias" id="acDias" role="img"></div><div class="ac-eixo" id="acEixo"></div><div class="ac-dica" id="acDica"></div></div>
-      <div style="display:grid;gap:10px"><div class="row"><h2 style="font-size:16px">Jogos mais abertos</h2>
+      <div style="display:grid;gap:10px"><div class="row"><h2 style="font-size:16px">Desafios mais abertos</h2>
         <div class="ac-chips" id="acChips"><button data-p="1">Hoje</button><button data-p="7" class="on">7 dias</button><button data-p="30">30 dias</button><button data-p="0">Tudo</button></div></div>
         <ul class="ac-lista" id="acLista"></ul></div>
       <details><summary>Ver dia a dia em tabela</summary><table class="ac-tab" id="acTab"></table></details>
-      <p class="mini" style="text-align:left;margin:0">Conta sozinho, sem aparecer nada para quem joga. Pessoas = aparelhos diferentes no dia. Sem internet o jogo funciona normal e esse acesso não entra na conta.</p>
+      <p class="mini" style="text-align:left;margin:0">Conta sozinho, sem aparecer nada para quem joga. Pessoas = aparelhos diferentes no dia. Sem internet o desafio funciona normal e esse acesso não entra na conta.</p>
     </div>
   </section>
   <nav class="cards">
-    <a class="card" href="../painel/"><span class="ico j">🎮</span><div><h3>Jogos: ranking e contatos</h3><p>Top de cada jogo, contatos do WhatsApp, filtros por marca e período, planilhas.</p>
+    <a class="card" href="../painel/"><span class="ico j">🎮</span><div><h3>Desafios: ranking e contatos</h3><p>Top de cada desafio, contatos do WhatsApp, filtros por marca e período, planilhas.</p>
       <div class="nums" id="nJ"></div></div><span class="seta">›</span></a>
     <a class="card" href="../painel/natal/"><span class="ico j">🎄</span><div><h3>Ganhadores do Desafio de Natal</h3><p>Os 20 primeiros com WhatsApp e Pix, um prêmio por pessoa. Vale até 29/12, 23h59.</p></div><span class="seta">›</span></a>
     <a class="card" href="../status/painel/"><span class="ico w">💬</span><div><h3>Status do WhatsApp Premiado</h3><p>Seus clientes de campanha: criar, liberar acesso, conferir prints e apuração.</p>
       <div class="nums" id="nS"></div></div><span class="seta">›</span></a>
     <a class="card" href="../selfie/painel/"><span class="ico j">🏆</span><div><h3>Champions Mendes (time)</h3><p>Selfie Premiada, check-in da reunião, cliente novo e ponto extra: conferir fotos, desafios com bônus, ranking e campeão da semana.</p></div><span class="seta">›</span></a>
-    <a class="card" href="../"><span class="ico p">🕹️</span><div><h3>Portal de jogos</h3><p>Abre os jogos como o cliente vê.</p></div><span class="seta">›</span></a>
+    <a class="card" href="../"><span class="ico p">🕹️</span><div><h3>Portal de desafios</h3><p>Abre os desafios como o cliente vê.</p></div><span class="seta">›</span></a>
   </nav>
   <p class="dica">Dica: salve <b>esta página</b> nos favoritos. É o único link que você precisa guardar.</p>
 </div>
@@ -158,13 +158,13 @@ function acessos(){
 }
 function acDesenha(){
   const h=acHoje();
-  if(!Object.keys(AC.d).length){$('acMsg').textContent='Ainda não tem acesso registrado. A contagem começou em 02/12/2026: assim que alguém abrir um jogo, aparece aqui.';$('acBox').hidden=true;return;}
+  if(!Object.keys(AC.d).length){$('acMsg').textContent='Ainda não tem acesso registrado. A contagem começou em 02/12/2026: assim que alguém abrir um desafio, aparece aqui.';$('acBox').hidden=true;return;}
   $('acMsg').hidden=true;$('acBox').hidden=false;
   const tiles=[['Hoje',[h]],['Ontem',[acMenos(h,1)]],['7 dias',acDias(7)],['30 dias',acDias(30)],['Desde o início',acDias(0)]];
-  $('acTiles').innerHTML=tiles.map(([t,d])=>{const x=acSoma(d);return '<div class="ac-t"><small>'+t+'</small><b>'+acNum(x.p)+'</b><span>'+(x.p===1?'pessoa':'pessoas')+'</span><span>'+acNum(x.j)+' '+(x.j===1?'jogo aberto':'jogos abertos')+'</span></div>';}).join('');
+  $('acTiles').innerHTML=tiles.map(([t,d])=>{const x=acSoma(d);return '<div class="ac-t"><small>'+t+'</small><b>'+acNum(x.p)+'</b><span>'+(x.p===1?'pessoa':'pessoas')+'</span><span>'+acNum(x.j)+' '+(x.j===1?'desafio aberto':'desafios abertos')+'</span></div>';}).join('');
   const ds=[];for(let i=13;i>=0;i--)ds.push(acMenos(h,i));
   const vals=ds.map(d=>({d,...acSoma([d])}));const mx=Math.max(1,...vals.map(v=>v.p));
-  const dica=v=>acBr(v.d)+(v.d===h?' (hoje)':'')+': '+acNum(v.p)+' '+(v.p===1?'pessoa':'pessoas')+', '+acNum(v.j)+' '+(v.j===1?'jogo aberto':'jogos abertos');
+  const dica=v=>acBr(v.d)+(v.d===h?' (hoje)':'')+': '+acNum(v.p)+' '+(v.p===1?'pessoa':'pessoas')+', '+acNum(v.j)+' '+(v.j===1?'desafio aberto':'desafios abertos');
   $('acDias').innerHTML=vals.map((v,i)=>'<div data-i="'+i+'" title="'+esc(dica(v))+'"><i style="height:'+(v.p?Math.max(3,v.p/mx*100):0)+'%"></i></div>').join('');
   $('acDias').setAttribute('aria-label','Pessoas por dia: '+vals.map(dica).join('; '));
   $('acEixo').innerHTML='<span>'+acBr(ds[0])+'</span><span>hoje</span>';
@@ -172,12 +172,12 @@ function acDesenha(){
   [...$('acDias').children].forEach((c,i)=>{c.onmouseenter=c.onclick=()=>mark(i);});mark(13);
   acLista();
   const todos=Object.keys(AC.d).sort().reverse().slice(0,60);
-  $('acTab').innerHTML='<tr><th>Dia</th><th>Pessoas</th><th>Jogos abertos</th></tr>'+todos.map(d=>{const x=acSoma([d]);return '<tr><td>'+acBr(d)+'/'+d.slice(0,4)+'</td><td>'+acNum(x.p)+'</td><td>'+acNum(x.j)+'</td></tr>';}).join('');
+  $('acTab').innerHTML='<tr><th>Dia</th><th>Pessoas</th><th>Desafios abertos</th></tr>'+todos.map(d=>{const x=acSoma([d]);return '<tr><td>'+acBr(d)+'/'+d.slice(0,4)+'</td><td>'+acNum(x.p)+'</td><td>'+acNum(x.j)+'</td></tr>';}).join('');
 }
 function acLista(){
   [...$('acChips').children].forEach(b=>b.classList.toggle('on',+b.dataset.p===acP));
   const g=acSoma(acDias(acP)).g;const it=Object.keys(g).filter(k=>k!=='_portal').sort((a,b)=>g[b]-g[a]);
-  if(!it.length){$('acLista').innerHTML='<li><span class="sub">Nenhum jogo aberto nesse período.</span></li>';return;}
+  if(!it.length){$('acLista').innerHTML='<li><span class="sub">Nenhum desafio aberto nesse período.</span></li>';return;}
   const mx=g[it[0]];
   $('acLista').innerHTML=it.slice(0,25).map(k=>'<li><span>'+esc(acNome(k))+'</span><em>'+acNum(g[k])+'</em><s style="width:'+Math.max(2,g[k]/mx*100)+'%"></s></li>').join('')+(g._portal?'<li><span class="sub" style="font-size:13px">Portal (cardápio) aberto: '+acNum(g._portal)+' vezes</span></li>':'');
 }
@@ -186,7 +186,7 @@ $('acChips').onclick=e=>{const b=e.target.closest('button');if(!b||!AC)return;ac
 function numeros(){
   $('nJ').innerHTML='';$('nS').innerHTML='';
   db.ref('ranking').once('value').then(s=>{const r=s.val()||{};let n=0;for(const k in r)n+=Object.keys(r[k]||{}).length;
-    $('nJ').insertAdjacentHTML('afterbegin',pill(Object.keys(r).length,'jogos com ranking')+pill(n,'resultados'));}).catch(()=>{});
+    $('nJ').insertAdjacentHTML('afterbegin',pill(Object.keys(r).length,'desafios com ranking')+pill(n,'resultados'));}).catch(()=>{});
   db.ref('contatos').once('value').then(s=>{$('nJ').insertAdjacentHTML('beforeend',pill(Object.keys(s.val()||{}).length,'contatos'));}).catch(()=>{});
   db.ref('campanhas/clientes').once('value').then(s=>{const c=s.val()||{};const ids=Object.keys(c);const at=ids.filter(i=>c[i]&&c[i].ativo!==false).length;
     $('nS').innerHTML=pill(ids.length,ids.length===1?'cliente':'clientes')+pill(at,at===1?'ativo':'ativos');}).catch(()=>{});

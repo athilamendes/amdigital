@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Arena Sancho · A plateia em jogo</title>
-<meta name="description" content="Jogo ao vivo da palestra: o telão no palco e a plateia jogando junto pelo celular.">
+<title>Arena Sancho · A plateia em ação</title>
+<meta name="description" content="Desafio ao vivo da palestra: o telão no palco e a plateia jogando junto pelo celular.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#E50064">
-<meta property="og:title" content="Arena Sancho · A plateia em jogo">
+<meta property="og:title" content="Arena Sancho · A plateia em ação">
 <meta property="og:description" content="Aponte a câmera, entre com seu nome e jogue junto com a plateia.">
 <meta property="og:image" content="logo-sancho.png">
 <link rel="icon" href="eitah-icone.png">
@@ -230,7 +230,7 @@ function Entrada(){
   $('acoes').innerHTML='<button class="ib" id="btema" title="Fundo claro ou escuro">🌓</button>';$('btema').onclick=trocaTema;
   $('main').innerHTML=`<div class="wrap"><div class="card" style="display:grid;gap:14px">
     <h1 class="big">Arena <span style="color:var(--pk)">Sancho</span></h1>
-    <p class="mu" style="margin:0;font-weight:700">A plateia em jogo. Digite o código que está no telão.</p>
+    <p class="mu" style="margin:0;font-weight:700">A plateia em ação. Digite o código que está no telão.</p>
     <input class="campo" id="cod" maxlength="5" placeholder="CÓDIGO" autocapitalize="characters" style="letter-spacing:6px;text-transform:uppercase">
     <button class="btn" id="ir">Entrar</button>
     <button class="btn sec" id="tel" style="font-size:15px">🎤 Sou o palestrante: abrir o telão</button></div></div>`;
@@ -459,7 +459,7 @@ function Telao(){
     if(H.f==='placar'||H.f==='podio'){const P=pontua();const top=P.L.slice(0,H.f==='podio'?3:5),mxe=Math.max(1,...P.eq.map(x=>x.s));
       const eqs=P.eq.filter(x=>x.n>0).sort((a,b)=>b.s-a.s);
       if(H.f==='podio'){const ord=[top[1],top[0],top[2]],alt=[26,36,18];
-        m.innerHTML=hud('Fim de jogo · Pódio')+`<div class="T"><div class="perg">🏆 ${eqs[0]&&eqs[0].n?`Equipe ${EQ[eqs[0].e].e} ${EQ[eqs[0].e].n} é a campeã!`:'Obrigado por jogar!'}</div>
+        m.innerHTML=hud('Fim do desafio · Pódio')+`<div class="T"><div class="perg">🏆 ${eqs[0]&&eqs[0].n?`Equipe ${EQ[eqs[0].e].e} ${EQ[eqs[0].e].n} é a campeã!`:'Obrigado por jogar!'}</div>
           <div class="podio">${ord.map((p,k)=>p?`<div class="pd eq${p.e}"><div class="nm">${esc(p.n)}</div><div class="pt">${nfmt(p.s)} pts</div><div class="bl" style="height:${alt[k]}vh;animation-delay:${[.6,1.2,0][k]}s">${[2,1,3][k]}º</div></div>`:'<div class="pd"></div>').join('')}</div>
           <div class="eqs">${eqs.map((x,k)=>`<div class="eqbox eq${x.e}">${k+1}º ${EQ[x.e].e} ${EQ[x.e].n}<b>${nfmt(x.s)}</b></div>`).join('')}</div></div>`;return;}
       m.innerHTML=hud(`Placar depois da rodada ${H.i+1} de ${H.deck.length}`)+`<div class="T"><div class="cols"><div><h2 style="font-size:4vh;margin-bottom:2vh">🏅 Top 5</h2><div class="rank">${top.map(p=>`<div class="l eq${p.e}"><span class="p">${p.r}º</span><span>${esc(p.n)}</span><span>${nfmt(p.s)}</span></div>`).join('')||'<div class="mu">Ainda sem pontos.</div>'}</div></div>
@@ -508,12 +508,12 @@ function Telao(){
     d.querySelector('#m2').onclick=()=>{d.remove();H.f='lobby';publica();render();};
     d.querySelector('#m3').onclick=()=>{if(!confirm('Criar uma sala nova? A plateia vai precisar ler o QR Code de novo.'))return;d.remove();ls.set('sancho-host',null);location.replace(base()+'#telao');location.reload();};}
   function controleQR(){const link=base()+'#controle='+H.code+'.'+H.key;
-    const d=modal(`<h2>📱 Controle no seu celular</h2><p class="dica">Só para o palestrante: com ele você avança o jogo do palco, sem voltar ao computador. Não mostre este código para a plateia.</p>
+    const d=modal(`<h2>📱 Controle no seu celular</h2><p class="dica">Só para o palestrante: com ele você avança o desafio do palco, sem voltar ao computador. Não mostre este código para a plateia.</p>
       <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:10px"><div class="qr" style="width:240px">${qrSvg(link)}</div>
       <div style="flex:1;min-width:220px;display:grid;gap:10px"><button class="btn" id="cc">Copiar link do controle</button><button class="btn sec" id="c0">Fechar</button></div></div>`);
     d.querySelector('#c0').onclick=()=>d.remove();d.querySelector('#cc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>toast('Link copiado'),()=>prompt('Copie o link:',link));};}
   function editor(){const d=modal('<div id="ed"></div>');const desenha=()=>{const ed=d.querySelector('#ed');
-      ed.innerHTML=`<h2>✎ Roteiro do jogo</h2><p class="dica">Escreva as perguntas da sua palestra. Fica salvo neste computador. Rodadas que já passaram não mudam.</p>
+      ed.innerHTML=`<h2>✎ Roteiro do desafio</h2><p class="dica">Escreva as perguntas da sua palestra. Fica salvo neste computador. Rodadas que já passaram não mudam.</p>
       ${H.deck.map((r,i)=>`<div class="rod" data-i="${i}"><div class="lin"><span class="n">${i+1}</span><select data-k="ty">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${r.ty===k?'selected':''}>${v}</option>`).join('')}</select>
         <span class="dica">segundos</span><input type="number" data-k="d" min="5" max="300" value="${r.d||20}">
         <button class="mini" data-a="up" title="Subir">↑</button><button class="mini" data-a="dn" title="Descer">↓</button><button class="mini" data-a="rm" title="Apagar">🗑</button></div>
@@ -574,7 +574,7 @@ function Plateia(code){
       <img src="logo-sancho.png" alt="Sancho" style="width:70%;margin:0 auto"><h1 style="font-size:26px">Bem-vindo à <span style="color:var(--pk)">Arena</span>!</h1>
       <p class="mu" style="margin:0;font-weight:700">Como você quer aparecer no telão?</p>
       <input class="campo" id="nome" maxlength="20" placeholder="Seu nome" autocomplete="given-name">
-      <button class="btn" id="ent">Entrar no jogo</button><div class="dica">Sala ${code} · sem cadastro, só o nome.</div></div></div>`;
+      <button class="btn" id="ent">Entrar no desafio</button><div class="dica">Sala ${code} · sem cadastro, só o nome.</div></div></div>`;
     const go=()=>{const n=$('nome').value.replace(/\s+/g,' ').trim();if(n.length<2)return toast('Escreva seu nome');if(feio(n))return toast('Escolha outro nome 🙂');
       $('ent').disabled=true;api(`palco/${code}/st`).then(s=>{if(!s)throw 404;const q=s.qn||[0,0,0,0];let e=0,best=1e9;q.forEach((v,k)=>{const sc=v+Math.random()*2.5;if(sc<best){best=sc;e=k;}});
         eu={id:rnd(10),n,e};return registra();}).then(()=>{ls.set(K,eu);lê();}).catch(e=>{$('ent').disabled=false;toast(e===404?'Sala não encontrada. Confira o código no telão.':'Sem conexão. Tente de novo.',3000);});};
@@ -675,7 +675,7 @@ function Plateia(code){
     if(!forca&&chave===tela)return;tela=chave;
     if(f==='lobby'){m.innerHTML=topo()+`<div class="wrap"><div class="card eq${eu.e}" style="display:grid;gap:12px;border:3px solid var(--c)">
         <div style="font-size:54px">${EQ[eu.e].e}</div><h2>Você está na<br><span style="color:var(--c);font-size:34px">Equipe ${EQ[eu.e].n}</span></h2>
-        <p class="mu" style="margin:0;font-weight:700">Olhe para o telão: o jogo começa já já!</p><div class="dica">${st.np||1} ${(st.np||1)===1?'pessoa':'pessoas'} na arena</div></div></div>`;return;}
+        <p class="mu" style="margin:0;font-weight:700">Olhe para o telão: o desafio começa já já!</p><div class="dica">${st.np||1} ${(st.np||1)===1?'pessoa':'pessoas'} na arena</div></div></div>`;return;}
     if(f==='q'){
       if(t<st.ini){m.innerHTML=topo()+`<div class="wrap"><div class="tag" style="--c:var(--pk)">${TIPOS[st.ty]}</div><h2 style="font-size:22px">${esc(st.q)}</h2><div class="conta" id="pc">${Math.ceil((st.ini-t)/1000)}</div><div class="mu" style="font-weight:800">Prepare-se!</div></div>`;return;}
       const fimTxt=`<div class="barra"><i id="pb" style="width:${100*Math.max(0,st.fim-t)/(st.fim-st.ini)}%"></i></div>`;
@@ -709,7 +709,7 @@ function Plateia(code){
       else h='<div class="big">Valeu! 🙌</div><p class="mu" style="font-weight:700">Veja o resultado no telão.</p>';
       m.innerHTML=topo()+`<div class="wrap"><div class="card" style="display:grid;gap:8px">${h}${p?`<div style="font-size:22px;font-weight:900;color:var(--pk)">+${nfmt(p.g)} pontos</div><div class="mu" style="font-weight:800">Total ${nfmt(p.s)} · ${p.r}º de ${p.t}</div>`:''}</div></div>`;return;}
     if(f==='placar'||f==='podio'){const p=meusPts,eqs=(st.eq||[0,0,0,0]).map((s,e)=>({s,e})).filter(x=>(st.qn||[1,1,1,1])[x.e]>0).sort((a,b)=>b.s-a.s),pos=eqs.findIndex(x=>x.e===eu.e)+1;
-      m.innerHTML=topo()+`<div class="wrap"><div class="card" style="display:grid;gap:10px">${f==='podio'?'<div style="font-size:50px">🏆</div><h2>Fim de jogo!</h2>':'<h2>Placar</h2>'}
+      m.innerHTML=topo()+`<div class="wrap"><div class="card" style="display:grid;gap:10px">${f==='podio'?'<div style="font-size:50px">🏆</div><h2>Fim do desafio!</h2>':'<h2>Placar</h2>'}
         ${p?`<div class="big" style="color:var(--pk)">${p.r}º lugar</div><div style="font-weight:800">${nfmt(p.s)} pontos · ${p.t} jogadores</div>`:'<div class="mu">Calculando…</div>'}
         <div class="tag eq${eu.e}" style="justify-self:center">${EQ[eu.e].e} Equipe ${EQ[eu.e].n}: ${pos}º lugar</div>
         ${f==='podio'?'<p class="mu" style="font-weight:700;margin:0">Obrigado por jogar! Siga <b>@sanchocorporativo</b> e <b>@eitahlive</b>.</p>':''}</div></div>`;return;}

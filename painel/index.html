@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Painel dos Jogos · EITAH Live Games</title>
+<title>Painel dos Desafios · EITAH Live Games</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" href="../marca/eitah-live-games-icone.svg" type="image/svg+xml">
 <style>
@@ -165,12 +165,12 @@ details summary::-webkit-details-marker{display:none}</style></head><body>
 const pinta=()=>{b.textContent=r.dataset.tema==='claro'?'🌙 Fundo escuro':'☀️ Fundo claro';};pinta();
 b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tema;else r.dataset.tema='claro';try{localStorage.setItem('eitah-tema',r.dataset.tema==='claro'?'claro':'escuro');}catch(e){}pinta();});})();</script><!--tema-botao-fim--><main>
 <a class="hub" href="../painel-geral/">‹ Painel geral · <img src="../marca/eitah-live-games.svg" alt="EITAH Live Games" style="height:24px;width:auto;vertical-align:middle;margin-left:4px"></a>
-<header><h1>Painel dos <span>Jogos</span></h1><p class="sub">Ranking de todos os jogos e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
+<header><h1>Painel dos <span>Desafios</span></h1><p class="sub">Ranking de todos os desafios e contatos que autorizaram o WhatsApp. Só você consegue ver.</p></header>
 <section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p><p class="sub" id="inapp" hidden>Abriu pelo Instagram ou outro app? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
 <div id="app" hidden style="gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
   <section class="box" id="sdest"><details id="dsD"><summary class="scS">⭐ Destaque do momento<span id="dsAg"></span></summary>
-    <div class="dsG"><label>Jogo ou desafio<select id="dsJ"><option value="">Carregando…</option></select></label>
+    <div class="dsG"><label>Desafio<select id="dsJ"><option value="">Carregando…</option></select></label>
       <label>Título do banner<input id="dsT" maxlength="50"></label>
       <label class="tt">Texto curto<textarea id="dsX" rows="3" maxlength="160"></textarea></label>
       <label>Botão<input id="dsB" maxlength="24"></label>
@@ -179,14 +179,14 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
     <div class="dsC"><img id="dsImg" alt="Card do convite"><div><b>Convite: card + texto</b>
       <button class="btn zap" id="dsZap" disabled>📲 Enviar card + texto</button><button class="gh" id="dsCopC" disabled>🖼 Copiar card</button><button class="gh" id="dsCop">📝 Copiar texto</button><button class="gh" id="dsBx" disabled>⬇ Baixar card</button></div></div>
     <p class="ok-msg" id="dsMsg" role="status"></p></details></section>
-  <section class="box" id="sord"><details id="orD"><summary class="scS">🎮 Jogos do portal: ordem e quem aparece</summary>
-    <p class="sub">Vale para todo mundo que abrir o portal. A chave liga e desliga o jogo na hora. Para mudar a ordem, arraste pelo ☰ ou use as setas (⤒ leva para o topo) e salve.</p>
-    <div class="chips" id="orC"><button data-g="marcas" class="on">Jogos das marcas</button><button data-g="jogos">Outros jogos</button></div>
+  <section class="box" id="sord"><details id="orD"><summary class="scS">🎮 Desafios do portal: ordem e quem aparece</summary>
+    <p class="sub">Vale para todo mundo que abrir o portal. A chave liga e desliga o desafio na hora. Para mudar a ordem, arraste pelo ☰ ou use as setas (⤒ leva para o topo) e salve.</p>
+    <div class="chips" id="orC"><button data-g="marcas" class="on">Desafios das marcas</button><button data-g="jogos">Outros desafios</button></div>
     <ol id="orL"><li class="msg">Carregando…</li></ol>
     <div class="row"><button id="orOk">Salvar ordem</button><button class="gh" id="orDef">Ordem original</button></div><p class="ok-msg" id="orMsg" role="status"></p></details></section>
   <section class="box" id="scli"><details id="scD"><summary class="scS">🔑 Senhas dos clientes</summary>
-    <p class="sub">Jogos de cliente aparecem no portal, mas só abrem com a senha de 4 números. Toque em Trocar para mudar: quem já usava a senha antiga vai ter que digitar a nova.</p>
-    <div id="scLista" style="display:grid;gap:8px"><p class="msg">Carregando…</p></div><div class="row scNv"><select id="scJ" aria-label="Jogo para pôr senha"><option value="">Pôr senha em outro jogo…</option></select><button id="scPoe">🔒 Pôr senha</button></div><p class="ok-msg" id="scOk" role="status"></p><p class="err" id="scErr"></p></details></section>
+    <p class="sub">Desafios de cliente aparecem no portal, mas só abrem com a senha de 4 números. Toque em Trocar para mudar: quem já usava a senha antiga vai ter que digitar a nova.</p>
+    <div id="scLista" style="display:grid;gap:8px"><p class="msg">Carregando…</p></div><div class="row scNv"><select id="scJ" aria-label="Desafio para pôr senha"><option value="">Pôr senha em outro desafio…</option></select><button id="scPoe">🔒 Pôr senha</button></div><p class="ok-msg" id="scOk" role="status"></p><p class="err" id="scErr"></p></details></section>
   <section class="box" id="int"><h2>🔒 Campanhas internas</h2>
     <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que o jogador escolha "Com link para jogar".</p>
     <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"></div>
@@ -194,28 +194,28 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
     <div id="iLigaBox" class="escolha" hidden><div class="gt">Lojas da rede (uma por linha, quantas quiser)</div><textarea id="iLojas" rows="5" placeholder="Loja Centro&#10;Loja Cohama&#10;Loja Turu&#10;Loja Calhau&#10;Loja Maiobão"></textarea>
       <div class="gt">Como a loja soma pontos</div><div class="lgreg"><label><input type="radio" name="iRg" value="soma" checked><span><b>Soma</b> · cada jogador soma para a loja. Ganha quem engaja mais gente.</span></label><label><input type="radio" name="iRg" value="media"><span><b>Média por jogador</b> · loja pequena disputa de igual com a grande.</span></label></div>
       <p class="sub" style="margin:0;font-size:12.5px">A liga começa na fase "Semana 1". Para virar a semana, use "Lojas, regra e fases" no cartão da campanha.</p></div>
-    <div class="escolha" id="iEsc"><div class="gt">Jogos liberados nesta campanha</div><p class="msg">Carregando a lista de jogos…</p></div>
+    <div class="escolha" id="iEsc"><div class="gt">Desafios liberados nesta campanha</div><p class="msg">Carregando a lista de desafios…</p></div>
     <div class="row"><button id="iCria">+ Criar campanha interna</button></div>
     <p class="err" id="iErr"></p>
     <div id="iLista" style="display:grid;gap:12px"><p class="msg">Carregando…</p></div></section>
   <section class="box"><h2>Filtros</h2>
-    <div class="fil"><label>Marca<select id="fM"></select></label><label>Jogo / desafio<select id="fJ"></select></label><label>Empresa<select id="fE"></select></label></div>
+    <div class="fil"><label>Marca<select id="fM"></select></label><label>Desafio<select id="fJ"></select></label><label>Empresa<select id="fE"></select></label></div>
     <div class="chips" id="fP"><button data-p="tudo" class="on">Tudo</button><button data-p="hoje">Hoje</button><button data-p="7">Últimos 7 dias</button><button data-p="30">Últimos 30 dias</button><button data-p="mes">Este mês</button><button data-p="per">Escolher datas</button></div>
     <div class="row" id="fD" hidden><label class="sub">De <input type="date" id="fDe"></label><label class="sub">Até <input type="date" id="fAte"></label></div>
     <p class="sub" id="fRes"></p></section>
   <div class="stats">
     <div class="box"><div class="num" id="nC">0</div><div class="sub">contatos com WhatsApp (no filtro)</div></div>
     <div class="box"><div class="num" id="nR">0</div><div class="sub">resultados no ranking (no filtro)</div></div>
-    <div class="box"><div class="num" id="nJ">0</div><div class="sub">jogos com resultado (no filtro)</div></div>
+    <div class="box"><div class="num" id="nJ">0</div><div class="sub">desafios com resultado (no filtro)</div></div>
   </div>
   <section class="box"><div class="row" style="justify-content:space-between"><h2>Contatos (WhatsApp autorizado)</h2>
     <button id="csvC">⬇ Baixar planilha de contatos</button></div>
-    <div class="row"><input type="search" id="busca" placeholder="Procurar por nome, empresa, cargo ou jogo"></div>
-    <div class="wrap"><table><thead><tr><th>Data</th><th>Nome</th><th>Cargo</th><th>Empresa</th><th>WhatsApp</th><th>Jogo</th><th>Resultado</th></tr></thead><tbody id="tC"></tbody></table></div>
+    <div class="row"><input type="search" id="busca" placeholder="Procurar por nome, empresa, cargo ou desafio"></div>
+    <div class="wrap"><table><thead><tr><th>Data</th><th>Nome</th><th>Cargo</th><th>Empresa</th><th>WhatsApp</th><th>Desafio</th><th>Resultado</th></tr></thead><tbody id="tC"></tbody></table></div>
     <p class="msg" id="mC"></p></section>
-  <section class="box"><div class="row" style="justify-content:space-between"><h2>Ranking por jogo</h2>
+  <section class="box"><div class="row" style="justify-content:space-between"><h2>Ranking por desafio</h2>
     <button id="csvR">⬇ Baixar planilha do ranking</button></div>
-    <p class="sub">Mostra os 10 melhores de cada jogo no período escolhido (bom para campanhas: "Top 3 da semana"). "Apagar" tira um resultado (ex.: pontuação suspeita). "Zerar jogo" começa uma campanha nova.</p>
+    <p class="sub">Mostra os 10 melhores de cada desafio no período escolhido (bom para campanhas: "Top 3 da semana"). "Apagar" tira um resultado (ex.: pontuação suspeita). "Zerar desafio" começa uma campanha nova.</p>
     <div id="tR"></div></section>
 </div>
 </main>
@@ -236,12 +236,12 @@ const MARCAS={'desafios-gaudi':'Desafios Gaudi','desafios-atlas':'Desafios Atlas
 const RAP={turbo:'Toque Turbo',reflexo:'Reflexo Relâmpago',numeros:'Caça aos Números',cor:'Cor ou Palavra',conta:'Conta Rápida',sequencia:'Sequência de Luzes',alvo:'Alvo Certo',pares:'Pares de Memória',maior:'Qual é Maior?',tempo:'Acerte o Tempo'};
 const titulo=t=>t.split('-').filter(Boolean).map(p=>p[0].toUpperCase()+p.slice(1)).join(' ');
 function partes(nome,k){nome=String(nome||'').trim();
-  if(!nome&&k){const sk=k.replace(/^m_/,'');if(!/^m_/.test(k))return{marca:'Jogos rápidos',desafio:RAP[k]||titulo(k)};
+  if(!nome&&k){const sk=k.replace(/^m_/,'');if(!/^m_/.test(k))return{marca:'Desafios rápidos',desafio:RAP[k]||titulo(k)};
     const pre=Object.keys(MARCAS).sort((a,b)=>b.length-a.length).find(p=>sk===p||sk.startsWith(p+'-'));
     if(pre){const r=sk.slice(pre.length+1);return{marca:MARCAS[pre],desafio:r?titulo(r):MARCAS[pre]};}return{marca:'Outros',desafio:titulo(sk)};}
-  const i=nome.indexOf(' · ');return i>0?{marca:nome.slice(0,i),desafio:nome.slice(i+3)}:{marca:'Jogos rápidos',desafio:nome};}
+  const i=nome.indexOf(' · ');return i>0?{marca:nome.slice(0,i),desafio:nome.slice(i+3)}:{marca:'Desafios rápidos',desafio:nome};}
 const infoK=k=>{const e=Object.values(R[k]||{}).find(v=>v&&v.j);return partes(e&&e.j,k);};
-const nomeJogo=k=>{const p=infoK(k);return p.marca==='Jogos rápidos'?p.desafio:p.marca+' · '+p.desafio;};
+const nomeJogo=k=>{const p=infoK(k);return p.marca==='Desafios rápidos'?p.desafio:p.marca+' · '+p.desafio;};
 /* filtro de período */
 let P='tudo';
 function faixa(){const d=new Date(),ini=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),dia=864e5;
@@ -257,12 +257,12 @@ const okInfo=p=>okMarca(p)&&okJogo(p);
    quando a mesma 1ª palavra tem vários jeitos de escrever (Nilo, Nilo Maia, Nilo Distribuidora), aparece também "Nilo · todas". */
 const nE=t=>nrm(t||'').replace(/[^a-z0-9]+/g,' ').trim();
 const okEmp=l=>{const v=$('fE')?$('fE').value:'';if(!v)return true;const e=nE(l);return v[0]==='*'?e.split(' ')[0]===v.slice(1):e===v;};
-function rotulo(){const m=$('fM').value,j=$('fJ').value,b=$('fP').querySelector('.on'),eo=$('fE').selectedOptions[0];return [j?j.replace(' · ',' - '):m||'todos os jogos',$('fE').value&&eo?eo.textContent.replace(/ \(\d+\)$/,''):'',b?b.textContent.toLowerCase():''].filter(Boolean).join(', ');}
+function rotulo(){const m=$('fM').value,j=$('fJ').value,b=$('fP').querySelector('.on'),eo=$('fE').selectedOptions[0];return [j?j.replace(' · ',' - '):m||'todos os desafios',$('fE').value&&eo?eo.textContent.replace(/ \(\d+\)$/,''):'',b?b.textContent.toLowerCase():''].filter(Boolean).join(', ');}
 function montaFiltros(){const todos=[];Object.keys(R).forEach(k=>todos.push(infoK(k)));C.forEach(c=>todos.push(partes(c.jogo)));
-  const mS=$('fM').value,jS=$('fJ').value;const ms=[...new Set(todos.map(p=>p.marca))].sort((a,b)=>a==='Jogos rápidos'?1:b==='Jogos rápidos'?-1:a.localeCompare(b));
+  const mS=$('fM').value,jS=$('fJ').value;const ms=[...new Set(todos.map(p=>p.marca))].sort((a,b)=>a==='Desafios rápidos'?1:b==='Desafios rápidos'?-1:a.localeCompare(b));
   $('fM').innerHTML='<option value="">Todas as marcas</option>'+ms.map(m=>`<option${m===mS?' selected':''}>${esc(m)}</option>`).join('');
   const mapa={};todos.filter(okMarca).forEach(p=>{const n=p.marca+' · '+p.desafio,k=nrm(n);if(!mapa[k]||n!==nrm(n))mapa[k]=n;});const js=Object.values(mapa).sort();
-  $('fJ').innerHTML='<option value="">Todos os jogos</option>'+js.map(j=>`<option value="${esc(j)}"${nrm(j)===nrm(jS)?' selected':''}>${esc($('fM').value?j.split(' · ').slice(1).join(' · '):j)}</option>`).join('');}
+  $('fJ').innerHTML='<option value="">Todos os desafios</option>'+js.map(j=>`<option value="${esc(j)}"${nrm(j)===nrm(jS)?' selected':''}>${esc($('fM').value?j.split(' · ').slice(1).join(' · '):j)}</option>`).join('');}
 function montaEmp(){const eS=$('fE').value,cnt={},nome={};
   const add=l=>{const k=nE(l);if(!k)return;cnt[k]=(cnt[k]||0)+1;if(!nome[k])nome[k]=String(l).trim();};
   C.forEach(c=>add(c.l));Object.values(R).forEach(o=>Object.values(o||{}).forEach(e=>e&&add(e.l)));
@@ -308,36 +308,36 @@ function rkInt(id){const T=(IR[id]||{})[IC[id]]||{};return Object.entries(T).map
 let JOGOS=null;const slugJ=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function listaJogos(){if(JOGOS)return Promise.resolve(JOGOS);return new Promise(res=>{const f=document.createElement('iframe');f.style.cssText='position:absolute;width:10px;height:10px;left:-9999px;top:0;border:0';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
   f.src='../#jogo=lista-do-painel';let n=0;const le=()=>{let L=[];try{const d=f.contentDocument;['g-brand','g-quick'].forEach((g,i)=>{const gr=d&&d.getElementById(g);if(gr)gr.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h3'),nm=h?h.textContent.trim():'';if(!nm)return;const im=cd.querySelector('.logo img'),ic=cd.querySelector('.ico svg');
-      L.push({id:cd.dataset.id,s:slugJ(nm),n:nm,g:i?'Outros jogos':'Jogos das marcas',img:im?im.src:'',dk:!!cd.querySelector('.logo.dark'),svg:ic?ic.outerHTML:''});});});}catch(e){}
+      L.push({id:cd.dataset.id,s:slugJ(nm),n:nm,g:i?'Outros desafios':'Desafios das marcas',img:im?im.src:'',dk:!!cd.querySelector('.logo.dark'),svg:ic?ic.outerHTML:''});});});}catch(e){}
     if(L.length||++n>40){f.remove();JOGOS=L;res(L);}else setTimeout(le,250);};f.onload=()=>setTimeout(le,300);document.body.append(f);});}
 const SUBS={},SUBN={};const bonito=t=>t.replace(/-/g,' ').replace(/(^| )(\S)/g,(m,a,c)=>a+c.toUpperCase());
 const nomeJ=s=>{const [b,u]=String(s).split('/');const j=(JOGOS||[]).find(x=>x.s===b);const n=j?j.n:b;return u?n+' › '+(SUBN[s]||bonito(u)):n;};
 /* jogos de dentro de uma marca: abre a marca num quadro escondido e lê o menu dela */
 function subJogos(b){if(SUBS[b])return Promise.resolve(SUBS[b]);return new Promise(res=>{const f=document.createElement('iframe');f.style.cssText='position:absolute;width:390px;height:700px;left:-9999px;top:0;border:0';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
   f.src='../#jogo='+encodeURIComponent(b);let n=0;
-  const nome=el=>{const x=(el.querySelector('b,h3,strong')||el).cloneNode(true);x.querySelectorAll('.nv,small,.tag,.badge').forEach(y=>y.remove());return x.textContent.replace(/\s+/g,' ').replace(/NOVO$/,'').trim().replace(/^jogo\s*\d+\s*[·.:-]\s*/i,'').trim();};
+  const nome=el=>{const x=(el.querySelector('b,h3,strong')||el).cloneNode(true);x.querySelectorAll('.nv,small,.tag,.badge').forEach(y=>y.remove());return x.textContent.replace(/\s+/g,' ').replace(/NOVO$/,'').trim().replace(/^(?:jogo|desafio)\s*\d+\s*[·.:-]\s*/i,'').trim();};
   const acha=d=>{let L=[];try{L=[...d.querySelectorAll('.mode,button.g[data-i],a.j')].filter(e=>!e.closest('[hidden]')).map(e=>{const nm=nome(e);return {s:slugJ(nm),n:nm};}).filter(x=>x.s);
       if(!L.length)for(const fr of d.querySelectorAll('iframe')){try{if(fr.contentDocument){L=acha(fr.contentDocument);if(L.length)break;}}catch(e){}}}catch(e){}return L;};
   const le=()=>{let L=[];try{const d=f.contentDocument;d.querySelectorAll('iframe').forEach(fr=>{if(!L.length)try{L=acha(fr.contentDocument);}catch(e){}});}catch(e){}
     const u=[];L.forEach(x=>{if(!u.some(y=>y.s===x.s))u.push(x);});
     if(u.length||++n>40){f.remove();SUBS[b]=u;u.forEach(x=>SUBN[b+'/'+x.s]=x.n);res(u);}else setTimeout(le,300);};
   f.onload=()=>setTimeout(le,800);document.body.append(f);});}
-function escolhaHtml(sel){if(!JOGOS)return '<p class="msg">Carregando a lista de jogos…</p>';if(!JOGOS.length)return '<p class="err">Não consegui ler a lista de jogos do portal. Atualize a página.</p>';
+function escolhaHtml(sel){if(!JOGOS)return '<p class="msg">Carregando a lista de desafios…</p>';if(!JOGOS.length)return '<p class="err">Não consegui ler a lista de desafios do portal. Atualize a página.</p>';
   const S=new Set(sel||[]);const ic=j=>j.img?`<span class="th lg${j.dk?' dk':''}"><img alt="" loading="lazy" src="${esc(j.img)}"></span>`:`<span class="th">${j.svg||'🎮'}</span>`;
   /* miniatura do ambiente do jogo (cards/mini/<jogo>.jpg); se não existir, fica o ícone */
   const th=j=>`<span class="mi"><img alt="" loading="lazy" src="${esc(new URL('../cards/mini/'+j.s+'.jpg',location.href).href)}" onerror="this.parentNode.innerHTML=this.nextElementSibling.innerHTML">${'<template>'+ic(j)+'</template>'}</span>`;
-  return '<input class="busca" type="search" placeholder="🔎 Procurar jogo" aria-label="Procurar jogo">'+[['Jogos das marcas','Marcas'],['Outros jogos','Jogos rápidos']].map(([g,t])=>{const L=JOGOS.filter(j=>j.g===g);return L.length?`<div class="sec" data-g="${g}"><div class="sh"><div class="gt">${t}<span class="sc"></span></div><button class="gh" type="button" data-sec="1">Marcar todos</button></div>
-    <div class="js mini">${L.map(j=>{const mc=g==='Jogos das marcas',sub=mc?(sel||[]).filter(x=>x.startsWith(j.s+'/')).map(x=>x.slice(j.s.length+1)):[];
-      return `<label data-n="${esc(slugJ(j.n))}"${mc?` data-b="${esc(j.s)}" data-sub="${esc(sub.join(','))}"`:''}${sub.length&&!S.has(j.s)?' class="parc"':''}><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${th(j)}${mc?'<span class="pc"></span>':''}<span class="nm">${esc(j.n)}</span>${mc?'<span class="sb">Escolher jogos&nbsp;▸</span>':''}</label>`;}).join('')}</div></div>`:'';}).join('')+
+  return '<input class="busca" type="search" placeholder="🔎 Procurar desafio" aria-label="Procurar desafio">'+[['Desafios das marcas','Marcas'],['Outros desafios','Desafios rápidos']].map(([g,t])=>{const L=JOGOS.filter(j=>j.g===g);return L.length?`<div class="sec" data-g="${g}"><div class="sh"><div class="gt">${t}<span class="sc"></span></div><button class="gh" type="button" data-sec="1">Marcar todos</button></div>
+    <div class="js mini">${L.map(j=>{const mc=g==='Desafios das marcas',sub=mc?(sel||[]).filter(x=>x.startsWith(j.s+'/')).map(x=>x.slice(j.s.length+1)):[];
+      return `<label data-n="${esc(slugJ(j.n))}"${mc?` data-b="${esc(j.s)}" data-sub="${esc(sub.join(','))}"`:''}${sub.length&&!S.has(j.s)?' class="parc"':''}><input type="checkbox" value="${esc(j.s)}"${S.has(j.s)?' checked':''}>${th(j)}${mc?'<span class="pc"></span>':''}<span class="nm">${esc(j.n)}</span>${mc?'<span class="sb">Escolher desafios&nbsp;▸</span>':''}</label>`;}).join('')}</div></div>`:'';}).join('')+
   '<div class="sh pe" style="border:0;border-top:1px solid var(--line);padding:8px 0 0"><span class="tot cnt"></span><span class="row" style="gap:8px"><button class="gh" type="button" data-todos="1">Marcar todos</button><button class="gh" type="button" data-todos="0">Desmarcar todos</button></span></div>';}
 function ligaEscolha(box){const M='.js>label>input';
   const selo=l=>{if(!l.dataset.b)return;const pc=l.querySelector('.pc'),cb=l.querySelector('input'),u=(l.dataset.sub||'').split(',').filter(Boolean),tot=(SUBS[l.dataset.b]||[]).length;
-    const parc=!cb.checked&&u.length>0;l.classList.toggle('parc',parc);pc.textContent=parc?(tot?u.length+'/'+tot:u.length+(u.length===1?' jogo':' jogos')):'';pc.hidden=!parc;
+    const parc=!cb.checked&&u.length>0;l.classList.toggle('parc',parc);pc.textContent=parc?(tot?u.length+'/'+tot:u.length+(u.length===1?' desafio':' desafios')):'';pc.hidden=!parc;
     if(parc&&!tot)subJogos(l.dataset.b).then(()=>selo(l));};
-  const conta=()=>{const all=box.querySelectorAll(M),n=[...all].filter(i=>i.checked||i.parentNode.classList.contains('parc')).length,c=box.querySelector('.cnt');if(c)c.textContent=n+' de '+all.length+(n===1?' jogo marcado':' jogos marcados');
+  const conta=()=>{const all=box.querySelectorAll(M),n=[...all].filter(i=>i.checked||i.parentNode.classList.contains('parc')).length,c=box.querySelector('.cnt');if(c)c.textContent=n+' de '+all.length+(n===1?' desafio marcado':' desafios marcados');
     box.querySelectorAll('.sec').forEach(sc=>{const I=[...sc.querySelectorAll(M)],k=I.filter(i=>i.checked||i.parentNode.classList.contains('parc')).length;sc.querySelector('.sc').textContent=k+'/'+I.length;sc.querySelector('[data-sec]').textContent=I.every(i=>i.checked)?'Desmarcar todos':'Marcar todos';});};
   const sincroniza=l=>{l.dataset.sub='';const p=l.nextElementSibling;if(p&&p.classList.contains('subp'))p.querySelectorAll('input').forEach(i=>i.checked=l.querySelector('input').checked);selo(l);};
-  const rotulo=b=>'Escolher jogos\u00a0▸';
+  const rotulo=b=>'Escolher desafios\u00a0▸';
   box.querySelectorAll('label[data-b]').forEach(selo);conta();
   box.addEventListener('change',e=>{const i=e.target;const p=i.closest('.subp');
     if(p){const l=p.previousElementSibling,td=p.querySelector('input.tudo');if(i===td)p.querySelectorAll('input:not(.tudo)').forEach(x=>x.checked=td.checked);
@@ -349,18 +349,18 @@ function ligaEscolha(box){const M='.js>label>input';
   box.addEventListener('click',e=>{const lb=e.target.closest('.js>label[data-b]');
     if(lb){e.preventDefault();e.stopPropagation();const l=lb,sb=l.querySelector('.sb'),b=l.dataset.b;let p=l.nextElementSibling;
       if(p&&p.classList.contains('subp')){p.remove();sb.textContent=rotulo(b);l.classList.remove('aberto');return;}
-      p=document.createElement('div');p.className='subp';p.innerHTML='<p class="msg">Carregando os jogos de '+esc(nomeJ(b))+'…</p>';l.after(p);sb.textContent='▾ Fechar';l.classList.add('aberto');
-      subJogos(b).then(L=>{if(!p.isConnected)return;if(!L.length){p.innerHTML='<p class="msg">Esta marca abre direto num jogo só.</p>';return;}
+      p=document.createElement('div');p.className='subp';p.innerHTML='<p class="msg">Carregando os desafios de '+esc(nomeJ(b))+'…</p>';l.after(p);sb.textContent='▾ Fechar';l.classList.add('aberto');
+      subJogos(b).then(L=>{if(!p.isConnected)return;if(!L.length){p.innerHTML='<p class="msg">Esta marca abre direto num desafio só.</p>';return;}
         const all=l.querySelector('input').checked,u=(l.dataset.sub||'').split(',');
-        p.innerHTML='<div class="st">Quais jogos de <b>'+esc(nomeJ(b))+'</b> o time pode jogar?</div><label class="td"><input type="checkbox" class="tudo"'+(all?' checked':'')+'><span>Todos os jogos de '+esc(nomeJ(b))+'</span></label>'+L.map(x=>`<label><input type="checkbox" value="${esc(x.s)}"${all||u.includes(x.s)?' checked':''}><span>${esc(x.n)}</span></label>`).join('')+'<p class="dica">Marcou só um? O time cai direto nele ao abrir a marca.</p>';selo(l);});return;}
+        p.innerHTML='<div class="st">Quais desafios de <b>'+esc(nomeJ(b))+'</b> o time pode jogar?</div><label class="td"><input type="checkbox" class="tudo"'+(all?' checked':'')+'><span>Todos os desafios de '+esc(nomeJ(b))+'</span></label>'+L.map(x=>`<label><input type="checkbox" value="${esc(x.s)}"${all||u.includes(x.s)?' checked':''}><span>${esc(x.n)}</span></label>`).join('')+'<p class="dica">Marcou só um? O time cai direto nele ao abrir a marca.</p>';selo(l);});return;}
     const b=e.target.closest('button[data-todos],button[data-sec]');if(!b)return;
     if(b.dataset.sec){const sc=b.closest('.sec'),I=[...sc.querySelectorAll(M)],v=!I.every(i=>i.checked);I.forEach(i=>i.checked=v);sc.querySelectorAll('label[data-b]').forEach(sincroniza);}
     else{box.querySelectorAll(M).forEach(i=>i.checked=b.dataset.todos==='1');box.querySelectorAll('label[data-b]').forEach(sincroniza);}conta();});}
 const marcados=box=>{const r=[];box.querySelectorAll('.js>label>input').forEach(i=>{const l=i.parentNode;if(i.checked)r.push(i.value);else if(l.dataset.sub)l.dataset.sub.split(',').filter(Boolean).forEach(u=>r.push(i.value+'/'+u));});return r;};
 const todosJ=js=>JOGOS&&js.filter(x=>!x.includes('/')).length>=JOGOS.length;
-function poeEscolhaNova(){$('iEsc').innerHTML='<div class="gt" style="font-size:13px;color:var(--ink)">Jogos liberados nesta campanha</div><p class="sub" style="margin:0">O time só vê e joga os jogos marcados.</p>'+escolhaHtml([]);ligaEscolha($('iEsc'));}
+function poeEscolhaNova(){$('iEsc').innerHTML='<div class="gt" style="font-size:13px;color:var(--ink)">Desafios liberados nesta campanha</div><p class="sub" style="margin:0">O time só vê e joga os desafios marcados.</p>'+escolhaHtml([]);ligaEscolha($('iEsc'));}
 const jogosDe=id=>{const j=IP[id]&&IP[id].jogos;return j?String(j).split(',').filter(Boolean):null;};
-function jogosTxt(id){const L=jogosDe(id);if(!L)return 'Todos os jogos do portal';return L.length+(L.length===1?' jogo: ':' jogos: ')+L.map(nomeJ).join(', ');}
+function jogosTxt(id){const L=jogosDe(id);if(!L)return 'Todos os desafios do portal';return L.length+(L.length===1?' desafio: ':' desafios: ')+L.map(nomeJ).join(', ');}
 /* logo/brasão e cores do time */
 const PRE=['#fb6a03','#e10600','#ffcc00','#00a650','#0057b8','#00b5e2','#7a2cf0','#e6007e','#111111','#ffffff'];
 const evRasc={};
@@ -368,7 +368,7 @@ function evHtml(id){const r=evRasc[id];return `<div class="lin"><label class="bt
   <div class="lin"><span class="lab" style="min-width:110px">Cor principal</span><input type="color" data-ev="cor" value="${r.cor||'#fb6a03'}"><div class="pre">${PRE.map(c=>`<button type="button" data-pc="cor" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
   <div class="lin"><span class="lab" style="min-width:110px">Cor do fundo</span><input type="color" data-ev="fundo" value="${r.fundo||'#181311'}"><div class="pre">${PRE.map(c=>`<button type="button" data-pc="fundo" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
   <div class="prev" style="background:${r.fundo?(lumP(r.fundo)>.4?mixP(r.fundo,'#000000',.82):r.fundo):'#181311'}">${r.logo?`<img alt="" src="${esc(r.logo)}">`:''}<span style="color:#fff;font-weight:800">Prévia do ambiente do time</span><span class="bt" style="background:${r.cor||'#fb6a03'};color:${lumP(r.cor||'#fb6a03')<.3?'#fff':'#181311'}">Começar</span></div>
-  <p class="sub" style="margin:0">A logo aparece no topo do link da campanha, na tela do código e no card dos jogos sem marca. As cores valem para o portal e os jogos rápidos (os jogos de marca mantêm as cores da marca). A EITAH Live Games continua no rodapé.</p>
+  <p class="sub" style="margin:0">A logo aparece no topo do link da campanha, na tela do código e no card dos desafios sem marca. As cores valem para o portal e os desafios rápidos (os desafios de marca mantêm as cores da marca). A EITAH Live Games continua no rodapé.</p>
   <div class="row"><button type="button" data-act="evsalva">Salvar visual</button><button class="gh" type="button" data-act="evpadrao">Voltar às cores padrão</button></div>`;}
 const rgbP=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const mixP=(a,b,t)=>'#'+rgbP(a).map((v,i)=>Math.round(v+(rgbP(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
 const lumP=h=>{const [r,g,b]=rgbP(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;};
@@ -380,7 +380,7 @@ $('iLista').addEventListener('change',e=>{const i=e.target.closest('[data-ev]');
   if(i.dataset.ev==='arq'){const f=i.files&&i.files[0];if(!f)return;encolhe(f).then(d=>{r.logo=d;box.querySelector('.evbox').innerHTML=evHtml(id);}).catch(()=>{$('iErr').textContent='Não consegui abrir essa imagem. Tente PNG ou JPG.';});}
   else{r[i.dataset.ev]=i.value;box.querySelector('.evbox').innerHTML=evHtml(id);}});
 /* convite com imagem: arte 1080x1350 com o ambiente da campanha (brasão, cores, jogos liberados) + texto */
-function txtConvite(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
+function txtConvite(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Desafios: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' desafios liberados\n'):'';
   return `*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}${premioTxt(id)}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
 const carregaImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
 const svgImg=svg=>{if(!svg)return Promise.resolve(null);if(!/xmlns=/.test(svg))svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return carregaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));};
@@ -421,7 +421,7 @@ async function arteConvite(id){const W=1080,H=1350,c=document.createElement('can
   const ly0=LY+Math.max(0,((LB-LY)-(rows*rh+gap*(rows-1)))/2)*(N<=6?.8:0);
   for(let i=0;i<n;i++){const r=Math.floor(i/cols),k=i%cols,X=TX+60+k*(cw+16),Y=ly0+r*(rh+gap);
     x.fillStyle=claro?'rgba(24,19,17,.12)':'rgba(0,0,0,.22)';rr(x,X,Y,cw,rh,22);x.fill();x.textAlign='left';
-    if(i>=mostra.length){x.fillStyle=tx;x.font=`900 ${Math.round(rh*.36)}px`+FT;x.fillText('+'+resto+' jogos liberados',X+26,Y+rh/2+rh*.13);x.textAlign='center';continue;}
+    if(i>=mostra.length){x.fillStyle=tx;x.font=`900 ${Math.round(rh*.36)}px`+FT;x.fillText('+'+resto+' desafios liberados',X+26,Y+rh/2+rh*.13);x.textAlign='center';continue;}
     const j=mostra[i];let bx=X+12,bw=ih;
     if(j.img){bw=Math.round(ih*1.55);x.fillStyle=j.dk?'#181311':'#ffffff';rr(x,bx,Y+12,bw,ih,16);x.fill();const im=await carregaImg(j.img);if(im){const kk=Math.min((bw-20)/im.naturalWidth,(ih-18)/im.naturalHeight),w=im.naturalWidth*kk,h=im.naturalHeight*kk;x.drawImage(im,bx+(bw-w)/2,Y+12+(ih-h)/2,w,h);}}
     else{x.fillStyle='#181311';rr(x,bx,Y+12,bw,ih,16);x.fill();const im=await svgImg(j.svg);if(im){const pd=ih*.18;x.drawImage(im,bx+pd,Y+12+pd,bw-pd*2,ih-pd*2);}}
@@ -507,7 +507,7 @@ async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createEl
   return new Promise(r=>c.toBlob(r,'image/png'));}
 async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';
   const fim=encerrada(id);d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">🏆 ${fim?'Card do resultado final':'Card do ranking parcial'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Campanha encerrada: o card parabeniza os ganhadores, sem link para jogar de novo.</p>':''}
-    <div class="row">${G.length>1?`<select data-c="jogo" aria-label="Jogo" style="flex:1 1 100%">${G.map((g,i)=>`<option value="${i}">${esc(g.j)} (${g.L.length})</option>`).join('')}</select>`:''}
+    <div class="row">${G.length>1?`<select data-c="jogo" aria-label="Desafio" style="flex:1 1 100%">${G.map((g,i)=>`<option value="${i}">${esc(g.j)} (${g.L.length})</option>`).join('')}</select>`:''}
     <select data-c="top" aria-label="Quantos aparecem" style="flex:1 1 auto"></select></div>
     <img alt="${fim?'Card do resultado final':'Card do ranking parcial'}"><pre></pre>
     <div class="row"><button type="button" data-c="env" disabled>📲 Enviar (imagem + texto)</button></div>
@@ -528,7 +528,7 @@ async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old
     if(b.dataset.c==='baixa'){baixa();copia();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');}
     if(b.dataset.c==='env'){copia();try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});ok('✓ Enviado');return;}}catch(err){if(err&&err.name==='AbortError')return;}
       baixa();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');}});}
-function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Jogos: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' jogos liberados\n'):'';
+function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Desafios: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' desafios liberados\n'):'';
   const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}${premioTxt(id)}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
 /* ---------- Liga das Lojas (disputa entre filiais): internas/pub/<id>/liga {lojas:'A|B|…', regra:'soma'|'media', fases:{0:{n,t},…}} ----------
    Mesma conta de pontos do rank.js (placarLiga): em cada jogo de cada fase o melhor resultado vale 100 e os outros valem proporcional. */
@@ -572,7 +572,7 @@ function lgEditor(id){const raw=ligaRaw(id)||{},lg=ligaOk(id),r=lgRasc[id]||(lgR
     <div class="gt">Fases (uma por semana, por exemplo)</div>
     <div class="lgfs">${r.fases.map((f,i)=>`<div class="lgf"><span class="n">${i+1}</span><input data-fi="${i}" maxlength="40" value="${esc(f.n)}" aria-label="Nome da fase ${i+1}"><span class="sub">${i===0?'desde o início':'desde '+dt(f.t)}</span></div>`).join('')}</div>
     <div class="row"><input class="lgnf" maxlength="40" placeholder="Nome da próxima fase (ex.: Semana 2 · Durafix)" aria-label="Nome da próxima fase"><button class="gh" type="button" data-act="lgfase">▶ Começar esta fase agora</button></div>
-    <p class="sub" style="margin:0;font-size:12.5px">Ao começar uma fase nova, o placar da fase zera e o placar geral continua somando. Depois troque os jogos da fase em <b>Escolher jogos</b>.</p>
+    <p class="sub" style="margin:0;font-size:12.5px">Ao começar uma fase nova, o placar da fase zera e o placar geral continua somando. Depois troque os desafios da fase em <b>Escolher desafios</b>.</p>
     <div class="row"><button type="button" data-act="lgsalva">Salvar liga</button>${raw&&raw.lojas?'<button class="bad" type="button" data-act="lgdesliga">Desligar liga</button>':''}<button class="gh" type="button" data-act="lgfecha">Fechar</button></div>`;}
 function lgLe(box,id){const r=lgRasc[id];const eb=box.querySelector('.lgbox');if(!r||!eb)return r;const t=eb.querySelector('.lgl');if(t)r.lojas=t.value;const rg=eb.querySelector('input[type=radio]:checked');if(rg)r.regra=rg.value;
   eb.querySelectorAll('input[data-fi]').forEach(i=>{const f=r.fases[+i.dataset.fi];if(f)f.n=i.value.replace(/\s+/g,' ').trim().slice(0,40);});return r;}
@@ -584,13 +584,13 @@ function lgPlacarHtml(id,fi){const lg=ligaOk(id);if(!lg)return '';const T=(IR[id
   const ch=lg.fases.length>1?`<div class="chips">${lg.fases.map((f,i)=>`<button type="button" data-act="lgf" data-f="${i}"${i===fi?' class="on"':''}>${esc(f.n)}${i===lgFaseAt(lg)?' •':''}</button>`).join('')}<button type="button" data-act="lgf" data-f="-1"${fi<0?' class="on"':''}>Geral</button></div>`:'';
   return ch+`<div class="lgtab">${P.lojas.map((x,i)=>`<div class="lgr${i===0&&x.p>0?' p1':''}"><span class="md">${i+1}º</span><span class="nm">${esc(x.l)}<small>${x.n} ${x.n===1?'jogador':'jogadores'}</small><i style="width:${Math.round(100*x.p/mx)}%"></i></span><b>${ptsF(x.p)}</b></div>
     ${x.top.length?`<div class="lgv">${x.top.slice(0,5).map((j,k)=>`<span>${posTxt(k)} ${esc(j.n)} · ${ptsF(j.p)}</span>`).join('')}${x.top.length>5?`<span class="sub">+${x.top.length-5}</span>`:''}</div>`:''}`).join('')}</div>
-    <p class="sub" style="margin:0;font-size:12.5px">${lg.regra==='media'?'Pontos da loja = média dos seus jogadores.':'Pontos da loja = soma dos seus jogadores.'} Em cada jogo, o melhor resultado vale 100 pontos e os outros valem proporcional. Só contam jogadores que escolheram uma loja da lista.</p>`;}
+    <p class="sub" style="margin:0;font-size:12.5px">${lg.regra==='media'?'Pontos da loja = média dos seus jogadores.':'Pontos da loja = soma dos seus jogadores.'} Em cada desafio, o melhor resultado vale 100 pontos e os outros valem proporcional. Só contam jogadores que escolheram uma loja da lista.</p>`;}
 /* card do placar (1080x1350) */
 function txtLiga(id,fi,modo){const lg=ligaOk(id),T=(IR[id]||{})[IC[id]]||{},P=placarLiga(T,lg,fi),fim=encerrada(id),fn=fi<0?(lg.fases.length>1?'placar geral':''):lg.fases[fi].n;
   const cab=`*Liga das Lojas · ${IP[id].nome}* 🏆\n${fim?'🏁 *Resultado final*':'📊 Placar parcial'}${fn&&fn!=='Liga'?' · '+fn:''}\n\n`;
-  if(modo==='jog'){const L=P.jog.slice(0,10);return cab+L.map((j,i)=>`${posTxt(i)} ${j.n} (${j.l}) · *${ptsF(j.p)}*`).join('\n')+(fim?`\n\n🎉 Parabéns aos destaques e obrigado a todo o time!`:`\n\n🎮 Cada jogo soma pontos para a sua loja. Bora!`)+'\n_EITAH Live Games_';}
+  if(modo==='jog'){const L=P.jog.slice(0,10);return cab+L.map((j,i)=>`${posTxt(i)} ${j.n} (${j.l}) · *${ptsF(j.p)}*`).join('\n')+(fim?`\n\n🎉 Parabéns aos destaques e obrigado a todo o time!`:`\n\n🎮 Cada desafio soma pontos para a sua loja. Bora!`)+'\n_EITAH Live Games_';}
   const L=P.lojas;return cab+L.map((x,i)=>`${posTxt(i)} ${x.l} · *${ptsF(x.p)}* (${x.n} ${x.n===1?'jogador':'jogadores'})`).join('\n')+
-    (fim&&L[0]&&L[0].p>0?`\n\n🎉 Parabéns, equipe *${L[0].l}*, campeã da liga!${L[0].top[0]?`\n⭐ Destaque: ${L[0].top[0].n}`:''}\nObrigado a todas as lojas que jogaram!`:`\n\n🎮 Ainda dá tempo de virar! Cada jogo soma pontos para a sua loja.\n${linkInt(id)}`)+'\n_EITAH Live Games_';}
+    (fim&&L[0]&&L[0].p>0?`\n\n🎉 Parabéns, equipe *${L[0].l}*, campeã da liga!${L[0].top[0]?`\n⭐ Destaque: ${L[0].top[0].n}`:''}\nObrigado a todas as lojas que jogaram!`:`\n\n🎮 Ainda dá tempo de virar! Cada desafio soma pontos para a sua loja.\n${linkInt(id)}`)+'\n_EITAH Live Games_';}
 async function arteLiga(id,fi,modo){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
   const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',lg=ligaOk(id),T=(IR[id]||{})[IC[id]]||{},P=placarLiga(T,lg,fi),fim=encerrada(id);
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d1530');bg.addColorStop(1,'#0e0a0c');x.fillStyle=bg;x.fillRect(0,0,W,H);
@@ -617,7 +617,7 @@ async function arteLiga(id,fi,modo){const W=1080,H=1350,c=document.createElement
     else{cabeTxt(x,e.a,'900',Math.round(rh*(i===0?.33:.29)),nW);x.fillText(e.a,tx0,cy-rh*.02);x.fillStyle='rgba(255,255,255,.78)';cabeTxt(x,e.b,'700',Math.round(rh*.18),nW);x.fillText(e.b,tx0,cy+rh*.27);}
     x.textAlign='center';});
   if(extra){x.fillStyle='rgba(255,255,255,.75)';x.font='700 26px'+FT;x.fillText('+ '+extra+' lojas no placar completo',W/2,H-145);}
-  const rod=fim?(modo==='jog'?'🎉 Parabéns aos destaques!':(P.lojas[0]&&P.lojas[0].p>0?'🎉 Parabéns, '+P.lojas[0].l+'!':'🎉 Obrigado a todas as lojas!')):'🎮 Cada jogo soma pontos para a sua loja';
+  const rod=fim?(modo==='jog'?'🎉 Parabéns aos destaques!':(P.lojas[0]&&P.lojas[0].p>0?'🎉 Parabéns, '+P.lojas[0].l+'!':'🎉 Obrigado a todas as lojas!')):'🎮 Cada desafio soma pontos para a sua loja';
   if(fim){const fg=x.createLinearGradient(70,0,W-70,0);fg.addColorStop(0,'#f0a81c');fg.addColorStop(.5,LAR);fg.addColorStop(1,ROXO);x.fillStyle=fg;}else x.fillStyle=LAR;
   rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,rod,'900',34,W-200);x.fillText(rod,W/2,H-69);
   return new Promise(r=>c.toBlob(r,'image/png'));}
@@ -673,7 +673,7 @@ function desenhaInt(){const ids=Object.keys(IP).filter(k=>!k.startsWith('cli-')&
       <span class="sub" style="flex-basis:100%;font-size:12.5px">Quem já entrou vai precisar digitar o código novo. O ranking continua.</span></div></div>
     <div class="lkbox"><div class="lab">Link para o time</div><code>${esc(linkInt(id))}</code>
       <div class="row"><button data-act="copia" type="button">Copiar link</button><button class="btn zap" data-act="convite" type="button">📲 Convidar o time (imagem + texto)</button></div><span class="ok-msg" hidden></span></div></div>
-    <div class="escolha"><div class="jl">🎮 <b>Jogos liberados:</b> ${esc(jogosTxt(id))}</div><div class="row"><button class="gh" data-act="ej" type="button">Escolher jogos</button></div><div class="ejbox" hidden></div></div>
+    <div class="escolha"><div class="jl">🎮 <b>Desafios liberados:</b> ${esc(jogosTxt(id))}</div><div class="row"><button class="gh" data-act="ej" type="button">Escolher desafios</button></div><div class="ejbox" hidden></div></div>
     <div class="escolha"><div class="jl">🎨 <b>Visual do time:</b> ${IL[id]?`<img class="vthumb" alt="" src="${esc(IL[id])}">`:'sem logo'} ${c.cor?`<span class="sw" style="background:${esc(c.cor)}" title="Cor principal"></span>`:''}${c.fundo?` <span class="sw" style="background:${esc(c.fundo)}" title="Cor do fundo"></span>`:''}${!c.cor&&!c.fundo?' · cores padrão EITAH':''}</div>
       <div class="row"><button class="gh" data-act="ev" type="button">Logo e cores do time</button></div><div class="evbox" hidden></div></div>
     ${lgBloco(id)}
@@ -687,7 +687,7 @@ function desenhaInt(){const ids=Object.keys(IP).filter(k=>!k.startsWith('cli-')&
   $('iLista').querySelectorAll('details.encx').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)encAb.add(d.dataset.enc);else encAb.delete(d.dataset.enc);}));}
 $('iCria').onclick=()=>{const nome=$('iNome').value.replace(/\s+/g,' ').trim();$('iErr').textContent='';if(!nome){$('iNome').focus();$('iErr').textContent='Dê um nome para a campanha.';return;}
   let id=slugI(nome);if(id.length<2)id='campanha-'+id;while(IP[id])id=slugI(nome).slice(0,30)+'-'+Math.random().toString(36).slice(2,5);
-  const js=marcados($('iEsc'));if(JOGOS&&JOGOS.length&&!js.length){$('iErr').textContent='Marque pelo menos 1 jogo (ou toque em Marcar todos).';return;}
+  const js=marcados($('iEsc'));if(JOGOS&&JOGOS.length&&!js.length){$('iErr').textContent='Marque pelo menos 1 desafio (ou toque em Marcar todos).';return;}
   const pub={nome,ativo:true,t:Date.now()};if($('iLiga').checked){const lj=lojasTxt($('iLojas').value);if(lj.length<2){$('iErr').textContent='Coloque pelo menos 2 lojas, uma por linha.';$('iLojas').focus();return;}if(lj.join('|').length>3000){$('iErr').textContent='Lista de lojas grande demais: encurte os nomes.';return;}
     pub.liga={lojas:lj.join('|'),regra:(document.querySelector('input[name=iRg]:checked')||{}).value==='media'?'media':'soma',fases:{'0':{n:'Semana 1',t:0}}};}if(js.length&&!todosJ(js))pub.jogos=js.join(',');
   const cod=sorteia(),up={};up['internas/pub/'+id]=pub;up['internas/cod/'+id]=cod;$('iCria').disabled=true;
@@ -706,8 +706,8 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
     b.disabled=true;b.textContent='Salvando…';db.ref().update(up).then(()=>{delete evRasc[id];return carregaInt();}).catch(falhou);}
   if(a==='convite'){abreConvite(id);}
   if(a==='rkcard'){abreRkParcial(id);}
-  if(a==='ej'){const eb=box.querySelector('.ejbox');eb.hidden=!eb.hidden;if(!eb.hidden){eb.innerHTML=escolhaHtml(jogosDe(id)||(JOGOS||[]).map(j=>j.s))+'<div class="row"><button type="button" data-act="sj">Salvar jogos</button></div>';ligaEscolha(eb);}}
-  if(a==='sj'){const js=marcados(box.querySelector('.ejbox'));if(!js.length){$('iErr').textContent='Marque pelo menos 1 jogo.';return;}$('iErr').textContent='';
+  if(a==='ej'){const eb=box.querySelector('.ejbox');eb.hidden=!eb.hidden;if(!eb.hidden){eb.innerHTML=escolhaHtml(jogosDe(id)||(JOGOS||[]).map(j=>j.s))+'<div class="row"><button type="button" data-act="sj">Salvar desafios</button></div>';ligaEscolha(eb);}}
+  if(a==='sj'){const js=marcados(box.querySelector('.ejbox'));if(!js.length){$('iErr').textContent='Marque pelo menos 1 desafio.';return;}$('iErr').textContent='';
     b.disabled=true;db.ref('internas/pub/'+id+'/jogos').set(todosJ(js)?null:js.join(',')).then(carregaInt).catch(falhou);}
   if(a==='troca'){const t=box.querySelector('.troca');t.hidden=!t.hidden;if(!t.hidden){const i=t.querySelector('.nc');i.value=sorteia(IC[id]);i.focus();}}
   if(a==='sorteia')box.querySelector('.nc').value=sorteia(IC[id]);
@@ -725,7 +725,7 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   if(a==='pausa'){b.disabled=true;db.ref('internas/pub/'+id+'/ativo').set(IP[id].ativo===false).then(carregaInt).catch(falhou);}
   if(a==='apaga'){if(!confirma('Toque de novo para apagar tudo'))return;const up={};['pub','cod','rank','logo'].forEach(p=>up['internas/'+p+'/'+id]=null);db.ref().update(up).then(carregaInt).catch(falhou);}
   if(a==='apagaR'){if(!confirma('Confirmar?','Apagar'))return;db.ref('internas/rank/'+id+'/'+IC[id]+'/'+b.dataset.k+'/'+b.dataset.e).remove().then(carregaInt).catch(falhou);}
-  if(a==='csv'){const rows=[['Campanha','Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];rkInt(id).forEach(g=>g.A.forEach(e=>rows.push([IP[id].nome,g.j,rkPos(g.L,e),e.n,e.c,e.l,e.x||e.s,dt(e.t)])));csv('campanha-'+id,rows);}});
+  if(a==='csv'){const rows=[['Campanha','Desafio','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];rkInt(id).forEach(g=>g.A.forEach(e=>rows.push([IP[id].nome,g.j,rkPos(g.L,e),e.n,e.c,e.l,e.x||e.s,dt(e.t)])));csv('campanha-'+id,rows);}});
 function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&okEmp(c.l)&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}
 function desenhaC(){const L=filtraC();
   $('nC').textContent=L.length;$('mC').textContent=C.length?(L.length<C.length?L.length+' de '+C.length+' contatos no filtro':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
@@ -738,19 +738,19 @@ const menor=L=>L.some(e=>e.m===true); /* tempos: menor é melhor */
 function lista(k){const L=Object.entries(R[k]||{}).map(([id,v])=>Object.assign({id},v)).filter(e=>typeof e.s==='number'&&noPeriodo(e.t)&&okEmp(e.l));const low=menor(L);return L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);}
 const chavesR=()=>Object.keys(R).filter(k=>okInfo(infoK(k))&&lista(k).length).sort((a,b)=>nomeJogo(a).localeCompare(nomeJogo(b)));
 function desenhaR(){const ks=chavesR();let n=0;
-  $('tR').innerHTML=ks.length?ks.map(k=>{const A=lista(k),L=rkUm(A);n+=A.length;return `<div class="jogo"><div class="row" style="justify-content:space-between"><h3>${esc(nomeJogo(k))} · ${L.length} ${L.length===1?'jogador':'jogadores'}${A.length>L.length?' · '+A.length+' jogadas':''}</h3><button class="bad" data-z="${esc(k)}">Zerar jogo</button></div>
+  $('tR').innerHTML=ks.length?ks.map(k=>{const A=lista(k),L=rkUm(A);n+=A.length;return `<div class="jogo"><div class="row" style="justify-content:space-between"><h3>${esc(nomeJogo(k))} · ${L.length} ${L.length===1?'jogador':'jogadores'}${A.length>L.length?' · '+A.length+' jogadas':''}</h3><button class="bad" data-z="${esc(k)}">Zerar desafio</button></div>
     <div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-a="${esc(k)}/${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`;}).join(''):(Object.keys(R).length?'<p class="msg">Nenhum resultado neste filtro.</p>':'<p class="msg">Ninguém entrou no ranking online ainda.</p>');
   $('nR').textContent=n;$('nJ').textContent=ks.length;}
 $('tR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a){if(b.dataset.ok){db.ref('ranking/'+b.dataset.a).remove().then(carrega).catch(()=>alert('Sem permissão para apagar. Confira as regras novas.'));}else{b.dataset.ok=1;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Apagar';}},3000);}}
-  if(b.dataset.z){if(b.dataset.ok){db.ref('ranking/'+b.dataset.z).remove().then(carrega).catch(()=>alert('Sem permissão para zerar. Confira as regras novas.'));}else{b.dataset.ok=1;b.textContent='Toque de novo para zerar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Zerar jogo';}},3000);}}});
+  if(b.dataset.z){if(b.dataset.ok){db.ref('ranking/'+b.dataset.z).remove().then(carrega).catch(()=>alert('Sem permissão para zerar. Confira as regras novas.'));}else{b.dataset.ok=1;b.textContent='Toque de novo para zerar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Zerar desafio';}},3000);}}});
 /* planilha CSV com ; e acentos certos para abrir no Excel e no Google Planilhas */
 function csv(nome,linhas){const cel=v=>{v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
   const txt='﻿'+linhas.map(l=>l.map(cel).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
   a.download=nome+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);}
 const arq=b=>b+'-'+rotulo().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-$('csvC').onclick=()=>csv(arq('contatos'),[['Data','Nome','Cargo','Empresa ou loja','WhatsApp','Link WhatsApp','Marca','Jogo','Resultado','Autorização']].concat(filtraC().map(c=>{const p=partes(c.jogo);return [dt(c.t),c.n,c.c,c.l,zap(c.w),'https://wa.me/'+c.w,p.marca,p.desafio,c.x,c.autorizou];})));
-$('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];chavesR().forEach(k=>{const p=infoK(k);const A=lista(k),L=rkUm(A);A.forEach(e=>rows.push([p.marca,p.desafio,rkPos(L,e),e.n,e.c,e.l,e.x||e.s,dt(e.t)]));});csv(arq('ranking'),rows);};
+$('csvC').onclick=()=>csv(arq('contatos'),[['Data','Nome','Cargo','Empresa ou loja','WhatsApp','Link WhatsApp','Marca','Desafio','Resultado','Autorização']].concat(filtraC().map(c=>{const p=partes(c.jogo);return [dt(c.t),c.n,c.c,c.l,zap(c.w),'https://wa.me/'+c.w,p.marca,p.desafio,c.x,c.autorizou];})));
+$('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo','Empresa ou loja','Resultado','Data']];chavesR().forEach(k=>{const p=infoK(k);const A=lista(k),L=rkUm(A);A.forEach(e=>rows.push([p.marca,p.desafio,rkPos(L,e),e.n,e.c,e.l,e.x||e.s,dt(e.t)]));});csv(arq('ranking'),rows);};
 </script>
 <script id="senhas-cli">
 /* 18/12 (pedido do Áthila): 🔑 Senhas dos clientes. Lê os clientes com senha do próprio portal (SENHA_CLI no ../index.html).
@@ -766,7 +766,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
  async function carrega(){try{$('scErr').textContent='';const t=await fetch('../index.html',{cache:'no-store'}).then(r=>r.text());const m=t.match(/const SENHA_CLI=(\{[^}]*\})/);BASE=m?JSON.parse(m[1]):{};const xv=(await firebase.database().ref(PX).once('value')).val();try{const q=JSON.parse(xv.jogos);X={on:q.on||{},off:q.off||[]};}catch(e){}
    const H={...BASE,...X.on};X.off.forEach(i=>delete H[i]);const LJ=await listaJogos();
    CL=Object.keys(H).map(id=>{const n=t.match(new RegExp("\\{id:'"+id+"'[^\\n]*?name:'([^']*)'"));const jn=LJ.find(y=>y.id===id);return{id,nome:jn?jn.n:n?n[1]:id,h:H[id]};});desenha();
-   $('scJ').innerHTML='<option value="">Pôr senha em outro jogo…</option>'+LJ.filter(j=>!H[j.id]&&j.id!=='selfie').map(j=>`<option value="${escS(j.id)}">${escS(j.n)}</option>`).join('');
+   $('scJ').innerHTML='<option value="">Pôr senha em outro desafio…</option>'+LJ.filter(j=>!H[j.id]&&j.id!=='selfie').map(j=>`<option value="${escS(j.id)}">${escS(j.n)}</option>`).join('');
    const cod=(await firebase.database().ref('internas/cod').once('value')).val()||{};
    for(const c of CL){let v=cod['cli-'+c.id];if(!v){v=await acha(c.id,c.h);if(v)await grava(c,v);}SC[c.id]=v||'????';desenha();}
   }catch(e){$('scErr').textContent='Não consegui ler as senhas. Confira a internet e se entrou com a sua conta.';}}
@@ -776,7 +776,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
    if(b.dataset.a==='sort')v=sorteia(SC[id]);else{v=(prompt('Nova senha de 4 números para '+c.nome+':','')||'').replace(/\D/g,'');if(!v)return;if(v.length!==4){alert('A senha precisa ter 4 números.');return;}}
    if(!confirm('Trocar a senha de '+c.nome+' para '+v+'?\nQuem usava a senha antiga vai ter que digitar a nova.'))return;
    b.disabled=true;try{await grava(c,v);SC[id]=v;desenha();}catch(er){$('scErr').textContent='Não deu para salvar. Confira a internet.';b.disabled=false;}});
- $('scPoe').addEventListener('click',async()=>{const id=$('scJ').value;$('scOk').textContent='';if(!id){$('scErr').textContent='Escolha o jogo na lista.';return;}$('scErr').textContent='';const c={id,nome:$('scJ').selectedOptions[0].textContent},v=sorteia('');
+ $('scPoe').addEventListener('click',async()=>{const id=$('scJ').value;$('scOk').textContent='';if(!id){$('scErr').textContent='Escolha o desafio na lista.';return;}$('scErr').textContent='';const c={id,nome:$('scJ').selectedOptions[0].textContent},v=sorteia('');
    $('scPoe').disabled=true;const ant=X;try{X={on:X.on,off:X.off.filter(i=>i!==id)};if(BASE[id])X.on={...X.on,[id]:''};await grava(c,v);$('scOk').textContent='🔒 Pronto! Senha de '+c.nome+': '+v;await carrega();}catch(e){X=ant;$('scErr').textContent='Não deu para salvar. Confira a internet.';}$('scPoe').disabled=false;});
  let foi=false;$('scD').addEventListener('toggle',()=>{if($('scD').open&&!foi){foi=true;carrega();}});
 })();
@@ -789,9 +789,9 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
  function desenha(){$('orL').innerHTML=O[G].map((id,i)=>`<li data-id="${esc(id)}" class="${off(id)?'off':''}"><span class="pg" aria-hidden="true">☰</span><i>${i+1}</i><b>${esc(NM[id]||id)}</b><button data-a="topo" aria-label="Levar para o topo"${i?'':' disabled'}>⤒</button><button data-a="sobe" aria-label="Subir"${i?'':' disabled'}>↑</button><button data-a="desce" aria-label="Descer"${i<O[G].length-1?'':' disabled'}>↓</button><button data-a="liga" class="lg" role="switch" aria-checked="${!off(id)}" aria-label="Aparecer no portal"><s></s></button></li>`).join('');}
  const off=id=>(SV.ocultos||[]).includes(id);
  const junta=(sv,ori)=>{const s=(sv||[]).filter(x=>ori.includes(x));return [...s,...ori.filter(x=>!s.includes(x))];};
- async function abre(){try{const L=await listaJogos();L.forEach(j=>NM[j.id]=j.n);ORI={marcas:L.filter(j=>j.g==='Jogos das marcas').map(j=>j.id),jogos:L.filter(j=>j.g!=='Jogos das marcas').map(j=>j.id)};
+ async function abre(){try{const L=await listaJogos();L.forEach(j=>NM[j.id]=j.n);ORI={marcas:L.filter(j=>j.g==='Desafios das marcas').map(j=>j.id),jogos:L.filter(j=>j.g!=='Desafios das marcas').map(j=>j.id)};
    const x=(await firebase.database().ref(REF).once('value')).val();let s={};if(x&&x.ativo!==false)try{s=JSON.parse(x.jogos)||{};}catch(e){}SV=s;O={marcas:junta(s.marcas,ORI.marcas),jogos:junta(s.jogos,ORI.jogos)};desenha();}
-   catch(e){msg('Não consegui ler os jogos. Confira a internet.',1);}}
+   catch(e){msg('Não consegui ler os desafios. Confira a internet.',1);}}
  $('orC').onclick=e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;[...$('orC').children].forEach(x=>x.classList.toggle('on',x===b));desenha();$('orL').scrollTop=0;};
  $('orL').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='liga')return liga(b.closest('li').dataset.id,b);const A=O[G],i=A.indexOf(b.closest('li').dataset.id),j=b.dataset.a==='topo'?0:b.dataset.a==='sobe'?i-1:i+1;const [x]=A.splice(i,1);A.splice(j,0,x);desenha();mudou();const n=$('orL').children[j];n.classList.add('foi');n.scrollIntoView({block:'nearest'});});
  $('orL').addEventListener('pointerdown',e=>{const p=e.target.closest('.pg');if(!p)return;e.preventDefault();const li=p.closest('li'),ul=$('orL');let y=e.clientY,on=true;li.classList.add('leva');try{ul.setPointerCapture(e.pointerId);}catch(x){}
@@ -803,7 +803,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
  const grava=(v,ativo)=>firebase.database().ref(REF).set({nome:'Ordem do portal',ativo,t:Date.now(),jogos:JSON.stringify(v)});
  async function liga(id,b){const v={...SV,ocultos:off(id)?SV.ocultos.filter(x=>x!==id):[...(SV.ocultos||[]),id]};b.disabled=true;try{await grava(v,true);SV=v;const st=$('orL').scrollTop;desenha();$('orL').scrollTop=st;msg((off(id)?'Desligado: ':'✅ Ligado: ')+(NM[id]||id)+(off(id)?' não aparece mais no portal.':' aparece no portal.')+(suja?' Falta salvar a ordem.':''));}catch(e){b.disabled=false;msg('Não deu para salvar. Confira a internet.',1);}}
  $('orOk').onclick=async()=>{if(!ORI)return;$('orOk').disabled=true;try{const v={...O,ocultos:SV.ocultos||[]};await grava(v,true);SV=v;suja=false;msg('✅ Ordem salva. Já vale no portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}$('orOk').disabled=false;};
- $('orDef').onclick=async()=>{if(!ORI||!confirm('Voltar os jogos à ordem original?'))return;try{const v={ocultos:SV.ocultos||[]};await grava(v,true);SV=v;O={marcas:[...ORI.marcas],jogos:[...ORI.jogos]};suja=false;desenha();msg('✅ Voltou à ordem original.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}};
+ $('orDef').onclick=async()=>{if(!ORI||!confirm('Voltar os desafios à ordem original?'))return;try{const v={ocultos:SV.ocultos||[]};await grava(v,true);SV=v;O={marcas:[...ORI.marcas],jogos:[...ORI.jogos]};suja=false;desenha();msg('✅ Voltou à ordem original.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}};
  addEventListener('beforeunload',e=>{if(suja)e.preventDefault();});
  let foi=false;$('orD').addEventListener('toggle',()=>{if($('orD').open&&!foi){foi=true;abre();}});
 })();
@@ -832,7 +832,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
  $('dsJ').onchange=()=>{const j=lista.find(x=>x.s===$('dsJ').value);if(!j)return;if(j.s===PADRAO.s&&vale(PADRAO))poe(PADRAO);else poe({s:j.s,t:j.n});msg('Toque em ⭐ Pôr em destaque para o card do convite mudar também.');};
  const lido=()=>{const f=$('dsF').value;return{s:$('dsJ').value,t:$('dsT').value.trim(),d:$('dsX').value.replace(/\s+/g,' ').trim(),b:$('dsB').value.trim()||'Jogar agora',f:f?Date.parse(f+'T23:59:59-03:00'):0};};
  const grava=(v,ativo)=>firebase.database().ref(REF).set({nome:'Destaque do portal',ativo,t:Date.now(),jogos:JSON.stringify(v||{})});
- $('dsOk').onclick=async()=>{const v=lido();if(!v.s)return msg('Escolha o jogo.',1);if(!v.t)return msg('Escreva o título.',1);if(v.f&&v.f<Date.now())return msg('Essa data já passou.',1);
+ $('dsOk').onclick=async()=>{const v=lido();if(!v.s)return msg('Escolha o desafio.',1);if(!v.t)return msg('Escreva o título.',1);if(v.f&&v.f<Date.now())return msg('Essa data já passou.',1);
    $('dsOk').disabled=true;try{await grava(v,true);at=v;agora();card();msg('✅ Pronto! Já está no topo do portal e o card do convite foi atualizado.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}$('dsOk').disabled=false;};
  $('dsTira').onclick=async()=>{try{await grava(null,false);at=null;agora();card();msg('Banner retirado do portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}};
  const convite=()=>{const v=vale(at)?at:null;return '🔥 *O Athilinha te desafia!*\n\n'+(v?'⭐ *'+v.t+'*\n'+(v.d?v.d+'\n':'')+(v.f?'⏰ Até '+new Date(v.f).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})+'\n':''):'🎮 Desafios rápidos, ranking e disputa ao vivo com os amigos.\n')+'\n👉 Toque no link e participe:\n'+LINK+'\n\n@eitahlive';};
