@@ -107,7 +107,7 @@ try{const m=/modo=([^&]+)/.exec(window.name||'');if(m){const k=decodeURIComponen
 (function(){if(window.AMDRank)return;
 const DB='https://amdigital-ranking-default-rtdb.firebaseio.com'; /* endereço do Realtime Database do Firebase, ex.: https://amdigital-ranking-default-rtdb.firebaseio.com */
 const SITE='https://athilamendes.github.io/amdigital/',IG='@eitahlive';
-const LGPD='Autorizo a EITAH Live Games a falar comigo pelo WhatsApp sobre este ranking, campanhas e novidades. Posso pedir para sair quando quiser.';
+const LGPD='Autorizo a EITAH Live Games a usar meus dados neste ranking e a falar comigo pelo WhatsApp sobre este ranking, campanhas e novidades. Posso pedir para sair quando quiser.';
 const K='amd-rank',esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const load=()=>{const r=ls.get(K,{});return r&&typeof r==='object'?r:{};};
@@ -158,7 +158,7 @@ const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(12,9
 .amdrkf input:focus{outline:none;border-color:#fb6a03}.amdrkf input::placeholder{color:#c2b5ad;font-weight:600}
 .amdrkf label{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.35;color:#ece2dc;font-weight:600;cursor:pointer}
 .amdrkf label input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#3ddc84}
-.amdrkf .lg[hidden]{display:none}.amdrkf .er{color:#ff8a8d;font-size:13px;font-weight:700;min-height:0}
+.amdrkf .lgb{background:#3a2a10;border:3px solid #ffc933;border-radius:14px;padding:11px 12px;color:#fff;font-size:13px;gap:11px}.amdrkf .lgb input{width:30px;height:30px}.amdrkf .lgb b{display:block;font-size:17px;line-height:1.15;margin-bottom:3px;color:#ffc933}.amdrkf .lgb .lgs,.amdrkf .lgb input:checked+span .lgn{display:none}.amdrkf .lgb input:checked+span .lgs{display:block;color:#3ddc84}.amdrkf .lgb:has(input:checked){background:#12331f;border-color:#3ddc84}.amdrkf .lgb.lgf{border-color:#ff8a8d}.amdrkf .er{color:#ff8a8d;font-size:13px;font-weight:700;min-height:0}
 #amdrk .rw,.amdrkf .rw,.amdrksh{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #amdrk button,.amdrkf button,.amdrksh button{font-family:Inter,system-ui,sans-serif;cursor:pointer;border-radius:12px;font-weight:900}
 #amdrk .ok,.amdrkf .ok{border:0;background:#fb6a03;color:#181311;font-size:19px;padding:.6em 1.3em;box-shadow:0 5px 0 #b84d00}
@@ -208,18 +208,22 @@ function rows(L,hl){let o='';for(let i=0;i<3;i++){const e=L[i];
    :`<div class="rr p${i+1} vz"><div class="md">${i+1}º</div><div class="nm">${L.length===i?'Seja você!':'Vaga livre'}</div><div class="sc"></div></div>`;}return o;}
 /* ---------- formulário (usado no painel das marcas e nos jogos rápidos) ---------- */
 /*amd-cad-inicio*/
-/* Cadastro uma vez só: amd-cad = {n,c,l,w} neste aparelho. Só entra w (WhatsApp) se a pessoa autorizou, e o número nunca é mostrado na tela.
+/* Botão LGPD (pedido do Áthila, 23/12): fica no fim dos dados e, sem marcar, ninguém entra no ranking. Quem já marcou neste aparelho (amd-cad.ok) não marca de novo. */
+const lgHtml=()=>'<label class="lg lgb"><input type="checkbox" name="ok"><span><b class="lgn">Toque aqui para autorizar (LGPD)</b><b class="lgs">Autorizado (LGPD)</b>'+esc(LGPD)+'</span></label>';
+function lgLiga(f){const c=f.querySelector('.lgb input'),b=f.querySelector('.ok'),v=()=>{b.style.opacity=c.checked?'':'.5';f.querySelector('.lgb').classList.remove('lgf');const e=f.querySelector('.er');if(c.checked&&e)e.textContent='';};c.addEventListener('change',v);v();}
+function lgFalta(f){const c=f.querySelector('.lgb input');if(!c||c.checked)return false;const e=f.querySelector('.er');e.textContent='Para entrar no ranking, toque na autorização (LGPD).';const l=f.querySelector('.lgb');l.classList.add('lgf');try{l.scrollIntoView({block:'center'});}catch(x){}return true;}
+/* Cadastro uma vez só: amd-cad = {n,c,l,w,ok} neste aparelho. Só entra w (WhatsApp) se a pessoa autorizou, e o número nunca é mostrado na tela.
    Quem já se cadastrou entra com um toque; o contato só vai de novo para o Firebase se a pessoa digitar outro WhatsApp. */
 const cadLe=()=>{const c=ls.get('amd-cad',null);return c&&typeof c==='object'&&c.n?c:null;};
-function cadSalva(e,w){const a=cadLe(),c={n:e.n,c:e.c||'',l:e.l||'',t:Date.now()};if(w)c.w=w;else if(a&&a.w&&a.n===e.n)c.w=a.w;ls.set('amd-cad',c);
+function cadSalva(e,w){const a=cadLe(),c={n:e.n,c:e.c||'',l:e.l||'',t:Date.now(),ok:1};if(w)c.w=w;else if(a&&a.w&&a.n===e.n)c.w=a.w;ls.set('amd-cad',c);
   try{if(!localStorage.getItem('amd-sala-nome'))localStorage.setItem('amd-sala-nome',e.n.slice(0,20));}catch(x){}}
 function form(box,{onSave,onSkip}){if(typeof naLiga==='function'&&naLiga())return form0(box,{onSave,onSkip});const c=cadLe();
   const cheio=p=>{const f=form0(box,{onSave:(e,w)=>{cadSalva(e,w);onSave(e,w);},onSkip});if(p){f.n.value=p.n;f.c.value=p.c||'';f.l.value=p.l||'';}return f;};
   if(!c)return cheio(null);poeCss(box.ownerDocument);const f=box.ownerDocument.createElement('div');f.className='amdrkf';const lk='background:none;border:0;color:inherit;opacity:.85;font-size:14px;font-weight:700;text-decoration:underline;padding:8px';
-  f.innerHTML='<div class="rw"><button class="ok" type="button" style="max-width:100%;line-height:1.15;overflow-wrap:anywhere">Entrar como '+esc(c.n)+(c.l?'<small style="display:block;font-size:13px;font-weight:700">'+esc(c.l)+'</small>':'')+'</button><button class="gh" type="button">Pular</button></div>'+
+  f.innerHTML=(c.ok?'':lgHtml()+'<div class="er"></div>')+'<div class="rw"><button class="ok" type="button" style="max-width:100%;line-height:1.15;overflow-wrap:anywhere">Entrar como '+esc(c.n)+(c.l?'<small style="display:block;font-size:13px;font-weight:700">'+esc(c.l)+'</small>':'')+'</button><button class="gh" type="button">Pular</button></div>'+
     '<div class="rw" style="gap:0 8px"><button class="nv" type="button" style="'+lk+'">Não sou eu</button>'+(c.w?'':'<button class="zp" type="button" style="'+lk+'">Avise-me dos próximos desafios</button>')+'</div>';
-  box.append(f);const q=s=>f.querySelector(s);
-  q('.ok').onclick=()=>onSave({n:c.n,c:c.c||'',l:c.l||'',t:Date.now()},'');q('.gh').onclick=()=>onSkip();
+  box.append(f);const q=s=>f.querySelector(s);if(!c.ok)lgLiga(f);
+  q('.ok').onclick=()=>{if(lgFalta(f))return;if(!c.ok){c.ok=1;ls.set('amd-cad',c);}onSave({n:c.n,c:c.c||'',l:c.l||'',t:Date.now()},'');};q('.gh').onclick=()=>onSkip();
   q('.nv').onclick=()=>{try{localStorage.removeItem('amd-cad');}catch(x){}f.remove();cheio(null);};
   if(q('.zp'))q('.zp').onclick=()=>{f.remove();const g=cheio(c);try{g.w.focus();}catch(x){}};
   return f;}
@@ -229,14 +233,14 @@ function form0(box,{onSave,onSkip}){poeCss(box.ownerDocument);const f=box.ownerD
     '<input name="c" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="Cargo, ex.: vendedor (opcional)" aria-label="Cargo">'+
     '<input name="l" maxlength="32" autocomplete="off" enterkeyhint="next" placeholder="Empresa ou loja (opcional)" aria-label="Empresa ou loja">'+
     '<input name="w" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" enterkeyhint="done" placeholder="WhatsApp com DDD (opcional)" aria-label="WhatsApp">'+
-    '<label class="lg" hidden><input type="checkbox" name="ok"><span>'+esc(LGPD)+'</span></label><div class="er"></div>'+
+    lgHtml()+'<div class="er"></div>'+
     '<div class="rw"><button class="ok" type="submit">Entrar no ranking</button><button class="gh" type="button">Pular</button></div>';
-  box.append(f);const cl=s=>s.replace(/\s+/g,' ').trim(),dig=()=>f.w.value.replace(/\D/g,''),lg=f.querySelector('.lg'),er=f.querySelector('.er');
+  box.append(f);const cl=s=>s.replace(/\s+/g,' ').trim(),dig=()=>f.w.value.replace(/\D/g,''),er=f.querySelector('.er');lgLiga(f);
   const next={n:'c',c:'l',l:'w'};['n','c','l'].forEach(k=>f[k].addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f[next[k]].focus();}}));
-  f.w.addEventListener('input',()=>{lg.hidden=!dig().length;er.textContent='';});
+  f.w.addEventListener('input',()=>{er.textContent='';});
   f.addEventListener('submit',e=>{e.preventDefault();const n=cl(f.n.value);if(!n){f.n.focus();f.n.placeholder='Digite seu nome';return;}
-    let w=dig();if(w){if(w.length<10||w.length>13){er.textContent='Confira o WhatsApp com DDD (ex.: 98 99999-9999).';f.w.focus();return;}
-      if(!f.ok.checked){er.textContent='Para guardar o WhatsApp, marque a autorização. Ou apague o número.';return;}if(w.length<=11)w='55'+w;}
+    let w=dig();if(w){if(w.length<10||w.length>13){er.textContent='Confira o WhatsApp com DDD (ex.: 98 99999-9999).';f.w.focus();return;}if(w.length<=11)w='55'+w;}
+    if(lgFalta(f))return;
     onSave({n,c:cl(f.c.value),l:cl(f.l.value),t:Date.now()},w);});
   f.querySelector('.gh').addEventListener('click',()=>onSkip());
   /* iPhone/Android: foco automático deixa o campo "focado sem teclado" e o toque seguinte não abre o teclado. Só foca sozinho com mouse/teclado;
@@ -381,7 +385,7 @@ function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isF
   b.innerHTML=head+'<div class="ms n">…</div>';
   const segue=()=>{if(!w.isConnected)return;const pos=posicao(k,v,menor);
     if(pos>2){const L3=lista(k,menor);show(-1,L3.length>=3?`Faltou pouco! O 3º lugar fez ${L3[2].x}.`:'Jogue de novo e entre no ranking!');return;}
-    b.innerHTML=head+`<div class="ms">Você entrou no ranking: ${pos+1}º lugar!</div>`;
+    b.innerHTML=head+`<div class="ms">Você garantiu o ${pos+1}º lugar! Entre no ranking:</div>`;
     form(b,{onSave:(e,wpp)=>{e.s=v;e.x=String(o.texto!=null?o.texto:v);eu=e;meuPos=add(k,e,menor,{w:wpp,jogo:o.jogo});show(meuPos);},onSkip:()=>show(-1)});};
   /* com internet, confere o ranking de todos antes de dizer a posição (no máximo 2,5 s) */
   let feito=0;const go=()=>{if(!feito){feito=1;segue();}};busca(k,menor).then(go);setTimeout(go,2500);
