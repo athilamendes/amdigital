@@ -843,7 +843,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  function quebra(x,t,w){const o=[];let l='';t.split(' ').forEach(p=>{const n=l?l+' '+p:p;if(l&&x.measureText(n).width>w){o.push(l);l=p;}else l=n;});if(l)o.push(l);return o;}
  function cabe(x,t,peso,max,min,w,h,lh){for(let s=max;;s-=2){x.font=`${peso} ${s}px Montserrat, Inter, system-ui, sans-serif`;const L=quebra(x,t,w);if(s<=min||(L.length*s*lh<=h&&L.every(l=>x.measureText(l).width<=w)))return{s,L};}}
  async function arte(v){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),B=u=>new URL(u,location.href).href;
-  const pronto=!v?'../cards/portal.jpg?v=5':mesmo(v)?'../cards/'+PADRAO.s+'.jpg':'';
+  const pronto=!v?'../cards/portal.jpg?v=5':mesmo(v)?'../cards/'+PADRAO.s+'.jpg?v=a4':'';
   if(pronto){const im=await carregaImg(B(pronto));if(!im)throw 0;x.drawImage(im,0,0,W,H);return c;}
   try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 60px Montserrat')));}catch(e){}
   const ath=await carregaImg(B('../cards/athilinha-aponta.webp?v=3'));if(!ath)throw 0;
