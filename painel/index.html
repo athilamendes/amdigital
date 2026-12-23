@@ -843,10 +843,10 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  function quebra(x,t,w){const o=[];let l='';t.split(' ').forEach(p=>{const n=l?l+' '+p:p;if(l&&x.measureText(n).width>w){o.push(l);l=p;}else l=n;});if(l)o.push(l);return o;}
  function cabe(x,t,peso,max,min,w,h,lh){for(let s=max;;s-=2){x.font=`${peso} ${s}px Montserrat, Inter, system-ui, sans-serif`;const L=quebra(x,t,w);if(s<=min||(L.length*s*lh<=h&&L.every(l=>x.measureText(l).width<=w)))return{s,L};}}
  async function arte(v){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),B=u=>new URL(u,location.href).href;
-  const pronto=!v?'../cards/portal.jpg?v=4':mesmo(v)?'../cards/'+PADRAO.s+'.jpg':'';
+  const pronto=!v?'../cards/portal.jpg?v=5':mesmo(v)?'../cards/'+PADRAO.s+'.jpg':'';
   if(pronto){const im=await carregaImg(B(pronto));if(!im)throw 0;x.drawImage(im,0,0,W,H);return c;}
   try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 60px Montserrat')));}catch(e){}
-  const ath=await carregaImg(B('../cards/athilinha-aponta.webp?v=2'));if(!ath)throw 0;
+  const ath=await carregaImg(B('../cards/athilinha-aponta.webp?v=3'));if(!ath)throw 0;
   const eit=await carregaImg(B('../marca/eitah-live-games.svg')),j=(lista.length?lista:await jogos()).find(q=>q.s===v.s),lg=j&&j.img?await carregaImg(j.img):null;
   const F=(p,s)=>x.font=`${p} ${s}px Montserrat, Inter, system-ui, sans-serif`;
   x.fillStyle='#181311';x.fillRect(0,0,W,H);let g=x.createRadialGradient(800,520,0,800,520,800);g.addColorStop(0,'#6a26d6');g.addColorStop(.5,'rgba(74,28,150,.7)');g.addColorStop(1,'rgba(24,19,17,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
