@@ -835,7 +835,8 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  $('dsOk').onclick=async()=>{const v=lido();if(!v.s)return msg('Escolha o desafio.',1);if(!v.t)return msg('Escreva o título.',1);if(v.f&&v.f<Date.now())return msg('Essa data já passou.',1);
    $('dsOk').disabled=true;try{await grava(v,true);at=v;agora();card();msg('✅ Pronto! Já está no topo do portal e o card do convite foi atualizado.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}$('dsOk').disabled=false;};
  $('dsTira').onclick=async()=>{try{await grava(null,false);at=null;agora();card();msg('Banner retirado do portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}};
- const convite=()=>{const v=vale(at)?at:null;return '🔥 *O Athilinha te desafia!*\n\n'+(v?'⭐ *'+v.t+'*\n'+(v.d?v.d+'\n':'')+(v.f?'⏰ Até '+new Date(v.f).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'})+'\n':''):'🎮 Desafios rápidos, ranking e disputa ao vivo com os amigos.\n')+'\n👉 Toque no link e participe:\n'+LINK+'\n\n@eitahlive';};
+ /* 23/12 (pedido do Áthila): nome, prêmio e prazo ficam só no card; o texto é a chamada com o link, para caber tudo numa visualização */
+ const convite=()=>'🔥 *O Athilinha te desafia!* 👇\n'+LINK;
  /* 23/12 (pedido do Áthila): o convite leva o CARD (sempre com o Athilinha) junto com o texto. Fica pronto antes do toque, porque o iPhone só envia ou copia na hora do toque. */
  let CD=null,vez=0;
  const mesmo=v=>v.s===PADRAO.s&&v.t===PADRAO.t&&v.d===PADRAO.d&&dia(v.f)===dia(PADRAO.f);

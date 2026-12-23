@@ -2007,9 +2007,11 @@ function shareText(id){if(!id){const n=document.querySelectorAll('#menu .card').
   return '🎮 '+name+'\n'+body+'\n\nJogue grátis no celular, sem cadastro:\n👉 '+shareUrl(slug(name))+'\n\n@eitahlive';}
 async function copyText(s,msg){try{await navigator.clipboard.writeText(s);toast(msg);return;}catch(e){}
   const i=document.createElement('textarea');i.value=s;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}i.remove();toast(ok?msg:'Não deu para copiar');}
+/* 23/12 (pedido do Áthila): com o card junto, o texto é só a chamada e o link; o nome e os detalhes já estão no card */
+function shareCurto(id){const D=id?null:destAtual();return '🔥 *O Athilinha te desafia!* 👇'+(D?'\n⭐ '+D.t:'')+'\n'+shareUrl(id?slug(gameName(id)):'portal');}
 async function shareGame(portal){const id=portal?null:curId();const text=shareText(id);
   if(navigator.share){
-    if(cardFile&&navigator.canShare&&navigator.canShare({files:[cardFile]})){try{await navigator.share({files:[cardFile],text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+    if(cardFile&&navigator.canShare&&navigator.canShare({files:[cardFile]})){try{await navigator.share({files:[cardFile],text:shareCurto(id)});return;}catch(e){if(e&&e.name==='AbortError')return;}}
     try{await navigator.share({text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   copyText(text,'Texto e link copiados');}
 $('pshare').addEventListener('click',()=>shareGame(true));
