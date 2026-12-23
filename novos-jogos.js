@@ -377,7 +377,7 @@ const navCss=document.createElement('style');navCss.textContent=`
 
 function sprite(c,s,x,y,col){for(let j=0;j<s.length;j++)for(let i=0;i<s[j].length;i++){const k=s[j][i];if(k==='.'||k===' ')continue;c.fillStyle=col||PAL[k];c.fillRect(x+i,y+j,1,1);}}
 def({id:'nave',name:'Desvia!',desc:'Pilote a nave pelo corredor: desvie, atire, solte bombas, resgate astronautas e avance pelas fases.',tags:['sem tempo','Agilidade','Tiro','Fases'],
-  how:'<b>Arraste o dedo para os lados</b> para mover a nave. <b>Deslize para cima</b> para acelerar e <b>para baixo</b> para frear. Com o dedo na tela, ela <b>atira sozinha</b>. Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. As caixas podem soltar <b>❤ vida</b> ou <b>💣 bombas</b>: passe por cima para pegar. Pedras só quebram com <b>bomba</b> (botão laranja). <b>Resgate os astronautas</b> encostando neles (+15). A cada pontuação, <b>nova fase</b> com outro cenário. Não tem relógio: <b>a partida dura enquanto você tiver vidas</b> (começa com 3). Quanto melhor você joga, mais longe vai e mais fases conhece.',
+  how:'<b>Arraste o dedo para os lados</b> para mover a nave. <b>Deslize para cima</b> para acelerar e <b>para baixo</b> para frear. Com o dedo na tela, ela <b>atira sozinha</b>. Destrua <b>caixas (+10)</b> e <b>drones (+25)</b>. As caixas podem soltar <b>❤ vida</b> ou <b>💣 bombas</b>: passe por cima para pegar. Pedras só quebram com <b>bomba</b> (botão laranja). <b>Resgate os astronautas</b> encostando neles (+15). A cada pontuação, <b>nova fase</b> com outro cenário. Não tem relógio: <b>a partida dura enquanto você tiver vidas</b> (começa com 3). Quanto melhor você se sai, mais longe vai e mais fases conhece.',
   kb:'Setas ← e → movem a nave. ↑ acelera e ↓ freia. Segure a barra de espaço para atirar. B (ou Enter) solta bomba.',
   better:'high',fmt:pts,label:'pontos',
   play(A,api){
@@ -1112,7 +1112,7 @@ def({id:'sobe',name:'Sobe e Desce',added:'2026-11-30',desc:'Jogue o dado e corra
   kb:'barra de espaço joga o dado. Na pergunta, teclas 1, 2 e 3 (ou setas e espaço).',
   better:'low',exact:true,
   get norec(){return playing&&mode===2;},
-  get again(){return mode===2?'Revanche':'Jogar de novo';},
+  get again(){return mode===2?'Revanche':'Repetir desafio';},
   get label(){return mode===2&&playing?'partida de 2 jogadores':'tempo até a casa 30';},
   fmt:s=>typeof s==='number'?fmtT(s):s,
   play(A,api){
@@ -1157,7 +1157,7 @@ def({id:'sobe',name:'Sobe e Desce',added:'2026-11-30',desc:'Jogue o dado e corra
           else{feedback('bad',true);say(o==null?'Acabou o tempo. Fica na '+pos[i]+'.':'Errou! Fica na '+pos[i]+'.','bad','A resposta era: '+right);api.after(endTurn,1500);}},ok?700:1300);}}
     function win(i){state='end';die.disabled=true;feedback('ok',true);pw.forEach(p=>p.classList.remove('turn'));say((two?who(i)+' chegou':'Chegou')+' na casa 30!','ok');
       const sec=(performance.now()-t0)/1000;
-      const det=(two?'<b>'+who(i)+' venceu!</b> ':'')+stat.jog+(stat.jog===1?' jogada':' jogadas')+' · '+stat.ok+' de '+stat.q+(stat.q===1?' pergunta certa':' perguntas certas')+' · '+stat.snk+(stat.snk===1?' cobra':' cobras');
+      const det=(two?'<b>'+who(i)+' venceu!</b> ':'')+stat.jog+(stat.jog===1?' jogada':' tentativas')+' · '+stat.ok+' de '+stat.q+(stat.q===1?' pergunta certa':' perguntas certas')+' · '+stat.snk+(stat.snk===1?' cobra':' cobras');
       api.after(()=>api.end(two?'🏆':Math.round(sec*10)/10,det),1000);}
     die.addEventListener('click',roll);api.space(roll);
     if(!two)api.every(()=>{if(state==='roll'||state==='busy')hudUp();},250);
@@ -1237,7 +1237,7 @@ def({id:'encaixa',name:'Encaixa Já',added:'2026-11-30',desc:'As caixas do estoq
       else spawn();}
     function finish(top){if(over)return;over=true;cur=null;
       if(top){feedback('bad',true);flash='Estoque lotado!';flashT=9;}else{flash='Fim do tempo!';flashT=9;}
-      api.after(()=>api.end(score,lines+(lines===1?' linha completa':' linhas completas')+(best>1?' · maior jogada: '+best+' linhas de uma vez':'')+' · '+pieces+(pieces===1?' caixa':' caixas')),1100);}
+      api.after(()=>api.end(score,lines+(lines===1?' linha completa':' linhas completas')+(best>1?' · melhor lance: '+best+' linhas de uma vez':'')+' · '+pieces+(pieces===1?' caixa':' caixas')),1100);}
     const K=hold(cv,{down:m=>{if(m==='l'){move(-1);rep=-.17;}else if(m==='r'){move(1);rep=-.17;}else if(m==='u')rot();else if(m==='d')soft();else if(m==='sp')drop();}});
     let rep=0;
     function frame(){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;G.fit();const {c,W,H}=G;if(!W)return;

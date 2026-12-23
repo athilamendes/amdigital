@@ -36,15 +36,22 @@ select,input[type=date]{font:700 15px Montserrat,system-ui,sans-serif;padding:.6
 .fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fil label{display:grid;gap:4px;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:.45em .9em;font-size:14px;background:transparent;border:2px solid var(--line);color:var(--muted)}.chips button.on{background:var(--signal);border-color:var(--signal);color:var(--bg)}
 input[type=search]{font:600 15px Montserrat,system-ui,sans-serif;padding:.65em .9em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:220px;flex:1}
+#tC .lc,#tC .mb{display:none}
 @media (max-width:640px){
   body{padding:12px}h1{font-size:22px}.num{font-size:28px}.box{padding:13px}
   .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stats .box{padding:10px}.stats .sub{font-size:11.5px;line-height:1.25}
   .fil{grid-template-columns:1fr}select{width:100%}.chips button{flex:1 1 auto}
   .row>button[id^=csv]{width:100%}
   table{min-width:0}thead{display:none}tbody,tr,td{display:block}
-  #tC tr{background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px;margin-bottom:8px;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
-  #tC td{border:0;padding:2px 0;font-size:14px}#tC td::before{content:attr(data-l);display:block;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-  #tC td.zz{grid-column:1/-1}#tC td.zz a{display:inline-block;background:var(--ok);color:#05300f;padding:.45em .9em;border-radius:10px;margin-top:4px}
+  /* contatos em 2 linhas (nome; cargo e empresa) com o botão ao lado; o toque na linha abre os detalhes */
+  #tC tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  #tC td{border:0;padding:0;font-size:14px;min-width:0;display:none}
+  #tC td.nm,#tC td.mm{display:block;grid-column:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tC td.nm{grid-row:1}#tC td.nm b::before{content:"▸ ";color:var(--muted)}
+  #tC td.mm{grid-row:2;color:var(--muted);font-size:12.5px}
+  #tC td.zz{display:block;grid-column:2;grid-row:1/3}#tC .ln,#tC .zz .agS{display:none}#tC .lc{display:inline}
+  #tC td.zz a,#tC td.zz .agX{display:grid;place-items:center;width:154px;height:40px;padding:0;border-radius:10px;font-size:13px;white-space:nowrap}#tC td.zz a{background:var(--ok);color:#05300f}#tC td.zz a.ja{background:transparent;border:2px solid var(--line);color:var(--muted)}
+  #tC tr.ab{background:var(--bg);border-radius:12px;padding:8px 10px;margin:4px 0;border:2px solid var(--signal)}#tC tr.ab td.nm,#tC tr.ab td.mm{white-space:normal}#tC tr.ab td.nm b::before{content:"▾ ";color:var(--signal)}
+  #tC tr.ab td.dd{display:flex;gap:8px;grid-column:1/-1;font-size:13px;margin-top:4px}#tC tr.ab td.dd::before{content:attr(data-l);flex:0 0 76px;font-weight:800;color:var(--muted)}
   #tR tr{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 0;border-bottom:1px solid var(--line)}#tR td{border:0;padding:1px 0}
   #tR td:nth-child(2){grid-column:1;color:var(--muted);font-size:13px}#tR td:nth-child(3){grid-row:1;grid-column:2;text-align:right}
   #tR td:nth-child(4){grid-column:1;color:var(--muted);font-size:12px}#tR td:nth-child(5){grid-row:2/4;grid-column:2;text-align:right}
@@ -188,7 +195,7 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
     <p class="sub">Desafios de cliente aparecem no portal, mas só abrem com a senha de 4 números. Toque em Trocar para mudar: quem já usava a senha antiga vai ter que digitar a nova.</p>
     <div id="scLista" style="display:grid;gap:8px"><p class="msg">Carregando…</p></div><div class="row scNv"><select id="scJ" aria-label="Desafio para pôr senha"><option value="">Pôr senha em outro desafio…</option></select><button id="scPoe">🔒 Pôr senha</button></div><p class="ok-msg" id="scOk" role="status"></p><p class="err" id="scErr"></p></details></section>
   <section class="box" id="int"><h2>🔒 Campanhas internas</h2>
-    <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que o jogador escolha "Com link para jogar".</p>
+    <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que a pessoa escolha "Com link para o desafio".</p>
     <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"></div>
     <label class="lgnova"><input type="checkbox" id="iLiga"><span>🏬 É uma <b>Liga das Lojas</b>: disputa entre filiais da mesma rede (placar por loja)</span></label>
     <div id="iLigaBox" class="escolha" hidden><div class="gt">Lojas da rede (uma por linha, quantas quiser)</div><textarea id="iLojas" rows="5" placeholder="Loja Centro&#10;Loja Cohama&#10;Loja Turu&#10;Loja Calhau&#10;Loja Maiobão"></textarea>
@@ -352,13 +359,13 @@ function ligaEscolha(box){const M='.js>label>input';
       p=document.createElement('div');p.className='subp';p.innerHTML='<p class="msg">Carregando os desafios de '+esc(nomeJ(b))+'…</p>';l.after(p);sb.textContent='▾ Fechar';l.classList.add('aberto');
       subJogos(b).then(L=>{if(!p.isConnected)return;if(!L.length){p.innerHTML='<p class="msg">Esta marca abre direto num desafio só.</p>';return;}
         const all=l.querySelector('input').checked,u=(l.dataset.sub||'').split(',');
-        p.innerHTML='<div class="st">Quais desafios de <b>'+esc(nomeJ(b))+'</b> o time pode jogar?</div><label class="td"><input type="checkbox" class="tudo"'+(all?' checked':'')+'><span>Todos os desafios de '+esc(nomeJ(b))+'</span></label>'+L.map(x=>`<label><input type="checkbox" value="${esc(x.s)}"${all||u.includes(x.s)?' checked':''}><span>${esc(x.n)}</span></label>`).join('')+'<p class="dica">Marcou só um? O time cai direto nele ao abrir a marca.</p>';selo(l);});return;}
+        p.innerHTML='<div class="st">Quais desafios de <b>'+esc(nomeJ(b))+'</b> o time pode fazer?</div><label class="td"><input type="checkbox" class="tudo"'+(all?' checked':'')+'><span>Todos os desafios de '+esc(nomeJ(b))+'</span></label>'+L.map(x=>`<label><input type="checkbox" value="${esc(x.s)}"${all||u.includes(x.s)?' checked':''}><span>${esc(x.n)}</span></label>`).join('')+'<p class="dica">Marcou só um? O time cai direto nele ao abrir a marca.</p>';selo(l);});return;}
     const b=e.target.closest('button[data-todos],button[data-sec]');if(!b)return;
     if(b.dataset.sec){const sc=b.closest('.sec'),I=[...sc.querySelectorAll(M)],v=!I.every(i=>i.checked);I.forEach(i=>i.checked=v);sc.querySelectorAll('label[data-b]').forEach(sincroniza);}
     else{box.querySelectorAll(M).forEach(i=>i.checked=b.dataset.todos==='1');box.querySelectorAll('label[data-b]').forEach(sincroniza);}conta();});}
 const marcados=box=>{const r=[];box.querySelectorAll('.js>label>input').forEach(i=>{const l=i.parentNode;if(i.checked)r.push(i.value);else if(l.dataset.sub)l.dataset.sub.split(',').filter(Boolean).forEach(u=>r.push(i.value+'/'+u));});return r;};
 const todosJ=js=>JOGOS&&js.filter(x=>!x.includes('/')).length>=JOGOS.length;
-function poeEscolhaNova(){$('iEsc').innerHTML='<div class="gt" style="font-size:13px;color:var(--ink)">Desafios liberados nesta campanha</div><p class="sub" style="margin:0">O time só vê e joga os desafios marcados.</p>'+escolhaHtml([]);ligaEscolha($('iEsc'));}
+function poeEscolhaNova(){$('iEsc').innerHTML='<div class="gt" style="font-size:13px;color:var(--ink)">Desafios liberados nesta campanha</div><p class="sub" style="margin:0">O time só vê e faz os desafios marcados.</p>'+escolhaHtml([]);ligaEscolha($('iEsc'));}
 const jogosDe=id=>{const j=IP[id]&&IP[id].jogos;return j?String(j).split(',').filter(Boolean):null;};
 function jogosTxt(id){const L=jogosDe(id);if(!L)return 'Todos os desafios do portal';return L.length+(L.length===1?' desafio: ':' desafios: ')+L.map(nomeJ).join(', ');}
 /* logo/brasão e cores do time */
@@ -381,7 +388,7 @@ $('iLista').addEventListener('change',e=>{const i=e.target.closest('[data-ev]');
   else{r[i.dataset.ev]=i.value;box.querySelector('.evbox').innerHTML=evHtml(id);}});
 /* convite com imagem: arte 1080x1350 com o ambiente da campanha (brasão, cores, jogos liberados) + texto */
 function txtConvite(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Desafios: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' desafios liberados\n'):'';
-  return `*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}${premioTxt(id)}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
+  return `*Campanha interna: ${IP[id].nome}* 🎮\nAceite o desafio e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}${premioTxt(id)}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
 const carregaImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});
 const svgImg=svg=>{if(!svg)return Promise.resolve(null);if(!/xmlns=/.test(svg))svg=svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return carregaImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));};
 function rr(x,X,Y,W,H,R){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H);}
@@ -460,9 +467,9 @@ const premioTxt=id=>PREMIOS[id]?`🏆 O campeão ${encerrada(id)?'levou':'leva'}
 function txtRkParcial(id,g,top,t){const L=g.L.slice(0,top),lin=L.map((e,i)=>`${posTxt(i)} ${e.n}${e.l?' ('+e.l+')':''} · *${e.x||e.s}*`).join('\n');
   if(encerrada(id)){const pod=L.slice(0,3).map(e=>e.n),nm=pod.length>1?pod.slice(0,-1).join(', ')+' e '+pod[pod.length-1]:pod[0];
     return `*🏆 Resultado final · ${IP[id].nome}*\n🎮 ${g.j}\n${premioTxt(id)}_Campanha encerrada_\n\n`+lin+
-    `\n\n🎉 Parabéns, ${nm}! ${pod.length>1?'Vocês mandaram':'Você mandou'} muito bem.\n👏 Obrigado a todo o time que jogou e fez essa campanha acontecer!\n_EITAH Live Games_`;}
+    `\n\n🎉 Parabéns, ${nm}! ${pod.length>1?'Vocês mandaram':'Você mandou'} muito bem.\n👏 Obrigado a todo o time que aceitou o desafio e fez essa campanha acontecer!\n_EITAH Live Games_`;}
   return `*🏆 Ranking parcial · ${IP[id].nome}*\n🎮 ${g.j}\n${premioTxt(id)}_Atualizado em ${quando(t)}_\n\n`+lin+
-    `\n\nAinda dá tempo de subir no ranking! Jogue de novo:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
+    `\n\nAinda dá tempo de subir no ranking! Aceite o desafio de novo:\n${linkInt(id)}\n🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;}
 async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
   const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',L=g.L.slice(0,top),N=L.length,fim=encerrada(id);
   /* fundo escuro da marca com brilho roxo e laranja */
@@ -501,12 +508,12 @@ async function arteRkParcial(id,g,top,t){const W=1080,H=1350,c=document.createEl
     x.drawImage(pim,bx+14,by+14,iw,bh-28);const tx=bx+14+iw+24,tw=bx+bw-24-tx,cx=tx+tw/2;
     x.fillStyle='#ffc933';const t1=fim?'O CAMPEÃO LEVOU':'O CAMPEÃO LEVA';cabeTxt(x,t1,'900',34,tw);x.fillText(t1,cx,by+66);x.fillStyle='#ffffff';cabeTxt(x,PR.t,'900',50,tw);x.fillText(PR.t,cx,by+124);}
   /* rodapé */
-  const rod=fim?(N>1?'🎉 Parabéns aos campeões!':'🎉 Parabéns ao campeão!'):'🎮 Ainda dá tempo de subir! Jogue de novo';
+  const rod=fim?(N>1?'🎉 Parabéns aos campeões!':'🎉 Parabéns ao campeão!'):'🎮 Ainda dá tempo de subir! Aceite de novo';
   if(fim){const fg=x.createLinearGradient(70,0,W-70,0);fg.addColorStop(0,'#f0a81c');fg.addColorStop(.5,LAR);fg.addColorStop(1,ROXO);x.fillStyle=fg;}else x.fillStyle=LAR;
   rr(x,70,H-118,W-140,74,37);x.fill();x.fillStyle='#ffffff';cabeTxt(x,rod,'900',34,W-200);x.fillText(rod,W/2,H-69);
   return new Promise(r=>c.toBlob(r,'image/png'));}
 async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';
-  const fim=encerrada(id);d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">🏆 ${fim?'Card do resultado final':'Card do ranking parcial'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Campanha encerrada: o card parabeniza os ganhadores, sem link para jogar de novo.</p>':''}
+  const fim=encerrada(id);d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">🏆 ${fim?'Card do resultado final':'Card do ranking parcial'}</h2>${fim?'<p class="sub" style="margin:2px 0 8px;font-size:13px">Campanha encerrada: o card parabeniza os ganhadores, sem link para repetir o desafio.</p>':''}
     <div class="row">${G.length>1?`<select data-c="jogo" aria-label="Desafio" style="flex:1 1 100%">${G.map((g,i)=>`<option value="${i}">${esc(g.j)} (${g.L.length})</option>`).join('')}</select>`:''}
     <select data-c="top" aria-label="Quantos aparecem" style="flex:1 1 auto"></select></div>
     <img alt="${fim?'Card do resultado final':'Card do ranking parcial'}"><pre></pre>
@@ -529,7 +536,7 @@ async function abreRkParcial(id){const G=rkInt(id);if(!G.length)return;const old
     if(b.dataset.c==='env'){copia();try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});ok('✓ Enviado');return;}}catch(err){if(err&&err.name==='AbortError')return;}
       baixa();ok('✓ Imagem baixada e texto copiado. No WhatsApp, anexe a imagem e cole o texto.');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');}});}
 function zapInt(id){const L=jogosDe(id),jg=L?(L.length<=6?'🎮 Desafios: '+L.map(nomeJ).join(', ')+'\n':'🎮 '+L.length+' desafios liberados\n'):'';
-  const t=`*Campanha interna: ${IP[id].nome}* 🎮\nJogue e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}${premioTxt(id)}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
+  const t=`*Campanha interna: ${IP[id].nome}* 🎮\nAceite o desafio e entre no ranking do nosso time:\n${linkInt(id)}\n${jg}${premioTxt(id)}🔒 Código: *${IC[id]}* (só para o time)\n_EITAH Live Games_`;return 'https://wa.me/?text='+encodeURIComponent(t);}
 /* ---------- Liga das Lojas (disputa entre filiais): internas/pub/<id>/liga {lojas:'A|B|…', regra:'soma'|'media', fases:{0:{n,t},…}} ----------
    Mesma conta de pontos do rank.js (placarLiga): em cada jogo de cada fase o melhor resultado vale 100 e os outros valem proporcional. */
 /* ---------- Liga das Lojas: disputa entre filiais de uma rede, dentro de uma campanha interna ----------
@@ -590,7 +597,7 @@ function txtLiga(id,fi,modo){const lg=ligaOk(id),T=(IR[id]||{})[IC[id]]||{},P=pl
   const cab=`*Liga das Lojas · ${IP[id].nome}* 🏆\n${fim?'🏁 *Resultado final*':'📊 Placar parcial'}${fn&&fn!=='Liga'?' · '+fn:''}\n\n`;
   if(modo==='jog'){const L=P.jog.slice(0,10);return cab+L.map((j,i)=>`${posTxt(i)} ${j.n} (${j.l}) · *${ptsF(j.p)}*`).join('\n')+(fim?`\n\n🎉 Parabéns aos destaques e obrigado a todo o time!`:`\n\n🎮 Cada desafio soma pontos para a sua loja. Bora!`)+'\n_EITAH Live Games_';}
   const L=P.lojas;return cab+L.map((x,i)=>`${posTxt(i)} ${x.l} · *${ptsF(x.p)}* (${x.n} ${x.n===1?'jogador':'jogadores'})`).join('\n')+
-    (fim&&L[0]&&L[0].p>0?`\n\n🎉 Parabéns, equipe *${L[0].l}*, campeã da liga!${L[0].top[0]?`\n⭐ Destaque: ${L[0].top[0].n}`:''}\nObrigado a todas as lojas que jogaram!`:`\n\n🎮 Ainda dá tempo de virar! Cada desafio soma pontos para a sua loja.\n${linkInt(id)}`)+'\n_EITAH Live Games_';}
+    (fim&&L[0]&&L[0].p>0?`\n\n🎉 Parabéns, equipe *${L[0].l}*, campeã da liga!${L[0].top[0]?`\n⭐ Destaque: ${L[0].top[0].n}`:''}\nObrigado a todas as lojas que aceitaram o desafio!`:`\n\n🎮 Ainda dá tempo de virar! Cada desafio soma pontos para a sua loja.\n${linkInt(id)}`)+'\n_EITAH Live Games_';}
 async function arteLiga(id,fi,modo){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{if(document.fonts)await document.fonts.ready;}catch(e){}
   const FT=' Montserrat, Inter, system-ui, sans-serif',ROXO='#7a2cf0',LAR='#fb6a03',lg=ligaOk(id),T=(IR[id]||{})[IC[id]]||{},P=placarLiga(T,lg,fi),fim=encerrada(id);
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1d1530');bg.addColorStop(1,'#0e0a0c');x.fillStyle=bg;x.fillRect(0,0,W,H);
@@ -677,9 +684,9 @@ function desenhaInt(){const ids=Object.keys(IP).filter(k=>!k.startsWith('cli-')&
     <div class="escolha"><div class="jl">🎨 <b>Visual do time:</b> ${IL[id]?`<img class="vthumb" alt="" src="${esc(IL[id])}">`:'sem logo'} ${c.cor?`<span class="sw" style="background:${esc(c.cor)}" title="Cor principal"></span>`:''}${c.fundo?` <span class="sw" style="background:${esc(c.fundo)}" title="Cor do fundo"></span>`:''}${!c.cor&&!c.fundo?' · cores padrão EITAH':''}</div>
       <div class="row"><button class="gh" data-act="ev" type="button">Logo e cores do time</button></div><div class="evbox" hidden></div></div>
     ${lgBloco(id)}
-    <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'jogador':'jogadores'}${nA>n?' · '+nA+' jogadas':''}</button>${n?'<button class="btn zap" data-act="rkcard" type="button">'+(on?'🏆 Card do ranking parcial':'🏆 Card do resultado final')+'</button><button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
+    <div class="row"><button class="gh" data-act="vrk" type="button">${abertos.has(id)?'Esconder ranking':'🏆 Ver ranking'} · ${n} ${n===1?'jogador':'jogadores'}${nA>n?' · '+nA+' tentativas':''}</button>${n?'<button class="btn zap" data-act="rkcard" type="button">'+(on?'🏆 Card do ranking parcial':'🏆 Card do resultado final')+'</button><button class="gh" data-act="csv" type="button">⬇ Planilha</button>':''}
       <button class="gh" data-act="pausa" type="button">${on?'🏁 Encerrar':'Reabrir'}</button><button class="bad" data-act="apaga" type="button">Apagar campanha</button></div>
-    <div class="rk"${abertos.has(id)?'':' hidden'}>${G.length?G.map(g=>`<div class="jogo"><h3>${esc(g.j)}</h3><div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${g.L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-act="apagaR" data-k="${esc(g.k)}" data-e="${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`).join(''):'<p class="msg">Ninguém do time jogou ainda.</p>'}</div></div>`;};
+    <div class="rk"${abertos.has(id)?'':' hidden'}>${G.length?G.map(g=>`<div class="jogo"><h3>${esc(g.j)}</h3><div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${g.L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-act="apagaR" data-k="${esc(g.k)}" data-e="${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`).join(''):'<p class="msg">Ninguém do time fez o desafio ainda.</p>'}</div></div>`;};
   const at=ids.filter(id=>IP[id].ativo!==false),en=ids.filter(id=>IP[id].ativo===false);
   $('iLista').innerHTML=ids.length?at.map(html).join('')+(en.length?`<details class="encg"${encG?' open':''}><summary>🏁 Campanhas encerradas · ${en.length}</summary>${en.map(id=>`<details class="encx" data-enc="${esc(id)}"${encAb.has(id)?' open':''}><summary>${esc(IP[id].nome||id)} <span class="tag pausada">Encerrada</span></summary>${html(id)}</details>`).join('')}</details>`:'')
    :'<p class="msg">Nenhuma campanha interna ainda. Dê um nome e toque em Criar.</p>';
@@ -714,7 +721,7 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   if(a==='zera'){if(!confirma('Toque de novo: apaga TODOS os resultados e troca o código'))return;const old=IC[id],nc=sorteia(old),up={};
     /* nova rodada (10/12): apaga o ranking da campanha, sorteia código novo (quem tinha o antigo não entra mais) e reabre se estava encerrada */
     up['internas/cod/'+id]=nc;if(old)up['internas/rank/'+id+'/'+old]=null;up['internas/pub/'+id+'/ativo']=true;
-    b.disabled=true;db.ref().update(up).then(()=>{carregaInt();setTimeout(()=>alert('Nova rodada pronta! Ranking zerado. Código novo: '+nc+'\nMande o código só para quem vai jogar.'),300);}).catch(falhou);}
+    b.disabled=true;db.ref().update(up).then(()=>{carregaInt();setTimeout(()=>alert('Nova rodada pronta! Ranking zerado. Código novo: '+nc+'\nMande o código só para quem vai ser desafiado.'),300);}).catch(falhou);}
   if(a==='salva'){const nc=box.querySelector('.nc').value.replace(/\D/g,''),old=IC[id];if(!/^\d{4}$/.test(nc)){box.querySelector('.nc').focus();return;}if(nc===old){box.querySelector('.troca').hidden=true;return;}
     /* muda o código e leva o ranking junto (o ranking fica guardado embaixo do código) */
     const up={};up['internas/cod/'+id]=nc;if(old){up['internas/rank/'+id+'/'+nc]=(IR[id]||{})[old]||null;up['internas/rank/'+id+'/'+old]=null;}
@@ -729,7 +736,9 @@ $('iLista').addEventListener('click',e=>{const b=e.target.closest('button[data-a
 function filtraC(){const q=$('busca').value.trim().toLowerCase();return C.filter(c=>okInfo(partes(c.jogo))&&okEmp(c.l)&&noPeriodo(c.t)&&(!q||[c.n,c.c,c.l,c.jogo,c.w].join(' ').toLowerCase().includes(q)));}
 function desenhaC(){const L=filtraC();
   $('nC').textContent=L.length;$('mC').textContent=C.length?(L.length<C.length?L.length+' de '+C.length+' contatos no filtro':''):'Nenhum contato ainda. Eles aparecem aqui quando alguém marca a autorização do WhatsApp.';
-  $('tC').innerHTML=L.map(c=>`<tr><td data-l="Data">${dt(c.t)}</td><td data-l="Nome"><b>${esc(c.n)}</b></td><td data-l="Cargo">${esc(c.c)||'–'}</td><td data-l="Empresa">${esc(c.l)||'–'}</td><td data-l="WhatsApp" class="zz">${window.AGR&&AGR.nao(c)?`<span class="agX">🚫 ${esc(zap(c.w))}</span><span class="agS agV">Não quer receber</span>`:`<a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener" data-agr="${esc(c.id)}">💬 ${esc(zap(c.w))}</a>${window.AGR?AGR.selo(c):''}`}</td><td data-l="Desafio">${esc(c.jogo)}</td><td data-l="Resultado">${esc(c.x)}</td></tr>`).join('');}
+  $('tC').innerHTML=L.map(c=>{const nao=window.AGR&&AGR.nao(c),ja=window.AGR&&AGR.dia(c),num=esc(zap(c.w)),ab=aberto===c.id;return `<tr data-id="${esc(c.id)}"${ab?' class="ab"':''}><td class="dd" data-l="Data">${dt(c.t)}</td><td class="nm"><b tabindex="0" role="button" aria-expanded="${ab}">${esc(c.n)}</b></td><td>${esc(c.c)||'–'}</td><td>${esc(c.l)||'–'}</td><td class="mm mb">${[c.c,c.l].filter(Boolean).map(esc).join(' · ')||'–'}</td><td class="zz">${nao?`<span class="agX"><span class="ln">🚫 ${num}</span><span class="lc">🚫 ${num}</span></span><span class="agS agV">Não quer receber</span>`:`<a href="https://wa.me/${esc(c.w)}" target="_blank" rel="noopener" data-agr="${esc(c.id)}"${ja?' class="ja"':''}><span class="ln">💬 ${num}</span><span class="lc">${ja?'💛':'💬'} ${num}</span></a>${window.AGR?AGR.selo(c):''}`}</td>${nao||ja?`<td class="dd mb" data-l="Situação">${nao?'Não quer receber':'Agradecimento em '+ja}</td>`:''}<td class="dd" data-l="Desafio">${esc(c.jogo)}</td><td class="dd" data-l="Resultado">${esc(c.x)}</td></tr>`;}).join('');}
+let aberto='';const abreC=e=>{const t=e.target.closest('#tC tr');if(!t||e.target.closest('.zz'))return;aberto=aberto===t.dataset.id?'':t.dataset.id;document.querySelectorAll('#tC tr').forEach(x=>{const a=x.dataset.id===aberto;x.classList.toggle('ab',a);x.querySelector('.nm b').setAttribute('aria-expanded',a);});};
+$('tC').addEventListener('click',abreC);$('tC').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.nm')){e.preventDefault();abreC(e);}});
 $('busca').oninput=desenhaC;
 $('fM').onchange=()=>{$('fJ').value='';tudo();};$('fJ').onchange=tudo;$('fE').onchange=tudo;
 $('fP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;P=b.dataset.p;$('fP').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('fD').hidden=P!=='per';tudo();});
@@ -738,7 +747,7 @@ const menor=L=>L.some(e=>e.m===true); /* tempos: menor é melhor */
 function lista(k){const L=Object.entries(R[k]||{}).map(([id,v])=>Object.assign({id},v)).filter(e=>typeof e.s==='number'&&noPeriodo(e.t)&&okEmp(e.l));const low=menor(L);return L.sort((a,b)=>(low?a.s-b.s:b.s-a.s)||a.t-b.t);}
 const chavesR=()=>Object.keys(R).filter(k=>okInfo(infoK(k))&&lista(k).length).sort((a,b)=>nomeJogo(a).localeCompare(nomeJogo(b)));
 function desenhaR(){const ks=chavesR();let n=0;
-  $('tR').innerHTML=ks.length?ks.map(k=>{const A=lista(k),L=rkUm(A);n+=A.length;return `<div class="jogo"><div class="row" style="justify-content:space-between"><h3>${esc(nomeJogo(k))} · ${L.length} ${L.length===1?'jogador':'jogadores'}${A.length>L.length?' · '+A.length+' jogadas':''}</h3><button class="bad" data-z="${esc(k)}">Zerar desafio</button></div>
+  $('tR').innerHTML=ks.length?ks.map(k=>{const A=lista(k),L=rkUm(A);n+=A.length;return `<div class="jogo"><div class="row" style="justify-content:space-between"><h3>${esc(nomeJogo(k))} · ${L.length} ${L.length===1?'jogador':'jogadores'}${A.length>L.length?' · '+A.length+' tentativas':''}</h3><button class="bad" data-z="${esc(k)}">Zerar desafio</button></div>
     <div class="wrap"><table class="rkt"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"></colgroup><tbody>${L.slice(0,10).map((e,i)=>`<tr class="p${i+1}"><td><span class="md">${i+1}º</span>${esc(e.n)}</td><td>${esc([e.c,e.l].filter(Boolean).join(' · '))}</td><td><b>${esc(e.x||e.s)}</b></td><td>${dt(e.t)}</td><td><button class="gh" data-a="${esc(k)}/${esc(e.id)}">Apagar</button></td></tr>`).join('')}</tbody></table></div></div>`;}).join(''):(Object.keys(R).length?'<p class="msg">Nenhum resultado neste filtro.</p>':'<p class="msg">Ninguém entrou no ranking online ainda.</p>');
   $('nR').textContent=n;$('nJ').textContent=ks.length;}
 $('tR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -822,7 +831,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  let at=null,lista=[];const msg=(t,er)=>{$('dsMsg').textContent=t;$('dsMsg').style.color=er?'var(--bad)':'';};
  const vale=d=>d&&d.s&&!(d.f&&Date.now()>d.f);
  const dia=f=>f?new Date(f).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}):'';
- function poe(d){$('dsJ').value=d.s||'';$('dsT').value=d.t||'';$('dsX').value=d.d||'';$('dsB').value=d.b||'Jogar agora';$('dsF').value=dia(d.f);}
+ function poe(d){$('dsJ').value=d.s||'';$('dsT').value=d.t||'';$('dsX').value=d.d||'';$('dsB').value=(d.b||'').replace(/^Jogar agora$/,'')||'Aceitar o desafio';$('dsF').value=dia(d.f);}
  const agora=()=>{$('dsAg').textContent=vale(at)?' · '+at.t:' · sem banner';};
  async function le(){const x=(await firebase.database().ref(REF).once('value')).val();if(!x)at=PADRAO;else if(x.ativo===false)at=null;else{try{at=JSON.parse(x.jogos);}catch(e){at=null;}}agora();}
  function jogos(){return new Promise(ok=>{let n=0;(function q(){if((JOGOS&&JOGOS.length)||++n>60)return ok(JOGOS||[]);setTimeout(q,300);})();});}
@@ -830,7 +839,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
    $('dsJ').innerHTML='<option value="">Escolha…</option>'+Object.keys(g).map(k=>`<optgroup label="${esc(k)}">${g[k].map(j=>`<option value="${esc(j.s)}">${esc(j.n)}</option>`).join('')}</optgroup>`).join('');poe(vale(at)?at:{});card();}
    catch(e){msg('Não consegui ler o destaque. Confira a internet.',1);}}
  $('dsJ').onchange=()=>{const j=lista.find(x=>x.s===$('dsJ').value);if(!j)return;if(j.s===PADRAO.s&&vale(PADRAO))poe(PADRAO);else poe({s:j.s,t:j.n});msg('Toque em ⭐ Pôr em destaque para o card do convite mudar também.');};
- const lido=()=>{const f=$('dsF').value;return{s:$('dsJ').value,t:$('dsT').value.trim(),d:$('dsX').value.replace(/\s+/g,' ').trim(),b:$('dsB').value.trim()||'Jogar agora',f:f?Date.parse(f+'T23:59:59-03:00'):0};};
+ const lido=()=>{const f=$('dsF').value;return{s:$('dsJ').value,t:$('dsT').value.trim(),d:$('dsX').value.replace(/\s+/g,' ').trim(),b:$('dsB').value.trim()||'Aceitar o desafio',f:f?Date.parse(f+'T23:59:59-03:00'):0};};
  const grava=(v,ativo)=>firebase.database().ref(REF).set({nome:'Destaque do portal',ativo,t:Date.now(),jogos:JSON.stringify(v||{})});
  $('dsOk').onclick=async()=>{const v=lido();if(!v.s)return msg('Escolha o desafio.',1);if(!v.t)return msg('Escreva o título.',1);if(v.f&&v.f<Date.now())return msg('Essa data já passou.',1);
    $('dsOk').disabled=true;try{await grava(v,true);at=v;agora();card();msg('✅ Pronto! Já está no topo do portal e o card do convite foi atualizado.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}$('dsOk').disabled=false;};
@@ -843,7 +852,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  function quebra(x,t,w){const o=[];let l='';t.split(' ').forEach(p=>{const n=l?l+' '+p:p;if(l&&x.measureText(n).width>w){o.push(l);l=p;}else l=n;});if(l)o.push(l);return o;}
  function cabe(x,t,peso,max,min,w,h,lh){for(let s=max;;s-=2){x.font=`${peso} ${s}px Montserrat, Inter, system-ui, sans-serif`;const L=quebra(x,t,w);if(s<=min||(L.length*s*lh<=h&&L.every(l=>x.measureText(l).width<=w)))return{s,L};}}
  async function arte(v){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),B=u=>new URL(u,location.href).href;
-  const pronto=!v?'../cards/portal.jpg?v=5':mesmo(v)?'../cards/'+PADRAO.s+'.jpg?v=a4':'';
+  const pronto=!v?'../cards/portal.jpg?v=6':mesmo(v)?'../cards/'+PADRAO.s+'.jpg?v=a4':'';
   if(pronto){const im=await carregaImg(B(pronto));if(!im)throw 0;x.drawImage(im,0,0,W,H);return c;}
   try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 60px Montserrat')));}catch(e){}
   const ath=await carregaImg(B('../cards/athilinha-aponta.webp?v=3'));if(!ath)throw 0;
@@ -859,7 +868,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
   if(lg){const k=Math.min(330/lg.naturalWidth,105/lg.naturalHeight),w=lg.naturalWidth*k,h=lg.naturalHeight*k;x.fillStyle=j.dk?'#181311':'#fff';rr(x,60,y,w+48,h+36,22);x.fill();x.drawImage(lg,84,y+18,w,h);y+=h+62;}
   const T=cabe(x,v.t,900,96,40,500,Math.min(400,850-y),1.02);x.fillStyle='#fff';x.save();x.shadowColor='rgba(24,19,17,.85)';x.shadowBlur=22;T.L.forEach((l,i)=>x.fillText(l,60,y+T.s*.8+i*T.s*1.02));x.restore();
   const fim=v.f?'Até '+new Date(v.f).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'}):'';
-  const D=cabe(x,v.d||'Desafio rápido no celular. Jogue e mostre quem manda no ranking!',800,50,32,W-120,fim?150:205,1.18),dy=900+((fim?150:205)-D.L.length*D.s*1.18)/2;x.fillStyle='#fff';D.L.forEach((l,i)=>x.fillText(l,60,dy+D.s*.9+i*D.s*1.18));
+  const D=cabe(x,v.d||'Desafio rápido no celular. Aceite e mostre quem manda no ranking!',800,50,32,W-120,fim?150:205,1.18),dy=900+((fim?150:205)-D.L.length*D.s*1.18)/2;x.fillStyle='#fff';D.L.forEach((l,i)=>x.fillText(l,60,dy+D.s*.9+i*D.s*1.18));
   if(fim){F(900,36);x.fillStyle='#ffc933';x.fillText('⏰ '+fim,60,1096);}
   x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e participe agora','900',50,W-180);x.fillText('Toque no link e participe agora',W/2,1195);
   x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);return c;}
@@ -895,11 +904,11 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
  const semNov=c=>{const u=C.find(x=>x.w===c.w)||c;return /novidades: n[ãa]o/i.test(u.autorizou||'');},foi=c=>OB[c.w];
  const nome=c=>{const p=String(c.n||'').trim().split(/\s+/)[0]||'',k=NM[slugJ(p).replace(/-/g,'')];return k?k:/^[^AEIOUÁÉÍÓÚÂÊÔÃÕ]{2,3}$/i.test(p)?p.toUpperCase():p?p[0].toUpperCase()+p.slice(1).toLowerCase():'amigo';};
  const desafio=c=>{const d=(partes(c.jogo).desafio||c.jogo||'').trim();return !d?'por aceitar o desafio':/^desafios /i.test(d)?'por participar dos '+d:/^desafio /i.test(d)?'por participar do '+d:'por aceitar o desafio '+d;};
- /* nome conhecido tem página própria em /obrigado/<nome>, com a imagem já com o nome; os outros vão com o card pronto pelo Compartilhar */
+ /* nome conhecido tem página própria em /obrigado/<nome>, com a imagem já com o nome; os outros usam a arte sem nome de /obrigado/ e o card com o nome vai pelo Colar */
  const chave=c=>{const k=slugJ(String(c.n||'').trim().split(/\s+/)[0]||'').replace(/-/g,'');return NM[k]?k:'';};
- const texto=c=>`💛 *Valeu, ${nome(c)}!*\nParabéns ${desafio(c)}. Acompanhe o ranking e volte quando quiser 👇\n${LINK}${chave(c)?'obrigado/'+chave(c):''}`;
+ const texto=c=>`💛 *Valeu, ${nome(c)}!*\nParabéns ${desafio(c)}. Acompanhe o ranking e volte quando quiser 👇\n${LINK}obrigado/${chave(c)}`;
  const dm=x=>x.slice(0,2)+'/'+x.slice(2);
- window.AGR={selo:c=>foi(c)?`<span class="agS">💛 Agradecido ${dm(OB[c.w])}</span>`:'',nao:semNov};
+ window.AGR={selo:c=>foi(c)?`<span class="agS">💛 Agradecido ${dm(OB[c.w])}</span>`:'',nao:semNov,dia:c=>foi(c)?dm(OB[c.w]):''};
  async function le(){const v=(await firebase.database().ref('internas/cod').once('value')).val()||{};OB={};for(const k in v)if(k.startsWith('obg-'))OB[k.slice(4)]=String(v[k]);desenhaC();}
  async function marca(c,on){const d=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'}).replace(/\D/g,'');if(on)OB[c.w]=d;else delete OB[c.w];desenhaC();
   await firebase.database().ref('internas/cod/obg-'+c.w)[on?'set':'remove'](...(on?[d]:[]));}
@@ -915,37 +924,39 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
   x.save();x.shadowColor='rgba(24,19,17,.85)';x.shadowBlur=22;x.fillStyle='#fff';F(900,104);x.fillText('Valeu,',60,y+84);y+=104;const n=DSF.cabe(x,nome(c)+'!',900,104,44,480,120,1);x.fillStyle='#ffc933';x.fillText(n.L[0],60,y+84);y+=128;
   const d=DSF.cabe(x,'Parabéns '+desafio(c)+'.',800,42,28,400,290,1.22);x.fillStyle='#fff';d.L.forEach((l,i)=>x.fillText(l,60,y+d.s*.9+i*d.s*1.22));x.restore();
   const t=DSF.cabe(x,'Acompanhe o ranking e volte para se superar quando quiser.',800,46,32,W-120,130,1.18);x.fillStyle='#fff';t.L.forEach((l,i)=>x.fillText(l,60,960+t.s*.9+i*t.s*1.18));
-  x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e jogue de novo','900',50,W-180);x.fillText('Toque no link e jogue de novo',W/2,1195);
+  x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e aceite outro desafio','900',50,W-180);x.fillText('Toque no link e aceite outro desafio',W/2,1195);
   x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);
   const bl=(t,q)=>new Promise(r=>cv.toBlob(r,t,q));return{png:await bl('image/png'),jpg:await bl('image/jpeg',.92)};}
  function fecha(){const o=$('conv');if(o)o.remove();}
- function abre(c){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';d.className='agr';const tx=texto(c),nav='https://wa.me/'+c.w,K=chave(c);let CD=null;
+ function abre(c){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';d.className='agr';const tx=texto(c),nav='https://wa.me/'+c.w,COLA='📋 <b>Card copiado.</b> '+(chave(c)?'Se a miniatura com o nome não aparecer na conversa, segure':'Na conversa, segure')+' o dedo no campo, toque em <b>Colar</b> e envie.';let CD=null,copiou=false;
   d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">Enviar agradecimento para ${esc(c.n)}?</h2>${foi(c)?`<p class="sub">💛 Já recebeu em ${dm(OB[c.w])}.</p>`:''}
-   <img alt="Card de agradecimento"${K?` class="deit" src="../obrigado/n/${K}.jpg"`:''}><pre></pre>
+   <img alt="Card de agradecimento"><pre></pre>
    <p class="dica" role="status"></p>
    <div class="row"><button class="btn zap" type="button" data-c="sim" disabled>Preparando o card…</button><button class="gh" type="button" data-c="nao">Não, só conversar</button></div>
-   <button class="lk" type="button" data-c="card" disabled${K?'':' hidden'}>Mandar card + texto juntos (você escolhe a pessoa)</button>
+   <button class="lk" type="button" data-c="card" disabled>Mandar card + texto juntos (você escolhe a pessoa)</button>
    <p class="ok-msg" role="status"></p></div>`;
   d.querySelector('pre').textContent=tx;document.body.appendChild(d);const ok=(h)=>{d.querySelector('.ok-msg').innerHTML=h;},q=n=>d.querySelector(`[data-c=${n}]`);
+  /* pede a página e a imagem da miniatura antes, para o servidor já estar com elas prontas quando o WhatsApp buscar */
+  {const k=chave(c);fetch('../obrigado/'+k,{cache:'no-store'}).catch(()=>{});new Image().src=k?'../obrigado/n/'+k+'.jpg?v=3':'../cards/obrigado.jpg?v=3';}
   /* A cópia começa no toque que abriu esta janela e termina com ela na frente: se o WhatsApp abrir antes, o iPhone cancela a cópia e só o texto chega. */
   const A=arte(c),pronto=t=>{if(!d.isConnected)return;d.querySelector('.dica').innerHTML=t;const b=q('sim');b.disabled=false;b.textContent='💛 Sim, enviar';};
   let cop;try{cop=navigator.clipboard.write([new ClipboardItem({'image/png':A.then(b=>b.png)})]);}catch(_){cop=Promise.reject(_);}
-  A.then(b=>{if(!d.isConnected)return;const u=URL.createObjectURL(b.jpg);CD={file:new File([b.jpg],'valeu-'+slugJ(nome(c))+'.jpg',{type:'image/jpeg'}),u};if(!K)d.querySelector('img').src=u;q('card').disabled=false;}).catch(()=>{});
-  Promise.race([cop,new Promise((_,n)=>setTimeout(n,8000))]).then(()=>pronto(K?'Na conversa, espere a imagem aparecer e envie. Se ela não aparecer, segure o dedo no campo e toque em <b>Colar</b>.':'Escolha a pessoa na lista do WhatsApp. O card já vai com o nome.'),
-   ()=>A.then(()=>pronto(K?'Na conversa, espere a imagem com o nome aparecer antes de enviar.':'Escolha a pessoa na lista do WhatsApp. O card já vai com o nome.'),()=>pronto('⚠️ Não consegui montar o card. Só o texto com o link vai.')));
+  A.then(b=>{if(!d.isConnected)return;const u=URL.createObjectURL(b.jpg);CD={file:new File([b.jpg],'valeu-'+slugJ(nome(c))+'.jpg',{type:'image/jpeg'}),u};d.querySelector('img').src=u;q('card').disabled=false;}).catch(()=>{});
+  Promise.race([cop,new Promise((_,n)=>setTimeout(n,8000))]).then(()=>{copiou=true;pronto(COLA);},
+   ()=>A.then(()=>pronto('⚠️ A cópia não funcionou desta vez. Toque em Sim e escolha a pessoa: o card vai junto com o texto.'),()=>pronto('⚠️ Não consegui montar o card. Só o texto com o link vai.')));
   const feito=()=>{marca(c,true).catch(()=>ok('Não deu para salvar a marca. Confira a internet.'));ok(`✅ Marquei que ${esc(nome(c))} já recebeu. <button class="lk" type="button" data-c="desf">Não enviei</button>`);};
   d.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const a=b.dataset.c;
    if(a==='fecha')return fecha();
    if(a==='nao'){window.open(nav,'_blank','noopener');return fecha();}
    if(a==='desf'){marca(c,false).catch(()=>{});return ok('Certo, tirei a marca.');}
-   if(a==='sim'&&K){window.open(nav+'?text='+encodeURIComponent(tx),'_blank','noopener');return feito();}
+   if(a==='sim'&&(copiou||!CD)){window.open(nav+'?text='+encodeURIComponent(tx),'_blank','noopener');return feito();}
    if((a==='card'||a==='sim')&&CD){try{if(navigator.canShare&&navigator.canShare({files:[CD.file]})){await navigator.share({files:[CD.file],text:tx});return feito();}}catch(er){if(er&&er.name==='AbortError')return;}
      const k=document.createElement('a');k.href=CD.u;k.download=CD.file.name;document.body.appendChild(k);k.click();k.remove();ok('✅ Card baixado para você anexar na conversa.');}});}
  $('tC').addEventListener('click',e=>{const a=e.target.closest('a[data-agr]');if(!a)return;const c=C.find(x=>x.id===a.dataset.agr);if(!c)return;e.preventDefault();if(!semNov(c))abre(c);});
  auth.onAuthStateChanged(u=>{if(u)le().catch(()=>{});});
 })();
 </script>
-<style>.agS{display:inline-block;margin:4px 0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}#conv .lk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit}#conv.agr .bx>.lk{display:block;margin:12px auto 0;font-size:14px}#conv.agr pre{overflow-wrap:anywhere}#conv.agr img.deit{aspect-ratio:1000/525;width:100%}.agX{display:inline-block;background:#c8102e;color:#fff;font-weight:800;border-radius:10px;padding:.45em .8em;cursor:not-allowed}.agV{color:#d3152f}#conv.agr img{max-height:46vh;width:auto;max-width:100%;margin:auto}#conv.agr .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#conv.agr .row button{font-size:15px;padding:.85em .3em;margin:0;width:100%}#conv.agr .ok-msg:empty,#conv.agr .dica:empty{display:none}#conv.agr .dica{margin:10px 0;font-size:14px;line-height:1.35}</style>
+<style>.agS{display:inline-block;margin:4px 0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}#conv .lk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit}#conv.agr .bx>.lk{display:block;margin:12px auto 0;font-size:14px}#conv.agr pre{overflow-wrap:anywhere}.agX{display:inline-block;background:#c8102e;color:#fff;font-weight:800;border-radius:10px;padding:.45em .8em;cursor:not-allowed}.agV{color:#d3152f}#conv.agr img{max-height:46vh;width:auto;max-width:100%;margin:auto}#conv.agr .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#conv.agr .row button{font-size:15px;padding:.85em .3em;margin:0;width:100%}#conv.agr .ok-msg:empty,#conv.agr .dica:empty{display:none}#conv.agr .dica{margin:10px 0;font-size:14px;line-height:1.35}</style>
 <style id="scli-css">:is(#scli,#sdest,#sord) details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}:is(#scli,#sdest,#sord) details>summary.scS::before{content:"▸ "}:is(#scli,#sdest,#sord) details[open]>summary.scS::before{content:"▾ "}:is(#scli,#sdest,#sord) details[open]>summary.scS{color:#f28c1e}
 .scR{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:8px 10px}.scN{flex:1 1 140px;font-weight:700}.scV{font-size:1.5rem;letter-spacing:.18em;font-variant-numeric:tabular-nums;min-width:4.6em}.scR button{padding:.45em .8em}</style>
 </body></html>

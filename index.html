@@ -3,9 +3,9 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EITAH Live Games">
 <meta property="og:title" content="EITAH Live Games · O Athilinha te desafia!">
-<meta property="og:description" content="Desafios rápidos da EITAH Live Games no celular: jogue, suba no ranking e chame os amigos. Grátis, sem cadastro.">
+<meta property="og:description" content="Desafios rápidos da EITAH Live Games no celular: aceite, suba no ranking e chame os amigos. Grátis, sem cadastro.">
 <meta property="og:url" content="https://athilamendes.github.io/amdigital/">
-<meta property="og:image" content="https://athilamendes.github.io/amdigital/cards/portal.jpg?v=5">
+<meta property="og:image" content="https://athilamendes.github.io/amdigital/cards/portal.jpg?v=6">
 <meta property="og:image:width" content="1080"><meta property="og:image:height" content="1350">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
@@ -333,6 +333,14 @@ body.reorder .card .num{display:none}
 html.amdint-on #dest,html.amdint-on #picone{display:none!important}
 @media (max-width:620px){.menu:has(#dest:not([hidden])){gap:16px}.menu:has(#dest:not([hidden])) .hero>p:not(.qinfo){display:none}}
 @media (min-width:621px){#dest{grid-template-columns:150px 1fr;padding:14px}#dest .im{width:150px;grid-row:1/3}#dest .tx{align-self:end}#dest p{font-size:16px}#dest .go{grid-column:2;width:auto;justify-self:start;padding:.75em 1.8em}#dest.semfoto .go{grid-column:1}}
+#rkp{position:fixed;inset:0;z-index:9000;background:var(--bg,#181311);color:var(--fg,#fff);overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px));font-family:var(--font)}
+body:has(#rkp) #eitah-tema-btn{display:none!important}
+#rkp .in{width:min(100%,560px);margin:0 auto;display:grid;gap:10px}#rkp .cb{display:flex;align-items:center;gap:10px}#rkp .cb h2{margin:0;flex:1;font-size:24px;font-weight:900;line-height:1.1}
+#rkp select,#rkp button{font:800 15px/1.2 var(--font);border-radius:12px;padding:.8em .8em;border:2px solid var(--line);background:transparent;color:inherit;width:100%;min-width:0}#rkp option{color:#181311}#rkp .cb button{width:44px;height:44px;padding:0;flex:none}
+#rkp .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rkp .si{background:#fb6a03;border-color:#fb6a03;color:#181311}
+#rkp ol{list-style:none;margin:0;padding:0}#rkp li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-weight:800;font-size:15.5px}
+#rkp li i{font-style:normal;font-weight:900;font-size:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}#rkp li.p1 i{background:#ffc933;color:#181311;border-color:#ffc933}#rkp li.p2 i{background:#d5d8e8;color:#181311;border-color:#d5d8e8}#rkp li.p3 i{background:#e09a5b;color:#181311;border-color:#e09a5b}
+#rkp li small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}#rkp li span{overflow-wrap:anywhere}#rkp li b{white-space:nowrap}#rkp li.eu{background:rgba(251,106,3,.18);border-radius:10px}#rkp .av{margin:0;color:var(--muted);font-weight:600;font-size:14px}
 #icone{position:fixed;inset:0;z-index:10000;background:rgba(12,9,8,.78);display:grid;align-items:end;justify-items:center;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));font-family:var(--font)}
 #icone .bx{width:min(100%,420px);background:#241c19;color:#fff;border:2px solid #fb6a03;border-radius:20px;padding:16px;display:grid;gap:12px}
 #icone .cb{display:grid;grid-template-columns:60px 1fr;gap:12px;align-items:center}#icone .cb img{width:60px;height:60px;border-radius:14px;display:block}
@@ -360,7 +368,7 @@ html.amdint-on #dest,html.amdint-on #picone{display:none!important}
     <div class="eyebrow">Desafios para o balcão</div>
     <h1>Escolha seu desafio</h1>
     <p>Desafios para você interagir com seus clientes no dia a dia. Rápidos, de toque, e cada rodada dura até 1 minuto.</p>
-    <div class="herobtns"><button id="picone" type="button" hidden><img src="icons/icon-192.png" alt=""><span><b>Salva o ícone dos DESAFIOS no celular</b><small>Abra num toque, sem procurar o link</small></span><i aria-hidden="true">›</i></button><a class="chipbtn painelbtn" id="painelbtn" href="painel-geral/" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35em">‹ Painel geral</a><button class="chipbtn sharebtn" id="pshare"><svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Compartilhar o portal</button><button class="chipbtn" id="reord" hidden>⇅ Reordenar desafios</button><button class="chipbtn" id="fs">Tela cheia</button></div>
+    <div class="herobtns"><button id="picone" type="button" hidden><img src="icons/icon-192.png" alt=""><span><b>Salva o ícone dos DESAFIOS no celular</b><small>Abra num toque, sem procurar o link</small></span><i aria-hidden="true">›</i></button><button class="chipbtn" id="verrk">🏆 Ver o ranking</button><button class="chipbtn sharebtn" id="pshare"><svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Compartilhar o portal</button><button class="chipbtn" id="reord" hidden>⇅ Reordenar desafios</button><button class="chipbtn" id="fs">Tela cheia</button></div>
     <div class="busca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="qbusca" type="search" placeholder="Buscar desafio: digite parte do nome" aria-label="Buscar desafio" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qlimpa" type="button" aria-label="Limpar busca" hidden>×</button></div><p class="qinfo" id="qinfo" aria-live="polite" hidden></p>
     <div class="reordbar" id="reordbar" hidden><span>Use as setas para mudar a ordem. A ordem fica salva neste aparelho.</span><button class="chipbtn" id="reorddef">Voltar à ordem original</button><button class="chipbtn sharebtn" id="reordok">✓ Pronto</button></div>
   </div>
@@ -522,7 +530,7 @@ const css=`#amdrk{position:fixed;inset:0;z-index:2147483000;background:rgba(12,9
 #amdint .ok:disabled{opacity:.6}
 #amdint .zr{font-family:Inter,system-ui,sans-serif;background:none;border:0;color:#c2b5ad;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
 #amdint-topo{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;margin:0 0 14px;padding:.7em 1em;border-radius:14px;border:2px solid #3ddc84;background:rgba(61,220,132,.12);font:600 15px/1.35 Inter,system-ui,sans-serif;text-align:center}
-html.amdint-on .sec:has(>.how),html.amdint-on #pshare,html.amdint-on #painelbtn,html.amdint-on #share,html.amdint-on #bshare{display:none!important}
+html.amdint-on .sec:has(>.how),html.amdint-on #pshare,html.amdint-on #verrk,html.amdint-on #share,html.amdint-on #bshare{display:none!important}
 #amdint-topo b{font-weight:900}#amdint-topo .tl{flex-basis:100%;max-width:min(260px,70%);max-height:96px;width:auto;height:auto;object-fit:contain;margin:0 auto 2px;display:block}
 #amdint-topo{border-color:var(--signal,#3ddc84);background:color-mix(in srgb,var(--signal,#3ddc84) 12%,transparent)}
 #amdint .lg{justify-self:center}#amdint .lg img{max-width:220px;max-height:110px;width:auto;height:auto;object-fit:contain;display:block}#amdint-topo button{background:none;border:0;color:inherit;opacity:.75;font:700 13px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
@@ -685,7 +693,7 @@ async function imagem(o){const W=1080,H=1920,c=document.createElement('canvas');
   const Q=qrMatriz(o.link);if(Q){const n=Q.length,cs=qs/n;x.fillStyle='#181311';Q.forEach((r,qy)=>r.forEach((d,qx)=>{if(d)x.fillRect(px+28+qx*cs,py+28+qy*cs,cs+.5,cs+.5);}));}
   const tx=Q?px+28+qs+28:px+30,tw=px+pw-30-tx,cx=tx+tw/2;
   x.fillStyle='#181311';cabe(x,'Duvido você me superar!','900',48,tw);x.fillText('Duvido você me superar!',cx,py+82);
-  x.fillStyle='#7a2cf0';cabe(x,'Jogue também: aponte a câmera','800',34,tw);x.fillText('Jogue também: aponte a câmera',cx,py+136);
+  x.fillStyle='#7a2cf0';cabe(x,'Aceite o desafio: aponte a câmera','800',34,tw);x.fillText('Aceite o desafio: aponte a câmera',cx,py+136);
   const lk=o.link.replace(/^https?:\/\//,'');x.font='700 30px Inter, system-ui, sans-serif';let l1=lk,l2='';
   if(x.measureText(lk).width>tw){const c=lk.indexOf('/')>0?lk.slice(0,lk.lastIndexOf('/',lk.length-2)+1):lk;l1=c;l2=lk.slice(c.length);}
   x.fillStyle='#30241f';cabe(x,l1,'700',30,tw);x.fillText(l1,cx,py+(l2?196:206));if(l2){cabe(x,l2,'700',30,tw);x.fillText(l2,cx,py+236);}}
@@ -703,23 +711,23 @@ function copia(t,doc){doc=doc||document;const velho=()=>{try{const i=doc.createE
 function amLogo(){const i=document.querySelector('.amd img,img[alt*="Áthila"],img[alt*="Athila"]');return i?i.src:null;}
 async function compartilhar(o,modo,pronta){o=Object.assign({link:linkDe(),am:amLogo()},o);const blob=await(pronta||imagem(o));if(!blob)return;
   const nome='resultado-'+slug(o.jogo||'jogo')+'.png',file=new File([blob],nome,{type:'image/png'});
-  const txt=(o.pos>=0&&o.pos<3?`🏆 Fiquei em ${o.pos+1}º lugar no ranking`:`🎮 Fiz ${o.texto}`)+` no ${o.jogo}${o.camp?' (campanha '+o.camp+')':''}! Duvido você me superar 😎\n`+(o.sem?'':`🎮 Jogue também: ${o.link}\n`)+IG;
+  const txt=(o.pos>=0&&o.pos<3?`🏆 Fiquei em ${o.pos+1}º lugar no ranking`:`🎮 Fiz ${o.texto}`)+` no ${o.jogo}${o.camp?' (campanha '+o.camp+')':''}! Duvido você me superar 😎\n`+(o.sem?'':`🎮 Aceite o desafio: ${o.link}\n`)+IG;
   if(modo!=='baixar'){try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return 'ok';}}catch(e){if(e&&e.name==='AbortError')return 'cancelou';}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);return 'baixou';}
 function botoes(box,o){poeCss(box.ownerDocument);const d=box.ownerDocument.createElement('div');d.className='amdrksh';
   /* card com link (QR + link do jogo) ou só o resultado; na campanha interna começa sem link */
   let sem=naInt();
-  d.innerHTML='<div class="op" role="group" aria-label="O que vai no card"><button type="button" data-o="link">🔗 Com link para jogar</button><button type="button" data-o="sem">🖼️ Só o resultado</button><small></small></div>'+
+  d.innerHTML='<div class="op" role="group" aria-label="O que vai no card"><button type="button" data-o="link">🔗 Com link para o desafio</button><button type="button" data-o="sem">🖼️ Só o resultado</button><small></small></div>'+
     '<button class="sh" type="button">📸 Postar meu resultado</button><button class="gh" type="button">⬇ Baixar imagem</button><div class="dica" hidden></div>';
   /* a imagem já fica pronta antes do toque (no iPhone o compartilhar precisa sair logo depois do toque) */
   let pre=null;const prepara=()=>{const dd=Object.assign({link:linkDe(),am:amLogo(),sem,camp:naInt()?(INT.nome||INT.id):'',premio:premio()},o());if(!dd.logo&&naInt()&&INT.logo)dd.logo=INT.logo;pre={dd,img:imagem(dd)};return pre;};setTimeout(()=>{if(!pre&&d.isConnected)prepara();},80);
   const dica=d.querySelector('.dica'),op=d.querySelector('.op'),ops=op.querySelectorAll('button');
   const pinta=()=>{ops.forEach(b=>{const on=(b.dataset.o==='sem')===sem;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
-    op.querySelector('small').textContent=sem?'O card sai sem QR Code e sem link.':'O card leva QR Code e link: quem vê já joga.';};pinta();
+    op.querySelector('small').textContent=sem?'O card sai sem QR Code e sem link.':'O card leva QR Code e link: quem vê já entra no desafio.';};pinta();
   ops.forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.o==='sem';if(n===sem)return;sem=n;pinta();dica.hidden=true;prepara();}));
   const [b1,b2]=d.querySelectorAll('.sh,.gh');const vai=(b,m)=>{const p=pre||prepara();
     if(!p.dd.sem){copia(p.dd.link,box.ownerDocument);
-      dica.innerHTML='🔗 <b>Link do desafio copiado!</b><br>No Story do Instagram: toque em figurinhas ☺ › <b>Link</b> e cole. Quem tocar já joga.';dica.hidden=false;}
+      dica.innerHTML='🔗 <b>Link do desafio copiado!</b><br>No Story do Instagram: toque em figurinhas ☺ › <b>Link</b> e cole. Quem tocar já entra no desafio.';dica.hidden=false;}
     const t=b.textContent;b.textContent='Preparando…';compartilhar(p.dd,m,p.img).finally(()=>{b.textContent=t;});};
   b1.addEventListener('click',()=>vai(b1));b2.addEventListener('click',()=>vai(b2,'baixar'));box.append(d);return d;}
 /* ---------- painel por cima (jogos das marcas) ---------- */
@@ -740,7 +748,7 @@ function fim(o){try{if(!o||!o.id)return;const menor=!!o.menor,v=+o.valor;if(!isF
   w.innerHTML='<div class="bx"></div>';(document.body||document.documentElement).append(w);const b=w.querySelector('.bx');
   b.innerHTML=head+'<div class="ms n">…</div>';
   const segue=()=>{if(!w.isConnected)return;const pos=posicao(k,v,menor);
-    if(pos>2){const L3=lista(k,menor);show(-1,L3.length>=3?`Faltou pouco! O 3º lugar fez ${L3[2].x}.`:'Jogue de novo e entre no ranking!');return;}
+    if(pos>2){const L3=lista(k,menor);show(-1,L3.length>=3?`Faltou pouco! O 3º lugar fez ${L3[2].x}.`:'Repita o desafio e entre no ranking!');return;}
     b.innerHTML=head+`<div class="ms">Você garantiu o ${pos+1}º lugar! Entre no ranking:</div>`;
     form(b,{onSave:(e,wpp)=>{e.s=v;e.x=String(o.texto!=null?o.texto:v);eu=e;meuPos=add(k,e,menor,{w:wpp,jogo:o.jogo});show(meuPos);},onSkip:()=>show(-1)});};
   /* com internet, confere o ranking de todos antes de dizer a posição (no máximo 2,5 s) */
@@ -782,15 +790,15 @@ function portao(id,motivo){if(!DB||!document.body)return;const v=document.getEle
     <p class="tx">${motivo==='mudou'?'O código desta campanha mudou. Digite o código novo.':'Digite o código de 4 números que você recebeu da sua equipe.'}</p>
     <input class="cod" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go" placeholder="••••" aria-label="Código de 4 números">
     <div class="er"></div><button class="ok" type="button">Entrar na campanha</button>
-    <button class="zr" type="button">Jogar sem a campanha</button>
+    <button class="zr" type="button">Continuar sem a campanha</button>
     <div class="on">Sem cadastro e sem senha pessoal. Este aparelho lembra o código.</div></div>`;
   document.body.append(w);const q=s=>w.querySelector(s),inp=q('.cod'),er=q('.er'),ok=q('.ok');let nome=nome0;
   const fecha=()=>{w.remove();};
   q('.zr').onclick=()=>{fecha();sai();};
-  const trava=(msg)=>{inp.hidden=true;ok.hidden=true;q('.tx').textContent=msg;q('.zr').textContent='Jogar sem a campanha';q('.zr').style.cssText='font-size:17px';};
+  const trava=(msg)=>{inp.hidden=true;ok.hidden=true;q('.tx').textContent=msg;q('.zr').textContent='Continuar sem a campanha';q('.zr').style.cssText='font-size:17px';};
   getJ(`internas/pub/${id}.json`).then(r=>{if(!w.isConnected)return;
-    if(r.ok&&r.d&&r.d.nome){nome=r.d.nome;jogos0=r.d.jogos||null;vis0=r.d;q('.nm').textContent=nome;if(r.d.ativo===false)trava('Esta campanha foi encerrada. Você pode jogar normalmente, fora da campanha.');}
-    else if(r.ok){q('.nm').textContent='Campanha não encontrada';trava('Confira o link com quem mandou. Você pode jogar normalmente, fora da campanha.');}
+    if(r.ok&&r.d&&r.d.nome){nome=r.d.nome;jogos0=r.d.jogos||null;vis0=r.d;q('.nm').textContent=nome;if(r.d.ativo===false)trava('Esta campanha foi encerrada. Você pode fazer o desafio normalmente, fora da campanha.');}
+    else if(r.ok){q('.nm').textContent='Campanha não encontrada';trava('Confira o link com quem mandou. Você pode fazer o desafio normalmente, fora da campanha.');}
     else if(!r.st){if(!nome0)q('.nm').textContent='Sem internet';er.textContent='Para entrar na campanha, conecte o celular à internet.';}});
   inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);er.textContent='';if(inp.value.length===4)vai();});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vai();}});
@@ -882,7 +890,7 @@ function abrePlacar(){if(!naLiga())return;poeCss(document);let w=document.getEle
   const lg=INT.liga,eu=euLiga();let fi=faseAt(),T=null;
   w.innerHTML=`<div class="bx"><div class="tt">🏬 Liga das Lojas</div><div class="nm">${esc(INT.nome||'')}</div><div class="ch"></div><div class="cx"><p class="lx">Carregando…</p></div>
     <p class="on">${lg.regra==='media'?'Pontos da loja = média dos seus jogadores (loja pequena disputa de igual com a grande).':'Pontos da loja = soma dos pontos dos seus jogadores.'} Em cada desafio, o melhor resultado vale 100 pontos e os outros valem proporcional.</p>
-    ${eu?`<p class="on">Você joga por <b>${esc(eu.l)}</b> como ${esc(eu.n)} · <button type="button" class="tr">trocar</button></p>`:''}
+    ${eu?`<p class="on">Você disputa por <b>${esc(eu.l)}</b> como ${esc(eu.n)} · <button type="button" class="tr">trocar</button></p>`:''}
     <div class="rw"><button class="ok" type="button">Fechar</button></div></div>`;
   document.body.append(w);const q=s=>w.querySelector(s);q('.ok').onclick=()=>w.remove();w.addEventListener('click',e=>{if(e.target===w)w.remove();});
   const tr=q('.tr');if(tr)tr.onclick=()=>{w.remove();cadastroLiga(true);};
@@ -890,13 +898,13 @@ function abrePlacar(){if(!naLiga())return;poeCss(document);let w=document.getEle
     q('.ch').querySelectorAll('button').forEach(b=>b.onclick=()=>{fi=+b.dataset.f;chips();desenha();});};
   const desenha=()=>{if(!T)return;const P=placarLiga(T,lg,fi),mx=Math.max(1,...P.lojas.map(x=>x.p));
     q('.cx').innerHTML=`<div class="lj">${P.lojas.map((x,i)=>`<div class="lr${eu&&x.l===eu.l?' eu':''}${i<3&&x.p>0?' p'+(i+1):''}"><div class="md">${i+1}º</div><div class="nm2">${esc(x.l)}<small>${x.n} ${x.n===1?'jogador':'jogadores'}</small><i style="width:${Math.round(100*x.p/mx)}%"></i></div><div class="sc">${ptsTxt(x.p)}</div></div>`).join('')}</div>
-      <div class="tt2">⭐ Destaques ${eu?'da '+esc(eu.l):'da liga'}</div><div class="lj">${(eu?P.jog.filter(j=>j.l===eu.l):P.jog).slice(0,5).map((j,i)=>`<div class="lr pp${eu&&normL(j.n)===normL(eu.n)&&j.l===eu.l?' eu':''}"><div class="md">${i+1}º</div><div class="nm2">${esc(j.n)}<small>${esc(j.l)} · ${j.jg} ${j.jg===1?'desafio':'desafios'}</small></div><div class="sc">${ptsTxt(j.p)}</div></div>`).join('')||'<p class="lx">Ninguém jogou ainda. Seja o primeiro!</p>'}</div>`;};
+      <div class="tt2">⭐ Destaques ${eu?'da '+esc(eu.l):'da liga'}</div><div class="lj">${(eu?P.jog.filter(j=>j.l===eu.l):P.jog).slice(0,5).map((j,i)=>`<div class="lr pp${eu&&normL(j.n)===normL(eu.n)&&j.l===eu.l?' eu':''}"><div class="md">${i+1}º</div><div class="nm2">${esc(j.n)}<small>${esc(j.l)} · ${j.jg} ${j.jg===1?'desafio':'desafios'}</small></div><div class="sc">${ptsTxt(j.p)}</div></div>`).join('')||'<p class="lx">Ninguém fez o desafio ainda. Seja o primeiro!</p>'}</div>`;};
   chips();dadosLiga().then(({T:t,ok})=>{T=t;if(!ok&&!Object.keys(t).length){q('.cx').innerHTML='<p class="lx">Sem internet agora. Conecte e abra de novo.</p>';return;}desenha();});}
 /* ao entrar na campanha da liga: pergunta nome e loja logo de cara */
 function cadastroLiga(trocar){if(!naLiga()||(!trocar&&euLiga())||!document.body)return;poeCss(document);let w=document.getElementById('amdligacad');if(w)w.remove();
   w=document.createElement('div');w.id='amdligacad';w.className='amdligaov';['keydown','keyup','keypress','pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
   w.innerHTML='<div class="bx"></div>';document.body.append(w);
-  formEu(w.querySelector('.bx'),{titulo:'🏬 Liga das Lojas · '+(INT.nome||''),botao:'Pronto, vamos jogar!',skip:'Depois',onOk:()=>{w.remove();filtra();},onSkip:()=>w.remove()});}
+  formEu(w.querySelector('.bx'),{titulo:'🏬 Liga das Lojas · '+(INT.nome||''),botao:'Pronto, começar o desafio!',skip:'Depois',onOk:()=>{w.remove();filtra();},onSkip:()=>w.remove()});}
 
 /* campanha com jogos escolhidos: o cardápio mostra só esses jogos; jogo de fora aberto pelo link avisa */
 const liberado=sl=>!naInt()||!INT.jogos||INT.jogos.includes(sl)||INT.jogos.some(x=>x.startsWith(sl+'/'));
@@ -926,7 +934,7 @@ function filtra(){try{const ok=naInt()&&INT.jogos;document.documentElement.class
   const m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),fora=m&&!liberado(m[1]);let av=document.getElementById('amdintfora');
   if(fora&&!av&&!document.getElementById('amdint')){poeCss(document);av=document.createElement('div');av.id='amdint';av.dataset.fora=1;
     av.innerHTML=`<div class="bx"><div class="tt">🔒 Campanha ${esc(INT.nome||INT.id)}</div><div class="nm">Este desafio não faz parte da campanha</div>
-      <p class="tx">Escolha um dos desafios liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os desafios da campanha</button><button class="zr" type="button">Jogar fora da campanha</button></div>`;
+      <p class="tx">Escolha um dos desafios liberados para entrar no ranking do time.</p><button class="ok" type="button">Ver os desafios da campanha</button><button class="zr" type="button">Desafio fora da campanha</button></div>`;
     ['click','pointerdown','touchstart','keydown'].forEach(t=>av.addEventListener(t,e=>e.stopPropagation()));
     av.querySelector('.ok').onclick=()=>{av.remove();const b=document.getElementById('bback')&&!document.getElementById('brandv').hidden?document.getElementById('bback'):document.getElementById('back');
       if(b)b.click();else location.hash='';};
@@ -1179,10 +1187,10 @@ function dur(ms){const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)
 function aoVivo(j){if(!j)return '';if(fez(j))return '✓ '+(j.x||j.s);const r=S.room||{},v=S.vivo&&S.vivo[j.id];
   if(r.ini&&agora()>=r.ini&&v&&v.t&&v.t>=r.ini-1000&&agora()-v.t<ONL&&v.n&&v.n!=='-')return v.n;
   if(!online(j))return r.ini?(sumiu(j)?'fechou o desafio':'sem sinal…'):'fora do desafio';
-  if(r.ini&&agora()>=r.ini)return 'jogando · '+dur(agora()-r.ini);return 'na sala ✓';}
+  if(r.ini&&agora()>=r.ini)return 'no desafio · '+dur(agora()-r.ini);return 'na sala ✓';}
 function linhas(fim){const L=ordem(jogadores());const top=L[0];const emp=fim&&L.length>1&&fez(L[1])&&L[1].s===top.s;
   return '<div class="pl">'+L.map((j,i)=>{const tem=fez(j);const v=fim&&tem&&i===0&&!emp;
-    const st=tem?`<div class="sc">${esc(j.x||j.s)}</div>`:`<div class="sc w"${S.room.ate?'':` data-vivo="${esc(j.id)}"`}>${S.room.ate?(S.room.ini?(online(j)?'jogando…':'ainda não jogou'):'ainda não jogou'):esc(aoVivo(j))}</div>`;
+    const st=tem?`<div class="sc">${esc(j.x||j.s)}</div>`:`<div class="sc w"${S.room.ate?'':` data-vivo="${esc(j.id)}"`}>${S.room.ate?(S.room.ini?(online(j)?'no desafio…':'ainda não fez o desafio'):'ainda não fez o desafio'):esc(aoVivo(j))}</div>`;
     return `<div class="pp${j.id===ME?' eu':''}${v?' v1':''}"><div class="po">${tem?(i+1)+'º':'·'}</div><div class="nm">${esc(j.n)}${j.id===ME?' (você)':''}${j.j&&S.room.jj==null&&j.j!==S.room.j?`<small>${esc(j.j)}</small>`:''}</div>${st}</div>`;}).join('')+'</div>';}
 /* placar grande, você × o outro */
 function lado(j,quem,fim,v1){const tem=fez(j);let b='',sp='';
@@ -1196,7 +1204,7 @@ function nomeJogo(){const r=S.room||{};return `${esc(r.j||'')}${r.jj?`<small>${e
 function passos(n){const P=['Convite','Espera','Partida','Resultado'];return `<div class="stp">${P.map((t,i)=>`<span class="${i+1<n?'ja':i+1===n?'on':''}"><i>${i+1<n?'✓':i+1}</i>${t}</span>`).join('')}</div>`;}
 function telaCriar(){const g=jogoAberto();if(!g)return;const nome=ls.get('amd-sala-nome','');
   const b=caixa(`${passos(1)}<div class="tt">⚔️ Desafie alguém</div><div class="jg">${esc(g.nome)}</div>
-    <ol class="cm"><li>Você manda o convite pelo <b>WhatsApp</b>.</li><li>A pessoa toca no link e digita o nome.</li><li>Aparece <b>3, 2, 1</b> nos dois celulares e vocês jogam <b>ao mesmo tempo</b>. Ganha quem fizer o melhor resultado.</li></ol>
+    <ol class="cm"><li>Você manda o convite pelo <b>WhatsApp</b>.</li><li>A pessoa toca no link e digita o nome.</li><li>Aparece <b>3, 2, 1</b> nos dois celulares e vocês se desafiam <b>ao mesmo tempo</b>. Ganha quem fizer o melhor resultado.</li></ol>
     <input name="n" maxlength="20" autocomplete="off" placeholder="Seu nome" value="${esc(nome)}">
     ${g.jogos&&g.jogos.length?`<label class="mu" style="text-align:left">Qual desafio?<select name="jj" aria-label="Qual desafio">${g.jogos.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`:''}
     <div class="er"></div><button class="wa" type="button">📲 Mandar convite no WhatsApp</button>${celular()?'<p class="mu">Escolha o <b>WhatsApp</b> na lista e a pessoa. Depois de enviar, você volta sozinho para esta tela.</p>':''}`);
@@ -1217,7 +1225,7 @@ async function criar({g,nome,ate,jj,code}){let ok=false;
 function textoConvite(code,rr){const r=rr||S.room||{};const eu=((r.p&&r.p[ME])||jogadores().find(j=>j.id===ME)||{}).n||ls.get('amd-sala-nome','');
   const hh=ms=>{const d=new Date(ms);return d.getHours()+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):'');};
   if(r.ate)return `⚔️ *${eu} te desafiou!*\n\n🎮 ${r.j}${r.jj?' · '+r.jj:''}\n⏰ Vale até as ${hh(r.ate)}${diaTxt(r.ate)==='amanhã'?' de amanhã':''}\n\nToque no link e bora ver quem ganha 👇\n${linkSala(code,r.g)}\n\n_EITAH Live Games_`;
-  return `⚔️ *${eu} te chamou para o desafio ${r.j}${r.jj?' · '+r.jj:''}!*\n\nÉ você contra ${eu}, agora, cada um no seu celular:\n1️⃣ Toque no link\n2️⃣ Digite seu nome\n3️⃣ Quando aparecer 3, 2, 1, jogue! Ganha quem fizer o melhor resultado.\n\n👉 ${linkSala(code,r.g)}\n\n_EITAH Live Games_`;}
+  return `⚔️ *${eu} te chamou para o desafio ${r.j}${r.jj?' · '+r.jj:''}!*\n\nÉ você contra ${eu}, agora, cada um no seu celular:\n1️⃣ Toque no link\n2️⃣ Digite seu nome\n3️⃣ Quando aparecer 3, 2, 1, valendo! Ganha quem fizer o melhor resultado.\n\n👉 ${linkSala(code,r.g)}\n\n_EITAH Live Games_`;}
 function mandaWhats(code){enviaConvite(textoConvite(code));}
 /* no celular usa a janela de compartilhar do sistema: escolhe o WhatsApp, envia e volta sozinho para o jogo
    (abrir o app do WhatsApp direto deixa a pessoa presa lá). No computador abre o WhatsApp Web. */
@@ -1238,15 +1246,15 @@ function desenha(){if(S.vi!=='sala'||!S.room)return;const r=S.room;const L=jogad
   if(fim){const O=ordem(L),v=O[0],emp=O[1]&&fez(O[1])&&O[1].s===v.s,wo=O[1]&&!fez(O[1]);
     h=passos(4)+cab+`<div class="win">${emp?'🤝 Empate!':v.id===ME?'🏆 Você venceu!':'🏆 '+esc(v.n)+' venceu!'}</div>`+(wo?`<p class="mu">${esc(O[1].n)} fechou o desafio antes de terminar.</p>`:'')+
       (o?placar2(eu,o,true,emp):'')+
-      (r.rev?`<button class="ok" type="button" data-a="rv">⚔️ ${on} quer jogar de novo: aceitar</button>`:`<button class="ok" type="button" data-a="nv">⚔️ Jogar de novo contra ${on}</button>`)+
+      (r.rev?`<button class="ok" type="button" data-a="rv">⚔️ ${on} quer desafiar de novo: aceitar</button>`:`<button class="ok" type="button" data-a="nv">⚔️ Desafiar de novo: ${on}</button>`)+
       `<div class="rw"><button class="gh" type="button" data-a="sai">Sair do desafio</button></div>`;}
   else if(jaFez){h=passos(4)+cab+`<p class="big">✅ Você terminou!</p><p>Agora é só esperar <b>${on}</b> terminar. O resultado aparece aqui sozinho.</p>`+placar2(eu,o,false,false)+`<div class="rw"><button class="gh" type="button" data-a="fx">Fechar e ver o desafio</button></div>`;}
   else if(t){const s=Math.ceil((r.ini-agora())/1000);
-    h=passos(3)+`<div class="tt">⚔️ Prepare-se!</div><div class="jg">Você × ${on}</div><div class="cd">${s}</div><p>${r.jj?`O desafio <b>${esc(r.jj)}</b> abre sozinho. Jogue assim que aparecer.`:'O desafio começa sozinho. Jogue assim que aparecer.'}</p>`;
+    h=passos(3)+`<div class="tt">⚔️ Prepare-se!</div><div class="jg">Você × ${on}</div><div class="cd">${s}</div><p>${r.jj?`O desafio <b>${esc(r.jj)}</b> abre sozinho. Comece assim que aparecer.`:'O desafio começa sozinho. Comece assim que aparecer.'}</p>`;
     const w=$('amdsala'),cd=aberta()&&w.querySelector('.cd');if(cd){if(cd.textContent!==String(s))cd.textContent=s;}else caixa(h,false);return;}
-  else if(r.ini&&S.jogando){h=passos(3)+cab+`<p class="big">🎮 Você está jogando!</p><p>Termine a sua partida. O placar de <b>${on}</b> fica no topo da tela e o resultado aparece aqui no fim.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="fx">Voltar para o desafio</button>`;}
-  else if(r.ini){h=passos(3)+cab+`<p class="big">⏰ A partida já começou!</p><p><b>${on}</b> já está jogando. Toque abaixo e comece a sua agora.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="jg">▶️ Começar minha partida</button>`;}
-  else if(!o&&S.meuRev===S.code){h=passos(2)+cab+`<p class="big">⏳ Esperando ${esc(S.revContra||'o outro')} aceitar a revanche</p><p>Apareceu um aviso na tela de ${esc(S.revContra||'quem jogou com você')}. Quando aceitar, a contagem começa sozinha.</p>`+
+  else if(r.ini&&S.jogando){h=passos(3)+cab+`<p class="big">🎮 Você está no desafio!</p><p>Termine a sua partida. O placar de <b>${on}</b> fica no topo da tela e o resultado aparece aqui no fim.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="fx">Voltar para o desafio</button>`;}
+  else if(r.ini){h=passos(3)+cab+`<p class="big">⏰ A partida já começou!</p><p><b>${on}</b> já está no desafio. Toque abaixo e comece a sua agora.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="jg">▶️ Começar minha partida</button>`;}
+  else if(!o&&S.meuRev===S.code){h=passos(2)+cab+`<p class="big">⏳ Esperando ${esc(S.revContra||'o outro')} aceitar a revanche</p><p>Apareceu um aviso na tela de ${esc(S.revContra||'quem desafiou você')}. Quando aceitar, a contagem começa sozinha.</p>`+
       `<button class="wa" type="button" data-a="wa">📲 Chamar no WhatsApp</button><div class="rw"><button class="gh" type="button" data-a="sai">Cancelar revanche</button></div>`;}
   else if(!o){h=passos(2)+cab+`<p class="big">⏳ Esperando alguém aceitar</p><ol class="cm"><li>${S.mandou1?'Convite enviado. Se não chegou, toque em Mandar de novo.':'Mande o convite no WhatsApp.'}</li><li><b>Deixe esta tela aberta</b>${celular()?'':' (se foi para o WhatsApp, volte para cá)'}.</li><li>Quando a pessoa aceitar, a partida começa sozinha.</li></ol>`+
       `<button class="wa" type="button" data-a="wa">📲 ${S.mandou1?'Mandar o convite de novo':'Mandar convite no WhatsApp'}</button><div class="rw"><button class="gh" type="button" data-a="cp">Copiar convite</button><button class="gh" type="button" data-a="sai">Cancelar desafio</button></div>`;}
@@ -1261,7 +1269,7 @@ function desenhaVelho(){const r=S.room;const L=jogadores();const fim=acabou();co
   const conv=`<div class="rw"><button class="wa" type="button" data-a="wa">Convidar no WhatsApp</button><button class="gh" type="button" data-a="cp">Copiar convite</button></div>`;let h;
   if(fim){const O=ordem(L),v=O[0],emp=O[1]&&fez(O[1])&&O[1].s===v.s;h=cab+`<div class="win">${emp?'🤝 Empate!':v.id===ME?'🏆 Você venceu!':'🏆 '+esc(v.n)+' venceu!'}</div>`+linhas(true)+`<div class="rw"><button class="gh" type="button" data-a="fx">Fechar</button><button class="gh" type="button" data-a="sai">Sair do desafio</button></div>`;}
   else if(jaFez)h=cab+`<p>Seu resultado já foi para o placar.</p>`+linhas(false)+(r.ate?conv:'')+`<div class="rw"><button class="gh" type="button" data-a="fx">Fechar</button></div>`;
-  else if(r.ini||r.ate){const passou=r.ate&&agora()>r.ate;h=cab+(passou?'<p>O horário do desafio já passou.</p>':'<p>Jogue agora: vale a sua primeira partida.</p>')+linhas(false)+(passou?'':`<button class="ok" type="button" data-a="jg">Jogar agora</button>`)+(r.ate?conv:'');}
+  else if(r.ini||r.ate){const passou=r.ate&&agora()>r.ate;h=cab+(passou?'<p>O horário do desafio já passou.</p>':'<p>Comece agora: vale a sua primeira partida.</p>')+linhas(false)+(passou?'':`<button class="ok" type="button" data-a="jg">Aceitar o desafio</button>`)+(r.ate?conv:'');}
   else{const on=L.filter(online);h=cab+'<p>Todo mundo na sala? Toque em Começar.</p>'+linhas(false)+`<button class="ok" type="button" data-a="go"${on.length<2?' disabled':''}>Começar (${on.length} jogadores)</button>`;}
   const b=caixa(h);b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>acao(x.dataset.a,x));}
 function acao(a,bt){const c=S.code;
@@ -1285,7 +1293,7 @@ function vePedidoRevanche(){const r=S.room;if(!r||!r.rev||r.rev===S.meuRev||S.re
   S.revVisto=r.rev;const quem=(jogadores().find(j=>j.id!==ME)||{}).n||'O outro jogador';const rev=r.rev;
   alerta();
   S.vi='revanche';const b=caixa(`<div class="rv1">⚔️ Revanche!</div><div class="rv2">Você foi convidado para uma revanche</div>
-    <div class="rv3"><b>${esc(quem)}</b> quer jogar de novo contra você<small>${nomeJogo()}</small></div>
+    <div class="rv3"><b>${esc(quem)}</b> quer desafiar você de novo<small>${nomeJogo()}</small></div>
     <button class="rvok" type="button" data-s><span>✅</span>ACEITAR<br>REVANCHE<small>a contagem 3, 2, 1 começa sozinha</small></button>
     <button class="rvno" type="button" data-n>Agora não</button>`,false);
   $('amdsala').classList.add('rvc');
@@ -1304,7 +1312,7 @@ function comeca(){if(S.jogando||S.feito)return;S.jogando=true;S.t0=agora();const
   ss.set('amd-sala',{code:S.code,jogando:1});
   if(g&&g.tipo==='quick'){esconde();if(A().jogar)A().jogar();else toast('Toque em Começar');}
   else{semeia(window,sd);semeiaQuadros(document,sd,0);clearInterval(S.qiv);S.qiv=setInterval(()=>{if(S.jogando&&!S.feito)semeiaQuadros(document,sd,0);},400);
-    const jj=S.room.jj;const b=caixa(`<div class="vl">JÁ! 🎮</div><p>${jj?`Abrindo <b>${esc(jj)}</b>…`:'Abrindo o desafio…'}</p><p class="mu">Se o desafio não começar sozinho, toque em ${jj?`<b>${esc(jj)}</b> e depois em `:''}<b>Jogar</b>.</p>`,false);
+    const jj=S.room.jj;const b=caixa(`<div class="vl">JÁ! 🎮</div><p>${jj?`Abrindo <b>${esc(jj)}</b>…`:'Abrindo o desafio…'}</p><p class="mu">Se o desafio não começar sozinho, toque em ${jj?`<b>${esc(jj)}</b> e depois em `:''}<b>Começar</b>.</p>`,false);
     S.vi='valendo';abreSozinho(jj).then(ok=>{setTimeout(()=>{if(S.vi==='valendo')esconde();},ok?500:3500);});}
   pilula();}
 /* jogos em quadro: abre sozinho o jogo do desafio e toca em Jogar */
@@ -1371,9 +1379,9 @@ function pilula(){let p=$('amdsala-pill');if(!S.code||!S.room||!noJogo()||aberta
   const r=S.room,L=jogadores(),eu=L.find(j=>j.id===ME),o=L.find(j=>j.id!==ME),fim=acabou();let h;
   if(fim)h='🏆 Ver quem venceu o desafio';
   else if(!o)h='⚔️ Esperando alguém aceitar · toque aqui';
-  else if(r.ate||L.length>2)h=esc('⚔️ '+L.filter(j=>j.id!==ME).map(j=>`${j.n}: ${fez(j)?j.x:'jogando…'}`).join(' · '));
+  else if(r.ate||L.length>2)h=esc('⚔️ '+L.filter(j=>j.id!==ME).map(j=>`${j.n}: ${fez(j)?j.x:'no desafio…'}`).join(' · '));
   else if(!r.ini)h=esc(online(o)?`⚔️ ${o.n} está aqui · começando…`:`⚔️ Esperando ${o.n} voltar · toque aqui`);
-  else{const mt=fez(eu)?'✓ '+(eu.x||eu.s):(S.meu||'jogando');
+  else{const mt=fez(eu)?'✓ '+(eu.x||eu.s):(S.meu||'no desafio');
     h=`<span class="ld${fez(eu)?' ok':''}"><small>Você</small><b>${esc(mt)}</b></span><span class="xx">⚔️</span><span class="ld ele${fez(o)?' ok':''}${!online(o)&&!fez(o)?' fo':''}"><small>${esc(o.n)}</small><b>${esc(aoVivo(o))}</b></span>`;}
   if(p.__h!==h){p.__h=h;p.innerHTML=h;p.classList.toggle('vs',h.charAt(0)==='<');}p.hidden=false;vsModo(h.charAt(0)==='<');}
 /* ---------- entrar pelo link ---------- */
@@ -1385,14 +1393,14 @@ async function entra(code,direto){S.room=null;S.feito=false;S.jogando=false;S.li
   const nome=ls.get('amd-sala-nome','');
   const dentro=Object.keys(r.p||{}).filter(k=>r.p[k]&&r.p[k].n);
   if(!r.ate&&dentro.length>=2){const g=jogoAberto();const nn=dentro.slice(0,2).map(k=>'<b>'+esc(r.p[k].n)+'</b>').join(' e ');
-    const b=caixa(`<div class="tt">⚔️ Desafio fechado</div><div class="jg">${esc(r.j)}</div><p>Esse desafio já está sendo jogado por ${nn}. Cada desafio é só para 2 pessoas.</p><p class="mu">Quer jogar também? Crie o seu e chame alguém.</p>${g?'<button class="ok" type="button" data-n>⚔️ Criar o meu desafio</button>':''}<button class="gh" type="button" data-f>OK</button>`);
+    const b=caixa(`<div class="tt">⚔️ Desafio fechado</div><div class="jg">${esc(r.j)}</div><p>Esse desafio já foi aceito por ${nn}. Cada desafio é só para 2 pessoas.</p><p class="mu">Quer desafiar também? Crie o seu e chame alguém.</p>${g?'<button class="ok" type="button" data-n>⚔️ Criar o meu desafio</button>':''}<button class="gh" type="button" data-f>OK</button>`);
     const bn=b.querySelector('[data-n]');if(bn)bn.onclick=()=>telaCriar();b.querySelector('[data-f]').onclick=esconde;return;}
   if(direto&&nome){ouve(code);await presenca(nome).catch(()=>{});if(S.room.p)S.room.p[ME]={n:nome,t:agora()};telaSala();return;}
   const host=(r.p&&r.p[r.h]&&r.p[r.h].n)||'Alguém';
   const b=caixa(`${r.ate?'':passos(1)}<div class="tt">⚔️ ${esc(host)} te desafiou!</div><div class="jg">${esc(r.j)}${r.jj?`<small>${esc(r.jj)}</small>`:''}</div>
-    ${r.ate?`<p><b>${esc(host)}</b> te chamou para uma disputa, valendo até <b>${horaTxt(r.ate)}</b> de ${diaTxt(r.ate)}.</p>`:`<p><b>Você contra ${esc(host)}</b>, agora, cada um no seu celular.</p><ol class="cm"><li>Digite seu nome e toque em <b>Aceitar</b>.</li><li>Aparece <b>3, 2, 1</b> e o desafio abre sozinho.</li><li>Jogue! Ganha quem fizer o melhor resultado.</li></ol>`}
+    ${r.ate?`<p><b>${esc(host)}</b> te chamou para uma disputa, valendo até <b>${horaTxt(r.ate)}</b> de ${diaTxt(r.ate)}.</p>`:`<p><b>Você contra ${esc(host)}</b>, agora, cada um no seu celular.</p><ol class="cm"><li>Digite seu nome e toque em <b>Aceitar</b>.</li><li>Aparece <b>3, 2, 1</b> e o desafio abre sozinho.</li><li>Valendo! Ganha quem fizer o melhor resultado.</li></ol>`}
     <input name="n" maxlength="20" autocomplete="off" placeholder="Seu nome" value="${esc(nome)}"><div class="er"></div>
-    <button class="ok" type="button">✅ Aceitar e jogar</button><p class="mu">Sem cadastro: só o nome aparece no placar.</p>`);
+    <button class="ok" type="button">✅ Aceitar o desafio</button><p class="mu">Sem cadastro: só o nome aparece no placar.</p>`);
   const n=b.querySelector('input'),er=b.querySelector('.er');
   b.querySelector('.ok').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome.';n.focus();return;}ls.set('amd-sala-nome',nm);
     e.currentTarget.disabled=true;ouve(code);try{await presenca(nm);}catch(x){er.textContent='Não consegui entrar. Confira a internet e tente de novo.';e.currentTarget.disabled=false;return;}
@@ -1673,7 +1681,7 @@ def({id:'pares',name:'Pares de Memória',desc:'Vire as cartas e encontre os 8 pa
       b.addEventListener('pointerdown',e=>{e.preventDefault();if(lock||b.classList.contains('open')||b.classList.contains('matched'))return;
         b.classList.add('open');open.push(b);
         if(open.length===2){moves++;const[a,c]=open;
-          if(a.dataset.k===c.dataset.k){a.className='matched';c.className='matched';open=[];found++;feedback('ok');if(found===8)api.end((performance.now()-t0)/1000,moves+' jogadas');}
+          if(a.dataset.k===c.dataset.k){a.className='matched';c.className='matched';open=[];found++;feedback('ok');if(found===8)api.end((performance.now()-t0)/1000,moves+' tentativas');}
           else{lock=true;feedback('bad');api.after(()=>{a.classList.remove('open');c.classList.remove('open');open=[];lock=false;},650);}}
       });grid.append(b);});
     api.every(()=>api.hud('Pares <span style="color:var(--ink)">'+found+'/8</span>','<span>'+dec((performance.now()-t0)/1000)+' s</span>'),100);
@@ -2005,10 +2013,10 @@ function baseDir(){return location.origin+location.pathname.replace(/[^/]*$/,'')
 function shareUrl(s){return SITE?(s==='portal'?baseDir():baseDir()+'m/'+s+'.html'):location.origin+location.pathname+(s==='portal'?'':'#jogo='+s);}
 function prepCard(s){if(!SITE||cardFor===s)return;cardFor=s;cardFile=null;fetch('cards/'+s+'.jpg'+(s==='portal'?'?v=5':'?v=a4')).then(r=>r.ok?r.blob():null).then(b=>{if(b&&cardFor===s)cardFile=new File([b],s+'.jpg',{type:'image/jpeg'});}).catch(()=>{});}
 function curId(){if(cur)return cur.id;const f=$('brandv').querySelector('iframe');const e=f&&[...BRAND,...EXT].find(b=>b.name===f.title);return e?e.id:null;}
-function shareText(id){if(!id){const n=document.querySelectorAll('#menu .card').length||[...BRAND,...EXT].length+QUICK.length;const D=destAtual();return (D?'⭐ '+D.t+(D.d?'\n'+D.d:'')+'\n\n':'')+'O Athilinha te desafia! '+n+' desafios rápidos na EITAH Live Games para jogar, subir no ranking e chamar os amigos. Grátis no celular, sem cadastro:\n👉 '+shareUrl('portal')+'\n\n@eitahlive';}
+function shareText(id){if(!id){const n=document.querySelectorAll('#menu .card').length||[...BRAND,...EXT].length+QUICK.length;const D=destAtual();return (D?'⭐ '+D.t+(D.d?'\n'+D.d:'')+'\n\n':'')+'O Athilinha te desafia! '+n+' desafios rápidos na EITAH Live Games para aceitar, subir no ranking e chamar os amigos. Grátis no celular, sem cadastro:\n👉 '+shareUrl('portal')+'\n\n@eitahlive';}
   const b=BRAND.find(x=>x.id===id),e=EXT.find(x=>x.id===id),g=GAMES[id],name=gameName(id);
   let body=b?(b.games?b.games.map((x,i)=>(i+1)+'. '+x).join('\n'):b.desc):e?e.desc:(g.desc||'');
-  return '🎮 '+name+'\n'+body+'\n\nJogue grátis no celular, sem cadastro:\n👉 '+shareUrl(slug(name))+'\n\n@eitahlive';}
+  return '🎮 '+name+'\n'+body+'\n\nAceite o desafio, grátis no celular, sem cadastro:\n👉 '+shareUrl(slug(name))+'\n\n@eitahlive';}
 async function copyText(s,msg){try{await navigator.clipboard.writeText(s);toast(msg);return;}catch(e){}
   const i=document.createElement('textarea');i.value=s;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}i.remove();toast(ok?msg:'Não deu para copiar');}
 /* 23/12 (pedido do Áthila): com o card junto, o texto é só a chamada e o link; o nome e os detalhes já estão no card */
@@ -2037,12 +2045,41 @@ function destAtual(){const d=DEST;return d&&d.s&&d.t&&!(d.f&&Date.now()>d.f)&&fi
 function destPinta(){const el=$('dest'),d=destAtual();if(!d){el.hidden=true;return;}
   let fm='';if(d.f){const m=Math.max(1,Math.ceil((d.f-Date.now())/6e4)),h=Math.floor(m/60),di=Math.floor(h/24);fm='⏳ Termina em '+(di?di+(di>1?' dias':' dia'):h?h+' h':m+' min');}
   const s=encodeURIComponent(d.s);
-  el.innerHTML=`<img class="im" alt="" src="cards/mini/${s}.jpg"><div class="tx"><span class="et">⭐ Destaque do momento</span><h2>${esc(d.t)}</h2>${d.d?`<p>${esc(d.d)}</p>`:''}${fm?`<span class="fm">${fm}</span>`:''}</div><button class="go" type="button">${esc(d.b||'Jogar agora')}</button>`;
+  el.innerHTML=`<img class="im" alt="" src="cards/mini/${s}.jpg"><div class="tx"><span class="et">⭐ Destaque do momento</span><h2>${esc(d.t)}</h2>${d.d?`<p>${esc(d.d)}</p>`:''}${fm?`<span class="fm">${fm}</span>`:''}</div><button class="go" type="button">${esc((d.b||'').replace(/^Jogar agora$/,'')||'Aceitar o desafio')}</button>`;
   el.classList.remove('semfoto');const im=el.querySelector('img');im.onerror=()=>{im.remove();el.classList.add('semfoto');};el.hidden=false;}
 $('dest').addEventListener('click',()=>{const d=destAtual(),f=d&&findBySlug(d.s);if(!f)return destPinta();if(f[0]==='ext')openBrand(f[1]);else openGame(f[1]);});
 async function destBusca(){if(navigator.onLine===false)return;const m=await cliGet('internas/pub/portal-destaque.json');if(!m.ok)return;let v;
   try{const x=await m.r.json();if(!x)v=DEST0;else if(x.ativo===false)v={};else{const j=JSON.parse(x.jogos||'{}');v={s:String(j.s||''),t:String(j.t||''),d:String(j.d||''),b:String(j.b||''),f:+j.f||0};}}catch(e){return;}
   if(JSON.stringify(v)!==JSON.stringify(DEST)){DEST=v;destPinta();}try{localStorage.setItem('amd-dest',JSON.stringify({v}));}catch(e){}}
+/*RANKING*/
+/* 23/12 (pedido do Áthila): quem recebe o agradecimento chega direto no ranking (#ranking). Mostra o desafio em destaque e deixa escolher os outros.
+   Só entram desafios que a pessoa já pode abrir: os desligados e os de cliente com senha não digitada neste aparelho ficam de fora. Lê apenas ranking/ (nome, cargo, loja e resultado), que já é público. */
+const NATAL_RK={k:'natal-athilinha-2026',ini:1797978149864,s:'desafio-de-natal-do-athilinha'};
+async function rkpDados(){const r=await fetch(DBC+'/ranking.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json()||{},oc=loadOrd().ocultos||[],O=[];
+  const marcas=[...BRAND,...EXT].map(b=>[slug(b.name),b]).sort((a,b)=>b[0].length-a[0].length);
+  for(const k in d){const L=Object.entries(d[k]||{}).filter(([,e])=>e&&typeof e.s==='number'&&e.n);if(!L.length)continue;
+    if(k===NATAL_RK.k){const v=new Set();const T=L.filter(([,e])=>e.s<=5000&&e.t>=NATAL_RK.ini&&e.t<=Date.parse('2026-12-30T00:00:00-03:00')).sort((a,b)=>b[1].s-a[1].s||a[1].t-b[1].t).filter(([i])=>{const[p,w,x]=i.split('-'),ks=['i'+p,'w'+w,'x'+x];const rep=ks.some(q=>v.has(q));ks.forEach(q=>v.add(q));return !rep;}).map(([,e])=>({n:e.n,l:e.l,x:e.s.toLocaleString('pt-BR')+' pts'}));
+      if(T.length&&!oc.includes('natal'))O.push({nm:'Natal Premiado Áthila Mendes',s:NATAL_RK.s,L:T,t:Infinity});continue;}
+    let id=null,s='',nm='';if(GAMES[k]){id=k;s=slug(GAMES[k].name);nm=GAMES[k].name;}
+    else{const m=marcas.find(([a])=>k==='m_'+a||k.startsWith('m_'+a+'-'))||(k.startsWith('m_octo-')?marcas.find(([,b])=>b.id===({camp:'campmma',carreira:'octogono',lutas:'octogono',manopla:'manopla',pesagem:'pesagem'})[k.slice(7)]):null);if(!m)continue;id=m[1].id;s=m[0];nm=[...new Set(String((L.find(([,e])=>e.j)||[,{}])[1].j||m[1].name).split(' · '))].join(' · ');}
+    if(oc.includes(id)||!cliLiberado(id))continue;
+    const menor=L.some(([,e])=>e.m),v=new Set();const T=L.map(([,e])=>e).sort((a,b)=>(menor?a.s-b.s:b.s-a.s)||a.t-b.t).filter(e=>{const q=nt0(e.n);if(v.has(q))return false;v.add(q);return true;});
+    O.push({nm,s,L:T.map(e=>({n:e.n,l:e.l,x:e.x||String(e.s)})),t:Math.max(...L.map(([,e])=>e.t||0))});}
+  return O.sort((a,b)=>b.t-a.t);}
+const nt0=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function rkpAbre(){if($('rkp'))return;const w=h('div','');w.id='rkp';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Ranking dos desafios');
+  w.innerHTML='<div class="in"><div class="cb"><h2>🏆 Ranking</h2><button type="button" class="x" aria-label="Fechar">✕</button></div><select aria-label="Escolha o desafio" hidden></select><div class="bt"><button type="button" class="si" hidden>Aceitar o desafio</button><button type="button" class="to">Ver os desafios</button></div><p class="av" role="status">Carregando o ranking…</p><ol></ol></div>';
+  const q=x=>w.querySelector(x),sel=q('select'),av=q('.av');let O=[],at=null;const ov=document.body.style.overflow;document.body.style.overflow='hidden';
+  const fecha=()=>{w.remove();document.body.style.overflow=ov;removeEventListener('keydown',esc0);if(/[#&]ranking\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);},esc0=e=>{if(e.key==='Escape')fecha();};addEventListener('keydown',esc0);
+  q('.x').onclick=q('.to').onclick=fecha;q('.si').onclick=()=>{const f=at&&findBySlug(at.s);fecha();if(!f)return;if(f[0]==='ext')openBrand(f[1]);else openGame(f[1]);};
+  const eu=(()=>{try{return nt0((JSON.parse(localStorage.getItem('amd-cad')||'{}')||{}).n);}catch(e){return '';}})();
+  const pinta=()=>{at=O[+sel.value||0];const i=eu?at.L.findIndex(e=>nt0(e.n)===eu):-1;q('ol').innerHTML=at.L.slice(0,20).map((e,j)=>`<li class="p${j+1}${j===i?' eu':''}"><i>${j+1}º</i><span>${esc(e.n)}${e.l?`<small>${esc(e.l)}</small>`:''}</span><b>${esc(e.x)}</b></li>`).join('');
+    av.textContent=(at.L.length>20?'Os 20 melhores de '+at.L.length+'. ':'')+(i>=0?`Você está em ${i+1}º lugar.`:'');av.hidden=!av.textContent;q('.si').hidden=!findBySlug(at.s);};
+  sel.onchange=pinta;document.body.append(w);q('.x').focus({preventScroll:true});
+  rkpDados().then(L=>{O=L;if(!O.length){av.textContent='Ainda não tem ninguém no ranking. Seja o primeiro!';return;}sel.innerHTML=O.map((o,i)=>`<option value="${i}">${esc(o.nm)}</option>`).join('');sel.hidden=false;
+    const m=/[#&]ranking=([a-z0-9-]+)/.exec(location.hash),d=destAtual(),a=m&&O.findIndex(o=>o.s===m[1]||slug(o.nm)===m[1]);const p=a>=0&&m?a:d?O.findIndex(o=>o.s===d.s):-1;sel.value=String(p>=0?p:0);pinta();}).catch(()=>{av.textContent='Não consegui carregar o ranking. Confira a internet e tente de novo.';});}
+$('verrk').addEventListener('click',rkpAbre);
+const rkpHash=()=>{if(/[#&]ranking\b/.test(location.hash))rkpAbre();};addEventListener('hashchange',rkpHash);document.addEventListener('DOMContentLoaded',rkpHash);
 /*ICONE*/
 /* convite para pôr o ícone na tela do celular: aparece ao voltar ao portal depois de jogar (15 s ou mais), no máximo 3 vezes e com 7 dias de intervalo; o botão "Salva o ícone dos DESAFIOS no celular" fica sempre à mão */
 let icEv=null;const icLe=()=>{try{return JSON.parse(localStorage.getItem('amd-icone')||'{}')||{};}catch(e){return {};}},icPoe=o=>{try{localStorage.setItem('amd-icone',JSON.stringify(Object.assign(icLe(),o)));}catch(e){}};

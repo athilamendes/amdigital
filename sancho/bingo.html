@@ -136,7 +136,7 @@ function linha(n){$('ov').hidden=false;$('ov').innerHTML=`<div class="card"><div
 function bingo(){const primeira=!C.bingo;C.bingo=C.bingo||Date.now();ls.set(CHAVE,C);const min=Math.max(1,Math.round((C.bingo-C.t0)/60000));
   $('ov').hidden=false;$('ov').innerHTML=`<div class="card"><div class="gigante">BINGO!</div><h2>Grite BINGO bem alto! 📣</h2>
     <p style="font-weight:800;margin:0">Cartela completa em ${min} min · ${new Date(C.bingo).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</p>
-    <p class="mu" style="margin:0;font-weight:700">Mostre esta tela para o palestrante conferir.</p><button class="btn" id="ok">Fechar</button><button class="btn sec" id="nv">Jogar com nova cartela</button></div>`;
+    <p class="mu" style="margin:0;font-weight:700">Mostre esta tela para o palestrante conferir.</p><button class="btn" id="ok">Fechar</button><button class="btn sec" id="nv">Começar com nova cartela</button></div>`;
   $('ok').onclick=()=>{$('ov').hidden=true;};$('nv').onclick=()=>{$('ov').hidden=true;sorteia();desenha();};confete(5000);if(primeira)aoVivo('BB');}
 function editor(){const link=()=>location.origin+location.pathname+location.search+'#'+(SALA?'sala='+SALA+'&':'')+'itens='+codifica(ITENS);
   $('ov').hidden=false;$('ov').innerHTML=`<div class="card" style="max-width:520px;width:100%;text-align:left;max-height:90vh;overflow:auto"><h2>🎤 Itens do seu bingo</h2>
@@ -145,7 +145,7 @@ function editor(){const link=()=>location.origin+location.pathname+location.sear
     <div style="display:grid;gap:8px;margin-top:8px"><button class="btn" id="sv">Salvar e gerar o link</button><div id="lk"></div><button class="btn sec" id="pd">Voltar à lista padrão</button><button class="btn sec" id="fc">Fechar</button></div></div>`;
   const conta=()=>{const n=$('ta').value.split('\n').map(s=>s.trim()).filter(Boolean).length;$('cnt').textContent=n+' itens'+(n<16?' (faltam '+(16-n)+')':'');};$('ta').oninput=conta;conta();
   const mostra=()=>{const l=link();const q=qrcode(0,'L');q.addData(l);q.make();$('lk').innerHTML=`<div class="qrb">${q.createSvgTag({cellSize:3,margin:0,scalable:true})}</div><button class="btn" id="cp" style="margin-top:8px">📲 Compartilhar o link do bingo</button>`;
-    $('cp').onclick=()=>{if(navigator.share)navigator.share({title:'Bingo do Palestrante',text:'Jogue o Bingo do Palestrante comigo!',url:l}).catch(()=>{});else navigator.clipboard.writeText(l).then(()=>toast('Link copiado'),()=>prompt('Copie o link:',l));};};
+    $('cp').onclick=()=>{if(navigator.share)navigator.share({title:'Bingo do Palestrante',text:'Te desafio no Bingo do Palestrante!',url:l}).catch(()=>{});else navigator.clipboard.writeText(l).then(()=>toast('Link copiado'),()=>prompt('Copie o link:',l));};};
   $('sv').onclick=()=>{const a=$('ta').value.split('\n').map(s=>s.trim().slice(0,60)).filter(Boolean);if(a.length<16)return toast('Coloque pelo menos 16 itens');ITENS=a.slice(0,80);ls.set('sancho-bingo-itens',ITENS);mostra();toast('Salvo!');};
   $('pd').onclick=()=>{if(!confirm('Voltar para a lista padrão?'))return;ITENS=PADRAO.slice();ls.set('sancho-bingo-itens',null);$('ta').value=ITENS.join('\n');conta();};
   $('fc').onclick=()=>{$('ov').hidden=true;location.hash=(SALA?'sala='+SALA+'&':'')+'itens='+codifica(ITENS);location.reload();};}
@@ -155,7 +155,7 @@ function api(p,m,b){return fetch(`${DB}/${p}.json${NS}`,{method:m||'GET',cache:'
 const KE='sancho-eu-'+SALA;let eu=SALA?ls.get(KE,null):null;
 function rnd(n){const a='abcdefghijklmnopqrstuvwxyz0123456789',b=new Uint32Array(n);crypto.getRandomValues(b);let s='';for(let i=0;i<n;i++)s+=a[b[i]%a.length];return s;}
 function pedeNome(){return new Promise(res=>{$('ov').hidden=false;$('ov').innerHTML=`<div class="card"><h2>Bingo ao vivo 🔴</h2><p class="mu" style="margin:0;font-weight:700">Seu nome aparece no telão quando você fizer LINHA ou BINGO.</p>
-  <input class="campo" id="nm" maxlength="20" placeholder="Seu nome"><button class="btn" id="ent">Começar</button><button class="btn sec" id="sem">Jogar sem aparecer no telão</button></div>`;
+  <input class="campo" id="nm" maxlength="20" placeholder="Seu nome"><button class="btn" id="ent">Começar</button><button class="btn sec" id="sem">Participar sem aparecer no telão</button></div>`;
   $('ent').onclick=()=>{const n=$('nm').value.replace(/\s+/g,' ').trim();if(n.length<2)return toast('Escreva seu nome');$('ov').hidden=true;
     eu={id:rnd(10),n,e:Math.floor(Math.random()*4)};api(`palco/${SALA}/p/${eu.id}`,'PUT',{n:eu.n,e:eu.e,t:SV}).then(()=>{ls.set(KE,eu);res();}).catch(()=>{toast('Sem conexão com o telão: o bingo funciona mesmo assim',3500);eu=null;res();});};
   $('sem').onclick=()=>{$('ov').hidden=true;eu=null;res();};});}
@@ -173,7 +173,7 @@ function zapNum(v){let d=String(v||'').replace(/\D/g,'').replace(/^0+/,'');if(d.
 function mandaContatos(){const f=ls.get(KCAD+'-fila',[]);if(!f.length)return;const [id,o]=f[0];
   api('contatos/'+id,'PUT',Object.assign({},o,{t:SV})).then(()=>{ls.set(KCAD+'-fila',ls.get(KCAD+'-fila',[]).slice(1));mandaContatos();},e=>{if(e===401||e===403||e===400)ls.set(KCAD+'-fila',ls.get(KCAD+'-fila',[]).slice(1));});}
 function cadastro(){const c=ls.get(KCAD,null);if(c&&c.n)return Promise.resolve(c);return new Promise(res=>{$('ov').hidden=false;
-  $('ov').innerHTML=`<div class="card" style="max-width:420px;width:100%"><div style="font-size:44px">🎯</div><h2 style="margin:0">Pegue sua cartela</h2><p class="mu" style="margin:0;font-weight:700">Coloque seu nome e WhatsApp para jogar o Bingo do Palestrante.</p>
+  $('ov').innerHTML=`<div class="card" style="max-width:420px;width:100%"><div style="font-size:44px">🎯</div><h2 style="margin:0">Pegue sua cartela</h2><p class="mu" style="margin:0;font-weight:700">Coloque seu nome e WhatsApp para entrar no Bingo do Palestrante.</p>
   <input class="campo" style="background:#fff;color:#181311;border-color:#cfc6c0" id="cn" maxlength="20" autocomplete="name" placeholder="Seu nome">
   <input class="campo" style="background:#fff;color:#181311;border-color:#cfc6c0" id="cw" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="WhatsApp com DDD">
   <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;font-weight:600;line-height:1.35;cursor:pointer"><input type="checkbox" id="cl" style="width:22px;height:22px;flex:none;margin:0;accent-color:#E50064"><span>${LGPD}</span></label>

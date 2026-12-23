@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arena Sancho · A plateia em ação</title>
-<meta name="description" content="Desafio ao vivo da palestra: o telão no palco e a plateia jogando junto pelo celular.">
+<meta name="description" content="Desafio ao vivo da palestra: o telão no palco e a plateia no desafio pelo celular.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#E50064">
 <meta property="og:title" content="Arena Sancho · A plateia em ação">
-<meta property="og:description" content="Aponte a câmera, entre com seu nome e jogue junto com a plateia.">
+<meta property="og:description" content="Aponte a câmera, entre com seu nome e entre no desafio com a plateia.">
 <meta property="og:image" content="logo-sancho.png">
 <link rel="icon" href="eitah-icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -362,7 +362,7 @@ function Telao(){
   function renderLivre(m){const P=pontua(),top=P.L.slice(0,8),eqs=P.eq.filter(x=>x.n>0).sort((a,b)=>b.s-a.s),mxe=Math.max(1,...eqs.map(x=>x.s)),link=base()+'#sala='+H.code;
     const frases=['⚔️ Desafie quem está do seu lado!','👥 Forme um trio com gente de outras equipes!','🤝 Cada pessoa nova que você conhece vale +50','⚡ Quem tocar primeiro no verde vence'];
     const fr=frases[Math.floor(Date.now()/8000)%frases.length];
-    m.innerHTML=hud('Arena aberta · a plateia joga entre si',`<span class="pill">👥 ${P.L.length} na arena</span><span class="pill">⚔️ ${M.nd} desafios</span><span class="pill">🤝 ${M.np} conexões</span>`)+
+    m.innerHTML=hud('Arena aberta · a plateia se desafia',`<span class="pill">👥 ${P.L.length} na arena</span><span class="pill">⚔️ ${M.nd} desafios</span><span class="pill">🤝 ${M.np} conexões</span>`)+
      `<div class="T"><div class="perg" style="font-size:5vh" id="frase">${fr}</div>
       <div style="display:grid;grid-template-columns:1.15fr 1fr min(30vh,22vw);gap:2.4vw;flex:1;min-height:0">
        <div><h2 style="font-size:3.4vh;margin-bottom:1.4vh">🏅 Ranking ao vivo</h2><div class="rank" style="gap:.9vh">${top.map(p=>`<div class="l eq${p.e}" style="font-size:2.8vh;padding:.8vh 1.6vh"><span class="p">${p.r}º</span><span>${esc(p.n)}</span><span>${nfmt(p.s)}</span></div>`).join('')||'<div class="mu" style="font-size:2.6vh">Ninguém duelou ainda. Bora!</div>'}</div></div>
@@ -450,7 +450,7 @@ function Telao(){
           <div class="codigo">${H.code}</div><div class="lnk">${esc(link.replace(/^https?:\/\//,'').replace(/[?#].*$/,''))}</div></div>
         <div style="display:flex;flex-direction:column;gap:2.4vh;min-width:0">
           <div class="titulo">Aponte a câmera e entre na <em>Arena&nbsp;Sancho</em></div>
-          <div style="font-size:3vh;font-weight:700" class="mu">Sem cadastro: é só o seu nome. A plateia joga junto, em equipes.</div>
+          <div style="font-size:3vh;font-weight:700" class="mu">Sem cadastro: é só o seu nome. A plateia participa junto, em equipes.</div>
           <div class="eqs">${EQ.map((e,k)=>`<div class="eqbox eq${k}">${e.e} ${e.n}<b>${q[k]}</b></div>`).join('')}</div>
           <div class="nomes">${L.slice(-60).reverse().map(p=>`<span class="eq${p.e}" style="border-color:var(--c)">${esc(p.n)}</span>`).join('')||'<span class="mu" style="border:0;background:none">Os nomes aparecem aqui…</span>'}</div>
         </div></div></div>`;return;}
@@ -459,7 +459,7 @@ function Telao(){
     if(H.f==='placar'||H.f==='podio'){const P=pontua();const top=P.L.slice(0,H.f==='podio'?3:5),mxe=Math.max(1,...P.eq.map(x=>x.s));
       const eqs=P.eq.filter(x=>x.n>0).sort((a,b)=>b.s-a.s);
       if(H.f==='podio'){const ord=[top[1],top[0],top[2]],alt=[26,36,18];
-        m.innerHTML=hud('Fim do desafio · Pódio')+`<div class="T"><div class="perg">🏆 ${eqs[0]&&eqs[0].n?`Equipe ${EQ[eqs[0].e].e} ${EQ[eqs[0].e].n} é a campeã!`:'Obrigado por jogar!'}</div>
+        m.innerHTML=hud('Fim do desafio · Pódio')+`<div class="T"><div class="perg">🏆 ${eqs[0]&&eqs[0].n?`Equipe ${EQ[eqs[0].e].e} ${EQ[eqs[0].e].n} é a campeã!`:'Obrigado por aceitar o desafio!'}</div>
           <div class="podio">${ord.map((p,k)=>p?`<div class="pd eq${p.e}"><div class="nm">${esc(p.n)}</div><div class="pt">${nfmt(p.s)} pts</div><div class="bl" style="height:${alt[k]}vh;animation-delay:${[.6,1.2,0][k]}s">${[2,1,3][k]}º</div></div>`:'<div class="pd"></div>').join('')}</div>
           <div class="eqs">${eqs.map((x,k)=>`<div class="eqbox eq${x.e}">${k+1}º ${EQ[x.e].e} ${EQ[x.e].n}<b>${nfmt(x.s)}</b></div>`).join('')}</div></div>`;return;}
       m.innerHTML=hud(`Placar depois da rodada ${H.i+1} de ${H.deck.length}`)+`<div class="T"><div class="cols"><div><h2 style="font-size:4vh;margin-bottom:2vh">🏅 Top 5</h2><div class="rank">${top.map(p=>`<div class="l eq${p.e}"><span class="p">${p.r}º</span><span>${esc(p.n)}</span><span>${nfmt(p.s)}</span></div>`).join('')||'<div class="mu">Ainda sem pontos.</div>'}</div></div>
@@ -712,7 +712,7 @@ function Plateia(code){
       m.innerHTML=topo()+`<div class="wrap"><div class="card" style="display:grid;gap:10px">${f==='podio'?'<div style="font-size:50px">🏆</div><h2>Fim do desafio!</h2>':'<h2>Placar</h2>'}
         ${p?`<div class="big" style="color:var(--pk)">${p.r}º lugar</div><div style="font-weight:800">${nfmt(p.s)} pontos · ${p.t} jogadores</div>`:'<div class="mu">Calculando…</div>'}
         <div class="tag eq${eu.e}" style="justify-self:center">${EQ[eu.e].e} Equipe ${EQ[eu.e].n}: ${pos}º lugar</div>
-        ${f==='podio'?'<p class="mu" style="font-weight:700;margin:0">Obrigado por jogar! Siga <b>@sanchocorporativo</b> e <b>@eitahlive</b>.</p>':''}</div></div>`;return;}
+        ${f==='podio'?'<p class="mu" style="font-weight:700;margin:0">Obrigado por aceitar o desafio! Siga <b>@sanchocorporativo</b> e <b>@eitahlive</b>.</p>':''}</div></div>`;return;}
     m.innerHTML=topo()+'<div class="wrap"><h2>…</h2></div>';}
   function conferePar(n){api(`palco/${code}/pts/${eu.id}`).then(p=>{if(p&&p.cx===st.i){par.ok=p.cn?'Você e '+p.cn:'Conexão feita';render(true);}else if(n<5)setTimeout(()=>conferePar(n+1),1200);else toast('Ainda não bateu. Confira o código e o símbolo com a pessoa.',3000);}).catch(()=>{});}
   /* tique: contagem, barra do tempo e envio dos toques */
