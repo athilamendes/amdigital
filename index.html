@@ -2,10 +2,10 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EITAH Live Games">
-<meta property="og:title" content="EITAH Live Games · Escolha seu jogo">
-<meta property="og:description" content="Jogos rápidos para você interagir com seus clientes no dia a dia. Grátis, sem cadastro.">
+<meta property="og:title" content="EITAH Live Games · O Athilinha te desafia!">
+<meta property="og:description" content="Desafios rápidos no celular para jogar, subir no ranking e chamar os amigos. Grátis, sem cadastro.">
 <meta property="og:url" content="https://athilamendes.github.io/amdigital/">
-<meta property="og:image" content="https://athilamendes.github.io/amdigital/cards/portal.jpg">
+<meta property="og:image" content="https://athilamendes.github.io/amdigital/cards/portal.jpg?v=2">
 <meta property="og:image:width" content="1080"><meta property="og:image:height" content="1350">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
@@ -341,6 +341,15 @@ html.amdint-on #dest,html.amdint-on #picone{display:none!important}
 #icone li::before{content:counter(i);width:28px;height:28px;border-radius:50%;background:#fb6a03;color:#181311;font-weight:900;display:grid;place-items:center}
 #icone li svg{width:1.2em;height:1.2em;vertical-align:-.2em}
 #icone .bt{display:flex;gap:10px}#icone button{flex:1;font:900 16px/1.1 var(--font);border-radius:12px;padding:.85em .6em;cursor:pointer;border:2px solid rgba(255,255,255,.25);background:none;color:#fff}#icone button.si{background:#fb6a03;border-color:#fb6a03;color:#181311;flex:1.4}
+/* 23/12 (pedido dele): cartões compactos, 12 jogos por tela no celular */
+@media (max-width:620px){#menu .grid{gap:8px;grid-auto-rows:1fr}#menu .card{padding:8px 10px;gap:4px;border-radius:12px;justify-content:center;min-width:0}
+#menu .card p{font-size:12px;line-height:1.25;-webkit-line-clamp:1}#menu .card h3{font-size:15.5px;line-height:1.12;overflow-wrap:anywhere}
+#menu .card .num{top:7px;right:9px;font-size:10.5px}#menu .card .tags:not(:has(.rec)){display:none}#menu .card .tags{margin:0}#menu .card .tag:not(.rec){display:none}#menu .card:has(.tag.rec) p{display:none}
+#menu #g-brand .card .logo{height:32px;padding:3px 7px;align-self:flex-start}#menu #g-brand .card .logo img{max-height:26px!important}
+#menu #g-quick .card{display:grid;grid-template-columns:32px 1fr;gap:4px 8px;align-content:center;align-items:center}#menu #g-quick .card .ico{width:32px;height:32px;border-radius:8px}#menu #g-quick .card .ico svg{width:21px;height:21px}
+#menu #g-quick .card>:is(p,.tags,.qhits,.mv){grid-column:1/-1}#menu #g-quick .card .num{display:none}
+#menu .card .novo{top:-6px;right:8px;font-size:9.5px}#menu #g-brand .card .novo{right:auto;left:10px}
+.herobtns:has(#fs:not([hidden])) #pshare{grid-column:1/-1;order:3}.sec{gap:10px}}
 </style>
 <div class="menu" id="menu">
   <div class="top">
@@ -351,7 +360,7 @@ html.amdint-on #dest,html.amdint-on #picone{display:none!important}
     <div class="eyebrow">Jogos para o balcão</div>
     <h1>Escolha seu jogo</h1>
     <p>Jogos para você interagir com seus clientes no dia a dia. Rápidos, de toque, e cada rodada dura até 1 minuto.</p>
-    <div class="herobtns"><button id="picone" type="button" hidden><img src="icons/icon-192.png" alt=""><span><b>Salva o ícone dos DESAFIOS no celular</b><small>Abra num toque, sem procurar o link</small></span><i aria-hidden="true">›</i></button><a class="chipbtn painelbtn" id="painelbtn" href="painel-geral/" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35em">‹ Painel geral</a><button class="chipbtn sharebtn" id="pshare"><svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Compartilhar o portal</button><button class="chipbtn" id="reord">⇅ Reordenar jogos</button><button class="chipbtn" id="fs">Tela cheia</button></div>
+    <div class="herobtns"><button id="picone" type="button" hidden><img src="icons/icon-192.png" alt=""><span><b>Salva o ícone dos DESAFIOS no celular</b><small>Abra num toque, sem procurar o link</small></span><i aria-hidden="true">›</i></button><a class="chipbtn painelbtn" id="painelbtn" href="painel-geral/" style="text-decoration:none;display:inline-flex;align-items:center;gap:.35em">‹ Painel geral</a><button class="chipbtn sharebtn" id="pshare"><svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" style="vertical-align:-.15em"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Compartilhar o portal</button><button class="chipbtn" id="reord" hidden>⇅ Reordenar jogos</button><button class="chipbtn" id="fs">Tela cheia</button></div>
     <div class="busca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="qbusca" type="search" placeholder="Buscar jogo: digite parte do nome" aria-label="Buscar jogo" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="qx" id="qlimpa" type="button" aria-label="Limpar busca" hidden>×</button></div><p class="qinfo" id="qinfo" aria-live="polite" hidden></p>
     <div class="reordbar" id="reordbar" hidden><span>Use as setas para mudar a ordem. A ordem fica salva neste aparelho.</span><button class="chipbtn" id="reorddef">Voltar à ordem original</button><button class="chipbtn sharebtn" id="reordok">✓ Pronto</button></div>
   </div>
@@ -1751,8 +1760,9 @@ ICON.sudoku=`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="4" width="24" heigh
 
 /* ---------- cardápio ---------- */
 /* ordem dos cartões: o dono pode reordenar; fica salva no aparelho (sem login) */
-const ORD_KEY='amd-ordem';let reordering=false;
-function loadOrd(){try{return JSON.parse(localStorage.getItem(ORD_KEY))||{};}catch(e){return {};}}
+/* 23/12 (pedido dele): a ordem agora é uma só para todo mundo, definida no Painel dos Jogos > ↕ Ordem dos jogos (internas/pub/portal-ordem). Aqui fica a última cópia, para abrir na hora e sem internet. */
+const ORD_KEY='amd-ordem-geral';let reordering=false;const NOPAINEL=(()=>{try{return window.parent!==window&&/\/painel\//.test(parent.location.pathname);}catch(e){return false;}})();
+function loadOrd(){if(NOPAINEL)return {};try{return JSON.parse(localStorage.getItem(ORD_KEY))||{};}catch(e){return {};}}
 function saveOrd(o){try{localStorage.setItem(ORD_KEY,JSON.stringify(o));}catch(e){}}
 function ordered(list,key){const o=loadOrd()[key];if(!o)return list;const pos=id=>{const k=o.indexOf(id);return k<0?1e6+list.indexOf(id):k;};return [...list].sort((a,b)=>pos(a)-pos(b));}
 function move(key,list,id,d){const cur=ordered(list,key),i=cur.indexOf(id),j=i+d;if(j<0||j>=cur.length)return;[cur[i],cur[j]]=[cur[j],cur[i]];const o=loadOrd();o[key]=cur;saveOrd(o);renderMenu();
@@ -1768,7 +1778,8 @@ function renderMenu(){
   const gb=$('g-brand'),gq=$('g-quick');if(gb)gb.innerHTML='';gq.innerHTML='';
   const tagsHtml=(tags,extra)=>`<div class="tags">${tags.map(t=>`<span class="tag">${t}</span>`).join('')}${extra||''}</div>`;
   const nameOf=id=>{const e=[...BRAND,...EXT].find(x=>x.id===id);return e?e.name:(GAMES[id]?GAMES[id].name:id);};
-  const bIds=BRAND.map(b=>b.id),qIds=[...EXT.map(g=>g.id),...QUICK].filter(id=>EXT.some(x=>x.id===id)||GAMES[id])
+  const OC=loadOrd().ocultos||[]; /* desligados no painel não aparecem aqui; o link direto do jogo continua abrindo */
+  const bIds=BRAND.map(b=>b.id).filter(id=>!OC.includes(id)),qIds=[...EXT.map(g=>g.id),...QUICK].filter(id=>(EXT.some(x=>x.id===id)||GAMES[id])&&!OC.includes(id))
     .sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR',{sensitivity:'base',ignorePunctuation:true}));let n=0;
   if($('cnt-b'))$('cnt-b').textContent='· '+bIds.length;$('cnt-q').textContent='· '+qIds.length;
   function add(grid,key,list,id,inner,open){if(key!==add.k){add.k=key;n=0;}const c=h('div','card',`<span class="num">${String(++n).padStart(2,'0')}</span>`+(isNew(id)?'<span class="novo">★ Novo</span>':'')+inner);c.dataset.id=id;c.setAttribute('role','button');c.tabIndex=0;
@@ -1778,11 +1789,11 @@ function renderMenu(){
     c.append(mv);const go=()=>{if(!reordering)open();};c.addEventListener('click',go);c.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();go();}});grid.append(c);}
   if(gb)ordered(bIds,'marcas').forEach(id=>{const b=BRAND.find(x=>x.id===id);
     add(gb,'marcas',bIds,id,`<div class="logo${b.dark?' dark':''}"><img src="${b.logo}" alt="${b.alt}"></div><h3>${b.name}</h3><p>${b.desc}</p>`+tagsHtml(b.tags),()=>openBrand(id));});
-  if(gb&&typeof SENHA_CLI!=='undefined')gb.querySelectorAll('.card').forEach(c=>c.classList.toggle('cli',!!SENHA_CLI[c.dataset.id]));
-  ordered(qIds,'jogos').forEach(id=>{const e=EXT.find(x=>x.id===id);
+    ordered(qIds,'jogos').forEach(id=>{const e=EXT.find(x=>x.id===id);
     if(e){add(gq,'jogos',qIds,id,`<div class="ico">${ICON[e.ico]}</div><h3>${e.name}</h3><p>${e.desc}</p>`+tagsHtml(e.tags),()=>openBrand(id));return;}
     const g=GAMES[id];if(!g)return;const r=rec.g[id];
     add(gq,'jogos',qIds,id,`<div class="ico">${ICON[id]||''}</div><h3>${g.name}</h3><p>${g.desc}</p>`+tagsHtml(g.tags,(L1=>L1?`<span class="tag rec">🏆 1º ${esc(L1.n.split(' ')[0])} · ${g.fmt(L1.s)}</span>`:r!=null?`<span class="tag rec">Recorde de hoje: ${g.fmt(r)}</span>`:'')(g.norec?null:rankOf(id)[0])),()=>openGame(id));});
+  [gb,gq].forEach(g=>g&&g.querySelectorAll('.card').forEach(c=>c.classList.toggle('cli',!!senhaDe(c.dataset.id))));
 }
 
 /*BUSCA*/
@@ -1828,7 +1839,8 @@ let cur=null,run=0,timers=[],wake=null;
 function clearTimers(){timers.forEach(t=>{clearTimeout(t);clearInterval(t);});timers=[];}
 function keepAwake(on){try{if(on&&navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});}
   if(!on&&wake){wake.release().catch(()=>{});wake=null;}}catch(e){}}
-function openGame(id){markPos(id);conta(id);cur=GAMES[id];setHash(id);$('menu').hidden=true;$('stage').hidden=false;document.body.style.overflow='hidden';keepAwake(true);intro();}
+function openGame(id){if(!cliLiberado(id)){pedeSenhaCli(id,()=>openGame0(id));return;}openGame0(id);cliReconfere(id);}
+function openGame0(id){markPos(id);conta(id);cur=GAMES[id];setHash(id);$('menu').hidden=true;$('stage').hidden=false;document.body.style.overflow='hidden';keepAwake(true);intro();}
 function closeGame(){setHash(null);spaceFn=null;run++;clearTimers();cur=null;$('stage').hidden=true;$('menu').hidden=false;document.body.style.overflow='';keepAwake(false);renderMenu();restorePos();}
 function arena(){const a=$('arena');a.innerHTML='';return a;}
 function recLine(){const r=loadRec().g[cur.id];return r!=null?`<div class="small">Recorde de hoje: <span>${cur.fmt(r)}</span></div>`:'';}
@@ -1900,7 +1912,11 @@ const cache={};
 /* 18/12 (pedido do Áthila): jogos de CLIENTE aparecem no portal, mas só abrem com a senha de 4 números do cliente.
    Jogos de indústria ficam livres. A senha fica guardada no aparelho depois do 1º acerto. Quem entrou pelo código de uma campanha
    interna (window.amdNaInt, exposto pelo ranking) não precisa da senha do cliente. Senhas guardadas como SHA-256 de 'amd-cli-<id>-<senha>'. Trava simples, não é segurança forte. */
-const SENHA_CLI={"cm": "df02d2ea3fb997e69204b535baed5fa027014cbf282d9bb5bfe7ab20542119fb", "ni": "76a5590226c07dda0f42b451e7113605e411cec2c176e7ec9f7e28d8b3906bd4", "au": "e4ea4b0a47ab6517bf4b53d2ce825ea1ae8b2a0e791ee7b4b721a9421a086181"};
+const SENHA_CLI={"cm": "df02d2ea3fb997e69204b535baed5fa027014cbf282d9bb5bfe7ab20542119fb", "ni": "76a5590226c07dda0f42b451e7113605e411cec2c176e7ec9f7e28d8b3906bd4", "au": "e4ea4b0a47ab6517bf4b53d2ce825ea1ae8b2a0e791ee7b4b721a9421a086181", "cl": "379835a8c67bfcb9be23a14832e1a32592f3f78c4ea7480df13b549749bc8881", "sancho": "84df6f8b4738b2d5dd66795af28ca7fa9880fffb3c729747ef70b23c85e62d19"};
+/* 23/12 (pedido dele): além da SENHA_CLI, o painel liga senha em qualquer jogo ou libera um que tinha: internas/pub/portal-senhas, JSON {on:{id:hash},off:[ids]} no campo jogos. */
+let SENHA_X=(()=>{try{return JSON.parse(localStorage.getItem('amd-senhas-x')||'{}')||{};}catch(e){return {};}})();
+function senhaDe(id){if((SENHA_X.off||[]).includes(id))return '';return (SENHA_X.on||{})[id]||SENHA_CLI[id]||'';}
+function abre0(id){if(GAMES[id])openGame0(id);else openBrand0(id);}
 async function hashCli(id,s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('amd-cli-'+id+'-'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 /* 18/12 (pedido dele): senha editável no Painel dos Jogos > 🔑 Senhas dos clientes. Quando existe internas/pub/cli-<id>, a senha vale a do
    Firebase (internas/cod/cli-<id>, só o dono lê): o portal confere lendo internas/rank/cli-<id>/<senha> (a regra só deixa ler com a senha certa).
@@ -1910,19 +1926,19 @@ const cliGet=u=>fetch(DBC+'/'+u,{cache:'no-store'}).then(r=>({st:r.status,ok:r.o
 let cliMk={};
 async function cliOnline(id){if(cliMk[id]===undefined){const m=await cliGet('internas/pub/cli-'+id+'.json');if(!m.st)return null;let d=null;try{d=m.ok?await m.r.json():null;}catch(e){}cliMk[id]=!!(d&&d.ativo!==false);}return cliMk[id];}
 async function cliConfere(id,v){const on=await cliOnline(id);if(on){const r=await cliGet('internas/rank/cli-'+id+'/'+v+'.json?shallow=true');if(r.ok)return true;if(r.st===401||r.st===403)return false;}
-  return (await hashCli(id,v))===SENHA_CLI[id];}
+  return (await hashCli(id,v))===senhaDe(id);}
 function cliGuardada(id){try{return localStorage.getItem('amd-clis-'+id)||'';}catch(e){return '';}}
-function cliLiberado(id){if(!SENHA_CLI[id])return true;try{if(window.parent!==window&&/\/(painel|painel-geral|status)\//.test(parent.location.pathname))return true;}catch(e){}if(cliGuardada(id))return true;try{if(localStorage.getItem('amd-cli-'+id)===SENHA_CLI[id])return true;}catch(e){}
+function cliLiberado(id){if(!senhaDe(id))return true;try{if(window.parent!==window&&/\/(painel|painel-geral|status)\//.test(parent.location.pathname))return true;}catch(e){}if(cliGuardada(id))return true;try{if(localStorage.getItem('amd-cli-'+id)===senhaDe(id))return true;}catch(e){}
   try{if(window.amdNaInt&&window.amdNaInt())return true;}catch(e){}return false;}
 /* confere de novo a senha guardada no aparelho (se ele trocou a senha no painel, pede a nova) */
-async function cliReconfere(id){try{if(!SENHA_CLI[id]||(window.parent!==window&&/\/(painel|painel-geral|status)\//.test(parent.location.pathname)))return;}catch(e){}
+async function cliReconfere(id){try{if(!senhaDe(id)||(window.parent!==window&&/\/(painel|painel-geral|status)\//.test(parent.location.pathname)))return;}catch(e){}
   try{if(window.amdNaInt&&window.amdNaInt())return;}catch(e){}
   const g=cliGuardada(id);const on=await cliOnline(id);if(!on)return;
   if(g){const r=await cliGet('internas/rank/cli-'+id+'/'+g+'.json?shallow=true');if(r.ok||!(r.st===401||r.st===403))return;}
   try{localStorage.removeItem('amd-clis-'+id);localStorage.removeItem('amd-cli-'+id);}catch(e){}
-  const bb=document.getElementById('bback');if(bb&&!document.getElementById('brandv').hidden)bb.click();pedeSenhaCli(id,()=>openBrand0(id));}
-function pedeSenhaCli(id,ok){const b=BRAND.find(x=>x.id===id)||{};let w=document.getElementById('amdcli');if(w)w.remove();w=document.createElement('div');w.id='amdcli';
-  w.innerHTML=`<div class="bx"><div class="lg"><img src="${b.logo||''}" alt=""></div><b>🔒 ${esc(b.name||'')}</b><p>Jogos exclusivos do cliente. Digite a senha de 4 números.</p>
+  const bb=document.getElementById('bback');if(bb&&!document.getElementById('brandv').hidden)bb.click();if(!$('stage').hidden)closeGame();pedeSenhaCli(id,()=>abre0(id));}
+function pedeSenhaCli(id,ok){const b=BRAND.find(x=>x.id===id)||{name:gameName(id)};let w=document.getElementById('amdcli');if(w)w.remove();w=document.createElement('div');w.id='amdcli';
+  w.innerHTML=`<div class="bx">${b.logo?`<div class="lg"><img src="${b.logo}" alt=""></div>`:''}<b>🔒 ${esc(b.name||'')}</b><p>Jogos exclusivos do cliente. Digite a senha de 4 números.</p>
   <input inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"><p class="er" hidden>Senha errada. Tente de novo.</p>
   <div class="bt"><button type="button" class="no">Voltar</button><button type="button" class="si">Entrar</button></div></div>`;
   document.body.append(w);const inp=w.querySelector('input'),er=w.querySelector('.er');setTimeout(()=>inp.focus(),50);
@@ -1983,9 +1999,9 @@ function toast(msg){const t=h('div','toast',msg);document.body.append(t);setTime
 const SITE=!!window.AMD_SRC;let cardFile=null,cardFor=null;
 function baseDir(){return location.origin+location.pathname.replace(/[^/]*$/,'');}
 function shareUrl(s){return SITE?(s==='portal'?baseDir():baseDir()+'m/'+s+'.html'):location.origin+location.pathname+(s==='portal'?'':'#jogo='+s);}
-function prepCard(s){if(!SITE||cardFor===s)return;cardFor=s;cardFile=null;fetch('cards/'+s+'.jpg').then(r=>r.ok?r.blob():null).then(b=>{if(b&&cardFor===s)cardFile=new File([b],s+'.jpg',{type:'image/jpeg'});}).catch(()=>{});}
+function prepCard(s){if(!SITE||cardFor===s)return;cardFor=s;cardFile=null;fetch('cards/'+s+'.jpg'+(s==='portal'?'?v=2':'')).then(r=>r.ok?r.blob():null).then(b=>{if(b&&cardFor===s)cardFile=new File([b],s+'.jpg',{type:'image/jpeg'});}).catch(()=>{});}
 function curId(){if(cur)return cur.id;const f=$('brandv').querySelector('iframe');const e=f&&[...BRAND,...EXT].find(b=>b.name===f.title);return e?e.id:null;}
-function shareText(id){if(!id){const n=[...BRAND,...EXT].length+QUICK.length;const D=destAtual();return (D?'⭐ '+D.t+(D.d?'\n'+D.d:'')+'\n\n':'')+'EITAH Live Games: '+n+' jogos rápidos para você interagir com seus clientes no dia a dia. Jogue grátis no celular, sem cadastro:\n👉 '+shareUrl('portal')+'\n\n@eitahlive';}
+function shareText(id){if(!id){const n=document.querySelectorAll('#menu .card').length||[...BRAND,...EXT].length+QUICK.length;const D=destAtual();return (D?'⭐ '+D.t+(D.d?'\n'+D.d:'')+'\n\n':'')+'O Athilinha te desafia! '+n+' jogos rápidos da EITAH Live para jogar, subir no ranking e chamar os amigos. Grátis no celular, sem cadastro:\n👉 '+shareUrl('portal')+'\n\n@eitahlive';}
   const b=BRAND.find(x=>x.id===id),e=EXT.find(x=>x.id===id),g=GAMES[id],name=gameName(id);
   let body=b?(b.games?b.games.map((x,i)=>(i+1)+'. '+x).join('\n'):b.desc):e?e.desc:(g.desc||'');
   return '🎮 '+name+'\n'+body+'\n\nJogue grátis no celular, sem cadastro:\n👉 '+shareUrl(slug(name))+'\n\n@eitahlive';}
@@ -2039,6 +2055,15 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();icEv=e;icBotao();}
 $('picone').addEventListener('click',icAbre);
 {let ini=$('menu').hidden?Date.now():0;new MutationObserver(()=>{if($('menu').hidden){ini=ini||Date.now();return;}const dur=ini?Date.now()-ini:0;ini=0;destPinta();if(dur<15e3)return;
   setTimeout(()=>{const o=icLe();if($('menu').hidden||!icPode()||(o.n||0)>=3||Date.now()-(o.t||0)<7*864e5)return;icPoe({n:(o.n||0)+1,t:Date.now()});icAbre();},900);}).observe($('menu'),{attributes:true,attributeFilter:['hidden']});}
+/* ordem e senhas definidas no painel */
+async function cfgBusca(){if(navigator.onLine===false||NOPAINEL)return;const le=async k=>{const m=await cliGet('internas/pub/'+k+'.json');if(!m.ok)return null;try{const x=await m.r.json();return x&&x.ativo!==false?JSON.parse(x.jogos||'{}')||{}:{};}catch(e){return null;}};
+  const [o,s]=await Promise.all([le('portal-ordem'),le('portal-senhas')]);let mudou=false;
+  if(o&&JSON.stringify(o)!==JSON.stringify(loadOrd())){saveOrd(o);mudou=true;}
+  if(s&&JSON.stringify(s)!==JSON.stringify(SENHA_X)){SENHA_X=s;cliMk={};try{localStorage.setItem('amd-senhas-x',JSON.stringify(s));}catch(e){}mudou=true;
+    const id=curId();if(id&&senhaDe(id)&&!cliLiberado(id)){if(!$('brandv').hidden)$('bback').click();else closeGame();pedeSenhaCli(id,()=>abre0(id));}}
+  if(mudou&&!$('menu').hidden)renderMenu();}
+setTimeout(cfgBusca,300);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cfgBusca();});
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled)||icIOS)$('fs').hidden=true;
 icBotao();destPinta();document.addEventListener('DOMContentLoaded',destPinta);setTimeout(destBusca,300);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')destBusca();});setInterval(destPinta,60e3);
 })();
 </script>

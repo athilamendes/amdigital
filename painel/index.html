@@ -178,9 +178,14 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
     <div class="row"><button id="dsOk">⭐ Pôr em destaque</button><button class="gh" id="dsTira">Tirar o banner</button></div>
     <div class="row"><button class="btn zap" id="dsZap">Convite no WhatsApp</button><button class="gh" id="dsCop">Copiar convite</button></div>
     <p class="ok-msg" id="dsMsg" role="status"></p></details></section>
+  <section class="box" id="sord"><details id="orD"><summary class="scS">🎮 Jogos do portal: ordem e quem aparece</summary>
+    <p class="sub">Vale para todo mundo que abrir o portal. A chave liga e desliga o jogo na hora. Para mudar a ordem, arraste pelo ☰ ou use as setas (⤒ leva para o topo) e salve.</p>
+    <div class="chips" id="orC"><button data-g="marcas" class="on">Jogos das marcas</button><button data-g="jogos">Outros jogos</button></div>
+    <ol id="orL"><li class="msg">Carregando…</li></ol>
+    <div class="row"><button id="orOk">Salvar ordem</button><button class="gh" id="orDef">Ordem original</button></div><p class="ok-msg" id="orMsg" role="status"></p></details></section>
   <section class="box" id="scli"><details id="scD"><summary class="scS">🔑 Senhas dos clientes</summary>
     <p class="sub">Jogos de cliente aparecem no portal, mas só abrem com a senha de 4 números. Toque em Trocar para mudar: quem já usava a senha antiga vai ter que digitar a nova.</p>
-    <div id="scLista" style="display:grid;gap:8px"><p class="msg">Carregando…</p></div><p class="err" id="scErr"></p></details></section>
+    <div id="scLista" style="display:grid;gap:8px"><p class="msg">Carregando…</p></div><div class="row scNv"><select id="scJ" aria-label="Jogo para pôr senha"><option value="">Pôr senha em outro jogo…</option></select><button id="scPoe">🔒 Pôr senha</button></div><p class="ok-msg" id="scOk" role="status"></p><p class="err" id="scErr"></p></details></section>
   <section class="box" id="int"><h2>🔒 Campanhas internas</h2>
     <p class="sub">Ranking só do seu time. Quem abre o link digita um código de 4 números, sem cadastro (o celular lembra). Passe o código só para o time. O card de resultado sai sem link, a não ser que o jogador escolha "Com link para jogar".</p>
     <div class="row"><input id="iNome" maxlength="40" placeholder="Nome da campanha (ex.: Loja Centro · Dezembro)" aria-label="Nome da campanha"></div>
@@ -302,7 +307,7 @@ function rkInt(id){const T=(IR[id]||{})[IC[id]]||{};return Object.entries(T).map
 let JOGOS=null;const slugJ=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function listaJogos(){if(JOGOS)return Promise.resolve(JOGOS);return new Promise(res=>{const f=document.createElement('iframe');f.style.cssText='position:absolute;width:10px;height:10px;left:-9999px;top:0;border:0';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
   f.src='../#jogo=lista-do-painel';let n=0;const le=()=>{let L=[];try{const d=f.contentDocument;['g-brand','g-quick'].forEach((g,i)=>{const gr=d&&d.getElementById(g);if(gr)gr.querySelectorAll('.card').forEach(cd=>{const h=cd.querySelector('h3'),nm=h?h.textContent.trim():'';if(!nm)return;const im=cd.querySelector('.logo img'),ic=cd.querySelector('.ico svg');
-      L.push({s:slugJ(nm),n:nm,g:i?'Outros jogos':'Jogos das marcas',img:im?im.src:'',dk:!!cd.querySelector('.logo.dark'),svg:ic?ic.outerHTML:''});});});}catch(e){}
+      L.push({id:cd.dataset.id,s:slugJ(nm),n:nm,g:i?'Outros jogos':'Jogos das marcas',img:im?im.src:'',dk:!!cd.querySelector('.logo.dark'),svg:ic?ic.outerHTML:''});});});}catch(e){}
     if(L.length||++n>40){f.remove();JOGOS=L;res(L);}else setTimeout(le,250);};f.onload=()=>setTimeout(le,300);document.body.append(f);});}
 const SUBS={},SUBN={};const bonito=t=>t.replace(/-/g,' ').replace(/(^| )(\S)/g,(m,a,c)=>a+c.toUpperCase());
 const nomeJ=s=>{const [b,u]=String(s).split('/');const j=(JOGOS||[]).find(x=>x.s===b);const n=j?j.n:b;return u?n+' › '+(SUBN[s]||bonito(u)):n;};
@@ -659,7 +664,7 @@ function lgAcao(a,b,box,id,falhou){
 
 /* 18/12 (pedido dele): campanhas encerradas ficam recolhidas num grupo no fim; cada uma abre só no toque */
 let encG=false;const encAb=new Set();
-function desenhaInt(){const ids=Object.keys(IP).filter(k=>!k.startsWith('cli-')&&k!=='portal-destaque').sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
+function desenhaInt(){const ids=Object.keys(IP).filter(k=>!k.startsWith('cli-')&&!k.startsWith('portal-')).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
   const html=id=>{const c=IP[id],G=rkInt(id),n=G.reduce((a,g)=>a+g.L.length,0),nA=G.reduce((a,g)=>a+g.A.length,0),on=c.ativo!==false;
     return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Encerrada'}</span></h3>
     <div class="cgrid"><div class="codbox"><div class="lab">Código de acesso</div><div class="cod">${esc(IC[id]||'----')}</div><button class="gh" data-act="troca">Trocar código</button><button class="bad" data-act="zera" type="button" style="margin-top:6px">🔄 Nova rodada: zerar tudo e novo código</button>
@@ -750,24 +755,65 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
 /* 18/12 (pedido do Áthila): 🔑 Senhas dos clientes. Lê os clientes com senha do próprio portal (SENHA_CLI no ../index.html).
    Senha guardada em internas/cod/cli-<id> (só o dono lê) + internas/pub/cli-<id> {nome,ativo,t} (marca que a senha online vale).
    Na 1ª vez, descobre a senha atual do portal pelo SHA-256 e grava no Firebase. Sem regra nova no Firebase. */
-(function(){const $=id=>document.getElementById(id);let CL=[],SC={};const escS=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(function(){const $=id=>document.getElementById(id);let CL=[],SC={},BASE={},X={on:{},off:[]};const escS=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const hx=async(id,v)=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('amd-cli-'+id+'-'+v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');};
  async function acha(id,h){for(let i=0;i<10000;i++){const v=String(i).padStart(4,'0');if(await hx(id,v)===h)return v;}return null;}
- const grava=(c,v)=>{const up={};up['internas/cod/cli-'+c.id]=v;up['internas/pub/cli-'+c.id]={nome:('Senha '+c.nome).slice(0,40),ativo:true,t:Date.now()};return firebase.database().ref().update(up);};
+ const PX='internas/pub/portal-senhas',docX=x=>({nome:'Senhas do portal',ativo:true,t:Date.now(),jogos:JSON.stringify(x)});
+ const grava=async(c,v)=>{const up={};if(X.on[c.id]!==undefined||!BASE[c.id]){const x={on:{...X.on,[c.id]:await hx(c.id,v)},off:X.off};up[PX]=docX(x);X=x;}up['internas/cod/cli-'+c.id]=v;up['internas/pub/cli-'+c.id]={nome:('Senha '+c.nome).slice(0,40),ativo:true,t:Date.now()};return firebase.database().ref().update(up);};
  const sorteia=v=>{let c;do{c=String(Math.floor(Math.random()*10000)).padStart(4,'0');}while(c===v||/^(\d)\1{3}$/.test(c)||'0123456789'.includes(c)||'9876543210'.includes(c));return c;};
- function desenha(){$('scLista').innerHTML=CL.length?CL.map(c=>`<div class="scR" data-id="${escS(c.id)}"><span class="scN">${escS(c.nome)}</span><b class="scV">${escS(SC[c.id]||'…')}</b><button class="gh" data-a="sort">🎲 Trocar</button><button class="gh" data-a="dig">✏️ Digitar</button></div>`).join(''):'<p class="msg">Nenhum cliente com senha no portal.</p>';}
- async function carrega(){try{$('scErr').textContent='';const t=await fetch('../index.html',{cache:'no-store'}).then(r=>r.text());const m=t.match(/const SENHA_CLI=(\{[^}]*\})/);const H=m?JSON.parse(m[1]):{};
-   CL=Object.keys(H).map(id=>{const n=t.match(new RegExp("\\{id:'"+id+"'[^\\n]*?name:'([^']*)'"));return{id,nome:n?n[1]:id,h:H[id]};});desenha();
+ function desenha(){$('scLista').innerHTML=CL.length?CL.map(c=>`<div class="scR" data-id="${escS(c.id)}"><span class="scN">${escS(c.nome)}</span><b class="scV">${escS(SC[c.id]||'…')}</b><button class="gh" data-a="sort">🎲 Trocar</button><button class="gh" data-a="dig">✏️ Digitar</button><button class="gh" data-a="solta">🔓 Liberar</button></div>`).join(''):'<p class="msg">Nenhum cliente com senha no portal.</p>';}
+ async function carrega(){try{$('scErr').textContent='';const t=await fetch('../index.html',{cache:'no-store'}).then(r=>r.text());const m=t.match(/const SENHA_CLI=(\{[^}]*\})/);BASE=m?JSON.parse(m[1]):{};const xv=(await firebase.database().ref(PX).once('value')).val();try{const q=JSON.parse(xv.jogos);X={on:q.on||{},off:q.off||[]};}catch(e){}
+   const H={...BASE,...X.on};X.off.forEach(i=>delete H[i]);const LJ=await listaJogos();
+   CL=Object.keys(H).map(id=>{const n=t.match(new RegExp("\\{id:'"+id+"'[^\\n]*?name:'([^']*)'"));const jn=LJ.find(y=>y.id===id);return{id,nome:jn?jn.n:n?n[1]:id,h:H[id]};});desenha();
+   $('scJ').innerHTML='<option value="">Pôr senha em outro jogo…</option>'+LJ.filter(j=>!H[j.id]&&j.id!=='selfie').map(j=>`<option value="${escS(j.id)}">${escS(j.n)}</option>`).join('');
    const cod=(await firebase.database().ref('internas/cod').once('value')).val()||{};
    for(const c of CL){let v=cod['cli-'+c.id];if(!v){v=await acha(c.id,c.h);if(v)await grava(c,v);}SC[c.id]=v||'????';desenha();}
   }catch(e){$('scErr').textContent='Não consegui ler as senhas. Confira a internet e se entrou com a sua conta.';}}
- $('scLista').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.scR').dataset.id,c=CL.find(x=>x.id===id);let v;
+ $('scLista').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.scR').dataset.id,c=CL.find(x=>x.id===id);let v;$('scOk').textContent='';
+   if(b.dataset.a==='solta'){if(!confirm('Liberar '+c.nome+'?\nQualquer pessoa vai abrir sem senha.'))return;b.disabled=true;const on={...X.on};delete on[id];const x={on,off:BASE[id]?[...new Set([...X.off,id])]:X.off};
+     try{await firebase.database().ref(PX).set(docX(x));X=x;$('scOk').textContent='🔓 '+c.nome+' está livre.';await carrega();}catch(er){$('scErr').textContent='Não deu para salvar. Confira a internet.';b.disabled=false;}return;}
    if(b.dataset.a==='sort')v=sorteia(SC[id]);else{v=(prompt('Nova senha de 4 números para '+c.nome+':','')||'').replace(/\D/g,'');if(!v)return;if(v.length!==4){alert('A senha precisa ter 4 números.');return;}}
    if(!confirm('Trocar a senha de '+c.nome+' para '+v+'?\nQuem usava a senha antiga vai ter que digitar a nova.'))return;
    b.disabled=true;try{await grava(c,v);SC[id]=v;desenha();}catch(er){$('scErr').textContent='Não deu para salvar. Confira a internet.';b.disabled=false;}});
+ $('scPoe').addEventListener('click',async()=>{const id=$('scJ').value;$('scOk').textContent='';if(!id){$('scErr').textContent='Escolha o jogo na lista.';return;}$('scErr').textContent='';const c={id,nome:$('scJ').selectedOptions[0].textContent},v=sorteia('');
+   $('scPoe').disabled=true;const ant=X;try{X={on:X.on,off:X.off.filter(i=>i!==id)};if(BASE[id])X.on={...X.on,[id]:''};await grava(c,v);$('scOk').textContent='🔒 Pronto! Senha de '+c.nome+': '+v;await carrega();}catch(e){X=ant;$('scErr').textContent='Não deu para salvar. Confira a internet.';}$('scPoe').disabled=false;});
  let foi=false;$('scD').addEventListener('toggle',()=>{if($('scD').open&&!foi){foi=true;carrega();}});
 })();
 </script>
+<script id="ordem">
+/* 23/12 (pedido do Áthila): ↕ Ordem dos jogos do portal, uma só para todo mundo. Grava internas/pub/portal-ordem, JSON {marcas:[ids],jogos:[ids],ocultos:[ids]} no campo jogos. A chave grava na hora, por cima da última ordem salva (SV). Jogo novo, que ainda não está na ordem salva, entra no fim. */
+(function(){const $=id=>document.getElementById(id),REF='internas/pub/portal-ordem';let G='marcas',O={marcas:[],jogos:[]},SV={},ORI=null,NM={},suja=false;
+ const msg=(t,er)=>{$('orMsg').textContent=t;$('orMsg').style.color=er?'var(--bad)':'';};
+ const mudou=()=>{suja=true;msg('Toque em Salvar ordem para valer no portal.');};
+ function desenha(){$('orL').innerHTML=O[G].map((id,i)=>`<li data-id="${esc(id)}" class="${off(id)?'off':''}"><span class="pg" aria-hidden="true">☰</span><i>${i+1}</i><b>${esc(NM[id]||id)}</b><button data-a="topo" aria-label="Levar para o topo"${i?'':' disabled'}>⤒</button><button data-a="sobe" aria-label="Subir"${i?'':' disabled'}>↑</button><button data-a="desce" aria-label="Descer"${i<O[G].length-1?'':' disabled'}>↓</button><button data-a="liga" class="lg" role="switch" aria-checked="${!off(id)}" aria-label="Aparecer no portal"><s></s></button></li>`).join('');}
+ const off=id=>(SV.ocultos||[]).includes(id);
+ const junta=(sv,ori)=>{const s=(sv||[]).filter(x=>ori.includes(x));return [...s,...ori.filter(x=>!s.includes(x))];};
+ async function abre(){try{const L=await listaJogos();L.forEach(j=>NM[j.id]=j.n);ORI={marcas:L.filter(j=>j.g==='Jogos das marcas').map(j=>j.id),jogos:L.filter(j=>j.g!=='Jogos das marcas').map(j=>j.id)};
+   const x=(await firebase.database().ref(REF).once('value')).val();let s={};if(x&&x.ativo!==false)try{s=JSON.parse(x.jogos)||{};}catch(e){}SV=s;O={marcas:junta(s.marcas,ORI.marcas),jogos:junta(s.jogos,ORI.jogos)};desenha();}
+   catch(e){msg('Não consegui ler os jogos. Confira a internet.',1);}}
+ $('orC').onclick=e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g;[...$('orC').children].forEach(x=>x.classList.toggle('on',x===b));desenha();$('orL').scrollTop=0;};
+ $('orL').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;if(b.dataset.a==='liga')return liga(b.closest('li').dataset.id,b);const A=O[G],i=A.indexOf(b.closest('li').dataset.id),j=b.dataset.a==='topo'?0:b.dataset.a==='sobe'?i-1:i+1;const [x]=A.splice(i,1);A.splice(j,0,x);desenha();mudou();const n=$('orL').children[j];n.classList.add('foi');n.scrollIntoView({block:'nearest'});});
+ $('orL').addEventListener('pointerdown',e=>{const p=e.target.closest('.pg');if(!p)return;e.preventDefault();const li=p.closest('li'),ul=$('orL');let y=e.clientY,on=true;li.classList.add('leva');try{ul.setPointerCapture(e.pointerId);}catch(x){}
+   const poe=()=>{for(const o of ul.children){if(o===li)continue;const r=o.getBoundingClientRect();if(y>r.top&&y<r.bottom){const cima=o.compareDocumentPosition(li)&Node.DOCUMENT_POSITION_FOLLOWING;if(cima?y<r.top+r.height*.6:y>r.top+r.height*.4)cima?o.before(li):o.after(li);break;}}};
+   const mv=v=>{y=v.clientY;poe();};
+   (function rola(){if(!on)return;const r=ul.getBoundingClientRect();if(y<r.top+36)ul.scrollTop-=8;else if(y>r.bottom-36)ul.scrollTop+=8;poe();requestAnimationFrame(rola);})();
+   const fim=()=>{if(!on)return;on=false;ul.removeEventListener('pointermove',mv);ul.removeEventListener('pointerup',fim);ul.removeEventListener('pointercancel',fim);const st=ul.scrollTop;O[G]=[...ul.children].map(x=>x.dataset.id);desenha();ul.scrollTop=st;mudou();};
+   ul.addEventListener('pointermove',mv);ul.addEventListener('pointerup',fim);ul.addEventListener('pointercancel',fim);});
+ const grava=(v,ativo)=>firebase.database().ref(REF).set({nome:'Ordem do portal',ativo,t:Date.now(),jogos:JSON.stringify(v)});
+ async function liga(id,b){const v={...SV,ocultos:off(id)?SV.ocultos.filter(x=>x!==id):[...(SV.ocultos||[]),id]};b.disabled=true;try{await grava(v,true);SV=v;const st=$('orL').scrollTop;desenha();$('orL').scrollTop=st;msg((off(id)?'Desligado: ':'✅ Ligado: ')+(NM[id]||id)+(off(id)?' não aparece mais no portal.':' aparece no portal.')+(suja?' Falta salvar a ordem.':''));}catch(e){b.disabled=false;msg('Não deu para salvar. Confira a internet.',1);}}
+ $('orOk').onclick=async()=>{if(!ORI)return;$('orOk').disabled=true;try{const v={...O,ocultos:SV.ocultos||[]};await grava(v,true);SV=v;suja=false;msg('✅ Ordem salva. Já vale no portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}$('orOk').disabled=false;};
+ $('orDef').onclick=async()=>{if(!ORI||!confirm('Voltar os jogos à ordem original?'))return;try{const v={ocultos:SV.ocultos||[]};await grava(v,true);SV=v;O={marcas:[...ORI.marcas],jogos:[...ORI.jogos]};suja=false;desenha();msg('✅ Voltou à ordem original.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}};
+ addEventListener('beforeunload',e=>{if(suja)e.preventDefault();});
+ let foi=false;$('orD').addEventListener('toggle',()=>{if($('orD').open&&!foi){foi=true;abre();}});
+})();
+</script>
+<style>#orD>*+*{margin-top:10px}#orL{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px;max-height:62vh;overflow-y:auto;overscroll-behavior:contain}
+#orL li{display:grid;grid-template-columns:30px 20px 1fr repeat(3,32px) 46px;gap:4px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px 5px 3px 0;user-select:none;-webkit-user-select:none}#orL li.msg{display:block;padding:10px}
+#orL .pg{touch-action:none;cursor:grab;text-align:center;font-size:18px;line-height:36px;color:var(--muted)}#orL i{font-style:normal;font-size:12px;font-weight:800;color:var(--muted)}#orL b{font-size:14px;line-height:1.15;min-width:0;overflow-wrap:anywhere}
+#orL button{padding:0;height:36px;font-size:17px;border-radius:9px;background:transparent;border:1px solid var(--line);color:var(--ink)}#orL button:disabled{opacity:.25}#orL .lg{border:0;background:none;display:grid;place-items:center}#orL .lg s{width:42px;height:25px;border-radius:99px;background:#8a7d75;position:relative;transition:background .15s}#orL .lg s::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .15s}#orL .lg[aria-checked=true] s{background:#1fa65a}#orL .lg[aria-checked=true] s::after{left:20px}#orL li.off b,#orL li.off i{opacity:.45;text-decoration:line-through}
+#orL li.leva{border-color:var(--signal);background:color-mix(in srgb,var(--signal) 22%,var(--card))}#orL li.foi{border-color:var(--signal)}
+#orD .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.scNv{display:grid!important;grid-template-columns:1fr auto;margin-top:10px}.scNv select{font:600 15px Montserrat,system-ui,sans-serif;padding:.6em .7em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0}
+@media (max-width:640px){.scR{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px 6px!important}.scR .scN{grid-column:1/3;align-self:center}.scR .scV{min-width:0;text-align:right}.scR button{padding:.55em .2em!important;font-size:13px}}</style>
 <script id="destaque">
 /* 23/12 (pedido do Áthila): ⭐ Destaque do momento do portal. Grava internas/pub/portal-destaque; o portal lê ao abrir. Sem regra nova no Firebase. */
 (function(){const $=id=>document.getElementById(id),REF='internas/pub/portal-destaque',LINK='https://athilamendes.github.io/amdigital/';
@@ -799,6 +845,6 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
 .dsG{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dsG label{display:grid;gap:4px;font-size:12.5px;font-weight:800;color:var(--muted);min-width:0;align-content:end}.dsG .tt{grid-column:1/-1}
 .dsG input,.dsG textarea,.dsG select{font:600 15px/1.35 Montserrat,system-ui,sans-serif;padding:.55em .7em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0;box-sizing:border-box;resize:vertical}
 #dsD>.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dsD .row button{font-size:14px;padding:.75em .4em}</style>
-<style id="scli-css">:is(#scli,#sdest) details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}:is(#scli,#sdest) details>summary.scS::before{content:"▸ "}:is(#scli,#sdest) details[open]>summary.scS::before{content:"▾ "}:is(#scli,#sdest) details[open]>summary.scS{color:#f28c1e}
+<style id="scli-css">:is(#scli,#sdest,#sord) details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}:is(#scli,#sdest,#sord) details>summary.scS::before{content:"▸ "}:is(#scli,#sdest,#sord) details[open]>summary.scS::before{content:"▾ "}:is(#scli,#sdest,#sord) details[open]>summary.scS{color:#f28c1e}
 .scR{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:8px 10px}.scN{flex:1 1 140px;font-weight:700}.scV{font-size:1.5rem;letter-spacing:.18em;font-variant-numeric:tabular-nums;min-width:4.6em}.scR button{padding:.45em .8em}</style>
 </body></html>
