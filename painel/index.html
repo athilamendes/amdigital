@@ -861,7 +861,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
   const D=cabe(x,v.d||'Desafio rápido no celular. Jogue e mostre quem manda no ranking!',800,50,32,W-120,fim?150:205,1.18),dy=900+((fim?150:205)-D.L.length*D.s*1.18)/2;x.fillStyle='#fff';D.L.forEach((l,i)=>x.fillText(l,60,dy+D.s*.9+i*D.s*1.18));
   if(fim){F(900,36);x.fillStyle='#ffc933';x.fillText('⏰ '+fim,60,1096);}
   x.fillStyle='#fb6a03';rr(x,60,1122,W-120,112,26);x.fill();x.fillStyle='#181311';x.textAlign='center';cabeTxt(x,'Toque no link e participe agora','900',50,W-180);x.fillText('Toque no link e participe agora',W/2,1195);
-  x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Uma experiência EITAH Live',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);return c;}
+  x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);return c;}
  const botoes=on=>['dsZap','dsCopC','dsBx'].forEach(i=>$(i).disabled=!on);
  async function card(){const n=++vez,v=vale(at)?at:null;botoes(0);CD=null;try{const c=await arte(v),bl=(t,q)=>new Promise(r=>c.toBlob(r,t,q)),jpg=await bl('image/jpeg',.92),png=await bl('image/png');if(n!==vez||!jpg||!png)return;
    const nome='convite-'+(v?v.s:'portal')+'.jpg';if($('dsImg').src)URL.revokeObjectURL($('dsImg').src);CD={png,nome,file:new File([jpg],nome,{type:'image/jpeg'}),url:URL.createObjectURL(jpg)};$('dsImg').src=CD.url;botoes(1);}catch(e){if(n===vez)msg('Não consegui montar o card. Confira a internet e abra de novo.',1);}}

@@ -3,9 +3,9 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EITAH Live Games">
 <meta property="og:title" content="EITAH Live Games · O Athilinha te desafia!">
-<meta property="og:description" content="Desafios rápidos no celular para jogar, subir no ranking e chamar os amigos. Grátis, sem cadastro.">
+<meta property="og:description" content="Desafios rápidos da EITAH Live Games no celular: jogue, suba no ranking e chame os amigos. Grátis, sem cadastro.">
 <meta property="og:url" content="https://athilamendes.github.io/amdigital/">
-<meta property="og:image" content="https://athilamendes.github.io/amdigital/cards/portal.jpg?v=2">
+<meta property="og:image" content="https://athilamendes.github.io/amdigital/cards/portal.jpg?v=3">
 <meta property="og:image:width" content="1080"><meta property="og:image:height" content="1350">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2001,7 +2001,7 @@ function baseDir(){return location.origin+location.pathname.replace(/[^/]*$/,'')
 function shareUrl(s){return SITE?(s==='portal'?baseDir():baseDir()+'m/'+s+'.html'):location.origin+location.pathname+(s==='portal'?'':'#jogo='+s);}
 function prepCard(s){if(!SITE||cardFor===s)return;cardFor=s;cardFile=null;fetch('cards/'+s+'.jpg'+(s==='portal'?'?v=2':'')).then(r=>r.ok?r.blob():null).then(b=>{if(b&&cardFor===s)cardFile=new File([b],s+'.jpg',{type:'image/jpeg'});}).catch(()=>{});}
 function curId(){if(cur)return cur.id;const f=$('brandv').querySelector('iframe');const e=f&&[...BRAND,...EXT].find(b=>b.name===f.title);return e?e.id:null;}
-function shareText(id){if(!id){const n=document.querySelectorAll('#menu .card').length||[...BRAND,...EXT].length+QUICK.length;const D=destAtual();return (D?'⭐ '+D.t+(D.d?'\n'+D.d:'')+'\n\n':'')+'O Athilinha te desafia! '+n+' jogos rápidos da EITAH Live para jogar, subir no ranking e chamar os amigos. Grátis no celular, sem cadastro:\n👉 '+shareUrl('portal')+'\n\n@eitahlive';}
+function shareText(id){if(!id){const n=document.querySelectorAll('#menu .card').length||[...BRAND,...EXT].length+QUICK.length;const D=destAtual();return (D?'⭐ '+D.t+(D.d?'\n'+D.d:'')+'\n\n':'')+'O Athilinha te desafia! '+n+' jogos rápidos na EITAH Live Games para jogar, subir no ranking e chamar os amigos. Grátis no celular, sem cadastro:\n👉 '+shareUrl('portal')+'\n\n@eitahlive';}
   const b=BRAND.find(x=>x.id===id),e=EXT.find(x=>x.id===id),g=GAMES[id],name=gameName(id);
   let body=b?(b.games?b.games.map((x,i)=>(i+1)+'. '+x).join('\n'):b.desc):e?e.desc:(g.desc||'');
   return '🎮 '+name+'\n'+body+'\n\nJogue grátis no celular, sem cadastro:\n👉 '+shareUrl(slug(name))+'\n\n@eitahlive';}
