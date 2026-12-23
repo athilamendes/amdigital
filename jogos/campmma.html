@@ -463,7 +463,7 @@ function ginasio(c,t){const cl=claro();const g=c.createLinearGradient(0,0,0,H);g
   /* tatame */
   c.fillStyle=cl?'#2f6bd8':'#1d3f86';c.fillRect(0,H*.78,W,H*.22);c.fillStyle=cl?'#e8323c':'#8e1f26';c.fillRect(0,H*.78,W,H*.018);}
 
-/* Liga Octo: ranking forte (Top 10 online + Cinturão), convite ⚔️ Desafiar e "Meu lutador". Sem login (Firebase REST, igual ao rank.js). */
+/* Liga Octo: ranking forte (Top 10 online + Cinturão), convite 👥 Desafie outra pessoa e "Meu lutador". Sem login (Firebase REST, igual ao rank.js). */
 const OCTO={db:'https://amdigital-ranking-default-rtdb.firebaseio.com'};
 try{const t=localStorage.getItem('amd-sala-db');if(t)OCTO.db=t;}catch(e){}
 const CATS=['Peso Mosca','Peso Galo','Peso Pena','Peso Leve','Meio-médio','Peso Médio','Meio-pesado','Peso Pesado'];
@@ -472,7 +472,7 @@ function topWin(){let w=window;try{for(let i=0;i<8;i++){if(w===w.parent)break;w=
 function acha(nome){let w=window;for(let i=0;i<8;i++){try{if(w[nome])return w[nome];}catch(e){}if(w===w.parent)break;try{w=w.parent;}catch(e){break;}}return null;}
 function salaCode(){try{const S=acha('AMDSala');if(S&&S.codigo){const c=S.codigo();if(c)return c;}}catch(e){}let h='';try{h=location.hash;}catch(e){}
   try{if(window.parent!==window)h+='&'+parent.location.hash;}catch(e){}try{h+='&'+topWin().location.hash;}catch(e){}const m=/[#&]sala=([A-Za-z0-9]{6})/.exec(h);return m?m[1].toUpperCase():null;}
-/* chama o botão ⚔️ Desafiar do portal (convite pelo WhatsApp e sala online) */
+/* chama o botão 👥 Desafie outra pessoa do portal (convite pelo WhatsApp e sala online) */
 function desafiar(){try{const d=topWin().document;const b=d.querySelector('.amdsala-bt:not([hidden])');if(b){b.click();return true;}}catch(e){}
   const t='🥊 Bora lutar no octógono da Liga Octo? Te desafio: '+(function(){try{return topWin().location.href.split('#')[0]}catch(e){return 'https://athilamendes.github.io/amdigital/'}})()+'#jogo=arthur-no-octogono\n\n_EITAH Live Games_';
   try{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}catch(e){}return false;}
@@ -501,13 +501,13 @@ function linhas(L,fmt,euNome){if(!L.length)return '<p>Ninguém ainda. <b>Seja vo
 const JOGOS_OCTO=[['octo-carreira','Octógono'],['octo-manopla','Manopla'],['octo-camp','Camp'],['octo-pesagem','Pesagem']];
 function quadro(aba){aba=aba||'cinturao';const eu=meuLook().nome;
   const tabs='<div class="tabs">'+[['cinturao','🏆 Cinturão'],...JOGOS_OCTO].map(t=>`<button class="chip${t[0]===aba?' on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')+'</div>';
-  ovOpen(`<h2>🏆 Ranking Liga Octo</h2>${tabs}<div id="qd"><p>Carregando o ranking…</p></div><div class="row"><button class="mb hot" data-d>⚔️ Desafiar um amigo</button><button class="mb" data-x>Fechar</button></div>`);
+  ovOpen(`<h2>🏆 Ranking Liga Octo</h2>${tabs}<div id="qd"><p>Carregando o ranking…</p></div><div class="row"><button class="mb hot" data-d>👥 Desafie outra pessoa</button><button class="mb" data-x>Fechar</button></div>`);
   $('ovb').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>quadro(b.dataset.t));
   $('ovb').querySelector('[data-d]').onclick=()=>{ovClose();desafiar();};
   const qd=$('qd'),off=()=>{qd.innerHTML='<p>Sem internet agora. O ranking aparece quando o celular estiver online.</p>';};
   if(aba==='cinturao'){cartel().then(L=>{if(!qd.isConnected)return;const c1=L[0];
       qd.innerHTML=(c1?`<p style="color:var(--gold);font-weight:800">👑 Campeão da Liga Octo: ${escH(c1.n)} (${c1.v} ${c1.v===1?"vitória":"vitórias"})</p>`:'')+
-        '<p>Só vale luta <b>online</b> contra amigo (⚔️ Desafiar). Vitória = 3 pontos, empate = 1.</p>'+
+        '<p>Só vale luta <b>online</b> contra amigo (👥 Desafie outra pessoa). Vitória = 3 pontos, empate = 1.</p>'+
         linhas(L.slice(0,10),{val:e=>e.p+' pts',sub:e=>`${e.v}V ${e.e}E ${e.d}D${e.c?' · '+e.c:''}`},eu)+
         (c1?`<button class="mb gold" data-c style="justify-self:center">🥊 Desafiar o campeão</button>`:'');
       const bc=qd.querySelector('[data-c]');if(bc)bc.onclick=()=>{ovClose();desafiar();};}).catch(off);}
@@ -538,7 +538,7 @@ function editorSalva(L,cat){lsj.set('octo-look',L);lsj.set('octo-cat',cat);try{i
 function temNome(){const L=lsj.get('octo-look',null);return !!(L&&L.nome);}
 /* botões padrão da tela inicial (todos os jogos da Liga Octo) */
 function botoesInicio(extra){const box=$('modes');box.innerHTML=(extra||'')+
-  `<button class="mb" data-m="lut">🥋 <span>Meu lutador</span></button><button class="mb gold" data-m="rk">🏆 <span>Ranking e Cinturão</span></button><button class="mb" data-m="des">⚔️ <span>Desafiar amigo</span></button>`;
+  `<button class="mb" data-m="lut">🥋 <span>Meu lutador</span></button><button class="mb gold" data-m="rk">🏆 <span>Ranking e Cinturão</span></button><button class="mb" data-m="des">👥 <span>Desafie outra pessoa</span></button>`;
   box.querySelector('[data-m="lut"]').onclick=()=>editorLutador();box.querySelector('[data-m="rk"]').onclick=()=>quadro(G.rankAba);box.querySelector('[data-m="des"]').onclick=desafiar;return box;}
 
 /* Arthur no Camp: 8 semanas de preparação. Antes, o relatório do rival (pontos fortes e fracos).
@@ -625,7 +625,7 @@ const G={id:'octo-camp',time:999,aspect:[.55,1.25],notime:true,nocount:true,rank
   key(k,on){if(!on)return;if(this.fase==='scout'&&(k===' '||k==='Enter')){this.fase='semana';return;}const i=+k-1;if(this.ev){if(k==='1')this.escolheEv('a');if(k==='2')this.escolheEv('b');}else if(TREINOS[i])this.treina(TREINOS[i]);},
   result(s){const l=this.lu;return[this.venceu?'🏆 VITÓRIA NO CAMP':'DERROTA','ouro',(this.venceu?'Venceu ':'Perdeu ')+'por '+l.fim.m.toLowerCase()+' contra '+this.rv.nome+(this.les?' · '+this.les+' lesão(ões) no camp':'')+'.'];},
   afterResult(s){if(s>0)rankPortal({id:'octo-camp',jogo:'Arthur no Camp',valor:s,texto:s+' pontos',atraso:900});
-    $('resx').innerHTML='<button class="mb gold" data-q>🏆 Ranking e Cinturão</button><button class="mb" data-d>⚔️ Desafiar amigo</button>';
+    $('resx').innerHTML='<button class="mb gold" data-q>🏆 Ranking e Cinturão</button><button class="mb" data-d>👥 Desafie outra pessoa</button>';
     $('resx').querySelector('[data-q]').onclick=()=>quadro('octo-camp');$('resx').querySelector('[data-d]').onclick=desafiar;}};
 botoesInicio();
 $('go').onclick=()=>{if(!temNome())return editorLutador(()=>begin());begin();};

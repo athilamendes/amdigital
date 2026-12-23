@@ -487,7 +487,7 @@ let _voz=null;function falar(t){if(!SOM.on)return;try{const ss=window.speechSynt
   ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(_voz)u.voice=_voz;u.rate=1.08;u.pitch=.75;u.volume=1;ss.speak(u);}catch(e){}}
 try{speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{_voz=null;});}catch(e){}
 
-/* Liga Octo: ranking forte (Top 10 online + Cinturão), convite ⚔️ Desafiar e "Meu lutador". Sem login (Firebase REST, igual ao rank.js). */
+/* Liga Octo: ranking forte (Top 10 online + Cinturão), convite 👥 Desafie outra pessoa e "Meu lutador". Sem login (Firebase REST, igual ao rank.js). */
 const OCTO={db:'https://amdigital-ranking-default-rtdb.firebaseio.com'};
 try{const t=localStorage.getItem('amd-sala-db');if(t)OCTO.db=t;}catch(e){}
 const CATS=['Peso Mosca','Peso Galo','Peso Pena','Peso Leve','Meio-médio','Peso Médio','Meio-pesado','Peso Pesado'];
@@ -496,7 +496,7 @@ function topWin(){let w=window;try{for(let i=0;i<8;i++){if(w===w.parent)break;w=
 function acha(nome){let w=window;for(let i=0;i<8;i++){try{if(w[nome])return w[nome];}catch(e){}if(w===w.parent)break;try{w=w.parent;}catch(e){break;}}return null;}
 function salaCode(){try{const S=acha('AMDSala');if(S&&S.codigo){const c=S.codigo();if(c)return c;}}catch(e){}let h='';try{h=location.hash;}catch(e){}
   try{if(window.parent!==window)h+='&'+parent.location.hash;}catch(e){}try{h+='&'+topWin().location.hash;}catch(e){}const m=/[#&]sala=([A-Za-z0-9]{6})/.exec(h);return m?m[1].toUpperCase():null;}
-/* chama o botão ⚔️ Desafiar do portal (convite pelo WhatsApp e sala online) */
+/* chama o botão 👥 Desafie outra pessoa do portal (convite pelo WhatsApp e sala online) */
 function desafiar(){try{const d=topWin().document;const b=d.querySelector('.amdsala-bt:not([hidden])');if(b){b.click();return true;}}catch(e){}
   const t='🥊 Bora lutar no octógono da Liga Octo? Te desafio: '+(function(){try{return topWin().location.href.split('#')[0]}catch(e){return 'https://athilamendes.github.io/amdigital/'}})()+'#jogo=arthur-no-octogono\n\n_EITAH Live Games_';
   try{window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');}catch(e){}return false;}
@@ -525,13 +525,13 @@ function linhas(L,fmt,euNome){if(!L.length)return '<p>Ninguém ainda. <b>Seja vo
 const JOGOS_OCTO=[['octo-carreira','Octógono'],['octo-manopla','Manopla'],['octo-camp','Camp'],['octo-pesagem','Pesagem']];
 function quadro(aba){aba=aba||'cinturao';const eu=meuLook().nome;
   const tabs='<div class="tabs">'+[['cinturao','🏆 Cinturão'],...JOGOS_OCTO].map(t=>`<button class="chip${t[0]===aba?' on':''}" data-t="${t[0]}">${t[1]}</button>`).join('')+'</div>';
-  ovOpen(`<h2>🏆 Ranking Liga Octo</h2>${tabs}<div id="qd"><p>Carregando o ranking…</p></div><div class="row"><button class="mb hot" data-d>⚔️ Desafiar um amigo</button><button class="mb" data-x>Fechar</button></div>`);
+  ovOpen(`<h2>🏆 Ranking Liga Octo</h2>${tabs}<div id="qd"><p>Carregando o ranking…</p></div><div class="row"><button class="mb hot" data-d>👥 Desafie outra pessoa</button><button class="mb" data-x>Fechar</button></div>`);
   $('ovb').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>quadro(b.dataset.t));
   $('ovb').querySelector('[data-d]').onclick=()=>{ovClose();desafiar();};
   const qd=$('qd'),off=()=>{qd.innerHTML='<p>Sem internet agora. O ranking aparece quando o celular estiver online.</p>';};
   if(aba==='cinturao'){cartel().then(L=>{if(!qd.isConnected)return;const c1=L[0];
       qd.innerHTML=(c1?`<p style="color:var(--gold);font-weight:800">👑 Campeão da Liga Octo: ${escH(c1.n)} (${c1.v} ${c1.v===1?"vitória":"vitórias"})</p>`:'')+
-        '<p>Só vale luta <b>online</b> contra amigo (⚔️ Desafiar). Vitória = 3 pontos, empate = 1.</p>'+
+        '<p>Só vale luta <b>online</b> contra amigo (👥 Desafie outra pessoa). Vitória = 3 pontos, empate = 1.</p>'+
         linhas(L.slice(0,10),{val:e=>e.p+' pts',sub:e=>`${e.v}V ${e.e}E ${e.d}D${e.c?' · '+e.c:''}`},eu)+
         (c1?`<button class="mb gold" data-c style="justify-self:center">🥊 Desafiar o campeão</button>`:'');
       const bc=qd.querySelector('[data-c]');if(bc)bc.onclick=()=>{ovClose();desafiar();};}).catch(off);}
@@ -568,14 +568,14 @@ function editorSalva(L,cat){lsj.set('octo-look',L);lsj.set('octo-cat',cat);try{i
 function temNome(){const L=lsj.get('octo-look',null);return !!(L&&L.nome);}
 /* botões padrão da tela inicial (todos os jogos da Liga Octo) */
 function botoesInicio(extra){const box=$('modes');box.innerHTML=(extra||'')+
-  `<button class="mb" data-m="lut">🥋 <span>Meu lutador</span></button><button class="mb gold" data-m="rk">🏆 <span>Ranking e Cinturão</span></button><button class="mb" data-m="des">⚔️ <span>Desafiar amigo</span></button>`;
+  `<button class="mb" data-m="lut">🥋 <span>Meu lutador</span></button><button class="mb gold" data-m="rk">🏆 <span>Ranking e Cinturão</span></button><button class="mb" data-m="des">👥 <span>Desafie outra pessoa</span></button>`;
   box.querySelector('[data-m="lut"]').onclick=()=>editorLutador();box.querySelector('[data-m="rk"]').onclick=()=>quadro(G.rankAba);box.querySelector('[data-m="des"]').onclick=desafiar;return box;}
 
 /* Arthur no Octógono: luta de "leitura" (os dois escolhem o golpe ao mesmo tempo, em segredo).
    Em pé: Soco, Chute, Queda, Defesa (+ Especial com a barra cheia). Chute vence soco, soco pega a entrada de queda,
    queda pega o chute e passa pela defesa, defesa bloqueia soco e chute. No chão: socos, finalização (disputa de toques) ou segurar
    contra bloquear, raspar ou levantar. 3 rounds de 6 trocas, vitória por nocaute, finalização ou decisão dos juízes (10-9).
-   Modos: Carreira contra a máquina (5 lutas, ranking), 2 no mesmo celular e Luta online (sala do ⚔️ Desafiar, Firebase mar/sala-<código>). */
+   Modos: Carreira contra a máquina (5 lutas, ranking), 2 no mesmo celular e Luta online (sala do 👥 Desafie outra pessoa, Firebase mar/sala-<código>). */
 const EX=6,ROUNDS=3;
 const MV={S:{n:'Soco',i:'👊',c:5,k:'1'},C:{n:'Chute',i:'🦵',c:9,k:'2'},Q:{n:'Queda',i:'🤼',c:12,k:'3'},D:{n:'Defesa',i:'🛡️',c:-8,k:'4'},E:{n:'Especial',i:'⚡',c:0,k:'5'},
   G:{n:'Socos',i:'👊',c:4,k:'1'},F:{n:'Finalizar',i:'🔒',c:8,k:'2'},H:{n:'Segurar',i:'🧱',c:-4,k:'3'},
@@ -741,8 +741,8 @@ const G={id:'octo-luta',time:999,aspect:[.55,1.3],notime:true,nohud:true,nocount
     if(this.mode==='cpu'){const segue=w==='A'&&CAR.luta<RIVAIS.length-1;
       $('again').textContent=segue?'▶ Próxima luta':'Nova carreira';if(segue)$('resum').textContent+=' Próximo rival: '+RIVAIS[CAR.luta+1].nome+'.';
       if(!segue){if(CAR.total>0){$('rec1').textContent='';rankPortal({id:'octo-carreira',jogo:'Arthur no Octógono · Carreira',valor:CAR.total,texto:CAR.total+' pontos',atraso:900});}
-        box.innerHTML='<button class="mb gold" data-q>🏆 Ranking e Cinturão</button><button class="mb" data-d>⚔️ Lutar com um amigo</button>';}}
-    else if(this.mode==='online'){$('again').textContent='⚔️ Revanche';box.innerHTML='<button class="mb gold" data-q>🏆 Ver o Cinturão</button>';}
+        box.innerHTML='<button class="mb gold" data-q>🏆 Ranking e Cinturão</button><button class="mb" data-d>👥 Lutar com um amigo</button>';}}
+    else if(this.mode==='online'){$('again').textContent='🔁 Revanche';box.innerHTML='<button class="mb gold" data-q>🏆 Ver o Cinturão</button>';}
     else{$('again').textContent='Revanche';box.innerHTML='<button class="mb" data-d>🌐 Lutar online com amigo</button>';}
     const q=box.querySelector('[data-q]');if(q)q.onclick=()=>quadro('cinturao');const d=box.querySelector('[data-d]');if(d)d.onclick=desafiar;},
   again(){if(this.mode==='cpu'){if(this.venc==='A'&&CAR.luta<RIVAIS.length-1)CAR.luta++;else{CAR.luta=0;CAR.total=0;}return begin();}
@@ -890,7 +890,7 @@ function doisJog(){const nm=lsj.get('octo-p2','');
     if(G.p2Look.camisa===me.camisa)G.p2Look.camisa=me.camisa==='#2f7bff'?'#21b36b':'#2f7bff';
     ovClose();G.mode='dois';CAR.on=false;const keep=meuLook;meuLook=()=>Object.assign(keep(),{nome:a});begin();meuLook=keep;};}
 
-/* ---------- luta online (sala do ⚔️ Desafiar) ---------- */
+/* ---------- luta online (sala do 👥 Desafie outra pessoa) ---------- */
 function onUrl(){return `${OCTO.db}/mar/sala-${ON.code}.json`;}
 function onEnvia(b){const body=Object.assign({n:meuLook().nome.slice(0,16),t:Date.now(),b:eqCod(meuLook()),g:lookCod(meuLook()),st:'luta'},b);
   ON.last=body;fetch(`${OCTO.db}/mar/sala-${ON.code}/${ON.pid}.json`,{method:'PATCH',body:JSON.stringify(body)}).catch(()=>setTimeout(()=>onEnvia(b),1500));}
@@ -942,7 +942,7 @@ function onFim(g){if(ON.fim)return;ON.fim=true;const eu=ON.role,w=g.venc,me=g[eu
   fetch(`${OCTO.db}/mar/sala-${ON.code}/${ON.pid}.json`,{method:'PATCH',body:JSON.stringify({st:'fim',t:Date.now()})}).catch(()=>{});}
 function onSai(){if(!ON.code)return;try{ON.es&&ON.es.close();}catch(e){}clearInterval(ON.hb);
   fetch(`${OCTO.db}/mar/sala-${ON.code}/${ON.pid}.json`,{method:'PATCH',body:JSON.stringify({st:'fim',x:-2,t:Date.now()})}).catch(()=>{});ON.code=null;ON.opPid=null;ON.ready=false;}
-/* ---------- convite = luta ao vivo 1x1 (quem convida x quem recebe o link), sem o placar comparativo do ⚔️ Desafiar ---------- */
+/* ---------- convite = luta ao vivo 1x1 (quem convida x quem recebe o link), sem o placar comparativo do 👥 Desafie outra pessoa ---------- */
 function novoCod(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
 function linkLuta(code){let b='https://athilamendes.github.io/amdigital/';try{const L=topWin().location;if(/^https?:$/.test(L.protocol)&&!/\/(jogos|m)\/[^/]*$/.test(L.pathname))b=L.origin+L.pathname.replace(/[^/]*$/,'');}catch(e){}return b+'#jogo=arthur-no-octogono&sala='+code;}
 function textoLuta(code){const n=meuLook().nome;return `🥊 *${n} te desafiou para uma luta AO VIVO no octógono!*\n\nArthur no Octógono · Liga Octo\nVocê contra ${n}, cada um no seu celular. A luta começa assim que você entrar.\n\nToque no link 👇\n${linkLuta(code)}\n\n_EITAH Live Games_`;}
@@ -952,7 +952,7 @@ function mandaConvite(code){const u='https://wa.me/?text='+encodeURIComponent(te
 function copiaLink(code,bt){const t=textoLuta(code);const ok=()=>{if(bt)bt.innerHTML='✅ Copiado! Cole no WhatsApp';};
   try{navigator.clipboard.writeText(t).then(ok,()=>{velho();});return;}catch(e){}velho();
   function velho(){const i=document.createElement('textarea');i.value=t;i.style.cssText='position:fixed;opacity:0';document.body.append(i);i.select();try{document.execCommand('copy');ok();}catch(e){}i.remove();}}
-/* o ⚔️ Desafiar deste jogo (e o do portal) chama para a luta ao vivo */
+/* o 👥 Desafie outra pessoa deste jogo (e o do portal) chama para a luta ao vivo */
 function desafiar(){const vai=()=>{ON.host=true;if(ON.code){lobby();mandaConvite(ON.code);return;}const c=novoCod();mandaConvite(c);onEntra(c);};
   if(!temNome())return editorLutador(vai);vai();return true;}
 function saiu(c){try{sessionStorage.setItem('octo-saiu',c||'');}catch(e){}}
@@ -968,7 +968,7 @@ function pedeNome(c){if(!$('ov').hidden&&$('octonm'))return;let nm='';try{nm=loc
     editorSalva(L,lsj.get('octo-cat',CATS[3]));ovClose();G.inicio();onEntra(c);};
   b.querySelector('[data-ed]').onclick=()=>editorLutador(()=>onEntra(c));}
 function autoLuta(){if(state!=='start'||ON.code)return;const c=salaCode();if(!c||jaSaiu(c))return;ON.host=false;if(temNome()){ovClose();onEntra(c);}else pedeNome(c);}
-/* dentro do portal: o ⚔️ Desafiar do topo abre a luta ao vivo e a janela de placar comparativo fica escondida */
+/* dentro do portal: o 👥 Desafie outra pessoa do topo abre a luta ao vivo e a janela de placar comparativo fica escondida */
 (function(){let top=null;try{const t=topWin();if(t!==window)top=t.document;}catch(e){}if(!top)return;
   const visivel=()=>{try{const f=window.frameElement;return !!(f&&f.isConnected&&f.getClientRects().length);}catch(e){return false;}};
   const css=on=>{let s=top.getElementById('octo-sem-sala');if(on&&!s){s=top.createElement('style');s.id='octo-sem-sala';s.textContent='#amdsala,#amdsala-pill{display:none!important}';top.head.append(s);}
