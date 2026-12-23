@@ -24,7 +24,8 @@ summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent;t
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 /* INI: ranking zerado em 22/12 (antes disso eram testes) */
-const INI=1797978149864,FIM=Date.parse('2026-12-29T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
+/* LIM: 3 tentativas por pessoa (23/12), contadas a partir deste horário; igual ao CFG.lim do desafio */
+const LIM=0/*LIM*/,TENT=3,INI=1797978149864,FIM=Date.parse('2026-12-29T23:59:59-03:00'),CH='natal-athilinha-2026',JOGO='Desafio de Natal do Athilinha',PR=20;
 const $=i=>document.getElementById(i),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=n=>Number(n).toLocaleString('pt-BR');
 const R=document.documentElement;try{if(localStorage.getItem('eitah-tema')==='claro')R.dataset.tema='claro';}catch(e){}
 $('tema').onclick=()=>{const c=R.dataset.tema!=='claro';if(c)R.dataset.tema='claro';else delete R.dataset.tema;try{localStorage.setItem('eitah-tema',c?'claro':'escuro');}catch(e){}};
@@ -37,7 +38,8 @@ let G=[],F=[];
 async function apura(rk,ct){const C={};for(const [sid,c] of Object.entries(ct||{})){if(!c||c.jogo!==JOGO)continue;const a=String(c.autorizou||'').split('|');if(a[0]!=='PIX')continue;C[await pidDe(sid)]={sid,n:a[3]||c.n,l:c.l||'',f:c.c||'',w:String(c.w),tp:a[1],px:a[2],nov:/sim/.test(a[4]||''),t:c.t};}
   const E=Object.entries(rk||{}).filter(([,e])=>e&&typeof e.s==='number').map(([k,e])=>({k,pid:k.split('-')[0],...e})).sort((a,b)=>b.s-a.s||a.t-b.t);
   const pai={},ach=x=>pai[x]===undefined||pai[x]===x?x:(pai[x]=ach(pai[x]));for(const p in C){const c=C[p];for(const y of['w'+c.w,'x'+c.px.replace(/^\+55/,'')])pai[ach(y)]=ach(p);}
-  const g={},fora=[];for(const e of E){const c=C[e.pid],pt=String(e.x||'').split('|').map(Number),av=[];
+  const ct3={},passou=new Set();for(const e of E.filter(e=>e.t>=LIM&&C[e.pid]).sort((a,b)=>a.t-b.t)){const id=ach(e.pid);ct3[id]=(ct3[id]||0)+1;if(ct3[id]>TENT)passou.add(e.k);}
+  const g={},fora=[];for(const e of E){if(passou.has(e.k))continue;const c=C[e.pid],pt=String(e.x||'').split('|').map(Number),av=[];
     if(pt.length!==5||pt.some(v=>!(v>=0&&v<=1000))||pt.reduce((a,b)=>a+b,0)!==e.s||e.s>5000)av.push('A soma dos 5 desafios não bate com o total: resultado falso ou com defeito.');else if(e.s>4850)av.push('Pontuação muito alta. Vale conferir antes de pagar.');
     if(e.t<INI||e.t>FIM+1000){continue;}
     if(!c){fora.push({...e,av:['Sem cadastro.']});continue;}

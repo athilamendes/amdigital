@@ -2054,11 +2054,13 @@ async function destBusca(){if(navigator.onLine===false)return;const m=await cliG
 /*RANKING*/
 /* 23/12 (pedido do Áthila): quem recebe o agradecimento chega direto no ranking (#ranking). Mostra o desafio em destaque e deixa escolher os outros.
    Só entram desafios que a pessoa já pode abrir: os desligados e os de cliente com senha não digitada neste aparelho ficam de fora. Lê apenas ranking/ (nome, cargo, loja e resultado), que já é público. */
-const NATAL_RK={k:'natal-athilinha-2026',ini:1797978149864,s:'desafio-de-natal-do-athilinha'};
+/* lim: do limite em diante só valem os 3 primeiros resultados de cada pessoa (igual ao CFG.lim do Natal e ao painel dos ganhadores) */
+const NATAL_RK={k:'natal-athilinha-2026',ini:1797978149864,lim:0/*LIM*/,s:'desafio-de-natal-do-athilinha'};
 async function rkpDados(){const r=await fetch(DBC+'/ranking.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json()||{},oc=loadOrd().ocultos||[],O=[];
   const marcas=[...BRAND,...EXT].map(b=>[slug(b.name),b]).sort((a,b)=>b[0].length-a[0].length);
   for(const k in d){const L=Object.entries(d[k]||{}).filter(([,e])=>e&&typeof e.s==='number'&&e.n);if(!L.length)continue;
-    if(k===NATAL_RK.k){const v=new Set();const T=L.filter(([,e])=>e.s<=5000&&e.t>=NATAL_RK.ini&&e.t<=Date.parse('2026-12-30T00:00:00-03:00')).sort((a,b)=>b[1].s-a[1].s||a[1].t-b[1].t).filter(([i])=>{const[p,w,x]=i.split('-'),ks=['i'+p,'w'+w,'x'+x];const rep=ks.some(q=>v.has(q));ks.forEach(q=>v.add(q));return !rep;}).map(([,e])=>({n:e.n,l:e.l,x:e.s.toLocaleString('pt-BR')+' pts'}));
+    if(k===NATAL_RK.k){const v=new Set();const c3={},so3=new Set(L.filter(([,e])=>e.t>=NATAL_RK.lim).sort((a,b)=>a[1].t-b[1].t).filter(([i])=>{const[p,w,x]=i.split('-'),ks=['i'+p,'w'+w,'x'+x],n=Math.max(...ks.map(q=>c3[q]||0));ks.forEach(q=>c3[q]=n+1);return n>=3;}).map(([i])=>i));
+      const T=L.filter(([i,e])=>!so3.has(i)&&e.s<=5000&&e.t>=NATAL_RK.ini&&e.t<=Date.parse('2026-12-30T00:00:00-03:00')).sort((a,b)=>b[1].s-a[1].s||a[1].t-b[1].t).filter(([i])=>{const[p,w,x]=i.split('-'),ks=['i'+p,'w'+w,'x'+x];const rep=ks.some(q=>v.has(q));ks.forEach(q=>v.add(q));return !rep;}).map(([,e])=>({n:e.n,l:e.l,x:e.s.toLocaleString('pt-BR')+' pts'}));
       if(T.length&&!oc.includes('natal'))O.push({nm:'Natal Premiado Áthila Mendes',s:NATAL_RK.s,L:T,t:Infinity});continue;}
     let id=null,s='',nm='';if(GAMES[k]){id=k;s=slug(GAMES[k].name);nm=GAMES[k].name;}
     else{const m=marcas.find(([a])=>k==='m_'+a||k.startsWith('m_'+a+'-'))||(k.startsWith('m_octo-')?marcas.find(([,b])=>b.id===({camp:'campmma',carreira:'octogono',lutas:'octogono',manopla:'manopla',pesagem:'pesagem'})[k.slice(7)]):null);if(!m)continue;id=m[1].id;s=m[0];nm=[...new Set(String((L.find(([,e])=>e.j)||[,{}])[1].j||m[1].name).split(' · '))].join(' · ');}
