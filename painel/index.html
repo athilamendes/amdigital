@@ -899,7 +899,8 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
    O WhatsApp não deixa o site mandar imagem direto para um número: a conversa certa abre com o texto e o link /obrigado/ (a prévia do link é o card), e o card com o nome fica copiado para colar.
    Quem já recebeu fica em internas/cod/obg-<whatsapp> = DDMM (só o dono lê e grava; sem regra nova no Firebase). */
 (function(){const $=id=>document.getElementById(id),LINK='https://athilamendes.github.io/amdigital/';let OB={},NM={};
- fetch('../obrigado/nomes.json').then(x=>x.json()).then(x=>{NM=x;}).catch(()=>{});
+ /* lista de nomes com arte: relê a cada card (o painel pode ficar aberto por horas e a lista cresce); sem segurar a cópia do card, que o iPhone só aceita no toque */
+ const leNM=()=>fetch('../obrigado/nomes.json',{cache:'no-cache'}).then(x=>x.json()).then(x=>{NM=x;}).catch(()=>{});leNM();
  /* quem não quer receber não recebe nada: vale a resposta mais nova daquele WhatsApp (C vem do mais novo para o mais antigo) */
  const semNov=c=>{const u=C.find(x=>x.w===c.w)||c;return /novidades: n[ãa]o/i.test(u.autorizou||'');},foi=c=>OB[c.w];
  const nome=c=>{const p=String(c.n||'').trim().split(/\s+/)[0]||'',k=NM[slugJ(p).replace(/-/g,'')];return k?k:/^[^AEIOUÁÉÍÓÚÂÊÔÃÕ]{2,3}$/i.test(p)?p.toUpperCase():p?p[0].toUpperCase()+p.slice(1).toLowerCase():'amigo';};
@@ -928,7 +929,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
   x.textAlign='left';F(700,30);x.fillStyle='#e9dfda';x.fillText('Plataforma EITAH LIVE GAMES',60,1302);x.textAlign='right';F(900,38);x.fillStyle='#fb6a03';x.fillText('@eitahlive',W-60,1304);
   const bl=(t,q)=>new Promise(r=>cv.toBlob(r,t,q));return{png:await bl('image/png'),jpg:await bl('image/jpeg',.92)};}
  function fecha(){const o=$('conv');if(o)o.remove();}
- function abre(c){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';d.className='agr';const tx=texto(c),nav='https://wa.me/'+c.w,COLA='📋 <b>Card copiado.</b> '+(chave(c)?'Se a miniatura com o nome não aparecer na conversa, segure':'Na conversa, segure')+' o dedo no campo, toque em <b>Colar</b> e envie.';let CD=null,copiou=false;
+ function abre(c){const old=$('conv');if(old)old.remove();const d=document.createElement('div');d.id='conv';d.className='agr';let tx=texto(c);const nav='https://wa.me/'+c.w,COLA=()=>'📋 <b>Card copiado.</b> '+(chave(c)?'Se a miniatura com o nome não aparecer na conversa, segure':'Na conversa, segure')+' o dedo no campo, toque em <b>Colar</b> e envie.';let CD=null,copiou=false;
   d.innerHTML=`<button class="xfecha" type="button" data-c="fecha" aria-label="Fechar">✕</button><div class="bx"><h2 style="font-size:17px">Enviar agradecimento para ${esc(c.n)}?</h2>${foi(c)?`<p class="sub">💛 Já recebeu em ${dm(OB[c.w])}.</p>`:''}
    <img alt="Card de agradecimento"><pre></pre>
    <p class="dica" role="status"></p>
@@ -937,12 +938,13 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
    <p class="ok-msg" role="status"></p></div>`;
   d.querySelector('pre').textContent=tx;document.body.appendChild(d);const ok=(h)=>{d.querySelector('.ok-msg').innerHTML=h;},q=n=>d.querySelector(`[data-c=${n}]`);
   /* pede a página e a imagem da miniatura antes, para o servidor já estar com elas prontas quando o WhatsApp buscar */
-  {const k=chave(c);fetch('../obrigado/'+k,{cache:'no-store'}).catch(()=>{});new Image().src=k?'../obrigado/n/'+k+'.jpg?v=3':'../cards/obrigado.jpg?v=3';}
+  const adianta=()=>{const k=chave(c);fetch('../obrigado/'+k,{cache:'no-store'}).catch(()=>{});new Image().src=k?'../obrigado/n/'+k+'.jpg?v=3':'../cards/obrigado.jpg?v=3';};
+  const lista=(chave(c)?Promise.resolve():Promise.race([leNM(),new Promise(r=>setTimeout(r,3000))])).then(()=>{tx=texto(c);const e=d.querySelector('pre');if(e)e.textContent=tx;adianta();});
   /* A cópia começa no toque que abriu esta janela e termina com ela na frente: se o WhatsApp abrir antes, o iPhone cancela a cópia e só o texto chega. */
   const A=arte(c),pronto=t=>{if(!d.isConnected)return;d.querySelector('.dica').innerHTML=t;const b=q('sim');b.disabled=false;b.textContent='💛 Sim, enviar';};
   let cop;try{cop=navigator.clipboard.write([new ClipboardItem({'image/png':A.then(b=>b.png)})]);}catch(_){cop=Promise.reject(_);}
   A.then(b=>{if(!d.isConnected)return;const u=URL.createObjectURL(b.jpg);CD={file:new File([b.jpg],'valeu-'+slugJ(nome(c))+'.jpg',{type:'image/jpeg'}),u};d.querySelector('img').src=u;q('card').disabled=false;}).catch(()=>{});
-  Promise.race([cop,new Promise((_,n)=>setTimeout(n,8000))]).then(()=>{copiou=true;pronto(COLA);},
+  Promise.race([cop,new Promise((_,n)=>setTimeout(n,8000))]).then(()=>lista).then(()=>{copiou=true;pronto(COLA());},
    ()=>A.then(()=>pronto('⚠️ A cópia não funcionou desta vez. Toque em Sim e escolha a pessoa: o card vai junto com o texto.'),()=>pronto('⚠️ Não consegui montar o card. Só o texto com o link vai.')));
   const feito=()=>{marca(c,true).catch(()=>ok('Não deu para salvar a marca. Confira a internet.'));ok(`✅ Marquei que ${esc(nome(c))} já recebeu. <button class="lk" type="button" data-c="desf">Não enviei</button>`);};
   d.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const a=b.dataset.c;
