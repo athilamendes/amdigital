@@ -1108,7 +1108,24 @@ function rows(L,hl){let o='';for(let i=0;i<3;i++){const e=L[i];
   o+=e?`<div class="rr p${i+1}${i===hl?' hl':''}"><div class="md">${i+1}º</div><div class="nm">${esc(e.n)}${(e.c||e.l)?`<small>${esc([e.c,e.l].filter(Boolean).join(' · '))}</small>`:''}</div><div class="sc">${esc(e.x)}</div></div>`
    :`<div class="rr p${i+1} vz"><div class="md">${i+1}º</div><div class="nm">${L.length===i?'Seja você!':'Vaga livre'}</div><div class="sc"></div></div>`;}return o;}
 /* ---------- formulário (usado no painel das marcas e nos jogos rápidos) ---------- */
-function form(box,{onSave,onSkip}){poeCss(box.ownerDocument);const f=box.ownerDocument.createElement('form');f.className='amdrkf';f.noValidate=true;
+/*amd-cad-inicio*/
+/* Cadastro uma vez só: amd-cad = {n,c,l,w} neste aparelho. Só entra w (WhatsApp) se a pessoa autorizou, e o número nunca é mostrado na tela.
+   Quem já se cadastrou entra com um toque; o contato só vai de novo para o Firebase se a pessoa digitar outro WhatsApp. */
+const cadLe=()=>{const c=ls.get('amd-cad',null);return c&&typeof c==='object'&&c.n?c:null;};
+function cadSalva(e,w){const a=cadLe(),c={n:e.n,c:e.c||'',l:e.l||'',t:Date.now()};if(w)c.w=w;else if(a&&a.w&&a.n===e.n)c.w=a.w;ls.set('amd-cad',c);
+  try{if(!localStorage.getItem('amd-sala-nome'))localStorage.setItem('amd-sala-nome',e.n.slice(0,20));}catch(x){}}
+function form(box,{onSave,onSkip}){if(typeof naLiga==='function'&&naLiga())return form0(box,{onSave,onSkip});const c=cadLe();
+  const cheio=p=>{const f=form0(box,{onSave:(e,w)=>{cadSalva(e,w);onSave(e,w);},onSkip});if(p){f.n.value=p.n;f.c.value=p.c||'';f.l.value=p.l||'';}return f;};
+  if(!c)return cheio(null);poeCss(box.ownerDocument);const f=box.ownerDocument.createElement('div');f.className='amdrkf';const lk='background:none;border:0;color:inherit;opacity:.85;font-size:14px;font-weight:700;text-decoration:underline;padding:8px';
+  f.innerHTML='<div class="rw"><button class="ok" type="button" style="max-width:100%;line-height:1.15;overflow-wrap:anywhere">Entrar como '+esc(c.n)+(c.l?'<small style="display:block;font-size:13px;font-weight:700">'+esc(c.l)+'</small>':'')+'</button><button class="gh" type="button">Pular</button></div>'+
+    '<div class="rw" style="gap:0 8px"><button class="nv" type="button" style="'+lk+'">Não sou eu</button>'+(c.w?'':'<button class="zp" type="button" style="'+lk+'">Avise-me dos próximos desafios</button>')+'</div>';
+  box.append(f);const q=s=>f.querySelector(s);
+  q('.ok').onclick=()=>onSave({n:c.n,c:c.c||'',l:c.l||'',t:Date.now()},'');q('.gh').onclick=()=>onSkip();
+  q('.nv').onclick=()=>{try{localStorage.removeItem('amd-cad');}catch(x){}f.remove();cheio(null);};
+  if(q('.zp'))q('.zp').onclick=()=>{f.remove();const g=cheio(c);try{g.w.focus();}catch(x){}};
+  return f;}
+/*amd-cad-fim*/
+function form0(box,{onSave,onSkip}){poeCss(box.ownerDocument);const f=box.ownerDocument.createElement('form');f.className='amdrkf';f.noValidate=true;
   f.innerHTML='<input name="n" maxlength="24" autocomplete="off" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome">'+
     '<input name="c" maxlength="30" autocomplete="off" enterkeyhint="next" placeholder="Cargo, ex.: vendedor (opcional)" aria-label="Cargo">'+
     '<input name="l" maxlength="32" autocomplete="off" enterkeyhint="next" placeholder="Empresa ou loja (opcional)" aria-label="Empresa ou loja">'+

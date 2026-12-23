@@ -169,6 +169,15 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 <section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p><p class="sub" id="inapp" hidden>Abriu pelo Instagram ou outro app? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
 <div id="app" hidden style="gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
+  <section class="box" id="sdest"><details id="dsD"><summary class="scS">⭐ Destaque do momento<span id="dsAg"></span></summary>
+    <div class="dsG"><label>Jogo ou desafio<select id="dsJ"><option value="">Carregando…</option></select></label>
+      <label>Título do banner<input id="dsT" maxlength="50"></label>
+      <label class="tt">Texto curto<textarea id="dsX" rows="3" maxlength="160"></textarea></label>
+      <label>Botão<input id="dsB" maxlength="24"></label>
+      <label>Sai do ar no fim do dia (opcional)<input id="dsF" type="date"></label></div>
+    <div class="row"><button id="dsOk">⭐ Pôr em destaque</button><button class="gh" id="dsTira">Tirar o banner</button></div>
+    <div class="row"><button class="btn zap" id="dsZap">Convite no WhatsApp</button><button class="gh" id="dsCop">Copiar convite</button></div>
+    <p class="ok-msg" id="dsMsg" role="status"></p></details></section>
   <section class="box" id="scli"><details id="scD"><summary class="scS">🔑 Senhas dos clientes</summary>
     <p class="sub">Jogos de cliente aparecem no portal, mas só abrem com a senha de 4 números. Toque em Trocar para mudar: quem já usava a senha antiga vai ter que digitar a nova.</p>
     <div id="scLista" style="display:grid;gap:8px"><p class="msg">Carregando…</p></div><p class="err" id="scErr"></p></details></section>
@@ -650,7 +659,7 @@ function lgAcao(a,b,box,id,falhou){
 
 /* 18/12 (pedido dele): campanhas encerradas ficam recolhidas num grupo no fim; cada uma abre só no toque */
 let encG=false;const encAb=new Set();
-function desenhaInt(){const ids=Object.keys(IP).filter(k=>!k.startsWith('cli-')).sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
+function desenhaInt(){const ids=Object.keys(IP).filter(k=>!k.startsWith('cli-')&&k!=='portal-destaque').sort((a,b)=>(IP[b].t||0)-(IP[a].t||0));
   const html=id=>{const c=IP[id],G=rkInt(id),n=G.reduce((a,g)=>a+g.L.length,0),nA=G.reduce((a,g)=>a+g.A.length,0),on=c.ativo!==false;
     return `<div class="camp" data-id="${esc(id)}"><h3>${esc(c.nome)} <span class="tag${on?'':' pausada'}">${on?'Ativa':'Encerrada'}</span></h3>
     <div class="cgrid"><div class="codbox"><div class="lab">Código de acesso</div><div class="cod">${esc(IC[id]||'----')}</div><button class="gh" data-act="troca">Trocar código</button><button class="bad" data-act="zera" type="button" style="margin-top:6px">🔄 Nova rodada: zerar tudo e novo código</button>
@@ -759,6 +768,37 @@ $('csvR').onclick=()=>{const rows=[['Marca','Jogo','Posição','Nome','Cargo','E
  let foi=false;$('scD').addEventListener('toggle',()=>{if($('scD').open&&!foi){foi=true;carrega();}});
 })();
 </script>
-<style id="scli-css">#scli details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}#scli details>summary.scS::before{content:"▸ "}#scli details[open]>summary.scS::before{content:"▾ "}#scli details[open]>summary.scS{color:#f28c1e}
+<script id="destaque">
+/* 23/12 (pedido do Áthila): ⭐ Destaque do momento do portal. Grava internas/pub/portal-destaque; o portal lê ao abrir. Sem regra nova no Firebase. */
+(function(){const $=id=>document.getElementById(id),REF='internas/pub/portal-destaque',LINK='https://athilamendes.github.io/amdigital/';
+ const PADRAO={s:'desafio-de-natal-do-athilinha',t:'Natal Premiado Áthila Mendes',d:'5 desafios e 20 prêmios de M$ 50 no Pix. Campanha exclusiva para clientes da Áthila Mendes Representações.',b:'Participar agora',f:Date.parse('2026-12-29T23:59:59-03:00')};
+ let at=null,lista=[];const msg=(t,er)=>{$('dsMsg').textContent=t;$('dsMsg').style.color=er?'var(--bad)':'';};
+ const vale=d=>d&&d.s&&!(d.f&&Date.now()>d.f);
+ const dia=f=>f?new Date(f).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}):'';
+ function poe(d){$('dsJ').value=d.s||'';$('dsT').value=d.t||'';$('dsX').value=d.d||'';$('dsB').value=d.b||'Jogar agora';$('dsF').value=dia(d.f);}
+ const agora=()=>{$('dsAg').textContent=vale(at)?' · '+at.t:' · sem banner';};
+ async function le(){const x=(await firebase.database().ref(REF).once('value')).val();if(!x)at=PADRAO;else if(x.ativo===false)at=null;else{try{at=JSON.parse(x.jogos);}catch(e){at=null;}}agora();}
+ function jogos(){return new Promise(ok=>{let n=0;(function q(){if((JOGOS&&JOGOS.length)||++n>60)return ok(JOGOS||[]);setTimeout(q,300);})();});}
+ async function abre(){try{await le();lista=await jogos();const g={};lista.forEach(j=>(g[j.g]=g[j.g]||[]).push(j));
+   $('dsJ').innerHTML='<option value="">Escolha…</option>'+Object.keys(g).map(k=>`<optgroup label="${esc(k)}">${g[k].map(j=>`<option value="${esc(j.s)}">${esc(j.n)}</option>`).join('')}</optgroup>`).join('');poe(vale(at)?at:{});}
+   catch(e){msg('Não consegui ler o destaque. Confira a internet.',1);}}
+ $('dsJ').onchange=()=>{const j=lista.find(x=>x.s===$('dsJ').value);if(!j)return;if(j.s===PADRAO.s&&vale(PADRAO))poe(PADRAO);else poe({s:j.s,t:j.n});msg('');};
+ const lido=()=>{const f=$('dsF').value;return{s:$('dsJ').value,t:$('dsT').value.trim(),d:$('dsX').value.replace(/\s+/g,' ').trim(),b:$('dsB').value.trim()||'Jogar agora',f:f?Date.parse(f+'T23:59:59-03:00'):0};};
+ const grava=(v,ativo)=>firebase.database().ref(REF).set({nome:'Destaque do portal',ativo,t:Date.now(),jogos:JSON.stringify(v||{})});
+ $('dsOk').onclick=async()=>{const v=lido();if(!v.s)return msg('Escolha o jogo.',1);if(!v.t)return msg('Escreva o título.',1);if(v.f&&v.f<Date.now())return msg('Essa data já passou.',1);
+   $('dsOk').disabled=true;try{await grava(v,true);at=v;agora();msg('✅ Pronto! Já está no topo do portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}$('dsOk').disabled=false;};
+ $('dsTira').onclick=async()=>{try{await grava(null,false);at=null;agora();msg('Banner retirado do portal.');}catch(e){msg('Não deu para salvar. Confira a internet.',1);}};
+ const convite=()=>{const v=vale(at)?at:null;return(v?'⭐ *'+v.t+'*\n'+(v.d?v.d+'\n':''):'⭐ *EITAH Live Games*\n')+'\n👉 '+LINK+'\n\n@eitahlive';};
+ $('dsZap').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(convite()),'_blank');
+ $('dsCop').onclick=async()=>{try{await navigator.clipboard.writeText(convite());msg('✅ Convite copiado. O link é sempre o mesmo.');}catch(e){msg('Não deu para copiar.',1);}};
+ let foi=false;$('dsD').addEventListener('toggle',()=>{if($('dsD').open&&!foi){foi=true;abre();}});
+ auth.onAuthStateChanged(u=>{if(u)le().catch(()=>{});});
+})();
+</script>
+<style>#dsD[open]{display:grid;gap:12px}#dsD>.row,#dsD>.dsG{margin-top:10px}#dsAg{font-size:.85rem;font-weight:600;opacity:.75}
+.dsG{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dsG label{display:grid;gap:4px;font-size:12.5px;font-weight:800;color:var(--muted);min-width:0;align-content:end}.dsG .tt{grid-column:1/-1}
+.dsG input,.dsG textarea,.dsG select{font:600 15px/1.35 Montserrat,system-ui,sans-serif;padding:.55em .7em;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0;box-sizing:border-box;resize:vertical}
+#dsD>.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dsD .row button{font-size:14px;padding:.75em .4em}</style>
+<style id="scli-css">:is(#scli,#sdest) details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}:is(#scli,#sdest) details>summary.scS::before{content:"▸ "}:is(#scli,#sdest) details[open]>summary.scS::before{content:"▾ "}:is(#scli,#sdest) details[open]>summary.scS{color:#f28c1e}
 .scR{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:8px 10px}.scN{flex:1 1 140px;font-weight:700}.scV{font-size:1.5rem;letter-spacing:.18em;font-variant-numeric:tabular-nums;min-width:4.6em}.scR button{padding:.45em .8em}</style>
 </body></html>

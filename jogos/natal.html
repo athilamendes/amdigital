@@ -464,6 +464,7 @@ function cadastro(pts){let tp='zap';const tot=pts?pts.reduce((a,b)=>a+b,0):0;tel
  <label class="ck"><input type="checkbox" id="fo"><span>Quero receber novidades e promoções no WhatsApp (opcional).</span></label>
  <p class="er" id="fe" role="alert"></p><button class="bt v" id="fs" style="width:100%">${pts?"ENTRAR NO RANKING":"SALVAR E JOGAR"}</button><button type="button" class="bt p" id="fv" style="width:100%;font-size:25px;padding:.5em .3em .42em">${pts?"Não quero participar da campanha":"Voltar"}</button></form>`);
  if(pts){const eu=corre;baixa().then(ok=>{if(!ok||eu!==corre)return;const p=RK.filter(e=>e.s>=tot).length+1;if(p<=PR)$("sq").innerHTML=`Você ficaria em <b style="color:var(--ouro)">${p}º lugar</b>! Para concorrer aos <b>M$ 50 no Pix</b>, preencha tudo:`;});}
+ if(!J){const c=ls.g('amd-cad',null);if(c&&c.n){$('fn').value=c.n;$('fl').value=c.l||'';$('fu').value=c.c||'';}}
  const ph={doc:'Digite o CPF ou CNPJ',mail:'Digite o e-mail',ale:'Chave aleatória ou outro celular'};
  $('fc').onclick=e=>{const b=e.target.closest('button');if(!b)return;tp=b.dataset.t;[...$('fc').children].forEach(x=>x.classList.toggle('on',x===b));const i=$('fp');i.hidden=tp==='zap';i.value='';i.placeholder=ph[tp]||'';i.inputMode=tp==='doc'?'numeric':tp==='mail'?'email':'text';if(!i.hidden)i.focus();};
  $('fv').onclick=()=>pts?resultado(pts):inicio();
@@ -480,6 +481,8 @@ function cadastro(pts){let tp='zap';const tot=pts?pts.reduce((a,b)=>a+b,0):0;tel
   J={sid:id.sid,pid:id.pid,wh:await cod(w),ph:await cod(px.replace(/^\+55/,'')),n:nr,l,best:0};ls.s('natal-jog',J);
   /* ficha privada: só o dono lê (contatos/). "autorizou" leva o Pix porque esse campo é o que cabe */
   poe('contatos/'+id.sid,{n:nr,l,c:fu,w:'55'+w,jogo:CFG.jogo,x:'Pix no painel do Natal',t:TS,autorizou:['PIX',tn,px,n.replace(/\|/g,' '),$('fo').checked?'novidades: sim':'novidades: não',LGPD].join('|').slice(0,300)});
+  /* cadastro uma vez só: os outros desafios do portal lembram a pessoa neste aparelho (WhatsApp só se ela quis novidades) */
+  ls.s('amd-cad',Object.assign({n:nr,c:fu,l,t:Date.now()},$('fo').checked?{w:'55'+w}:{}));
   pts?resultado(pts):comeca();};}
 /* ---------- falas do Athilinha com a voz do Áthila (pedido dele, 22/12) ----------
    VOZ[nome] = {d: segundos, b: abertura da boca 30x por segundo, u: áudio}; as que ainda não foram gravadas simplesmente não tocam (ver voz.py) */
