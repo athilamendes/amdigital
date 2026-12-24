@@ -6,7 +6,7 @@ const DIVULGA=(()=>{
   let fmt='feed',blobs={},vez=0,txt={},imgs={};
   const dia=(t,ano)=>new Date(t).toLocaleDateString('pt-BR',{...TZ,day:'2-digit',month:'2-digit',...(ano?{year:'numeric'}:{})});
   const periodo=p=>{const a=dia(p.ini,true),b=dia(p.fim,true);return a===b?'Somente em '+b:'De '+(a.slice(6)===b.slice(6)?dia(p.ini):a)+' a '+b;};
-  const padrao=p=>`🎁 *${p.nome}*\n\nAceite o desafio da ${C.nome}! Escolha a sua loja, participe e receba o seu cupom exclusivo.\n\n📅 ${periodo(p)}\n👉 ${LINK[CID]}`;
+  const padrao=p=>`🎁 *${p.nome}*\n\nAceite o desafio da ${C.nome}! Participe e garanta o seu cupom exclusivo.\n\n📅 ${periodo(p)}\n👉 ${LINK[CID]}`;
   const texto=()=>txt[PID]??padrao(PS[PID]);
   /* o SVG entra com tamanho em pixels, senão o Safari e o Firefox desenham borrado ou vazio */
   const svg=(u,larg)=>imgs[u]=imgs[u]||fetch(u).then(r=>r.text()).then(t=>new Promise((ok,no)=>{const s=new DOMParser().parseFromString(t,'image/svg+xml').documentElement,v=s.getAttribute('viewBox').split(/\s+/);s.setAttribute('width',larg);s.setAttribute('height',Math.round(larg*v[3]/v[2]));
@@ -28,8 +28,8 @@ const DIVULGA=(()=>{
     /* QR Code */
     const q=qrcode(0,'M');q.addData(LINK[CID]);q.make();const n=q.getModuleCount(),qs=st?520:400,qx=st?(W-qs)/2:W-60-qs,qy=y+(st?56:50),m=Math.floor((qs-2*28)*E/n)/E,of=(qs-m*n)/2,ox=Math.round((qx+of)*E)/E,oy=Math.round((qy+of)*E)/E;
     x.fillStyle='#fff';rr(qx,qy,qs,qs,30);x.fillStyle='#000';for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(ox+j*m,oy+r*m,m,m);
-    if(st){y=qy+qs+76;x.fillStyle='#fff';t='Aponte a câmera e escolha a sua loja';cabe(t,800,50,W-110);x.fillText(t,W/2,y);y+=84;x.fillStyle='#ffc933';t=periodo(p);cabe(t,900,62,W-110);x.fillText(t,W/2,y);}
-    else{x.textAlign='left';const L=[['1','Aponte','a câmera'],['2','Escolha','a sua loja'],['3','Responda e','pegue o cupom']];L.forEach(([a,b,d],i)=>{const cy=qy+66+i*134;x.fillStyle=M.cor;x.beginPath();x.arc(104,cy,44,0,7);x.fill();x.fillStyle='#1b1207';fonte(900,52);x.textAlign='center';x.fillText(a,104,cy+18);x.textAlign='left';x.fillStyle='#fff';fonte(800,46);x.fillText(b,172,cy-6);x.fillText(d,172,cy+44);});
+    if(st){y=qy+qs+76;x.fillStyle='#fff';t='Aponte a câmera e garanta o seu cupom';cabe(t,800,50,W-110);x.fillText(t,W/2,y);y+=84;x.fillStyle='#ffc933';t=periodo(p);cabe(t,900,62,W-110);x.fillText(t,W/2,y);}
+    else{x.textAlign='left';fonte(900,76);x.fillStyle='#fff';['Aponte','a câmera','e garanta','o seu cupom'].forEach((l,i)=>{if(i===3)x.fillStyle='#ffc933';x.fillText(l,60,qy+88+i*88);});
       x.textAlign='center';x.fillStyle='#ffc933';t=periodo(p);cabe(t,900,58,W-110);x.fillText(t,W/2,qy+qs+80);}
     /* rodapé EITAH Live Games */
     const rh=st?180:130,ry=H-rh,eh=st?104:92,ew=eh*ei.width/ei.height;x.fillStyle='#fff';x.fillRect(0,ry,W,rh);x.drawImage(ei,60,ry+(rh-eh)/2-(st?10:0),ew,eh);x.fillStyle='#1e1714';x.textAlign='right';fonte(800,46);x.fillText('@eitahlive',W-60,ry+rh/2+(st?6:16));

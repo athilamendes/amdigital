@@ -33,6 +33,12 @@ a.bt{display:grid;place-items:center;text-decoration:none}
 .simnao{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(19px*var(--k));line-height:1.15}.simnao>span{flex:1}.simnao button{flex:none;min-width:74px;min-height:calc(52px*max(var(--k),.8));border:3px solid var(--bd);background:var(--cx);border-radius:14px;font-weight:900;font-size:calc(21px*var(--k));padding:0 10px}.simnao [aria-pressed=true]{border-color:var(--ok);background:var(--okb);color:var(--ok)}
 #topo.cf{height:calc(94px + env(safe-area-inset-top));align-items:stretch;gap:12px}#topo.cf>svg{flex:0 1 auto;width:auto;max-width:38%}
 .pat{display:flex;align-items:center;justify-content:center;gap:12px;height:100%;min-width:0;flex:0 1 auto;padding-left:14px;border-left:3px solid #f58523}.pat img{height:100%;min-width:0;max-width:210px;object-fit:contain;flex:0 1 auto}.pat b{color:#22386c;font-size:clamp(19px,6vw,34px);line-height:1.02;font-weight:900;overflow-wrap:anywhere}.pat.n{gap:10px;padding-left:10px}.pat.n img{flex:1 1 0;max-width:130px}.pat.n b{font-size:16px;flex:0 1 auto;min-width:min-content;overflow-wrap:normal}
+/* pergunta do fornecedor: a marca dele assina */
+.qf{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--la);border-radius:16px;padding:6px 14px;align-self:flex-start;max-width:100%;color:#22386c;font-weight:900;font-size:calc(clamp(20px,5.8vw,30px)*var(--k))}.qf img{height:calc(clamp(52px,9.5vh,92px)*var(--k));width:auto;max-width:60%;object-fit:contain}.qf b{overflow-wrap:anywhere}
+/* cupom dourado */
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tres .bt.az{padding:4px 6px;font-size:calc(clamp(16px,4.5vw,22px)*var(--k));line-height:1.08}.ganhou .bt.az{background:#3a2702}
+.tela.ouro{max-width:none;background:radial-gradient(circle at 50% 38%,#6b4a08,#241700 72%);color:#fff;text-align:center;align-items:center}.ouro h1{color:#ffe08a;font-size:calc(clamp(52px,17vw,130px)*var(--k));animation:pula .8s ease-out}.ouro h2{color:#fff}.ouro p{color:#ffeec2;font-weight:800;font-size:calc(clamp(24px,7vw,42px)*var(--k));line-height:1.15;max-width:22em}.ouro .bt{background:linear-gradient(120deg,#ffe08a,#e0a81c 55%,#ffd45e);max-width:620px}.ouro svg.es{height:calc(clamp(90px,20vh,190px)*var(--k));width:auto;animation:gira 1.1s cubic-bezier(.2,1.4,.4,1) both}@keyframes gira{from{transform:scale(.1) rotate(-200deg)}}
+.confe{position:absolute;inset:0;overflow:hidden;pointer-events:none}.confe i{position:absolute;top:-30px;width:12px;height:20px;background:#ffd45e;animation:cai linear infinite}.confe i:nth-child(3n){background:#fff3cf}.confe i:nth-child(3n+1){background:#e0a81c;border-radius:50%;height:12px}@keyframes cai{to{transform:translateY(110vh) rotate(700deg)}}
 /* página de destaque do fornecedor parceiro (pedido dele, 24/12) */
 .tela>.pcs{flex:1 1 0;min-height:0;display:grid;grid-auto-flow:row;grid-auto-rows:minmax(0,1fr);gap:10px}.pcs>div{background:#fff;border:4px solid var(--la);border-radius:26px;padding:calc(16px*var(--k)) 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(10px*var(--k));min-height:0;text-align:center;animation:pula .5s ease-out}
 .pcs img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}.pcs b{flex:none;color:#22386c;font-weight:900;line-height:1.04;letter-spacing:-.02em;font-size:calc(clamp(38px,12vw,84px)*var(--k));overflow-wrap:anywhere}.pcs.v b{font-size:calc(clamp(24px,7vw,44px)*var(--k))}.pcd{text-align:center}
@@ -54,11 +60,11 @@ a.bt{display:grid;place-items:center;text-decoration:none}
 label.cp{display:grid;gap:4px;font-weight:800;font-size:calc(21px*var(--k))}input[type=text],input[type=tel]{width:100%;height:calc(56px*var(--k));border-radius:14px;border:2px solid var(--bd);background:var(--cx);padding:0 14px;font-size:max(16px,calc(24px*var(--k)));font-weight:700}
 .lgpd{display:flex;gap:12px;align-items:center;background:var(--cx);border:3px solid var(--la);border-radius:16px;padding:calc(10px*var(--k)) 12px;font-size:calc(16px*max(var(--k),.75));line-height:1.22;color:var(--t2);cursor:pointer}.lgpd b{display:block;font-size:calc(20px*var(--k));color:var(--tx)}.lgpd input{width:30px;height:30px;flex:none;accent-color:var(--ok)}.lgpd:has(:checked){border-color:var(--ok);background:var(--okb)}
 .er{color:var(--no);font-weight:800;font-size:calc(19px*var(--k))}.er:empty{display:none}
-.cup{filter:drop-shadow(0 12px 22px rgba(20,35,80,.38));animation:chega .7s cubic-bezier(.2,1.4,.4,1) both}.cup>svg{display:block;width:100%;height:100%}
+.cup{filter:drop-shadow(0 12px 22px rgba(20,35,80,.38));animation:chega .7s cubic-bezier(.2,1.4,.4,1) both}.cup{position:relative}.cup>svg{display:block;width:100%;height:100%}.cup.us>svg:first-child{filter:grayscale(1) opacity(.72)}.cup>svg+svg{position:absolute;inset:0;animation:pula .4s ease-out}
+#us{font-size:calc(clamp(19px,5.4vw,26px)*var(--k));min-height:calc(56px*var(--k))}#us.cz{background:#d4211a;color:#fff}
 @keyframes chega{from{transform:scale(.8) rotate(-3deg);opacity:0}}.brilho{animation:brilho 3.6s 1s ease-in-out infinite}@keyframes brilho{0%{transform:translateX(-900px)}55%,100%{transform:translateX(2300px)}}
-@media(max-aspect-ratio:1/1){.pcs.v>div{flex-direction:row;gap:16px}.pcs.v>div img{height:100%;flex:1 1 0;width:auto}.pcs.v>div b{flex:1 1 0;min-width:0}}
-@media(prefers-reduced-motion:reduce){.cup,.pcs>div{animation:none}.brilho,.bt.conta::before{display:none}}
-@media(min-aspect-ratio:1/1){.pcs:not(.v)>div{flex-direction:row;gap:24px}.pcs:not(.v)>div img{height:100%;width:auto}.pcs:not(.v)>div b{flex:1 1 0;min-width:0}.tela>.pcs{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.ops.lj:not(.f){grid-template-columns:repeat(4,minmax(0,1fr))}h2.res{flex-direction:row;align-items:center;justify-content:center;gap:.5em}.ops.f{grid-template-columns:repeat(4,minmax(0,1fr))}.ops:not(.f){grid-template-columns:repeat(3,minmax(0,1fr))}.ops:not(.f) .op{text-align:center}.tela{max-width:900px}h1{font-size:calc(min(58px,8.6vh)*var(--k))}h2{font-size:calc(min(48px,7.5vh)*var(--k))}}
+@media(prefers-reduced-motion:reduce){.cup,.pcs>div,.ouro h1,.ouro svg{animation:none}.confe{display:none}.brilho,.bt.conta::before{display:none}}
+@media(min-aspect-ratio:1/1){.tela>.pcs{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.ops.lj:not(.f){grid-template-columns:repeat(4,minmax(0,1fr))}h2.res{flex-direction:row;align-items:center;justify-content:center;gap:.5em}.ops.f{grid-template-columns:repeat(4,minmax(0,1fr))}.ops:not(.f){grid-template-columns:repeat(3,minmax(0,1fr))}.ops:not(.f) .op{text-align:center}.tela{max-width:900px}h1{font-size:calc(min(58px,8.6vh)*var(--k))}h2{font-size:calc(min(48px,7.5vh)*var(--k))}}
 @media(min-width:900px) and (min-height:600px){.tela{max-width:1160px;gap:calc(18px*var(--k));padding:calc(22px*var(--k)) 22px}h1{font-size:calc(min(68px,8.6vh)*var(--k))}h2{font-size:calc(min(60px,7.5vh)*var(--k))}.ab p{font-size:calc(28px*var(--k))}.op{font-size:calc(38px*var(--k))}.op.lo{font-size:calc(27px*var(--k))}.ops.f .op span{font-size:calc(34px*var(--k))}.pr b{font-size:calc(30px*var(--k));min-width:150px}.bt{font-size:calc(34px*var(--k));min-height:calc(72px*var(--k))}.pare{min-height:calc(clamp(110px,20vh,170px)*var(--k));font-size:calc(54px*var(--k))}.pare.fim{font-size:calc(46px*var(--k))}.tela.est{max-width:760px}.tela.est.cp2{max-width:1180px}#topo,#topo.cf{height:104px}.lg svg{height:calc(30vh*var(--k))}}
 @media(max-height:640px){#topo{height:58px}#topo.cf{height:70px}footer img{height:28px}}@media(max-height:440px){#topo,#topo.cf{height:46px;border-bottom-width:3px}footer img{height:20px}footer{font-size:12px}}
 </style></head><body>
@@ -99,7 +105,7 @@ try{if(window.parent!==window){document.documentElement.classList.add('dentro');
 const tema=()=>ls.s('eitah-escuro-sf',document.documentElement.classList.toggle('escuro')?1:0);
 function tela(h,topo=true,cls=''){cancelAnimationFrame(rel);$('topo').hidden=!topo;M.classList.remove('digita');M.innerHTML='<section class="tela '+cls+'">'+h+'</section>';M.scrollTop=0;ajusta();}
 /* baixa as letras aos poucos até tudo caber na altura e na largura, sem rolagem */
-function sobra(t){const lim=t.getBoundingClientRect().bottom+1,ult=t.lastElementChild,pri=t.firstElementChild;if(!pri)return false;
+function sobra(t){const lim=t.getBoundingClientRect().bottom+1,ult=t.lastElementChild,pri=t.querySelector(':scope>:not(.confe)');if(!pri)return false;
   if(ult.getBoundingClientRect().bottom>lim||pri.getBoundingClientRect().top<t.getBoundingClientRect().top-1)return true;
   const ig=t.querySelector('.ig');if(ig&&ig.lastElementChild.getBoundingClientRect().bottom>ig.getBoundingClientRect().bottom-7)return true;
   if([...t.querySelectorAll('.pcs>div')].some(e=>e.lastElementChild.getBoundingClientRect().bottom>e.getBoundingClientRect().bottom-6||(e.querySelector('img')||{clientHeight:99}).clientHeight<56))return true;
@@ -118,7 +124,7 @@ function segue(tit,txt,bom,ms,f){const h=M.querySelector('h2'),t=M.firstElementC
 
 /* ===== PROMOÇÃO POR LOJA (24/12): painel/promocoes grava em promo/ no Firebase. A pessoa escolhe a loja e as etapas saem do que vale para ela.
    ?teste=1 = abre mesmo fora do período e não grava nada. ?demo=1 = lê a demonstração do painel, guardada neste aparelho. Sem nada ativado no banco, segue o desafio modelo de 4 etapas. */
-const CID='sf',RAIZ='https://amdigital-ranking-default-rtdb.firebaseio.com/promo/',QS=new URLSearchParams(location.search),TESTE=QS.has('teste'),DEMO=QS.has('demo');
+const VERO=new URLSearchParams(location.search).has('dourado'),CID='sf',RAIZ='https://amdigital-ranking-default-rtdb.firebaseio.com/promo/',QS=new URLSearchParams(location.search),TESTE=QS.has('teste'),DEMO=QS.has('demo');
 const LGPD2='Autorizo a Simplifique Home Center e a EITAH Live Games a guardar e usar meus dados nesta promoção.';
 let PR=null,CL=null,LJ='',E=[],ix=0,RS=[],tempo=null;
 const vai=()=>{if(ix>=E.length)return dados();const f=E[ix++];f();};
@@ -128,13 +134,15 @@ const tem=k=>{const v=PR[k];return v===true||v==='*'||(typeof v==='string'&&v.sp
 /* o texto do brinde completa "Apresente no caixa e ganhe ..." */
 const brinde=t=>t.trim().replace(/^(e\s+)?ganhe\s+/i,'').replace(/[.!\s]+$/,'').replace(/^\p{Lu}(?!\p{Lu})/u,c=>c.toLowerCase());
 const deLoja=t=>PR?lista(PR[t]):[];
-function etapas(){return PR?[...deLoja('perg').map(q=>()=>mostraPerg(q.q,[q.a,q.b,q.c])),tem('insta')&&segueInsta,tem('fase')&&aFase,tem('crono')&&crono].filter(Boolean):[pergunta,segueInsta,aFase,crono];}
+function etapas(){return PR?[...deLoja('perg').map(q=>()=>mostraPerg(q.q,[q.a,q.b,q.c],(PR.forn||{})[q.f])),tem('insta')&&segueInsta,tem('fase')&&aFase,tem('crono')&&crono].filter(Boolean):[pergunta,segueInsta,aFase,crono];}
 const temLg=x=>x.lg&&/^data:image\//.test(x.lg),parceiros=()=>deLoja('forn').slice(0,3);
 /* sem o parceiro (só=true) na página de destaque, que já mostra a logomarca dele grande. Um parceiro só: logomarca e nome */
-function poeTopo(so){const f=so?[]:parceiros();$('topo').className=f.length?'cf':'';$('topo').innerHTML=LOGO+(f.length?`<div class="pat${f.length>1?' n':''}">${f.map(x=>temLg(x)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`+(f.length<2?`<b>${esc(x.n)}</b>`:''):`<b>${esc(x.n)}</b>`).join('')}</div>`:'');ajusta();}
+function poeTopo(so){const f=so?[]:parceiros();$('topo').className=f.length?'cf':'';$('topo').innerHTML=LOGO+(f.length?`<div class="pat${f.length>1?' n':''}">${f.map(x=>temLg(x)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`:`<b>${esc(x.n)}</b>`).join('')}</div>`:'');ajusta();}
+/* frase que apresenta o fornecedor (pedido dele, 24/12: direta e vendedora). Com logomarca, o nome não se repete. Lê-se "Na Simplifique tem" + marca */
+const FRASE='Na Simplifique tem';
 /* página do fornecedor parceiro: abre depois da escolha da loja e passa sozinha em 6 segundos, ou no toque do botão */
 function destaque(f){const L=parceiros();if(!L.length){poeTopo();return f();}poeTopo(true);
-  tela(`<h2 class="pcd">${L.length>1?'Nossos fornecedores parceiros':'Nosso fornecedor parceiro'}</h2><div class="pcs${L.length>1?' v':''}">${L.map(x=>`<div>${temLg(x)?`<img src="${esc(x.lg)}" alt="">`:''}<b>${esc(x.n)}</b></div>`).join('')}</div><button class="bt conta" id="go">Aceitar o desafio</button>`,true);
+  tela(`<h2 class="pcd">${FRASE}</h2><div class="pcs${L.length>1?' v':''}">${L.map(x=>`<div>${temLg(x)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`:`<b>${esc(x.n)}</b>`}</div>`).join('')}</div><button class="bt conta" id="go">Começar</button>`,true);
   const t=M.firstElementChild;let foi=false;const v=()=>{if(foi||!t.isConnected)return;foi=true;poeTopo();f();};$('go').onclick=v;setTimeout(v,6000);}
 async function pega(k){if(DEMO)return k.split('/').reduce((o,x)=>o==null?null:o[x],ls.g('promo-demo',{}))??null;const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
   try{const r=await fetch(RAIZ+k+'.json',{signal:c.signal,cache:'no-store'});if(r.status===401||r.status===403)return null;if(!r.ok)throw 0;return await r.json();}finally{clearTimeout(t);}}
@@ -142,22 +150,25 @@ async function comeca(){tela(`<div class="lg">${LOGO}</div>`,false,'est');let g=
   try{const cli=await pega('cli/'+CID);g={cli,pid:cli&&cli.vig,p:cli&&cli.vig?await pega(`p/${CID}/${cli.vig}`):null};if(!DEMO)ls.s('sf-promo',g);}
   catch(e){g=ls.g('sf-promo',null);if(!g){tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>A internet está fraca</h1></div><button class="bt" id="go">Tentar de novo</button>`,false,'est');$('go').onclick=comeca;return;}}
   if(!g.cli)return retoma();CL=g.cli;if(!g.p)return fechado('Nenhuma promoção no ar agora','Volte em breve!');PR={...g.p,id:g.pid};const n=Date.now();
+  /* &dourado=1 junto com teste ou demo: mostra na hora como fica o cupom dourado, sem gravar nada */
+  if(VERO&&(TESTE||DEMO)){LJ=Object.keys(CL.lojas).find(l=>{LJ=l;return dourados().length;})||Object.keys(CL.lojas)[0];const o=dourados()[0];return ouroTela({n:'Maria Exemplo',p:1200,cod:'SIM-TESTE',t:n,pr:1,br:deLoja('bri').map(x=>brinde(x.t)).join(' e '),fl:parceiros().map(x=>({n:x.n,lg:temLg(x)?x.lg:''})),ln:CL.lojas[LJ].n,vale:PR.vale||'',teste:true,o:brinde(o?o[1].t:'o prêmio que você definir')});}
+
   if(!TESTE){if(!PR.on||n>PR.fim)return fechado('Esta promoção terminou','Fique de olho na próxima!');if(n<PR.ini)return fechado('Falta pouco!','A promoção começa em '+dia(PR.ini)+'.');}retoma();}
 function fechado(t,x){const v=ls.g('sf-voucher',null);tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>${t}</h1><p>${esc(x)}</p></div>${v?'<button class="bt az" id="ve">Ver meu cupom</button>':''}<a class="bt" href="https://www.instagram.com/${CFG.insta}/" target="_blank" rel="noopener">Siga a Simplifique</a>`,false,'est');if(v)$('ve').onclick=()=>voucher(v);}
-function escolheLoja(){LJ='';poeTopo();const v=ls.g('sf-voucher',null),L=Object.keys(CL.lojas||{}).filter(l=>{if(!CL.lojas[l].on)return false;LJ=l;const n=etapas().length;LJ='';return n;}).sort((a,b)=>a.slice(1)-b.slice(1));
+function escolheLoja(){LJ='';poeTopo(true);const L=Object.keys(CL.lojas||{}).filter(l=>{if(!CL.lojas[l].on)return false;LJ=l;const n=etapas().length;LJ='';return n;}).sort((a,b)=>a.slice(1)-b.slice(1));
   if(!L.length)return fechado('Nenhuma promoção no ar agora','Volte em breve!');
-  tela(`<h2>Em qual loja você está?</h2><div class="ops lj">${L.map(l=>`<button class="op" data-l="${l}">${esc(CL.lojas[l].n).replace(/\//g,"/<wbr>")}</button>`).join('')}</div>${v&&!TESTE&&!DEMO?'<div class="lks"><button class="lk" id="ve">Ver meu cupom</button></div>':''}`,true);
-  if($('ve'))$('ve').onclick=()=>voucher(v);M.querySelectorAll('.op').forEach(b=>b.onclick=()=>{LJ=b.dataset.l;b.classList.add('sel');E=etapas();ix=0;setTimeout(()=>destaque(vai),180);});}
+  tela(`<h2>Em qual loja você está?</h2><div class="ops lj">${L.map(l=>`<button class="op" data-l="${l}">${esc(CL.lojas[l].n).replace(/\//g,"/<wbr>")}</button>`).join('')}</div>`,true);
+  M.querySelectorAll('.op').forEach(b=>b.onclick=()=>{LJ=b.dataset.l;b.classList.add('sel');E=etapas();ix=0;setTimeout(()=>destaque(vai),180);});}
 
-function inicio(){P=0;fase='';insta=0;ix=0;RS=[];tempo=null;ss.s(null);if(PR)return escolheLoja();E=etapas();const v=ls.g('sf-voucher',null);
+function inicio(){P=0;fase='';insta=0;ix=0;RS=[];tempo=null;ss.s(null);LJ='';poeTopo(true);if(!PR)E=etapas();const v=ls.g('sf-voucher',null);
   tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>Aceite o desafio e ganhe um cupom!</h1></div>
   <button class="bt" id="go">Aceitar o desafio</button>${v?'<button class="bt az" id="ve">Ver meu cupom</button>':''}<button class="lk" id="tm">Fundo claro ou escuro</button>`,false,'est');
-  $('go').onclick=vai;$('tm').onclick=tema;if(v)$('ve').onclick=()=>voucher(v);}
+  $('go').onclick=PR?escolheLoja:vai;$('tm').onclick=tema;if(v)$('ve').onclick=()=>voucher(v);}
 
 function pergunta(){const u=ls.g('sf-ult',-1);let i;do i=Math.floor(Math.random()*PERG.length);while(i===u);ls.s('sf-ult',i);mostraPerg(PERG[i].q,PERG[i].r);}
-function mostraPerg(q,r){const o=r.map((t,k)=>[t,k]);marca();
+function mostraPerg(q,r,f){const o=r.map((t,k)=>[t,k]);marca();
   for(let a=o.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[o[a],o[b]]=[o[b],o[a]];}
-  tela(prog()+`<h2>${esc(q)}</h2><div class="ops">${o.map(x=>`<button class="op${x[0][0]==='@'?' lo':''}" data-k="${x[1]}">${esc(x[0])}</button>`).join('')}</div>`,true);
+  tela(prog()+(f&&f.on?`<div class="qf">${temLg(f)?`<img src="${esc(f.lg)}" alt="${esc(f.n)}">`:`<b>${esc(f.n)}</b>`}<span>pergunta:</span></div>`:'')+`<h2>${esc(q)}</h2><div class="ops">${o.map(x=>`<button class="op${x[0][0]==='@'?' lo':''}" data-k="${x[1]}">${esc(x[0])}</button>`).join('')}</div>`,true);
   const B=[...M.querySelectorAll('.op')];B.forEach(b=>b.onclick=()=>{B.forEach(x=>{x.disabled=true;if(x.dataset.k==='0')x.classList.add('ok');});
     const ok=b.dataset.k==='0';RS.push([q,r[+b.dataset.k],ok?1:0]);if(ok)soma(CFG.pts.pergunta);else{b.classList.add('no');vib(120);}
     segue(ok?`Acertou! +${CFG.pts.pergunta} pontos`:'Quase!',ok?'':'A resposta certa está em verde.',ok,ok?1400:2300,vai);});}
@@ -215,11 +226,28 @@ function dados(){ss.s(null);tela(`<div class="ab"><h1>Você fez ${num(P)} pontos
     ls.s('sf-voucher',v);manda();voucher(v);};}
 /* cadastro da promoção: entra em promo/lead, que só os administradores leem. Mesmo WhatsApp na mesma promoção = um cadastro e um cupom só */
 function promoFim(h,w,zap,v){const bs=deLoja('bri').map(x=>brinde(x.t)).slice(0,3),br=bs.length>1?bs.slice(0,-1).join(', ')+' e '+bs.at(-1):bs[0]||'',fo=deLoja('forn').map(x=>x.n).join(', ').slice(0,200),ln=CL.lojas[LJ].n;
-  Object.assign(v,{pr:1,br,fo,fl:parceiros().map(x=>({n:x.n,lg:temLg(x)?x.lg:''})),ln,vale:PR.vale||'',teste:TESTE});let rs=JSON.stringify(RS);if(rs.length>2900)rs=JSON.stringify(RS.map(x=>[x[0].slice(0,50),x[1].slice(0,40),x[2]]).slice(0,25));
+  Object.assign(v,{pr:1,k:h.slice(0,32),pid:PR.id,br,fo,fl:parceiros().map(x=>({n:x.n,lg:temLg(x)?x.lg:''})),ln,vale:PR.vale||'',teste:TESTE});let rs=JSON.stringify(RS);if(rs.length>2900)rs=JSON.stringify(RS.map(x=>[x[0].slice(0,50),x[1].slice(0,40),x[2]]).slice(0,25));
   const reg={n:v.n,w,lj:LJ,ln,zap,autorizou:LGPD2,cod:v.cod,pts:P,fase,resp:rs,forn:fo,bri:br,t:v.t,s:{'.sv':'timestamp'}};if(tem('insta'))reg.insta=!!insta;if(tempo!=null)reg.crono=tempo;
   if(DEMO){const d=ls.g('promo-demo',{}),a=((d.lead=d.lead||{})[CID]=d.lead[CID]||{});(a[PR.id]=a[PR.id]||{})[h.slice(0,32)]={...reg,s:Date.now()};ls.s('promo-demo',d);}
   else if(!TESTE){const F=ls.g('sf-fila',[]);F.push([`lead/${CID}/${PR.id}/${h.slice(0,32)}`,reg]);ls.s('sf-fila',F);ls.s('sf-voucher',v);manda();}
-  voucher(v);}
+  if(!TESTE&&dourados().length){$('go').textContent='Conferindo o seu cupom…';sorte(h.slice(0,32)).then(o=>{if(o){v.o=o;if(!DEMO)ls.s('sf-voucher',v);ouroTela(v);}else voucher(v);confere(v);});return;}
+  voucher(v);confere(v);}
+/* ===== CUPOM DOURADO (pedido dele, 24/12): prêmio master, quantidade limitada, sai ao acaso =====
+   O painel sorteia horários secretos dentro da promoção (promo/dsort, que ninguém consegue ler). O primeiro cadastro depois de cada horário leva o dourado.
+   Quem garante quantidade, horário e um por pessoa são as regras do Firebase: aqui só se pergunta. Sem internet, sai o cupom exclusivo. */
+const dourados=()=>Object.entries((PR||{}).ouro||{}).filter(([,x])=>x.on&&(x.lj==='*'||x.lj.split(',').includes(LJ)));
+async function pede(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{return await fetch(RAIZ+u+'.json',{cache:'no-store',signal:c.signal,...o});}finally{clearTimeout(t);}}
+async function sorte(k){const O=dourados(),b=CID+'/'+PR.id,pre=i=>brinde((PR.ouro[i]||{}).t||'');
+  if(DEMO){const d=ls.g('promo-demo',{}),no=(a,...p)=>p.reduce((o,x)=>o[x]=o[x]||{},d[a]=d[a]||{}),DK=no('dk',CID,PR.id);if(DK[k])return pre(DK[k].split('/')[0]);
+    for(const[i,x]of O){const n=(no('dn',CID,PR.id)[i]||0)+1;if(n<=x.q&&no('dsort',CID,PR.id,i)[n]<=Date.now()){no('dn',CID,PR.id)[i]=n;no('dour',CID,PR.id,i)[n]=k;DK[k]=i+'/'+n;ls.s('promo-demo',d);return pre(i);}}return'';}
+  try{for(let i=0;i<32&&ls.g('sf-fila',[]).some(x=>x[0].endsWith(k));i++){manda();await new Promise(o=>setTimeout(o,250));}
+    if(ls.g('sf-fila',[]).some(x=>x[0].endsWith(k)))return'';
+    const ja=await (await pede(`dk/${b}/${k}`)).json();if(typeof ja==='string')return pre(ja.split('/')[0]);
+    for(const[i,x]of O)for(let v=0,c=-1;v<5;v++){const r=await pede(`dn/${b}/${i}`),n=r.ok?(await r.json()||0):x.q;if(n>=x.q||n===c)break;c=n;
+      const g=await pede('',{method:'PATCH',body:JSON.stringify({[`dour/${b}/${i}/${n+1}`]:k,[`dk/${b}/${k}`]:i+'/'+(n+1),[`dn/${b}/${i}`]:n+1})});if(g.ok)return pre(i);}
+  }catch(e){}return'';}
+const ESTRELA='<svg class="es" viewBox="0 0 100 96" aria-hidden="true"><defs><linearGradient id="eo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".5" stop-color="#ffc933"/><stop offset="1" stop-color="#c98a0a"/></linearGradient></defs><path d="M50 3 64 34l34 4-25 23 7 33-30-17-30 17 7-33L2 38l34-4z" fill="url(#eo)" stroke="#fff3cf" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+function ouroTela(v){vib([60,60,60,60,200]);tela(`<div class="confe" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${i*3.9}%;animation-duration:${2.6+i*7%5*.5}s;animation-delay:-${i*13%9*.4}s"></i>`).join('')}</div>${ESTRELA}<h2>Parabéns, ${esc(v.n.split(' ')[0])}!<br>Você ganhou o</h2><h1>Cupom dourado</h1><p>${esc(v.o)}</p><button class="bt" id="go">Ver meu cupom dourado</button>`,false,'ouro');$('go').onclick=()=>voucher(v);}
 async function resumo(t){t='simplifique:'+t;if(window.crypto&&crypto.subtle){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));return [...h].map(x=>x.toString(16).padStart(2,'0')).join('');}
   /* arquivo aberto sem internet em navegador que não libera o crypto */let o='';for(let k=0;k<8;k++){let h=2166136261^k*7919;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;o+=h.toString(16).padStart(8,'0');}return o;}
 const codigo=h=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[parseInt(h.substr(40+i*2,2),16)%32];return 'SIM-'+s;};
@@ -238,51 +266,65 @@ function barras(cod,x,y,w,h){const L=[];let u=0;for(const c of '*'+cod+'*'){[...
 const hexa=(x,y,r)=>`M${x} ${y-r}l${r*.866} ${r/2}v${r}l-${r*.866} ${r/2}l-${r*.866}-${r/2}v-${r}z`;
 /* fornecedor parceiro no cupom: cartão branco com a logomarca e o nome. Cupom guardado antes de 24/12 16h só tinha os nomes (fo) */
 const forCupom=v=>(v.fl||(v.fo?v.fo.split(', ').slice(0,3).map(n=>({n})):[])).map(x=>temLg(x)?x:{n:x.n,lg:(Object.values((PR||{}).forn||{}).find(y=>y.n===x.n&&temLg(y))||{}).lg||''});
-const cxCupom=d=>d?[450,506,620,222]:[70,846,860,230];
-function celulas(L,d){const [x,y,w,h]=cxCupom(d),n=L.length,c=w/n,a=y+54,b=h-54-18;return L.map((f,i)=>n<2?(f.lg?{f,lg:[x+24,a,w*.42,b],nx:x+w*.71-6,ny:a+b/2+20,nw:w*.5,nt:84}:{f,nx:x+w/2,ny:a+b/2+26,nw:w-60,nt:100}):f.lg?{f,lg:[x+i*c+16,a,c-32,b-42],nx:x+i*c+c/2,ny:a+b-4,nw:c-24,nt:34}:{f,nx:x+i*c+c/2,ny:a+b/2+14,nw:c-24,nt:54});}
-function blocoFor(L,d,vivo){if(!L.length)return'';const [x,y,w,h]=cxCupom(d);return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="#fff" stroke="#f58523" stroke-width="6"/>`+tx(L.length>1?'FORNECEDORES PARCEIROS':'FORNECEDOR PARCEIRO',x+w/2+2,y+40,28,'#b35a08',w-60,900,'letter-spacing="4"')+celulas(L,d).map(c=>(c.lg&&vivo?`<image href="${esc(c.f.lg)}" x="${c.lg[0]}" y="${c.lg[1]}" width="${c.lg[2]}" height="${c.lg[3]}" preserveAspectRatio="xMidYMid meet"/>`:'')+tx(c.f.n,c.nx,c.ny,c.nt,'#22386c',c.nw)).join('');}
-function cupom(v,deitado,vivo){const FO=v.pr?forCupom(v):[],D=FO.length&&!deitado?250:0,W=deitado?1600:1000,H=deitado?760:1330+D,R=46,N=40,cx=deitado?760:500,cw=deitado?620:860,lar='#f58523',az='#22386c';
+/* prêmio comprido (e sempre no dourado) vai em duas linhas grandes; o resto do cupom em pé desce junto */
+const premioDe=v=>v.g?v.o:v.pr?v.br:'',dupla=v=>!!v.g||(premioDe(v)||'').length>14,desce=v=>(v.pr&&forCupom(v).length?290:0)+(dupla(v)?56:0);
+const cxCupom=(d,e)=>d?[450,506,620,222]:[70,846+(e?56:0),860,270];
+function celulas(L,d,e){const [x,y,w,h]=cxCupom(d,e),n=L.length,c=w/n,a=y+54,b=h-54-18;return L.map((f,i)=>n<2?(f.lg?{f,lg:[x+30,a,w-60,b]}:{f,nx:x+w/2,ny:a+b/2+26,nw:w-60,nt:100}):f.lg?{f,lg:[x+i*c+16,a,c-32,b]}:{f,nx:x+i*c+c/2,ny:a+b/2+14,nw:c-24,nt:54});}
+function blocoFor(L,d,vivo,e){if(!L.length)return'';const [x,y,w,h]=cxCupom(d,e);return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="#fff" stroke="#f58523" stroke-width="6"/>`+tx(FRASE.toUpperCase(),x+w/2+2,y+40,28,'#b35a08',w-60,900,'letter-spacing="4"')+celulas(L,d,e).map(c=>(c.lg&&vivo?`<image href="${esc(c.f.lg)}" x="${c.lg[0]}" y="${c.lg[1]}" width="${c.lg[2]}" height="${c.lg[3]}" preserveAspectRatio="xMidYMid meet"/>`:'')+(c.lg?'':tx(c.f.n,c.nx,c.ny,c.nt,'#22386c',c.nw))).join('');}
+function cupom(v,deitado,vivo){const G=!!v.g,FO=v.pr?forCupom(v):[],D=deitado?0:desce(v),W=deitado?1600:1000,H=deitado?760:1330+D,R=46,N=40,cx=deitado?760:500,cw=deitado?620:860,lar=G?'#ffd45e':'#f58523',az=G?'#2b1c00':'#22386c',NC=G?'Nº DO CUPOM DOURADO':'Nº DO CUPOM',EX=G?'DOURADO':'EXCLUSIVO',cz=G?'#ffeec2':'#c6d0ea';
   /* contorno do bilhete: cantos redondos e meia-lua no picote */
   const P=deitado?1120:880+D,forma=deitado
    ?`M${R} 0H${P-N}a${N} ${N} 0 0 0 ${2*N} 0H${W-R}a${R} ${R} 0 0 1 ${R} ${R}V${H-R}a${R} ${R} 0 0 1-${R} ${R}H${P+N}a${N} ${N} 0 0 0-${2*N} 0H${R}a${R} ${R} 0 0 1-${R}-${R}V${R}a${R} ${R} 0 0 1 ${R}-${R}z`
    :`M${R} 0H${W-R}a${R} ${R} 0 0 1 ${R} ${R}V${P-N}a${N} ${N} 0 0 0 0 ${2*N}V${H-R}a${R} ${R} 0 0 1-${R} ${R}H${R}a${R} ${R} 0 0 1-${R}-${R}V${P+N}a${N} ${N} 0 0 0 0-${2*N}V${R}a${R} ${R} 0 0 1 ${R}-${R}z`;
-  const pm=(v.pr?v.br&&'ganhe '+v.br:CFG.premio).replace(/[.!\s]+$/,'');let hx='';for(let a=0;a<14;a++)for(let b=0;b<14;b++)hx+=hexa(a*130+(b%2)*65,b*112,56);
+  const pm=(G?'ganhe '+v.o:v.pr?v.br&&'ganhe '+v.br:CFG.premio).replace(/[.!\s]+$/,'');let hx='';for(let a=0;a<14;a++)for(let b=0;b<14;b++)hx+=hexa(a*130+(b%2)*65,b*112,56);
   const lg=(x,y,w)=>LOGO.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${Math.round(w*494/746)}" `);
   const painel=deitado?'M0 0H330L430 380L330 760H0z':'M0 0H1000V250L500 352L0 250z',borda=deitado?'M330 0L430 380L330 760':'M0 250L500 352L1000 250';
   const sx=deitado?1360:500,sw=deitado?416:860;
-  const meio=blocoFor(FO,deitado,vivo)+(deitado&&FO.length
-   ?tx('CUPOM',cx+15,96,46,'#fff',cw,800,'letter-spacing="24"')+tx('EXCLUSIVO',cx,206,122,'url(#ou)',cw)+tx('Reservado para',cx,266,30,'#c6d0ea',cw,700)+tx(v.n,cx,326,58,'#fff',cw)+(pm?tx('Apresente este cupom no caixa',cx,396,36,'#fff',cw,800)+tx('e '+pm+'!',cx,464,62,lar,cw):tx('Obrigado por participar!',cx,430,56,lar,cw))
+  const meio=blocoFor(FO,deitado,vivo,dupla(v))+(deitado&&FO.length
+   ?tx('CUPOM',cx+15,96,46,'#fff',cw,800,'letter-spacing="24"')+tx(EX,cx,206,122,'url(#ou)',cw)+tx('Reservado para',cx,266,30,cz,cw,700)+tx(v.n,cx,326,58,'#fff',cw)+(pm?tx('Apresente este cupom no caixa',cx,396,36,'#fff',cw,800)+tx('e '+pm+'!',cx,464,62,lar,cw):tx('Obrigado por participar!',cx,430,56,lar,cw))
    :deitado
-   ?tx('CUPOM',cx+15,128,54,'#fff',cw,800,'letter-spacing="26"')+tx('EXCLUSIVO',cx,262,140,'url(#ou)',cw)+tx('Reservado para',cx,350,34,'#c6d0ea',cw,700)+tx(v.n,cx,418,64,'#fff',cw)+(pm?tx('Apresente este cupom no caixa',cx,540,40,'#fff',cw,800)+tx('e '+pm+'!',cx,614,68,lar,cw):tx('Obrigado por participar!',cx,590,60,lar,cw))
-   :tx('CUPOM',515,430,52,'#fff',cw,800,'letter-spacing="28"')+tx('EXCLUSIVO',500,574,152,'url(#ou)',cw)+tx('Reservado para',500,646,36,'#c6d0ea',cw,700)+tx(v.n,500,714,62,'#fff',cw)+tx(pm?'Apresente no caixa e '+pm+'!':'Obrigado por participar!',500,806,48,'#ffb066',cw,900));
+   ?tx('CUPOM',cx+15,128,54,'#fff',cw,800,'letter-spacing="26"')+tx(EX,cx,262,140,'url(#ou)',cw)+tx('Reservado para',cx,350,34,cz,cw,700)+tx(v.n,cx,418,64,'#fff',cw)+(pm?tx('Apresente este cupom no caixa',cx,540,40,'#fff',cw,800)+tx('e '+pm+'!',cx,614,68,lar,cw):tx('Obrigado por participar!',cx,590,60,lar,cw))
+   :tx('CUPOM',515,430,52,'#fff',cw,800,'letter-spacing="28"')+tx(EX,500,574,152,'url(#ou)',cw)+tx('Reservado para',500,646,36,cz,cw,700)+tx(v.n,500,714,62,'#fff',cw)+(pm&&dupla(v)?tx('Apresente no caixa e ganhe',500,790,42,'#fff',cw,800)+tx(premioDe(v)+'!',500,858,64,G?'#ffe08a':'#ffb066',cw):tx(pm?'Apresente no caixa e '+pm+'!':'Obrigado por participar!',500,806,48,G?'#ffe08a':'#ffb066',cw,900)));
   const info=`${num(v.p)} pontos · ${dia(v.t)}`,fim=(v.pr?[v.teste?'TESTE, sem valor':'',v.ln,v.vale?'Vale até '+v.vale.split('-').reverse().join('/'):'']:[CFG.validade,CFG.modelo?'Modelo: prêmio a definir':'']).filter(Boolean).join(' · ');
   const canhoto=deitado
-   ?tx('Nº DO CUPOM',sx,130,34,az,sw,900,'letter-spacing="4"')+tx(v.cod,sx,226,96,az,sw)+barras(v.cod,sx-sw/2,276,sw,190)+tx(num(v.p)+' pontos',sx,552,54,az,sw)+tx(dia(v.t),sx,606,34,az,sw,800)+(fim?tx(fim,sx,668,30,az,sw,800):'')
-   :`<g transform="translate(0 ${D})">`+tx('Nº DO CUPOM',504,952,36,az,sw,900,'letter-spacing="6"')+tx(v.cod,500,1076,136,az,sw)+barras(v.cod,110,1106,780,112)+tx(info,500,1262,36,az,sw,800)+(fim?tx(fim,500,1304,30,az,sw,800):'')+'</g>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family='${FT}' role="img" aria-label="${esc('Cupom exclusivo Simplifique número '+v.cod+', de '+v.n+'. '+(pm?'Apresente no caixa e '+pm+'.':'')+(FO.length?' Fornecedor parceiro: '+FO.map(x=>x.n).join(', ')+'.':''))}">
-  <defs><clipPath id="cf"><path d="${forma}"/></clipPath><linearGradient id="fa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4d96"/><stop offset=".55" stop-color="#22386c"/><stop offset="1" stop-color="#131f42"/></linearGradient>
-  <linearGradient id="ou" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".35" stop-color="#f58523"/><stop offset=".55" stop-color="#ffc27a"/><stop offset="1" stop-color="#f58523"/></linearGradient>
-  <linearGradient id="la" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa64d"/><stop offset="1" stop-color="#f58523"/></linearGradient>
+   ?tx(NC,sx,130,34,az,sw,900,'letter-spacing="4"')+tx(v.cod,sx,226,96,az,sw)+barras(v.cod,sx-sw/2,276,sw,190)+tx(num(v.p)+' pontos',sx,552,54,az,sw)+tx(dia(v.t),sx,606,34,az,sw,800)+(fim?tx(fim,sx,668,30,az,sw,800):'')
+   :`<g transform="translate(0 ${D})">`+tx(NC,504,952,36,az,sw,900,'letter-spacing="6"')+tx(v.cod,500,1076,136,az,sw)+barras(v.cod,110,1106,780,112)+tx(info,500,1262,36,az,sw,800)+(fim?tx(fim,500,1304,30,az,sw,800):'')+'</g>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family='${FT}' role="img" aria-label="${esc('Cupom '+EX.toLowerCase()+' Simplifique número '+v.cod+', de '+v.n+'. '+(pm?'Apresente no caixa e '+pm+'.':'')+(FO.length?' '+FRASE+' '+FO.map(x=>x.n).join(', ')+'.':''))}">
+  <defs><clipPath id="cf"><path d="${forma}"/></clipPath><linearGradient id="fa" x1="0" y1="0" x2="1" y2="1">${G?'<stop offset="0" stop-color="#5a3e08"/><stop offset=".55" stop-color="#2b1c00"/><stop offset="1" stop-color="#120b00"/>':'<stop offset="0" stop-color="#2f4d96"/><stop offset=".55" stop-color="#22386c"/><stop offset="1" stop-color="#131f42"/>'}</linearGradient>
+  <linearGradient id="ou" x1="0" y1="0" x2="1" y2="1">${G?'<stop offset="0" stop-color="#fff3cf"/><stop offset=".35" stop-color="#f0b323"/><stop offset=".55" stop-color="#ffe69a"/><stop offset="1" stop-color="#d99a12"/>':'<stop offset="0" stop-color="#ffd9a8"/><stop offset=".35" stop-color="#f58523"/><stop offset=".55" stop-color="#ffc27a"/><stop offset="1" stop-color="#f58523"/>'}</linearGradient>
+  <linearGradient id="la" x1="0" y1="0" x2="1" y2="1">${G?'<stop offset="0" stop-color="#ffe38f"/><stop offset=".6" stop-color="#e9b02a"/><stop offset="1" stop-color="#ffd45e"/>':'<stop offset="0" stop-color="#ffa64d"/><stop offset="1" stop-color="#f58523"/>'}</linearGradient>
   <linearGradient id="br" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
   <g clip-path="url(#cf)"><rect width="${W}" height="${H}" fill="url(#fa)"/><path d="${hx}" fill="none" stroke="#fff" stroke-opacity=".075" stroke-width="4"/>
   <path d="${painel}" fill="#fff"/><path d="${borda}" fill="none" stroke="url(#ou)" stroke-width="14"/>
   <rect ${deitado?`x="${P}" y="0" width="${W-P}" height="${H}"`:`x="0" y="${P}" width="${W}" height="${H-P}"`} fill="url(#la)"/><path d="${hx}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="4"/>
   ${deitado?lg(26,276,316):lg(326,24,348)}${meio}${canhoto}
   <path d="${deitado?`M${P} ${N+16}V${H-N-10}`:`M${N+16} ${P}H${W-N-10}`}" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 20"/>
-  ${vivo?`<g class="brilho"><path d="M0 0H170L-170 ${H}H-340z" fill="url(#br)"/></g>`:''}</g>
+  ${vivo===true?`<g class="brilho"><path d="M0 0H170L-170 ${H}H-340z" fill="url(#br)"/></g>`:''}</g>
   <path d="${forma}" fill="none" stroke="url(#ou)" stroke-width="8"/></svg>`;}
-const deita=()=>innerWidth>=900&&innerWidth>innerHeight;
-function voucher(v){tela(`<div class="cup" id="cu"></div><div class="dois"><button class="bt az" id="sv">Salvar cupom</button><button class="bt az" id="op">Outra pessoa</button></div>`,false,'est cp2');
-  let d=null;const poe=()=>{if(!$('cu'))return removeEventListener('resize',poe);if(d!==deita()){d=deita();$('cu').innerHTML=cupom(v,d,true);}};poe();addEventListener('resize',poe);
+/* CUPOM UTILIZADO (pedido dele, 24/12): o cliente marca no caixa, o cupom fica cinza com a tarja. Vai para promo/uso, e quem se cadastra de novo com o mesmo WhatsApp já recebe o cupom marcado. */
+const usado=v=>(v.u||{})[v.g?'o':'e'];
+function tarja(v,d){const W=d?1600:1000,H=d?760:1330+desce(v),a=d?-14:-24;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family='${FT}' role="img" aria-label="Cupom utilizado"><defs><clipPath id="ct"><rect width="${W}" height="${H}" rx="46"/></clipPath></defs><g clip-path="url(#ct)"><g transform="translate(${W/2} ${H/2}) rotate(${a})"><rect x="-1200" y="-125" width="2400" height="250" fill="#d4211a"/><path d="M-1200-108H1200M-1200 108H1200" stroke="#fff" stroke-width="6"/>${tx('UTILIZADO',0,38,d?170:158,'#fff',W-60,900,'letter-spacing="6"')}${tx('em '+dia(usado(v)),0,88,38,'#fff',W-200,800)}</g></g></svg>`;}
+const guarda=v=>{const s=ls.g('sf-voucher',null);if(s&&s.cod===v.cod&&s.t===v.t)ls.s('sf-voucher',{...s,u:v.u});};
+async function confere(v){if(!v.k||TESTE)return;let u=null;if(DEMO){const d=ls.g('promo-demo',{});u=(((d.uso||{})[CID]||{})[v.pid]||{})[v.k];}else try{const r=await pede(`uso/${CID}/${v.pid}/${v.k}`);if(r.ok)u=await r.json();}catch(e){}
+  if(!u||(v.u&&v.u.e===u.e&&v.u.o===u.o))return;v.u={...v.u,...u};guarda(v);const c=$('cu');if(c&&c.v===v)voucher(v,c.g);}
+function usa(v,g){const x=g?'o':'e',t=Date.now();v.u={...v.u,[x]:t};if(TESTE||v.teste)return;guarda(v);if(!v.k)return;
+  if(DEMO){const d=ls.g('promo-demo',{}),a=['uso',CID,v.pid,v.k].reduce((o,k)=>o[k]=o[k]||{},d);a[x]=t;ls.s('promo-demo',d);return;}
+  const F=ls.g('sf-fila',[]);F.push([`uso/${CID}/${v.pid}/${v.k}/${x}`,{'.sv':'timestamp'}]);ls.s('sf-fila',F);manda();}
+const deita=()=>innerWidth>innerHeight&&(innerWidth>=900||innerHeight<500);
+function voucher(v0,g=!!v0.o){const v={...v0,g};tela(`<div class="cup" id="cu"></div><div class="${v.o?'tres':'dois'}"><button class="bt az" id="sv">Salvar cupom</button>${v.o?`<button class="bt az" id="tr">${g?'Ver o cupom exclusivo':'Ver o cupom dourado'}</button>`:''}<button class="bt az" id="op">Outra pessoa</button></div>${usado(v)?'':'<button class="bt" id="us">Marcar como utilizado</button>'}`,false,'est cp2'+(g?' ganhou':''));$('cu').v=v0;$('cu').g=g;
+  /* dois toques, para ninguém marcar sem querer */if($('us'))$('us').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('cz')){const t=b.textContent;b.classList.add('cz');b.textContent='Só no caixa! Toque de novo';ajusta();setTimeout(()=>{if(b.isConnected){b.classList.remove('cz');b.textContent=t;}},4000);return;}usa(v0,g);vib(60);voucher(v0,g);};if(v.o)$('tr').onclick=()=>voucher(v0,!g);
+  let d=null;const poe=()=>{if(!$('cu'))return removeEventListener('resize',poe);if(d!==deita()){d=deita();$('cu').classList.toggle('us',!!usado(v));$('cu').innerHTML=cupom(v,d,!usado(v)||'parado')+(usado(v)?tarja(v,d):'');}};poe();addEventListener('resize',poe);
   $('sv').onclick=()=>salva(v);$('op').onclick=()=>{ls.x('sf-voucher');LJ='';PR||!CL?inicio():comeca();};}
 /* imagem salva: 1080 x 1560, o mesmo cupom em pé com a faixa da EITAH */
-async function salva(v){const b=$('sv');b.disabled=true;try{const FO=v.pr?forCupom(v):[],D=FO.length?250:0,c=document.createElement('canvas');c.width=1080;c.height=1560+D;const x=c.getContext('2d');
+async function salva(v){const b=$('sv');b.disabled=true;try{const FO=v.pr?forCupom(v):[],D=desce(v),c=document.createElement('canvas');c.width=1080;c.height=1560+D;const x=c.getContext('2d');
   const carrega=u=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=n;i.src=u;});
   const [cu,ei]=await Promise.all([carrega('data:image/svg+xml,'+encodeURIComponent(cupom(v,false,false))),carrega(document.querySelector('footer img').src)]);
   x.fillStyle='#e6ecf8';x.fillRect(0,0,1080,1560+D);x.save();x.shadowColor='rgba(20,35,80,.45)';x.shadowBlur=36;x.shadowOffsetY=14;x.drawImage(cu,40,46,1000,1330+D);x.restore();
-  /* a logomarca entra por cima: no iPhone, imagem dentro do SVG às vezes sai vazia */for(const q of celulas(FO,false))if(q.lg){const i=await carrega(q.f.lg),[a,o,w,h]=q.lg,k=Math.min(w/i.naturalWidth,h/i.naturalHeight),z=i.naturalWidth*k,y=i.naturalHeight*k;x.drawImage(i,40+a+(w-z)/2,46+o+(h-y)/2,z,y);}
+  /* a logomarca entra por cima: no iPhone, imagem dentro do SVG às vezes sai vazia */for(const q of celulas(FO,false,dupla(v)))if(q.lg){const i=await carrega(q.f.lg),[a,o,w,h]=q.lg,k=Math.min(w/i.naturalWidth,h/i.naturalHeight),z=i.naturalWidth*k,y=i.naturalHeight*k;x.drawImage(i,40+a+(w-z)/2,46+o+(h-y)/2,z,y);}
+  if(usado(v)){x.save();x.globalCompositeOperation='saturation';x.fillStyle='#808080';x.fillRect(0,0,1080,1440+D);x.restore();x.fillStyle='rgba(230,236,248,.3)';x.fillRect(0,0,1080,1440+D);x.drawImage(await carrega('data:image/svg+xml,'+encodeURIComponent(tarja(v,false))),40,46,1000,1330+D);}
   x.fillStyle='#181311';x.fillRect(0,1440+D,1080,120);const eh=92,ew=eh*(ei.naturalWidth/ei.naturalHeight||2);x.drawImage(ei,60,1454+D,ew,eh);x.font=`900 40px ${FT}`;x.fillStyle='#fff';x.textAlign='right';x.fillText('@eitahlive',1020,1514+D);
-  const bl=await new Promise(o=>c.toBlob(o,'image/png')),f=new File([bl],'cupom-simplifique-'+v.cod+'.png',{type:'image/png'});
+  const bl=await new Promise(o=>c.toBlob(o,'image/png')),f=new File([bl],'cupom-'+(v.g?'dourado-':'')+'simplifique-'+v.cod+'.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))await navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')baixa(bl,f.name);});else baixa(bl,f.name);
  }catch(e){b.textContent='Tire um print da tela';}b.disabled=false;}
 function baixa(bl,n){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
