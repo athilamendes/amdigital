@@ -22,13 +22,13 @@ window.CONVITE={
   {fase:'abertas',fala:31.3,espera:31.4,fim:39.292,leg:[]},{fase:'itens',fala:31.3,espera:31.4,fim:39.292,leg:[]},{fase:'qtds',fala:31.3,espera:31.4,fim:39.292,leg:[]}, /* sem fala própria neste vídeo: repete a espera da pergunta */
   {fase:'ficha',fala:39.292,espera:44.167,fim:52.167,leg:[[0,"Acertou!"],[0.8,"Agora confirma aqui embaixo,"],[2.7,"que o seu lugar já está te esperando!"]]},
   {fase:'fim',fala:52.167,espera:55.167,fim:63.167,leg:[[0,"Presença confirmada!"],[1.6,"Nos vemos lá!"]]}]},
- {id:'reveillon',nome:'Athilinha: Réveillon e espetinhos',video:'reveillon.mp4',bytes:5064931,capa_img:'capa-reveillon.jpg',aniv:'aniversariante.webp',cenas:[
-  {fase:'sim',fala:0,espera:4.417,fim:12.417,leg:[[0,"E aí, casais apaixonados, tudo bom?"],[2.7,"Vocês vêm para o Icapuí?"]]},
-  {fase:'abertas',fala:12.417,espera:17.083,fim:25.083,leg:[[0,"Ótimo, que bom!"],[1.55,"Primeiro, três perguntas rápidas pra vocês!"]]},
-  {fase:'itens',fala:25.083,espera:30.375,fim:38.375,leg:[[0,"Agora vamos descobrir quantos espetinhos separar pra vocês."],[3.5,"Escolham os sabores!"]]},
-  {fase:'qtds',fala:38.375,espera:41.75,fim:49.75,leg:[[0,"Ótimo!"],[1,"Agora coloquem a quantidade de cada um."]]},
-  {fase:'ficha',fala:49.75,espera:52.583,fim:60.583,leg:[[0,"Pra fechar,"],[0.8,"coloquem o nome e o WhatsApp."]]},
-  {fase:'fim',fala:60.583,espera:63.625,fim:71.625,leg:[[0,"Fechado!"],[1.15,"Espero vocês no Icapuí!"]]}]}],
+ {id:'reveillon',nome:'Athilinha: Réveillon e espetinhos',video:'reveillon-2.mp4',bytes:5580128,capa_img:'capa-reveillon.jpg',aniv:'aniversariante.webp',cenas:[
+  {fase:'sim',fala:0,espera:5.5,fim:13.5,leg:[[0,"E aí, casais apaixonados, tudo bom?"],[3,"Vocês vêm para o Icapuí?"]]},
+  {fase:'abertas',fala:13.5,espera:19.25,fim:27.25,leg:[[0,"Ótimo, que bom!"],[1.8,"Primeiro, três perguntas rápidas pra vocês!"]]},
+  {fase:'itens',fala:27.25,espera:36.583,fim:44.583,leg:[[0,"Agora vamos descobrir quantos espetinhos separar pra vocês."],[6.6,"Escolham os sabores!"]]},
+  {fase:'qtds',fala:44.583,espera:49.75,fim:57.75,leg:[[0,"Ótimo!"],[0.85,"Agora coloquem a quantidade de cada um."]]},
+  {fase:'ficha',fala:57.75,espera:61.167,fim:69.167,leg:[[0,"Pra fechar,"],[1.45,"coloquem o nome e o WhatsApp."]]},
+  {fase:'fim',fala:69.167,espera:71.875,fim:79.875,leg:[[0,"Fechado!"],[0.75,"Espero vocês no Icapuí!"]]}]}],
  /* convites já preenchidos: painel/convites/#novo=<nome> abre o formulário com estes dados */
  prontos:{reveillon:{video:'reveillon',fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:true},
   abertas:[{t:'Quem você gostaria que cantasse no dia 30?',n:1},{t:'Onde será o Réveillon de 2027?',n:1},{t:'Quais os 3 destinos de viagem para 2027 em que vamos juntos?',n:3}],
