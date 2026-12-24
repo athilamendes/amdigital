@@ -153,8 +153,11 @@ async function comeca(){tela(`<div class="lg">${LOGO}</div>`,false,'est');let g=
   /* &dourado=1 junto com teste ou demo: mostra na hora como fica o cupom dourado, sem gravar nada */
   if(VERO&&(TESTE||DEMO)){LJ=Object.keys(CL.lojas).find(l=>{LJ=l;return dourados().length;})||Object.keys(CL.lojas)[0];const o=dourados()[0];return ouroTela({n:'Maria Exemplo',p:1200,cod:'SIM-TESTE',t:n,pr:1,br:deLoja('bri').map(x=>brinde(x.t)).join(' e '),fl:parceiros().map(x=>({n:x.n,lg:temLg(x)?x.lg:''})),ln:CL.lojas[LJ].n,vale:PR.vale||'',teste:true,d:1,o:brinde(o?o[1].t:'')});}
 
-  if(!TESTE){if(!PR.on||n>PR.fim)return fechado('Esta promoção terminou','Fique de olho na próxima!');if(n<PR.ini)return fechado('Falta pouco!','A promoção começa em '+dia(PR.ini)+'.');}retoma();}
+  if(!TESTE){if(!PR.on||n>PR.fim)return fechado('Esta promoção terminou','Fique de olho na próxima!');if(n<PR.ini)return fechado('Falta pouco!','A promoção começa em '+dia(PR.ini)+'.');const v=ls.g('sf-voucher',null);if(v&&v.pid===PR.id&&!DEMO)return jaFoi();}retoma();}
 function fechado(t,x){const v=ls.g('sf-voucher',null);tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>${t}</h1><p>${esc(x)}</p></div>${v?'<button class="bt az" id="ve">Ver meu cupom</button>':''}<a class="bt" href="https://www.instagram.com/${CFG.insta}/" target="_blank" rel="noopener">Siga a Simplifique</a>`,false,'est');if(v)$('ve').onclick=()=>{voucher(v);confere(v);};}
+/* UM CADASTRO POR WHATSAPP EM CADA PROMOÇÃO (pedido dele, 24/12). Quem garante é a regra do Firebase (promo/lead não aceita o mesmo número de novo). outro = o número digitado já tinha participado */
+function jaFoi(outro){const d=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Fortaleza'});poeTopo(true);tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>${outro?'Este WhatsApp já participou!':'Você já participou!'}</h1><p>O cadastro já foi feito nesta promoção, que vai de ${d(PR.ini)} a ${d(PR.fim)}. Na próxima, participe de novo!</p></div>${outro?'<button class="bt az" id="co">Corrigir o número</button>':'<button class="bt" id="ve">Ver meu cupom</button>'}`,false,'est');
+  if(outro)$('co').onclick=()=>{poeTopo();dados(outro);};else $('ve').onclick=()=>{const v=ls.g('sf-voucher',null);voucher(v);confere(v);};}
 function escolheLoja(){LJ='';poeTopo(true);const L=Object.keys(CL.lojas||{}).filter(l=>{if(!CL.lojas[l].on)return false;LJ=l;const n=etapas().length;LJ='';return n;}).sort((a,b)=>a.slice(1)-b.slice(1));
   if(!L.length)return fechado('Nenhuma promoção no ar agora','Volte em breve!');
   tela(`<h2>Em qual loja você está?</h2><div class="ops lj">${L.map(l=>`<button class="op" data-l="${l}">${esc(CL.lojas[l].n).replace(/\//g,"/<wbr>")}</button>`).join('')}</div>`,true);
@@ -209,27 +212,31 @@ function crono(){marca();tela(prog()+`<h2>Cronômetro Simplifique: pare no 5 e g
   const toca=()=>{if(fim)return;if(!t0){t0=performance.now();b.textContent='PARE!';b.classList.add('vai');roda();}else if(performance.now()-t0>400)para();};
   b.addEventListener('pointerdown',e=>{if(fim)return;e.preventDefault();toca();});b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&!fim){e.preventDefault();toca();}});}
 
-function dados(){ss.s(null);tela(`<div class="ab"><h1>Você fez ${num(P)} pontos!</h1><p>Preencha e receba o cupom.</p></div>
+function dados(nome){ss.s(null);tela(`<div class="ab"><h1>Você fez ${num(P)} pontos!</h1><p>Preencha e receba o cupom.${PR?' Vale um cadastro por WhatsApp.':''}</p></div>
   <label class="cp">Seu nome<input type="text" id="n" maxlength="40" autocomplete="name" enterkeyhint="next"></label><label class="cp">WhatsApp com DDD<input type="tel" id="w" inputmode="numeric" maxlength="16" placeholder="(85) 99999-9999" autocomplete="tel-national"></label>
   <label class="lgpd"><input type="checkbox" id="ok"><span><b>Toque e autorize (LGPD)</b>${PR?LGPD2:LGPD}</span></label>${PR?'<div class="simnao" role="group" aria-label="Podemos falar com você pelo WhatsApp?"><span>Podemos falar com você pelo WhatsApp?</span><button type="button" id="zs" aria-pressed="false">Sim</button><button type="button" id="zn" aria-pressed="false">Não</button></div>':''}<div class="er" id="er" role="alert"></div><button class="bt" id="go">Receber meu cupom</button>`,true,'est');
   let pode=null;if(PR)for(const[k,v]of[['zs',true],['zn',false]])$(k).onclick=()=>{pode=v;$('zs').setAttribute('aria-pressed',v);$('zn').setAttribute('aria-pressed',!v);};
-  const w=$('w');w.oninput=()=>{let d=w.value.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);w.value=d.length>7?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d;};
+  if(nome)$('n').value=nome;const w=$('w');w.oninput=()=>{let d=w.value.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);w.value=d.length>7?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d;};
   /* nome: Enter vai para o WhatsApp; número completo fecha o teclado sozinho */
   $('n').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();w.focus();}};w.addEventListener('input',()=>{if(/^[1-9]{2}9\d{8}$/.test(w.value.replace(/\D/g,'')))w.blur();});
   $('go').onclick=async()=>{const n=$('n').value.replace(/\s+/g,' ').trim(),d=w.value.replace(/\D/g,''),er=t=>{$('er').textContent=t;if(M.clientHeight>300){M.classList.remove('digita');ajusta();}};
     if(n.length<2){er('Escreva o seu nome.');return $('n').focus();}if(!/^[1-9]{2}9\d{8}$/.test(d)){er('Confira o WhatsApp: DDD e 9 números.');return w.focus();}if(!$('ok').checked)return er('Para receber o cupom, toque na autorização (LGPD).');if(PR&&pode===null)return er('Responda: podemos falar com você pelo WhatsApp?');
     $('go').disabled=true;const h=await resumo((PR?PR.id+':':'')+'55'+d),cod=codigo(h),v={n,p:P,cod,t:Date.now()};
-    if(PR)return promoFim(h,'55'+d,pode,v);
+    if(PR)return promoFim(h,'55'+d,pode,v,er);
     const nr=n.length<=24?n:(n.split(' ')[0].slice(0,12)+' '+n.split(' ').pop().slice(0,11));
     /* mesmo formato dos contatos do Painel dos Desafios. A chave sai do WhatsApp: o mesmo número só entra uma vez, e o código do voucher dele é sempre o mesmo. */
     const F=ls.g('sf-fila',[]);F.push(['sf-'+h.slice(0,32),{n:nr,l:'Simplifique Home Center',c:'Obra: '+fase,w:'55'+d,jogo:'Desafios Simplifique Home Center',x:`Cupom ${cod} · ${P} pts${insta?' · Insta':''}`,t:Date.now(),autorizou:LGPD}]);ls.s('sf-fila',F);
     ls.s('sf-voucher',v);manda();voucher(v);};}
 /* cadastro da promoção: entra em promo/lead, que só os administradores leem. Mesmo WhatsApp na mesma promoção = um cadastro e um cupom só */
-function promoFim(h,w,zap,v){const bs=deLoja('bri').map(x=>brinde(x.t)).slice(0,3),br=bs.length>1?bs.slice(0,-1).join(', ')+' e '+bs.at(-1):bs[0]||'',fo=deLoja('forn').map(x=>x.n).join(', ').slice(0,200),ln=CL.lojas[LJ].n;
+async function promoFim(h,w,zap,v,er){const bs=deLoja('bri').map(x=>brinde(x.t)).slice(0,3),br=bs.length>1?bs.slice(0,-1).join(', ')+' e '+bs.at(-1):bs[0]||'',fo=deLoja('forn').map(x=>x.n).join(', ').slice(0,200),ln=CL.lojas[LJ].n;
   Object.assign(v,{pr:1,k:h.slice(0,32),pid:PR.id,br,fo,fl:parceiros().map(x=>({n:x.n,lg:temLg(x)?x.lg:''})),ln,vale:PR.vale||'',teste:TESTE});let rs=JSON.stringify(RS);if(rs.length>2900)rs=JSON.stringify(RS.map(x=>[x[0].slice(0,50),x[1].slice(0,40),x[2]]).slice(0,25));
   const reg={n:v.n,w,lj:LJ,ln,zap,autorizou:LGPD2,cod:v.cod,pts:P,fase,resp:rs,forn:fo,bri:br,t:v.t,s:{'.sv':'timestamp'}};if(tem('insta'))reg.insta=!!insta;if(tempo!=null)reg.crono=tempo;
-  if(DEMO){const d=ls.g('promo-demo',{}),a=((d.lead=d.lead||{})[CID]=d.lead[CID]||{});(a[PR.id]=a[PR.id]||{})[h.slice(0,32)]={...reg,s:Date.now()};ls.s('promo-demo',d);}
-  else if(!TESTE){const F=ls.g('sf-fila',[]);F.push([`lead/${CID}/${PR.id}/${h.slice(0,32)}`,reg]);ls.s('sf-fila',F);ls.s('sf-voucher',v);manda();}
+  if(DEMO){const d=ls.g('promo-demo',{});let a=((d.lead=d.lead||{})[CID]=d.lead[CID]||{});a=a[PR.id]=a[PR.id]||{};if(a[v.k])return jaFoi(v.n);a[v.k]={...reg,s:Date.now()};ls.s('promo-demo',d);}
+  else if(!TESTE){/* só entrega o cupom depois que o banco aceita. Se a resposta se perdeu na tentativa anterior, este mesmo cadastro é reconhecido (sf-pend) */
+    const b=$('go'),q=`lead/${CID}/${PR.id}/${v.k}`,antes=ls.g('sf-pend','')===q;b.textContent='Conferindo o seu cadastro…';let s=0;ls.s('sf-pend',q);
+    try{const c=new AbortController(),x=setTimeout(()=>c.abort(),12000);try{s=(await fetch(RAIZ+q+'.json',{method:'PUT',body:JSON.stringify(reg),signal:c.signal})).status;}finally{clearTimeout(x);}}catch(e){}
+    const nega=s===401||s===403;if(s!==200&&!nega){b.disabled=false;b.textContent='Tentar de novo';return er('A internet está fraca. Toque para tentar de novo.');}
+    ls.x('sf-pend');if(nega&&!antes)return jaFoi(v.n);ls.s('sf-voucher',v);}
   if(!TESTE&&dourados().length){$('go').textContent='Conferindo o seu cupom…';sorte(h.slice(0,32)).then(o=>{if(o!=null){v.d=1;v.o=o;if(!DEMO)ls.s('sf-voucher',v);ouroTela(v);}else voucher(v);confere(v);});return;}
   voucher(v);confere(v);}
 /* ===== CUPOM DOURADO (pedido dele, 24/12): prêmio master, quantidade limitada, sai ao acaso =====
@@ -315,10 +322,10 @@ function usa(v,g){const x=g?'o':'e',t=Date.now();v.u={...v.u,[x]:t};if(TESTE||v.
   if(DEMO){const d=ls.g('promo-demo',{}),a=['uso',CID,v.pid,v.k].reduce((o,k)=>o[k]=o[k]||{},d);a[x]=t;ls.s('promo-demo',d);return;}
   const F=ls.g('sf-fila',[]);F.push([`uso/${CID}/${v.pid}/${v.k}/${x}`,{'.sv':'timestamp'}]);ls.s('sf-fila',F);manda();}
 const deita=()=>innerWidth>innerHeight&&(innerWidth>=900||innerHeight<500);
-function voucher(v0,g=!!v0.d){const v={...v0,g};tela(`<div class="cup" id="cu"></div><div class="${v.d?'tres':'dois'}"><button class="bt az" id="sv">Salvar cupom</button>${v.d?`<button class="bt az" id="tr">${g?'Ver o cupom exclusivo':'Ver o cupom dourado'}</button>`:''}<button class="bt az" id="op">Outra pessoa</button></div>${usado(v)?'':'<button class="bt" id="us">Marcar como utilizado</button>'}`,false,'est cp2'+(g?' ganhou':''));$('cu').v=v0;$('cu').g=g;
+function voucher(v0,g=!!v0.d){const v={...v0,g};tela(`<div class="cup" id="cu"></div><div${v.d?' class="dois"':''}><button class="bt az" id="sv">Salvar cupom</button>${v.d?`<button class="bt az" id="tr">${g?'Ver o cupom exclusivo':'Ver o cupom dourado'}</button>`:''}</div>${usado(v)?'':'<button class="bt" id="us">Marcar como utilizado</button>'}`,false,'est cp2'+(g?' ganhou':''));$('cu').v=v0;$('cu').g=g;
   /* dois toques, para ninguém marcar sem querer */if($('us'))$('us').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('cz')){const t=b.textContent;b.classList.add('cz');b.textContent='Só no caixa! Toque de novo';ajusta();setTimeout(()=>{if(b.isConnected){b.classList.remove('cz');b.textContent=t;}},4000);return;}usa(v0,g);vib(60);voucher(v0,g);};if(v.d)$('tr').onclick=()=>voucher(v0,!g);
   let d=null;const poe=()=>{if(!$('cu'))return removeEventListener('resize',poe);if(d!==deita()){d=deita();$('cu').classList.toggle('us',!!usado(v));$('cu').innerHTML=cupom(v,d,!usado(v)||'parado')+(usado(v)?tarja(v,d):'');}};poe();addEventListener('resize',poe);
-  $('sv').onclick=()=>salva(v);$('op').onclick=()=>{ls.x('sf-voucher');LJ='';PR||!CL?inicio():comeca();};}
+  $('sv').onclick=()=>salva(v);}
 /* imagem salva: 1080 x 1560, o mesmo cupom em pé com a faixa da EITAH */
 async function salva(v){const b=$('sv');b.disabled=true;try{const FO=v.pr?forCupom(v):[],D=desce(v),c=document.createElement('canvas');c.width=1080;c.height=1560+D;const x=c.getContext('2d');
   const carrega=u=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=n;i.src=u;});
