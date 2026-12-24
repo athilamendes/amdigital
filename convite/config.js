@@ -41,8 +41,10 @@ window.CONVITE={
  /* vídeo do dono em que ele aponta para os botões. Tempos em segundos: s = entra o SIM, n = entra o NÃO, f = a ficha pode subir. sim/nao = centro do botão no quadro (0 a 1) */
  miras:{'almoco-nilo.mp4':{s:8.9,n:11.4,f:13.1,sim:[.2,.205],nao:[.83,.25],/* no modelo perguntas na tela: onde ele diz "marca aqui" */bts:[[8.9,[.2,.205]],[11.4,[.8,.25]],[13.1,[.45,.76]]]}},
  /* meu = vídeo do dono já nesta pasta (campos em meu-video.js); amb = quadro dele, usado no card e na capa */
- prontos:{almoconilo:{modo:'fala',video:'meu',meu:{u:'almoco-nilo.mp4',b:5247242,d:22.45,p:[[14.8,22.4]],q:true},amb:'capa-almoco-nilo.jpg',
-  fases:['sim'],chamada:'Você vem para o almoço?',pede:{zap:true,mail:false,qtd:false},
+ /* palavras da tela final; cada convite pode trocar as suas (campo tx) */
+ textos:{t:'Tudo certo, {nome}!',c1:'EU ESTAREI LÁ!',c2:'EU CONFIRMEI',bf:'Eu já estou lá! Pôr minha foto',f1:'EU JÁ ESTOU LÁ!',bi:'Salvar ingresso',ba:'Pôr na agenda',bw:'Avisar no WhatsApp',s:'Pronto, até lá!'},
+ prontos:{almoconilo:{modo:'tela',video:'meu',meu:{u:'almoco-nilo.mp4',b:5247242,d:22.45,p:[[14.8,22.4]],q:true},amb:'capa-almoco-nilo.jpg',
+  fases:[],chamada:'Você vem para o almoço?',pede:{zap:true,mail:false,qtd:false},
   festa:{titulo:'Almoço na Nilo Distribuidora',onde:'Nilo Distribuidora',data:'2026-12-28',hora:'11:30'}},
  reveillon:{video:'reveillon',fundo:'havai',
   itens:{texto:'Escolha os sabores',lista:[{k:'lagosta',n:'Lagosta',d:'lagosta',p:16},{k:'camarao',n:'Camarão',d:'camarao',p:14},{k:'queijo',n:'Queijo',d:'queijo',p:10},{k:'carne',n:'Carne',d:'carne',p:12}]},
