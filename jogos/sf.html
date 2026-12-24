@@ -31,7 +31,12 @@ a.bt{display:grid;place-items:center;text-decoration:none}
 .ig{background:var(--cx);border-radius:24px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(8px*var(--k));text-align:center}.ig svg{width:calc(clamp(56px,14vh,130px)*var(--k));height:calc(clamp(56px,14vh,130px)*var(--k));flex:none;color:var(--la)}.ig b{font-size:calc(clamp(20px,6.6vw,44px)*var(--k));font-weight:900}.ig p{font-size:calc(clamp(19px,5.4vw,28px)*var(--k))}
 .ops.lj{grid-template-columns:repeat(2,minmax(0,1fr))}.ops.lj .op{text-align:center;padding:2px 8px;font-size:calc(clamp(18px,5.4vw,30px)*var(--k))}
 .simnao{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(19px*var(--k));line-height:1.15}.simnao>span{flex:1}.simnao button{flex:none;min-width:74px;min-height:calc(52px*max(var(--k),.8));border:3px solid var(--bd);background:var(--cx);border-radius:14px;font-weight:900;font-size:calc(21px*var(--k));padding:0 10px}.simnao [aria-pressed=true]{border-color:var(--ok);background:var(--okb);color:var(--ok)}
-.pat{display:flex;align-items:center;gap:12px;height:100%;max-width:58%;margin-left:14px;padding-left:14px;border-left:2px solid #c9d3e8}.pat img{height:100%;min-width:0;max-width:150px;object-fit:contain;flex:0 1 auto}.pat b{color:#22386c;font-size:17px;line-height:1.1;font-weight:900;overflow-wrap:anywhere}
+#topo.cf{height:calc(94px + env(safe-area-inset-top));align-items:stretch;gap:12px}#topo.cf>svg{flex:0 1 auto;width:auto;max-width:38%}
+.pat{display:flex;align-items:center;justify-content:center;gap:12px;height:100%;min-width:0;flex:0 1 auto;padding-left:14px;border-left:3px solid #f58523}.pat img{height:100%;min-width:0;max-width:210px;object-fit:contain;flex:0 1 auto}.pat b{color:#22386c;font-size:clamp(19px,6vw,34px);line-height:1.02;font-weight:900;overflow-wrap:anywhere}.pat.n{gap:10px;padding-left:10px}.pat.n img{flex:1 1 0;max-width:130px}.pat.n b{font-size:16px;flex:0 1 auto;min-width:min-content;overflow-wrap:normal}
+/* página de destaque do fornecedor parceiro (pedido dele, 24/12) */
+.tela>.pcs{flex:1 1 0;min-height:0;display:grid;grid-auto-flow:row;grid-auto-rows:minmax(0,1fr);gap:10px}.pcs>div{background:#fff;border:4px solid var(--la);border-radius:26px;padding:calc(16px*var(--k)) 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(10px*var(--k));min-height:0;text-align:center;animation:pula .5s ease-out}
+.pcs img{flex:1 1 0;min-height:0;width:100%;object-fit:contain}.pcs b{flex:none;color:#22386c;font-weight:900;line-height:1.04;letter-spacing:-.02em;font-size:calc(clamp(38px,12vw,84px)*var(--k));overflow-wrap:anywhere}.pcs.v b{font-size:calc(clamp(24px,7vw,44px)*var(--k))}.pcd{text-align:center}
+.bt.conta{position:relative;overflow:hidden;z-index:0}.bt.conta::before{content:"";position:absolute;inset:0;z-index:-1;background:#ffc27a;transform-origin:left;animation:conta 6s linear both}@keyframes conta{from{transform:scaleX(0)}}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lks{display:flex;justify-content:center;gap:10px}.lk{background:none;border:0;padding:calc(10px*var(--k));font-size:calc(16px*max(var(--k),.8));font-weight:700;color:var(--t2);text-decoration:underline;align-self:center}
 .pr{display:flex;align-items:center;gap:6px;font-weight:900}.pr i{flex:1;height:10px;border-radius:9px;background:var(--bd)}.pr i.on{background:var(--la)}.pr b{min-width:calc(112px*var(--k));text-align:right;font-size:calc(23px*var(--k));font-variant-numeric:tabular-nums}
@@ -51,10 +56,11 @@ label.cp{display:grid;gap:4px;font-weight:800;font-size:calc(21px*var(--k))}inpu
 .er{color:var(--no);font-weight:800;font-size:calc(19px*var(--k))}.er:empty{display:none}
 .cup{filter:drop-shadow(0 12px 22px rgba(20,35,80,.38));animation:chega .7s cubic-bezier(.2,1.4,.4,1) both}.cup>svg{display:block;width:100%;height:100%}
 @keyframes chega{from{transform:scale(.8) rotate(-3deg);opacity:0}}.brilho{animation:brilho 3.6s 1s ease-in-out infinite}@keyframes brilho{0%{transform:translateX(-900px)}55%,100%{transform:translateX(2300px)}}
-@media(prefers-reduced-motion:reduce){.cup{animation:none}.brilho{display:none}}
-@media(min-aspect-ratio:1/1){.ops.lj:not(.f){grid-template-columns:repeat(4,minmax(0,1fr))}h2.res{flex-direction:row;align-items:center;justify-content:center;gap:.5em}.ops.f{grid-template-columns:repeat(4,minmax(0,1fr))}.ops:not(.f){grid-template-columns:repeat(3,minmax(0,1fr))}.ops:not(.f) .op{text-align:center}.tela{max-width:900px}h1{font-size:calc(min(58px,8.6vh)*var(--k))}h2{font-size:calc(min(48px,7.5vh)*var(--k))}}
-@media(min-width:900px) and (min-height:600px){.tela{max-width:1160px;gap:calc(18px*var(--k));padding:calc(22px*var(--k)) 22px}h1{font-size:calc(min(68px,8.6vh)*var(--k))}h2{font-size:calc(min(60px,7.5vh)*var(--k))}.ab p{font-size:calc(28px*var(--k))}.op{font-size:calc(38px*var(--k))}.op.lo{font-size:calc(27px*var(--k))}.ops.f .op span{font-size:calc(34px*var(--k))}.pr b{font-size:calc(30px*var(--k));min-width:150px}.bt{font-size:calc(34px*var(--k));min-height:calc(72px*var(--k))}.pare{min-height:calc(clamp(110px,20vh,170px)*var(--k));font-size:calc(54px*var(--k))}.pare.fim{font-size:calc(46px*var(--k))}.tela.est{max-width:760px}.tela.est.cp2{max-width:1180px}#topo{height:96px}.lg svg{height:calc(30vh*var(--k))}}
-@media(max-height:640px){#topo{height:58px}footer img{height:28px}}@media(max-height:440px){#topo{height:42px;border-bottom-width:3px}footer img{height:20px}footer{font-size:12px}}
+@media(max-aspect-ratio:1/1){.pcs.v>div{flex-direction:row;gap:16px}.pcs.v>div img{height:100%;flex:1 1 0;width:auto}.pcs.v>div b{flex:1 1 0;min-width:0}}
+@media(prefers-reduced-motion:reduce){.cup,.pcs>div{animation:none}.brilho,.bt.conta::before{display:none}}
+@media(min-aspect-ratio:1/1){.pcs:not(.v)>div{flex-direction:row;gap:24px}.pcs:not(.v)>div img{height:100%;width:auto}.pcs:not(.v)>div b{flex:1 1 0;min-width:0}.tela>.pcs{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.ops.lj:not(.f){grid-template-columns:repeat(4,minmax(0,1fr))}h2.res{flex-direction:row;align-items:center;justify-content:center;gap:.5em}.ops.f{grid-template-columns:repeat(4,minmax(0,1fr))}.ops:not(.f){grid-template-columns:repeat(3,minmax(0,1fr))}.ops:not(.f) .op{text-align:center}.tela{max-width:900px}h1{font-size:calc(min(58px,8.6vh)*var(--k))}h2{font-size:calc(min(48px,7.5vh)*var(--k))}}
+@media(min-width:900px) and (min-height:600px){.tela{max-width:1160px;gap:calc(18px*var(--k));padding:calc(22px*var(--k)) 22px}h1{font-size:calc(min(68px,8.6vh)*var(--k))}h2{font-size:calc(min(60px,7.5vh)*var(--k))}.ab p{font-size:calc(28px*var(--k))}.op{font-size:calc(38px*var(--k))}.op.lo{font-size:calc(27px*var(--k))}.ops.f .op span{font-size:calc(34px*var(--k))}.pr b{font-size:calc(30px*var(--k));min-width:150px}.bt{font-size:calc(34px*var(--k));min-height:calc(72px*var(--k))}.pare{min-height:calc(clamp(110px,20vh,170px)*var(--k));font-size:calc(54px*var(--k))}.pare.fim{font-size:calc(46px*var(--k))}.tela.est{max-width:760px}.tela.est.cp2{max-width:1180px}#topo,#topo.cf{height:104px}.lg svg{height:calc(30vh*var(--k))}}
+@media(max-height:640px){#topo{height:58px}#topo.cf{height:70px}footer img{height:28px}}@media(max-height:440px){#topo,#topo.cf{height:46px;border-bottom-width:3px}footer img{height:20px}footer{font-size:12px}}
 </style></head><body>
 <div id="topo" hidden></div>
 <main id="m"></main>
@@ -96,6 +102,7 @@ function tela(h,topo=true,cls=''){cancelAnimationFrame(rel);$('topo').hidden=!to
 function sobra(t){const lim=t.getBoundingClientRect().bottom+1,ult=t.lastElementChild,pri=t.firstElementChild;if(!pri)return false;
   if(ult.getBoundingClientRect().bottom>lim||pri.getBoundingClientRect().top<t.getBoundingClientRect().top-1)return true;
   const ig=t.querySelector('.ig');if(ig&&ig.lastElementChild.getBoundingClientRect().bottom>ig.getBoundingClientRect().bottom-7)return true;
+  if([...t.querySelectorAll('.pcs>div')].some(e=>e.lastElementChild.getBoundingClientRect().bottom>e.getBoundingClientRect().bottom-6||(e.querySelector('img')||{clientHeight:99}).clientHeight<56))return true;
   return [...t.querySelectorAll('.op,.ig,.rel,.bt')].some(e=>e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+2)||[...t.querySelectorAll('.ops.f .op')].some(e=>e.clientHeight<70)||[...t.querySelectorAll('.ops:not(.f):not(.lj) .op')].some(e=>e.clientHeight<44);}
 function ajusta(){const t=M.firstElementChild;if(!t||M.classList.contains('digita'))return;for(let k=1;k>=.42;k-=.04){t.style.setProperty('--k',k.toFixed(2));if(!sobra(t))break;}}
 addEventListener('resize',ajusta);
@@ -122,7 +129,13 @@ const tem=k=>{const v=PR[k];return v===true||v==='*'||(typeof v==='string'&&v.sp
 const brinde=t=>t.trim().replace(/^(e\s+)?ganhe\s+/i,'').replace(/[.!\s]+$/,'').replace(/^\p{Lu}(?!\p{Lu})/u,c=>c.toLowerCase());
 const deLoja=t=>PR?lista(PR[t]):[];
 function etapas(){return PR?[...deLoja('perg').map(q=>()=>mostraPerg(q.q,[q.a,q.b,q.c])),tem('insta')&&segueInsta,tem('fase')&&aFase,tem('crono')&&crono].filter(Boolean):[pergunta,segueInsta,aFase,crono];}
-function poeTopo(){const f=deLoja('forn').slice(0,3);$('topo').innerHTML=LOGO+(f.length?`<div class="pat">${f.map(x=>x.lg&&/^data:image\//.test(x.lg)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`:`<b>${esc(x.n)}</b>`).join('')}</div>`:'');}
+const temLg=x=>x.lg&&/^data:image\//.test(x.lg),parceiros=()=>deLoja('forn').slice(0,3);
+/* sem o parceiro (só=true) na página de destaque, que já mostra a logomarca dele grande. Um parceiro só: logomarca e nome */
+function poeTopo(so){const f=so?[]:parceiros();$('topo').className=f.length?'cf':'';$('topo').innerHTML=LOGO+(f.length?`<div class="pat${f.length>1?' n':''}">${f.map(x=>temLg(x)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`+(f.length<2?`<b>${esc(x.n)}</b>`:''):`<b>${esc(x.n)}</b>`).join('')}</div>`:'');ajusta();}
+/* página do fornecedor parceiro: abre depois da escolha da loja e passa sozinha em 6 segundos, ou no toque do botão */
+function destaque(f){const L=parceiros();if(!L.length){poeTopo();return f();}poeTopo(true);
+  tela(`<h2 class="pcd">${L.length>1?'Nossos fornecedores parceiros':'Nosso fornecedor parceiro'}</h2><div class="pcs${L.length>1?' v':''}">${L.map(x=>`<div>${temLg(x)?`<img src="${esc(x.lg)}" alt="">`:''}<b>${esc(x.n)}</b></div>`).join('')}</div><button class="bt conta" id="go">Aceitar o desafio</button>`,true);
+  const t=M.firstElementChild;let foi=false;const v=()=>{if(foi||!t.isConnected)return;foi=true;poeTopo();f();};$('go').onclick=v;setTimeout(v,6000);}
 async function pega(k){if(DEMO)return k.split('/').reduce((o,x)=>o==null?null:o[x],ls.g('promo-demo',{}))??null;const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
   try{const r=await fetch(RAIZ+k+'.json',{signal:c.signal,cache:'no-store'});if(r.status===401||r.status===403)return null;if(!r.ok)throw 0;return await r.json();}finally{clearTimeout(t);}}
 async function comeca(){tela(`<div class="lg">${LOGO}</div>`,false,'est');let g=null;
@@ -134,10 +147,10 @@ function fechado(t,x){const v=ls.g('sf-voucher',null);tela(`<div class="lg">${LO
 function escolheLoja(){LJ='';poeTopo();const v=ls.g('sf-voucher',null),L=Object.keys(CL.lojas||{}).filter(l=>{if(!CL.lojas[l].on)return false;LJ=l;const n=etapas().length;LJ='';return n;}).sort((a,b)=>a.slice(1)-b.slice(1));
   if(!L.length)return fechado('Nenhuma promoção no ar agora','Volte em breve!');
   tela(`<h2>Em qual loja você está?</h2><div class="ops lj">${L.map(l=>`<button class="op" data-l="${l}">${esc(CL.lojas[l].n).replace(/\//g,"/<wbr>")}</button>`).join('')}</div>${v&&!TESTE&&!DEMO?'<div class="lks"><button class="lk" id="ve">Ver meu cupom</button></div>':''}`,true);
-  if($('ve'))$('ve').onclick=()=>voucher(v);M.querySelectorAll('.op').forEach(b=>b.onclick=()=>{LJ=b.dataset.l;b.classList.add('sel');poeTopo();E=etapas();ix=0;setTimeout(vai,180);});}
+  if($('ve'))$('ve').onclick=()=>voucher(v);M.querySelectorAll('.op').forEach(b=>b.onclick=()=>{LJ=b.dataset.l;b.classList.add('sel');E=etapas();ix=0;setTimeout(()=>destaque(vai),180);});}
 
 function inicio(){P=0;fase='';insta=0;ix=0;RS=[];tempo=null;ss.s(null);if(PR)return escolheLoja();E=etapas();const v=ls.g('sf-voucher',null);
-  tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>4 desafios e um cupom para você</h1></div>
+  tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>Aceite o desafio e ganhe um cupom!</h1></div>
   <button class="bt" id="go">Aceitar o desafio</button>${v?'<button class="bt az" id="ve">Ver meu cupom</button>':''}<button class="lk" id="tm">Fundo claro ou escuro</button>`,false,'est');
   $('go').onclick=vai;$('tm').onclick=tema;if(v)$('ve').onclick=()=>voucher(v);}
 
@@ -202,7 +215,7 @@ function dados(){ss.s(null);tela(`<div class="ab"><h1>Você fez ${num(P)} pontos
     ls.s('sf-voucher',v);manda();voucher(v);};}
 /* cadastro da promoção: entra em promo/lead, que só os administradores leem. Mesmo WhatsApp na mesma promoção = um cadastro e um cupom só */
 function promoFim(h,w,zap,v){const bs=deLoja('bri').map(x=>brinde(x.t)).slice(0,3),br=bs.length>1?bs.slice(0,-1).join(', ')+' e '+bs.at(-1):bs[0]||'',fo=deLoja('forn').map(x=>x.n).join(', ').slice(0,200),ln=CL.lojas[LJ].n;
-  Object.assign(v,{pr:1,br,fo,ln,vale:PR.vale||'',teste:TESTE});let rs=JSON.stringify(RS);if(rs.length>2900)rs=JSON.stringify(RS.map(x=>[x[0].slice(0,50),x[1].slice(0,40),x[2]]).slice(0,25));
+  Object.assign(v,{pr:1,br,fo,fl:parceiros().map(x=>({n:x.n,lg:temLg(x)?x.lg:''})),ln,vale:PR.vale||'',teste:TESTE});let rs=JSON.stringify(RS);if(rs.length>2900)rs=JSON.stringify(RS.map(x=>[x[0].slice(0,50),x[1].slice(0,40),x[2]]).slice(0,25));
   const reg={n:v.n,w,lj:LJ,ln,zap,autorizou:LGPD2,cod:v.cod,pts:P,fase,resp:rs,forn:fo,bri:br,t:v.t,s:{'.sv':'timestamp'}};if(tem('insta'))reg.insta=!!insta;if(tempo!=null)reg.crono=tempo;
   if(DEMO){const d=ls.g('promo-demo',{}),a=((d.lead=d.lead||{})[CID]=d.lead[CID]||{});(a[PR.id]=a[PR.id]||{})[h.slice(0,32)]={...reg,s:Date.now()};ls.s('promo-demo',d);}
   else if(!TESTE){const F=ls.g('sf-fila',[]);F.push([`lead/${CID}/${PR.id}/${h.slice(0,32)}`,reg]);ls.s('sf-fila',F);ls.s('sf-voucher',v);manda();}
@@ -223,23 +236,30 @@ const C39={0:'nnnwwnwnn',1:'wnnwnnnnw',2:'nnwwnnnnw',3:'wnwwnnnnn',4:'nnnwwnnnw'
 function barras(cod,x,y,w,h){const L=[];let u=0;for(const c of '*'+cod+'*'){[...C39[c]].forEach((e,i)=>{const k=e==='w'?3:1;if(i%2===0)L.push([u,k]);u+=k;});u+=1;}u-=1;const m=(w-56)/(u+4);
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#fff"/><path fill="#101b38" d="${L.map(([a,k])=>`M${(x+28+(a+2)*m).toFixed(2)} ${y+14}h${(k*m).toFixed(2)}v${h-28}h-${(k*m).toFixed(2)}z`).join('')}"/>`;}
 const hexa=(x,y,r)=>`M${x} ${y-r}l${r*.866} ${r/2}v${r}l-${r*.866} ${r/2}l-${r*.866}-${r/2}v-${r}z`;
-function cupom(v,deitado,vivo){const W=deitado?1600:1000,H=deitado?760:1330,R=46,N=40,cx=deitado?760:500,cw=deitado?620:860,lar='#f58523',az='#22386c';
+/* fornecedor parceiro no cupom: cartão branco com a logomarca e o nome. Cupom guardado antes de 24/12 16h só tinha os nomes (fo) */
+const forCupom=v=>(v.fl||(v.fo?v.fo.split(', ').slice(0,3).map(n=>({n})):[])).map(x=>temLg(x)?x:{n:x.n,lg:(Object.values((PR||{}).forn||{}).find(y=>y.n===x.n&&temLg(y))||{}).lg||''});
+const cxCupom=d=>d?[450,506,620,222]:[70,846,860,230];
+function celulas(L,d){const [x,y,w,h]=cxCupom(d),n=L.length,c=w/n,a=y+54,b=h-54-18;return L.map((f,i)=>n<2?(f.lg?{f,lg:[x+24,a,w*.42,b],nx:x+w*.71-6,ny:a+b/2+20,nw:w*.5,nt:84}:{f,nx:x+w/2,ny:a+b/2+26,nw:w-60,nt:100}):f.lg?{f,lg:[x+i*c+16,a,c-32,b-42],nx:x+i*c+c/2,ny:a+b-4,nw:c-24,nt:34}:{f,nx:x+i*c+c/2,ny:a+b/2+14,nw:c-24,nt:54});}
+function blocoFor(L,d,vivo){if(!L.length)return'';const [x,y,w,h]=cxCupom(d);return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="#fff" stroke="#f58523" stroke-width="6"/>`+tx(L.length>1?'FORNECEDORES PARCEIROS':'FORNECEDOR PARCEIRO',x+w/2+2,y+40,28,'#b35a08',w-60,900,'letter-spacing="4"')+celulas(L,d).map(c=>(c.lg&&vivo?`<image href="${esc(c.f.lg)}" x="${c.lg[0]}" y="${c.lg[1]}" width="${c.lg[2]}" height="${c.lg[3]}" preserveAspectRatio="xMidYMid meet"/>`:'')+tx(c.f.n,c.nx,c.ny,c.nt,'#22386c',c.nw)).join('');}
+function cupom(v,deitado,vivo){const FO=v.pr?forCupom(v):[],D=FO.length&&!deitado?250:0,W=deitado?1600:1000,H=deitado?760:1330+D,R=46,N=40,cx=deitado?760:500,cw=deitado?620:860,lar='#f58523',az='#22386c';
   /* contorno do bilhete: cantos redondos e meia-lua no picote */
-  const P=deitado?1120:880,forma=deitado
+  const P=deitado?1120:880+D,forma=deitado
    ?`M${R} 0H${P-N}a${N} ${N} 0 0 0 ${2*N} 0H${W-R}a${R} ${R} 0 0 1 ${R} ${R}V${H-R}a${R} ${R} 0 0 1-${R} ${R}H${P+N}a${N} ${N} 0 0 0-${2*N} 0H${R}a${R} ${R} 0 0 1-${R}-${R}V${R}a${R} ${R} 0 0 1 ${R}-${R}z`
    :`M${R} 0H${W-R}a${R} ${R} 0 0 1 ${R} ${R}V${P-N}a${N} ${N} 0 0 0 0 ${2*N}V${H-R}a${R} ${R} 0 0 1-${R} ${R}H${R}a${R} ${R} 0 0 1-${R}-${R}V${P+N}a${N} ${N} 0 0 0 0-${2*N}V${R}a${R} ${R} 0 0 1 ${R}-${R}z`;
-  const pm=(v.pr?v.br&&'ganhe '+v.br:CFG.premio).replace(/[.!\s]+$/,'');let hx='';for(let a=0;a<14;a++)for(let b=0;b<10;b++)hx+=hexa(a*130+(b%2)*65,b*112,56);
+  const pm=(v.pr?v.br&&'ganhe '+v.br:CFG.premio).replace(/[.!\s]+$/,'');let hx='';for(let a=0;a<14;a++)for(let b=0;b<14;b++)hx+=hexa(a*130+(b%2)*65,b*112,56);
   const lg=(x,y,w)=>LOGO.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${Math.round(w*494/746)}" `);
   const painel=deitado?'M0 0H330L430 380L330 760H0z':'M0 0H1000V250L500 352L0 250z',borda=deitado?'M330 0L430 380L330 760':'M0 250L500 352L1000 250';
   const sx=deitado?1360:500,sw=deitado?416:860;
-  const meio=deitado
+  const meio=blocoFor(FO,deitado,vivo)+(deitado&&FO.length
+   ?tx('CUPOM',cx+15,96,46,'#fff',cw,800,'letter-spacing="24"')+tx('EXCLUSIVO',cx,206,122,'url(#ou)',cw)+tx('Reservado para',cx,266,30,'#c6d0ea',cw,700)+tx(v.n,cx,326,58,'#fff',cw)+(pm?tx('Apresente este cupom no caixa',cx,396,36,'#fff',cw,800)+tx('e '+pm+'!',cx,464,62,lar,cw):tx('Obrigado por participar!',cx,430,56,lar,cw))
+   :deitado
    ?tx('CUPOM',cx+15,128,54,'#fff',cw,800,'letter-spacing="26"')+tx('EXCLUSIVO',cx,262,140,'url(#ou)',cw)+tx('Reservado para',cx,350,34,'#c6d0ea',cw,700)+tx(v.n,cx,418,64,'#fff',cw)+(pm?tx('Apresente este cupom no caixa',cx,540,40,'#fff',cw,800)+tx('e '+pm+'!',cx,614,68,lar,cw):tx('Obrigado por participar!',cx,590,60,lar,cw))
-   :tx('CUPOM',515,430,52,'#fff',cw,800,'letter-spacing="28"')+tx('EXCLUSIVO',500,574,152,'url(#ou)',cw)+tx('Reservado para',500,646,36,'#c6d0ea',cw,700)+tx(v.n,500,714,62,'#fff',cw)+tx(pm?'Apresente no caixa e '+pm+'!':'Obrigado por participar!',500,806,48,'#ffb066',cw,900);
-  const info=`${num(v.p)} pontos · ${dia(v.t)}`,fim=(v.pr?[v.teste?'TESTE, sem valor':'',v.ln,v.vale?'Vale até '+v.vale.split('-').reverse().join('/'):'',v.fo]:[CFG.validade,CFG.modelo?'Modelo: prêmio a definir':'']).filter(Boolean).join(' · ');
+   :tx('CUPOM',515,430,52,'#fff',cw,800,'letter-spacing="28"')+tx('EXCLUSIVO',500,574,152,'url(#ou)',cw)+tx('Reservado para',500,646,36,'#c6d0ea',cw,700)+tx(v.n,500,714,62,'#fff',cw)+tx(pm?'Apresente no caixa e '+pm+'!':'Obrigado por participar!',500,806,48,'#ffb066',cw,900));
+  const info=`${num(v.p)} pontos · ${dia(v.t)}`,fim=(v.pr?[v.teste?'TESTE, sem valor':'',v.ln,v.vale?'Vale até '+v.vale.split('-').reverse().join('/'):'']:[CFG.validade,CFG.modelo?'Modelo: prêmio a definir':'']).filter(Boolean).join(' · ');
   const canhoto=deitado
    ?tx('Nº DO CUPOM',sx,130,34,az,sw,900,'letter-spacing="4"')+tx(v.cod,sx,226,96,az,sw)+barras(v.cod,sx-sw/2,276,sw,190)+tx(num(v.p)+' pontos',sx,552,54,az,sw)+tx(dia(v.t),sx,606,34,az,sw,800)+(fim?tx(fim,sx,668,30,az,sw,800):'')
-   :tx('Nº DO CUPOM',504,952,36,az,sw,900,'letter-spacing="6"')+tx(v.cod,500,1076,136,az,sw)+barras(v.cod,110,1106,780,112)+tx(info,500,1262,36,az,sw,800)+(fim?tx(fim,500,1304,30,az,sw,800):'');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family='${FT}' role="img" aria-label="${esc('Cupom exclusivo Simplifique número '+v.cod+', de '+v.n+'. '+(pm?'Apresente no caixa e '+pm+'.':''))}">
+   :`<g transform="translate(0 ${D})">`+tx('Nº DO CUPOM',504,952,36,az,sw,900,'letter-spacing="6"')+tx(v.cod,500,1076,136,az,sw)+barras(v.cod,110,1106,780,112)+tx(info,500,1262,36,az,sw,800)+(fim?tx(fim,500,1304,30,az,sw,800):'')+'</g>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family='${FT}' role="img" aria-label="${esc('Cupom exclusivo Simplifique número '+v.cod+', de '+v.n+'. '+(pm?'Apresente no caixa e '+pm+'.':'')+(FO.length?' Fornecedor parceiro: '+FO.map(x=>x.n).join(', ')+'.':''))}">
   <defs><clipPath id="cf"><path d="${forma}"/></clipPath><linearGradient id="fa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4d96"/><stop offset=".55" stop-color="#22386c"/><stop offset="1" stop-color="#131f42"/></linearGradient>
   <linearGradient id="ou" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".35" stop-color="#f58523"/><stop offset=".55" stop-color="#ffc27a"/><stop offset="1" stop-color="#f58523"/></linearGradient>
   <linearGradient id="la" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa64d"/><stop offset="1" stop-color="#f58523"/></linearGradient>
@@ -256,11 +276,12 @@ function voucher(v){tela(`<div class="cup" id="cu"></div><div class="dois"><butt
   let d=null;const poe=()=>{if(!$('cu'))return removeEventListener('resize',poe);if(d!==deita()){d=deita();$('cu').innerHTML=cupom(v,d,true);}};poe();addEventListener('resize',poe);
   $('sv').onclick=()=>salva(v);$('op').onclick=()=>{ls.x('sf-voucher');LJ='';PR||!CL?inicio():comeca();};}
 /* imagem salva: 1080 x 1560, o mesmo cupom em pé com a faixa da EITAH */
-async function salva(v){const b=$('sv');b.disabled=true;try{const c=document.createElement('canvas');c.width=1080;c.height=1560;const x=c.getContext('2d');
+async function salva(v){const b=$('sv');b.disabled=true;try{const FO=v.pr?forCupom(v):[],D=FO.length?250:0,c=document.createElement('canvas');c.width=1080;c.height=1560+D;const x=c.getContext('2d');
   const carrega=u=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=n;i.src=u;});
   const [cu,ei]=await Promise.all([carrega('data:image/svg+xml,'+encodeURIComponent(cupom(v,false,false))),carrega(document.querySelector('footer img').src)]);
-  x.fillStyle='#e6ecf8';x.fillRect(0,0,1080,1560);x.save();x.shadowColor='rgba(20,35,80,.45)';x.shadowBlur=36;x.shadowOffsetY=14;x.drawImage(cu,40,46,1000,1330);x.restore();
-  x.fillStyle='#181311';x.fillRect(0,1440,1080,120);const eh=92,ew=eh*(ei.naturalWidth/ei.naturalHeight||2);x.drawImage(ei,60,1454,ew,eh);x.font=`900 40px ${FT}`;x.fillStyle='#fff';x.textAlign='right';x.fillText('@eitahlive',1020,1514);
+  x.fillStyle='#e6ecf8';x.fillRect(0,0,1080,1560+D);x.save();x.shadowColor='rgba(20,35,80,.45)';x.shadowBlur=36;x.shadowOffsetY=14;x.drawImage(cu,40,46,1000,1330+D);x.restore();
+  /* a logomarca entra por cima: no iPhone, imagem dentro do SVG às vezes sai vazia */for(const q of celulas(FO,false))if(q.lg){const i=await carrega(q.f.lg),[a,o,w,h]=q.lg,k=Math.min(w/i.naturalWidth,h/i.naturalHeight),z=i.naturalWidth*k,y=i.naturalHeight*k;x.drawImage(i,40+a+(w-z)/2,46+o+(h-y)/2,z,y);}
+  x.fillStyle='#181311';x.fillRect(0,1440+D,1080,120);const eh=92,ew=eh*(ei.naturalWidth/ei.naturalHeight||2);x.drawImage(ei,60,1454+D,ew,eh);x.font=`900 40px ${FT}`;x.fillStyle='#fff';x.textAlign='right';x.fillText('@eitahlive',1020,1514+D);
   const bl=await new Promise(o=>c.toBlob(o,'image/png')),f=new File([bl],'cupom-simplifique-'+v.cod+'.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))await navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')baixa(bl,f.name);});else baixa(bl,f.name);
  }catch(e){b.textContent='Tire um print da tela';}b.disabled=false;}

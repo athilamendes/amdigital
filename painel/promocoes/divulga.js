@@ -6,7 +6,7 @@ const DIVULGA=(()=>{
   let fmt='feed',blobs={},vez=0,txt={},imgs={};
   const dia=(t,ano)=>new Date(t).toLocaleDateString('pt-BR',{...TZ,day:'2-digit',month:'2-digit',...(ano?{year:'numeric'}:{})});
   const periodo=p=>{const a=dia(p.ini,true),b=dia(p.fim,true);return a===b?'Somente em '+b:'De '+(a.slice(6)===b.slice(6)?dia(p.ini):a)+' a '+b;};
-  const padrao=p=>`🎁 *${p.nome}*\n\nAceite o desafio da ${C.nome}! Escolha a sua loja, responda em 1 minuto e receba o seu cupom exclusivo.\n\n📅 ${periodo(p)}\n👉 ${LINK[CID]}`;
+  const padrao=p=>`🎁 *${p.nome}*\n\nAceite o desafio da ${C.nome}! Escolha a sua loja, participe e receba o seu cupom exclusivo.\n\n📅 ${periodo(p)}\n👉 ${LINK[CID]}`;
   const texto=()=>txt[PID]??padrao(PS[PID]);
   /* o SVG entra com tamanho em pixels, senão o Safari e o Firefox desenham borrado ou vazio */
   const svg=(u,larg)=>imgs[u]=imgs[u]||fetch(u).then(r=>r.text()).then(t=>new Promise((ok,no)=>{const s=new DOMParser().parseFromString(t,'image/svg+xml').documentElement,v=s.getAttribute('viewBox').split(/\s+/);s.setAttribute('width',larg);s.setAttribute('height',Math.round(larg*v[3]/v[2]));
