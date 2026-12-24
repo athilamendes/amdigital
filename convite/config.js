@@ -10,7 +10,7 @@ window.CONVITE={
  agenda:true, ingresso:true, foto:true, baloes:10,
  porta:'https://athilamendes.github.io/amdigital/painel/convites/', /* o QR Code abre aqui; só o dono entra */
  pergunta:{texto:'O que não pode faltar neste dia?',opcoes:['Comida boa','Música','Você!'],certa:2,erros:['Quase! Tenta outra!','Ainda não é essa!']},
- /* escolha de itens com quantidade; só aparece quando ligada no criador. k = nome curto e fixo, d = desenho (itens.js) */
+ /* escolha de itens com quantidade; só aparece quando ligada no criador. k = nome curto e fixo, d = desenho (itens.js), p = preço em reais (opcional: com preço, aparece o valor previsto) */
  itens:{texto:'Escolha os sabores',lista:[{k:'lagosta',n:'Lagosta',d:'lagosta'},{k:'camarao',n:'Camarão',d:'camarao'},{k:'queijo',n:'Queijo',d:'queijo'},{k:'carne',n:'Carne',d:'carne'}]},
  /* perguntas para escrever; n = quantas respostas cabem (1 a 3) */
  abertas:[{t:'O que não pode faltar?',n:1}],
@@ -37,7 +37,9 @@ window.CONVITE={
   {fase:'ficha',fala:57.75,espera:61.167,fim:69.167,leg:[[0,"Pra fechar,"],[1.45,"coloquem o nome e o WhatsApp."]]},
   {fase:'fim',fala:69.167,espera:71.875,fim:79.875,leg:[[0,"Fechado!"],[0.75,"Espero vocês no Icapuí!"]]}]}],
  /* convites já preenchidos: painel/convites/#novo=<nome> abre o formulário com estes dados */
- prontos:{reveillon:{video:'reveillon',fundo:'havai',fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:true},
+ prontos:{reveillon:{video:'reveillon',fundo:'havai',
+  itens:{texto:'Escolha os sabores',lista:[{k:'lagosta',n:'Lagosta',d:'lagosta',p:16},{k:'camarao',n:'Camarão',d:'camarao',p:14},{k:'queijo',n:'Queijo',d:'queijo',p:10},{k:'carne',n:'Carne',d:'carne',p:12}]},
+  fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:true},
   abertas:[{t:'Quem você gostaria que cantasse no dia 30?',n:1},{t:'Onde será o Réveillon de 2027?',n:1},{t:'Quais os 3 destinos de viagem para 2027 em que vamos juntos?',n:3}],
   festa:{titulo:'Réveillon no Icapuí',onde:'Praia de Tremembé, Icapuí',data:'2026-12-30',hora:''}}}
 };
