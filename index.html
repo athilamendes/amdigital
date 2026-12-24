@@ -284,7 +284,19 @@ body.reorder .card .num{display:none}
   .zone .amd{font-size:2.6svh}.zone img.logo{width:38svh}.ig{font-size:2.4svh}
   .ctl .back{font-size:2svh}
 }
-@media (min-width:1600px){.menu{zoom:1.3}}
+/* entrada do portal no computador: ocupa a janela, com o destaque ao lado do título */
+@media (min-width:1100px){
+  .menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:32px;align-items:center}
+  .menu>*{grid-column:1/-1;min-width:0}
+  .menu>.hero:nth-child(n){grid-column:1;grid-row:2}
+  .menu>#dest:not([hidden]){grid-column:2;grid-row:2;margin:0;width:100%;max-width:none}
+  .menu:not(:has(>#dest:not([hidden])))>.hero{grid-column:1/-1}
+}
+@media (min-width:1360px){.menu{zoom:1.1}}
+@media (min-width:1600px){.menu{zoom:1.28}}
+@media (min-width:1900px){.menu{zoom:1.52}}
+@media (min-width:2300px){.menu{zoom:1.85}}
+@media (min-width:2540px){.menu{zoom:2.05}}
 /* celular em pé (tela alta): jogo maior, ocupando a tela de forma equilibrada */
 @media (orientation:portrait) and (max-width:700px) and (min-height:600px){
   .arena{gap:2.6svh}
@@ -1120,6 +1132,13 @@ const css=`#amdsala{position:fixed;inset:0;z-index:2147483100;background:rgba(10
 @media (max-width:379px){#brandv .amdsala-bt:not(.big){gap:4px;padding:0 7px!important;font-size:11.5px!important}#brandv .amdsala-bt:not(.big) svg{width:24px;height:16px}}
 #brandv .amdsala-bt.big{position:absolute;z-index:31;left:0;right:0;top:calc(52px + env(safe-area-inset-top,0px));width:min(calc(100% - 28px),420px);height:58px;margin:0 auto;padding:6px 16px}
 #brandv.dz-bar iframe{top:calc(122px + env(safe-area-inset-top,0px));height:calc(100% - 122px - env(safe-area-inset-top,0px))}
+/* computador: o botão sobe para a linha do Voltar e sobra mais tela para o menu */
+@media (min-width:1000px){#brandv .amdsala-bt.big{top:8px}#brandv.dz-bar iframe{top:76px;height:calc(100% - 76px)}
+  @media (min-width:1900px){#brandv .back{font-size:18px}#brandv #bshare{left:126px}#brandv .amdsala-bt:not(.big){font-size:17px!important}#brandv .amdsala-bt.big{width:500px;font-size:23px}#brandv .amdsala-bt.big small{font-size:15px}}
+  /* quadro ampliado em janela grande (tela-larga.js) */
+  #brandv iframe.amd-k{width:calc(100%/var(--k));right:auto;transform-origin:0 0;transform:scale(var(--k));height:calc((100% - 50px)/var(--k))}
+  #brandv.dz-bar iframe.amd-k{height:calc((100% - 76px)/var(--k))}
+  html.amdsala-vs #brandv iframe.amd-k{height:calc((100% - 96px)/var(--k))!important}}
 #brandv:not(.dz-bar) .amdsala-bt.big,#brandv.dz-bar .amdsala-bt:not(.big),html.amdsala-vs .amdsala-bt{display:none!important}
 #amdsala-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top,0px));z-index:2147483050;background:rgba(24,19,17,.9);color:#fffdfb;border:2px solid #fb6a03;border-radius:999px;padding:5px 12px;font:800 12.5px/1.2 Montserrat,Inter,system-ui,sans-serif;cursor:pointer;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 12px rgba(0,0,0,.35)}
 #amdsala-pill[hidden]{display:none}
@@ -2210,6 +2229,7 @@ icBotao();destPinta();document.addEventListener('DOMContentLoaded',destPinta);se
 <script src="novos-jogos.js"></script>
 <script src="convites.js"></script>
 <script src="cartao-disputa.js"></script>
+<script src="tela-larga.js"></script>
 <style id="amd-tela">/*amd-tela-inicio*/
 /* EITAH Live Games · tela cheia no celular (30/11/2026).
    Durante a partida (classe .jogando na .stage) o jogo ocupa a tela: barra de botões compacta em uma linha,
