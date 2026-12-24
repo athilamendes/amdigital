@@ -87,7 +87,7 @@ function segue(txt,rot,f){const b=$('fb');b.textContent=txt;b.classList.remove('
 const pe='<div class="fb v" id="fb" aria-live="polite">&nbsp;</div><button class="bt v" id="nx">Próximo</button>';
 
 function inicio(){P=0;fase='';insta=0;ss.s(null);const v=ls.g('sf-voucher',null);
-  tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>4 desafios e um cupom para você</h1><p>Responda, siga, pare no 5 e some pontos. Leva 1 minuto!</p></div>
+  tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>4 desafios e um cupom para você</h1></div>
   <button class="bt" id="go">Aceitar o desafio</button>${v?'<button class="bt az" id="ve">Ver meu cupom</button>':''}<button class="lk" id="tm">Fundo claro ou escuro</button>`,false,'est');
   $('go').onclick=pergunta;$('tm').onclick=tema;if(v)$('ve').onclick=()=>voucher(v);}
 
