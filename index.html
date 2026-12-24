@@ -1086,6 +1086,7 @@ const css=`#amdsala{position:fixed;inset:0;z-index:2147483100;background:rgba(10
 #amdsala .ok,#amdsala .wa{border:0;border-radius:14px;font:900 18px/1.1 Montserrat,Inter,sans-serif;padding:.75em 1.2em;cursor:pointer;width:100%}
 #amdsala .ok{background:#fb6a03;color:#181311;box-shadow:0 5px 0 #b84d00}
 #amdsala .wa{background:#25d366;color:#06331a;box-shadow:0 5px 0 #149447}
+#amdsala .wa.vvb{background:linear-gradient(90deg,#7a2cf0,#fa1652);color:#fff;box-shadow:0 5px 0 #4d14a8}#amdsala .vvb small{display:block;font-weight:700;font-size:13px;line-height:1.25;margin-top:4px}#amdsala .vvs{width:100%;padding:.8em 1em}
 #amdsala .ok:active,#amdsala .wa:active{transform:translateY(3px);box-shadow:none}
 #amdsala .ok:disabled{opacity:.45;cursor:default}
 #amdsala .gh{background:transparent;border:2px solid rgba(255,255,255,.16);color:#c2b5ad;font:700 15px Montserrat,Inter,sans-serif;padding:.55em 1em;border-radius:12px;cursor:pointer}
@@ -1217,17 +1218,24 @@ function placar2(eu,o,fim,emp){const O=ordem([eu,o]);const v=fim&&!emp&&fez(O[0]
 function nomeJogo(){const r=S.room||{};return `${esc(r.j||'')}${r.jj?`<small>${esc(r.jj)}</small>`:''}`;}
 /* ---------- telas ---------- */
 function passos(n){const P=['Convite','Espera','Partida','Resultado'];return `<div class="stp">${P.map((t,i)=>`<span class="${i+1<n?'ja':i+1===n?'on':''}"><i>${i+1<n?'✓':i+1}</i>${t}</span>`).join('')}</div>`;}
-function telaCriar(){const g=jogoAberto();if(!g)return;const nome=ls.get('amd-sala-nome','');
+/* jogo com as duas formas: sozinho ou ao vivo na mesma tela */
+function escolhe(nome,vivo,so){const b=caixa(`<div class="tt">${esc(nome)}</div><button class="wa vvb" type="button">Ao vivo na mesma tela<small>Convide de 1 a 9 pessoas: quem acerta primeiro leva o ponto</small></button><button class="gh vvs" type="button">Jogar sozinho</button>`,true);
+  b.querySelector('.vvb').onclick=()=>{esconde();vivo();};b.querySelector('.vvs').onclick=()=>{esconde();so();};}
+function telaCriar(){const g=jogoAberto();if(!g)return;const VV=window.AMDVivo&&AMDVivo.tem(g.id)?AMDVivo:null;
+  if(VV&&!VV.marca(g.id)){VV.abre(g.id);return;}
+  if(VV&&g.jogos)g.jogos=g.jogos.filter(x=>!VV.jogo(x));const nome=ls.get('amd-sala-nome','');
   const b=caixa(`${passos(1)}<div class="tt">👥 Desafie alguém</div><div class="jg">${esc(g.nome)}</div>
-    <ol class="cm"><li>Você manda o convite pelo <b>WhatsApp</b>.</li><li>A pessoa toca no link e digita o nome.</li><li>Aparece <b>3, 2, 1</b> nos dois celulares e vocês se desafiam <b>ao mesmo tempo</b>. Ganha quem fizer o melhor resultado.</li></ol>
+    ${VV?`<button class="wa vvb" type="button" data-vv>Ao vivo na mesma tela<small>Produto Certo, Atenda o Cliente e mais. De 2 a 10 pessoas</small></button><p class="mu">Ou escolha outro jogo, cada um na sua tela:</p>`:''}
+    <ol class="cm"${VV?' hidden':''}><li>Você manda o convite pelo <b>WhatsApp</b>.</li><li>A pessoa toca no link e digita o nome.</li><li>Aparece <b>3, 2, 1</b> nos dois celulares e vocês se desafiam <b>ao mesmo tempo</b>. Ganha quem fizer o melhor resultado.</li></ol>
     <input name="n" maxlength="20" autocomplete="off" placeholder="Seu nome" value="${esc(nome)}">
     ${g.jogos&&g.jogos.length?`<label class="mu" style="text-align:left">Qual desafio?<select name="jj" aria-label="Qual desafio">${g.jogos.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`:''}
     <div class="er"></div><button class="wa" type="button">📲 Mandar convite no WhatsApp</button><button class="gh" type="button" data-ou>E-mail, Instagram ou copiar o link</button>${celular()?'<p class="mu">Escolha o <b>WhatsApp</b> na lista e a pessoa. Depois de enviar, você volta sozinho para esta tela.</p>':''}`);
+  if(VV)b.querySelector('[data-vv]').onclick=()=>{esconde();VV.abre(g.id);};
   const n=b.querySelector('[name=n]'),er=b.querySelector('.er');
   if(!nome)setTimeout(()=>{try{if(matchMedia('(pointer:fine)').matches)n.focus();}catch(e){}},300);
   b.querySelector('[data-ou]').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome primeiro.';n.focus();return;}ls.set('amd-sala-nome',nm);const jjE=b.querySelector('[name=jj]'),bt=e.currentTarget;bt.disabled=true;
     try{await criar({g,nome:nm,ate:null,jj:jjE?jjE.value:null});S.novo=1;S.mandou1=0;telaSala();}catch(x){bt.disabled=false;er.textContent='Não deu para criar o desafio agora. Confira a internet e toque de novo.';}};
-  b.querySelector('.wa').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome primeiro.';n.focus();return;}ls.set('amd-sala-nome',nm);
+  b.querySelector('.wa:not(.vvb)').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome primeiro.';n.focus();return;}ls.set('amd-sala-nome',nm);
     const jjE=b.querySelector('[name=jj]'),jj=jjE?jjE.value:null;const bt=e.currentTarget;bt.disabled=true;bt.textContent='Abrindo o WhatsApp…';
     /* o código nasce aqui mesmo: o WhatsApp abre no mesmo toque (o iPhone bloqueia abrir depois de esperar a internet) */
     const code=novoCodigo();enviaConvite(textoConvite(code,{g:g.slug,j:g.nome,jj,h:ME,p:{[ME]:{n:nm}}}));
@@ -1458,8 +1466,9 @@ function botao(){poeCss();const bv=$('brandv');
   if(bv&&!bv.querySelector('.amdsala-bt')){bv.append(btDesafie(false),btDesafie(true));}
   /* na barra das marcas: logo depois do Compartilhar, sem cobrir o Voltar */
   const poe=()=>{try{const b=bv&&bv.querySelector('.amdsala-bt:not(.big)');if(!b||bv.hidden)return;const sh=$('bshare')||$('bback');const r=sh.getBoundingClientRect();if(r.width){b.style.left=Math.round(r.right+8)+'px';b.style.top=Math.round(r.top)+'px';}}catch(e){}};
-  const barra=()=>{if(!bv)return;const g=jogoAberto();bv.classList.toggle('dz-bar',!bv.hidden&&!!g&&!g.norec&&innerHeight>=560&&!S.code&&noMenuDaMarca(bv));};
-  const vis=()=>{const g=jogoAberto();document.querySelectorAll('.amdsala-bt').forEach(b=>{b.hidden=!g||!!g.norec;});barra();poe();
+  const barra=()=>{if(!bv)return;const g=jogoAberto();bv.classList.toggle('dz-bar',!bv.hidden&&!!g&&!g.norec&&!vivoAberto()&&innerHeight>=560&&!S.code&&noMenuDaMarca(bv));};
+  const vivoAberto=()=>{try{return !!(window.AMDVivo&&AMDVivo.aberto());}catch(e){return false;}},enfeitaVivo=()=>{try{const g=jogoAberto(),f=bv&&bv.querySelector('iframe');if(g&&f&&!f.dataset.vivo&&window.AMDVivo)AMDVivo.enfeita(f.contentDocument,g.id);}catch(e){}};
+  const vis=()=>{const g=jogoAberto();document.querySelectorAll('.amdsala-bt').forEach(b=>{b.hidden=!g||!!g.norec||vivoAberto();const s=b.querySelector('small');if(s&&g){const t=window.AMDVivo&&AMDVivo.tem(g.id)?'Ao vivo na mesma tela':'Ao vivo, cada um no seu celular';if(s.textContent!==t)s.textContent=t;}});barra();poe();enfeitaVivo();
     /* toque dentro do desafio: confere na hora, sem esperar o próximo ciclo */
     try{const f=bv&&bv.querySelector('iframe'),d=f&&f.contentDocument;if(d&&!d.__dz){d.__dz=1;d.addEventListener('click',()=>{setTimeout(vis,0);setTimeout(vis,80);},true);}}catch(e){}};vis();
   addEventListener('hashchange',()=>setTimeout(vis,50));addEventListener('resize',()=>{barra();poe();});setInterval(vis,500);}
@@ -1477,7 +1486,7 @@ function inicia(){ligaRank();botao();
   if(linkCod&&!conviteProprio&&!SP)veLink('#sala='+linkCod);
   else{const v=ss.get('amd-sala');if(v&&v.code)setTimeout(()=>{const g=jogoAberto();api(v.code).then(r=>{if(r&&g&&r.g===g.slug&&r.p&&r.p[ME]){S.room=r;ouve(v.code);S.feito=typeof r.p[ME].s==='number';telaSala();}else ss.del('amd-sala');}).catch(()=>{});},900);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inicia);else setTimeout(inicia,0);
-window.AMDSala={convite:()=>{const c=conviteProprio;conviteProprio='';return c;},btDesafie,abreSozinho,codigo:()=>S.code||linkCod,pid:()=>ME,sala:()=>S.room,vivo:()=>S.vivo||{},emPartida,mandaTela,agora,antes,resultado,parcial,abre,entra,sair,DB:()=>DB};
+window.AMDSala={escolhe,convite:()=>{const c=conviteProprio;conviteProprio='';return c;},btDesafie,abreSozinho,codigo:()=>S.code||linkCod,pid:()=>ME,sala:()=>S.room,vivo:()=>S.vivo||{},emPartida,mandaTela,agora,antes,resultado,parcial,abre,entra,sair,DB:()=>DB};
 })();
 
 /*amd-sala-fim*/</script>
@@ -1785,7 +1794,7 @@ const QUICK=['reflexo','numeros','cor','conta','sequencia','alvo','pares','turbo
 /* mais jogos em arquivo separado (novos-jogos.js) usam este motor */
 window.AMD={def,QUICK,ICON,GAMES,h,rnd,shuffle,dec,SND,feedback,renderMenu};
 /* jogos em arquivo próprio (abrem em tela cheia), genéricos, sem marca: aparecem primeiro na lista */
-const EXT=[{id:'qsp',games:['Quem Sabe Primeiro','Revela ao Vivo','Leilão do Balcão','Cabo do Conhecimento','Memória de Produtos'],name:'Quem Sabe Primeiro',desc:'De 2 a 10 pessoas, todas na mesma tela. O primeiro que acerta o produto trava os outros.',tags:['Ao vivo','2 a 10 pessoas','Produtos'],ico:'qsp',norec:1,added:'2026-12-24'},{id:'carneiro',name:'Carneiro no Ponto',desc:'O carneiro está na brasa! Toque em cada carne quando ela estiver dourada, sem deixar queimar, e suba no ranking ao vivo da mesa.',tags:['45 s','Ranking ao vivo'],ico:'carneiro',norec:1,added:'2026-12-23'},
+const EXT=[{id:'qsp',games:['Quem Sabe Primeiro','Revela ao Vivo','Leilão do Balcão','Cabo do Conhecimento','Memória de Produtos','Cronômetro ao Vivo'],name:'Quem Sabe Primeiro',desc:'De 2 a 10 pessoas, todas na mesma tela. O primeiro que acerta o produto trava os outros.',tags:['Ao vivo','2 a 10 pessoas','Produtos'],ico:'qsp',norec:1,added:'2026-12-24'},{id:'carneiro',name:'Carneiro no Ponto',desc:'O carneiro está na brasa! Toque em cada carne quando ela estiver dourada, sem deixar queimar, e suba no ranking ao vivo da mesa.',tags:['45 s','Ranking ao vivo'],ico:'carneiro',norec:1,added:'2026-12-23'},
  {id:'acerte',name:'Acerte o Tempo',desc:'Será que você acerta o tempo? Pare o cronômetro em 5,00 segundos cravados.',tags:['10 s','Reflexo'],ico:'tempo'},
  {id:'caca',name:'Caça-Palavras',desc:'Ache as palavras escondidas na grade antes do tempo acabar.',tags:['90 s','Atenção'],ico:'caca'},
  {id:'sudoku',name:'Sudoku Rápido',desc:'Complete a grade sem repetir nenhum símbolo na linha, na coluna ou no bloco.',tags:['90 s','Raciocínio'],ico:'sudoku'},
@@ -1838,7 +1847,7 @@ const ADDED={caca:'2026-11-28',sudoku:'2026-11-28',nh:'2026-11-28',rz:'2026-11-2
   pista:'2026-11-28',salto:'2026-11-28',gravidade:'2026-11-28',trilha:'2026-11-28',escudo:'2026-11-28',tacada:'2026-11-28',abre:'2026-11-28'};
 function isNew(id){const e=[...BRAND,...EXT].find(x=>x.id===id)||GAMES[id]||{};const d=e.added||ADDED[id];if(!d)return false;const t=Date.parse(d+'T00:00:00-03:00');return Date.now()-t<7*864e5&&Date.now()>=t;}
 /* selo "Ao vivo na mesma tela": SÓ nos desafios em que todos veem a mesma tela, cada um no seu celular (pedido de 24/12) */
-const MESMA_TELA=['octogono','qsp'];
+const MESMA_TELA=['octogono','qsp','acerte','pixel'];
 function mesmaTela(id){return MESMA_TELA.includes(id)||!!(GAMES[id]&&GAMES[id].tela);}
 function renderMenu(){
   const rec=loadRec();
@@ -2017,7 +2026,29 @@ function pedeSenhaCli(id,ok){const b=BRAND.find(x=>x.id===id)||{name:gameName(id
   w.querySelector('.no').onclick=()=>{w.remove();try{if(/jogo=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);}catch(e){}};}
 function openBrand(id){if(!cliLiberado(id)){pedeSenhaCli(id,()=>openBrand0(id));return;}openBrand0(id);cliReconfere(id);}
 function openBrand0(id){markPos(id);conta(id);setHash(id);const v=$('brandv');const f=document.createElement('iframe');f.setAttribute('allow','fullscreen; screen-wake-lock; web-share; clipboard-write');f.title=[...BRAND,...EXT].find(b=>b.id===id).name;if(window.__modo){f.name='modo='+window.__modo;window.__modo=null;}
-  if(window.AMD_SRC&&AMD_SRC[id])f.src=AMD_SRC[id];else f.srcdoc=cache[id]||(cache[id]=decode('b-'+id));f.addEventListener('load',()=>{try{f.focus();f.contentWindow.focus();}catch(e){}});v.append(f);$('menu').hidden=true;v.hidden=false;document.body.style.overflow='hidden';keepAwake(true);}
+  if(AMDVivo.tem(id)&&AMDVivo.retoma(id)){f.dataset.vivo='1';f.src=AMDVivo.url(id);}else if(window.AMD_SRC&&AMD_SRC[id])f.src=AMD_SRC[id];else f.srcdoc=cache[id]||(cache[id]=decode('b-'+id));f.addEventListener('load',()=>{try{f.focus();f.contentWindow.focus();}catch(e){}});v.append(f);$('menu').hidden=true;v.hidden=false;document.body.style.overflow='hidden';keepAwake(true);}
+/* ---------- modo "Ao vivo na mesma tela" DENTRO dos jogos que já existem (pedido de 24/12) ----------
+   Os links já divulgados não mudam: a página da marca abre igual, e os jogos Produto Certo e Atenda o Cliente oferecem a disputa ao vivo.
+   A disputa roda em jogos/aovivo.html, no mesmo quadro do jogo. VIVO: cartão do portal -> marca (perguntas) ou disputa fixa. */
+const VIVO={mp:{marca:'mundial'},'3m':{marca:'3m'},atlas:{marca:'atlas'},roco:{marca:'roco'},rz:{marca:'romazi'},ca:{marca:'casterine'},nh:{marca:'nh'},mz:{marca:'marchezan'},df:{marca:'durafix'},pf:{marca:'polyfort'},bs:{marca:'bsf'},wd:{marca:'wd40'},acerte:{modo:'crono'},pixel:{modo:'revela'}};
+const VIVO_JOGO={'produto certo':'sabe','atenda o cliente':'balcao'};
+const AMDVivo=window.AMDVivo={
+  tem:id=>!!(window.AMD_SRC&&AMD_SRC.qsp&&VIVO[id]),
+  marca:id=>!!(VIVO[id]&&VIVO[id].marca),
+  jogo:t=>VIVO_JOGO[String(t||'').trim().toLowerCase()]||'',
+  aberto:()=>{const f=$('brandv').querySelector('iframe');return !!(f&&f.dataset.vivo);},
+  url:(id,modo)=>{const v=VIVO[id],q=[];if(v.marca)q.push('marca='+v.marca);if(v.modo||modo)q.push('modo='+(v.modo||modo));return AMD_SRC.qsp+'?'+q.join('&');},
+  abre(id,modo){const v=$('brandv'),a=v.querySelector('iframe');if(!a)return;const f=document.createElement('iframe');f.setAttribute('allow','fullscreen; screen-wake-lock; web-share; clipboard-write');f.title=a.title;f.dataset.vivo='1';f.src=this.url(id,modo);
+    try{sessionStorage.setItem('qsp-de',id);}catch(e){}v.querySelectorAll('iframe').forEach(x=>x.remove());v.append(f);},
+  volta(){const id=curId();try{sessionStorage.removeItem('qsp-sala');}catch(e){}if(id){$('brandv').querySelectorAll('iframe').forEach(f=>f.remove());openBrand0(id);}},
+  /* recarregou a página no meio da disputa: volta direto para a sala */
+  retoma:id=>{try{const s=JSON.parse(sessionStorage.getItem('qsp-sala')||'0');return !!s&&Date.now()-s.t<90000&&sessionStorage.getItem('qsp-de')===id;}catch(e){return false;}},
+  /* selo e pergunta "sozinho ou ao vivo" nos dois jogos, dentro do menu da marca */
+  enfeita(d,id){if(!d||!d.body||!this.marca(id))return;if(!d.__vv){d.__vv=1;const st=d.createElement('style');st.textContent='.amdvv{display:inline-block!important;width:max-content;max-width:100%;margin:0 0 5px!important;padding:3px 9px!important;border-radius:99px;background:linear-gradient(90deg,#7a2cf0,#fa1652)!important;color:#fff!important;font:900 11px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap}';d.head.append(st);
+      d.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,[role=button],a');if(!b||!b.querySelector('.amdvv')||b.__so){if(b)b.__so=0;return;}if(AMDSala.sala())return;e.preventDefault();e.stopImmediatePropagation();const n=b.querySelector('.amdvv').dataset.n;
+        AMDSala.escolhe(n,()=>this.abre(id,this.jogo(n)),()=>{b.__so=1;b.click();});},true);}
+    d.querySelectorAll('button b,[role=button] b,a b').forEach(b=>{if(b.__vv)return;const n=b.textContent.replace(/^.*·/,'').replace(/^\W*novo\W+|\W*novo\W*$/i,'').trim();if(!this.jogo(n))return;b.__vv=1;const s=d.createElement('span');s.className='amdvv';s.dataset.n=n;s.textContent='Ao vivo na mesma tela';b.prepend(s,d.createElement('br'));});}
+};
 $('bback').addEventListener('click',()=>{setHash(null);const v=$('brandv');v.querySelectorAll('iframe').forEach(f=>f.remove());v.hidden=true;$('menu').hidden=false;document.body.style.overflow='';keepAwake(false);restorePos();});
 
 /* ---------- tela cheia ---------- */
