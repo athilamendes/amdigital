@@ -116,8 +116,12 @@ const LGPD2='Autorizo a Simplifique Home Center e a EITAH Live Games a guardar e
 let PR=null,CL=null,LJ='',E=[],ix=0,RS=[],tempo=null;
 const vai=()=>{if(ix>=E.length)return dados();const f=E[ix++];f();};
 const lista=o=>Object.entries(o||{}).sort((a,b)=>(a[1].o||0)-(b[1].o||0)||(a[0]<b[0]?-1:1)).map(x=>x[1]).filter(x=>x.on&&(x.lj==='*'||x.lj.split(',').includes(LJ)));
+/* Instagram, fase e cronômetro também têm lojas: '*', 'l1,l3', ou false (desligado) */
+const tem=k=>{const v=PR[k];return v===true||v==='*'||(typeof v==='string'&&v.split(',').includes(LJ));};
+/* o texto do brinde completa "Apresente no caixa e ganhe ..." */
+const brinde=t=>t.trim().replace(/^(e\s+)?ganhe\s+/i,'').replace(/[.!\s]+$/,'').replace(/^\p{Lu}(?!\p{Lu})/u,c=>c.toLowerCase());
 const deLoja=t=>PR?lista(PR[t]):[];
-function etapas(){return PR?[...deLoja('perg').map(q=>()=>mostraPerg(q.q,[q.a,q.b,q.c])),PR.insta&&segueInsta,PR.fase&&aFase,PR.crono&&crono].filter(Boolean):[pergunta,segueInsta,aFase,crono];}
+function etapas(){return PR?[...deLoja('perg').map(q=>()=>mostraPerg(q.q,[q.a,q.b,q.c])),tem('insta')&&segueInsta,tem('fase')&&aFase,tem('crono')&&crono].filter(Boolean):[pergunta,segueInsta,aFase,crono];}
 function poeTopo(){const f=deLoja('forn').slice(0,3);$('topo').innerHTML=LOGO+(f.length?`<div class="pat">${f.map(x=>x.lg&&/^data:image\//.test(x.lg)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`:`<b>${esc(x.n)}</b>`).join('')}</div>`:'');}
 async function pega(k){if(DEMO)return k.split('/').reduce((o,x)=>o==null?null:o[x],ls.g('promo-demo',{}))??null;const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
   try{const r=await fetch(RAIZ+k+'.json',{signal:c.signal,cache:'no-store'});if(r.status===401||r.status===403)return null;if(!r.ok)throw 0;return await r.json();}finally{clearTimeout(t);}}
@@ -197,9 +201,9 @@ function dados(){ss.s(null);tela(`<div class="ab"><h1>Você fez ${num(P)} pontos
     const F=ls.g('sf-fila',[]);F.push(['sf-'+h.slice(0,32),{n:nr,l:'Simplifique Home Center',c:'Obra: '+fase,w:'55'+d,jogo:'Desafios Simplifique Home Center',x:`Cupom ${cod} · ${P} pts${insta?' · Insta':''}`,t:Date.now(),autorizou:LGPD}]);ls.s('sf-fila',F);
     ls.s('sf-voucher',v);manda();voucher(v);};}
 /* cadastro da promoção: entra em promo/lead, que só os administradores leem. Mesmo WhatsApp na mesma promoção = um cadastro e um cupom só */
-function promoFim(h,w,zap,v){const br=(deLoja('bri')[0]||{}).t||'',fo=deLoja('forn').map(x=>x.n).join(', ').slice(0,200),ln=CL.lojas[LJ].n;
+function promoFim(h,w,zap,v){const bs=deLoja('bri').map(x=>brinde(x.t)).slice(0,3),br=bs.length>1?bs.slice(0,-1).join(', ')+' e '+bs.at(-1):bs[0]||'',fo=deLoja('forn').map(x=>x.n).join(', ').slice(0,200),ln=CL.lojas[LJ].n;
   Object.assign(v,{pr:1,br,fo,ln,vale:PR.vale||'',teste:TESTE});let rs=JSON.stringify(RS);if(rs.length>2900)rs=JSON.stringify(RS.map(x=>[x[0].slice(0,50),x[1].slice(0,40),x[2]]).slice(0,25));
-  const reg={n:v.n,w,lj:LJ,ln,zap,autorizou:LGPD2,cod:v.cod,pts:P,fase,resp:rs,forn:fo,bri:br,t:v.t,s:{'.sv':'timestamp'}};if(PR.insta)reg.insta=!!insta;if(tempo!=null)reg.crono=tempo;
+  const reg={n:v.n,w,lj:LJ,ln,zap,autorizou:LGPD2,cod:v.cod,pts:P,fase,resp:rs,forn:fo,bri:br,t:v.t,s:{'.sv':'timestamp'}};if(tem('insta'))reg.insta=!!insta;if(tempo!=null)reg.crono=tempo;
   if(DEMO){const d=ls.g('promo-demo',{}),a=((d.lead=d.lead||{})[CID]=d.lead[CID]||{});(a[PR.id]=a[PR.id]||{})[h.slice(0,32)]={...reg,s:Date.now()};ls.s('promo-demo',d);}
   else if(!TESTE){const F=ls.g('sf-fila',[]);F.push([`lead/${CID}/${PR.id}/${h.slice(0,32)}`,reg]);ls.s('sf-fila',F);ls.s('sf-voucher',v);manda();}
   voucher(v);}
@@ -224,7 +228,7 @@ function cupom(v,deitado,vivo){const W=deitado?1600:1000,H=deitado?760:1330,R=46
   const P=deitado?1120:880,forma=deitado
    ?`M${R} 0H${P-N}a${N} ${N} 0 0 0 ${2*N} 0H${W-R}a${R} ${R} 0 0 1 ${R} ${R}V${H-R}a${R} ${R} 0 0 1-${R} ${R}H${P+N}a${N} ${N} 0 0 0-${2*N} 0H${R}a${R} ${R} 0 0 1-${R}-${R}V${R}a${R} ${R} 0 0 1 ${R}-${R}z`
    :`M${R} 0H${W-R}a${R} ${R} 0 0 1 ${R} ${R}V${P-N}a${N} ${N} 0 0 0 0 ${2*N}V${H-R}a${R} ${R} 0 0 1-${R} ${R}H${R}a${R} ${R} 0 0 1-${R}-${R}V${P+N}a${N} ${N} 0 0 0 0-${2*N}V${R}a${R} ${R} 0 0 1 ${R}-${R}z`;
-  const pm=(v.pr?v.br:CFG.premio).replace(/[.!\s]+$/,'');let hx='';for(let a=0;a<14;a++)for(let b=0;b<10;b++)hx+=hexa(a*130+(b%2)*65,b*112,56);
+  const pm=(v.pr?v.br&&'ganhe '+v.br:CFG.premio).replace(/[.!\s]+$/,'');let hx='';for(let a=0;a<14;a++)for(let b=0;b<10;b++)hx+=hexa(a*130+(b%2)*65,b*112,56);
   const lg=(x,y,w)=>LOGO.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${Math.round(w*494/746)}" `);
   const painel=deitado?'M0 0H330L430 380L330 760H0z':'M0 0H1000V250L500 352L0 250z',borda=deitado?'M330 0L430 380L330 760':'M0 250L500 352L1000 250';
   const sx=deitado?1360:500,sw=deitado?416:860;
