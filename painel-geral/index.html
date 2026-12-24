@@ -77,7 +77,6 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:700
 .dois .btn{color:#181311}
 .box details summary{font-size:15px;font-weight:800;color:var(--ink);min-height:32px;display:flex;align-items:center;gap:8px}
 .box details summary::before{content:"›";color:var(--lar);font-size:22px;transition:transform .15s}.box details[open] summary::before{transform:rotate(90deg)}
-.cfL{list-style:none;margin:8px 0 0;padding:0}.cfL li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.cfL b{display:block;font-size:15px}
 </style><!--tema-inicio--><script>try{if(localStorage.getItem('eitah-tema')==='claro')document.documentElement.dataset.tema='claro';}catch(e){}</script>
 <style>
 html[data-tema=claro]{--bg:#f6f1ee;--card:#ffffff;--card2:#f2ebe6;--line:rgba(40,25,15,.15);--ink:#1e1714;--muted:#6b5e57;--ok:#13914f;--bad:#d4373c;color-scheme:light}
@@ -129,6 +128,7 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
   </section>
   </div>
   <div class="aba" id="p-convites" role="tabpanel" aria-labelledby="t-convites" hidden>
+    <a class="card" href="../painel/convites/"><span class="ico j">🎉</span><div><h3>Criar e acompanhar convites</h3><p>Monte o convite, mande um link só para todos, veja quem confirmou e leia o ingresso na porta.</p></div><span class="seta">›</span></a>
     <div id="cvLista" style="display:grid;gap:14px"></div>
     <section class="box"><details id="cpD"><summary>📣 Convites do portal de desafios</summary><div id="cpB" style="margin-top:12px;--cv-ink:var(--ink);--cv-mu:var(--muted);--cv-li:var(--line)"></div></details></section>
   </div>
@@ -152,9 +152,9 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 <script src="../convites.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id);
-/* Convites em vídeo: para pôr um novo, copie uma linha. "jogo" é o nome gravado em contatos/ quando alguém confirma. */
+/* Convites em vídeo: para pôr um novo, copie uma linha. */
 const CONVITES=[
-  {titulo:'Convite de aniversário',texto:'O vídeo convida e a pessoa responde dentro dele: acerta o SIM, estoura balões e confirma presença.',link:'../convite/',capa:'../convite/capa.jpg',jogo:'Convite de aniversário'}
+  {titulo:'Modelo: convite de aniversário',texto:'O vídeo convida e a pessoa responde dentro dele: acerta o SIM, estoura balões e confirma presença.',link:'../convite/',capa:'../convite/capa.jpg'}
 ];
 const cfg={apiKey:"AIzaSyD49KlB2KADnbM-1ZGErwHPo90vhnMT6fc",authDomain:"amdigital-ranking.firebaseapp.com",databaseURL:"https://amdigital-ranking-default-rtdb.firebaseio.com",
   projectId:"amdigital-ranking",storageBucket:"amdigital-ranking.firebasestorage.app",messagingSenderId:"310400905922",appId:"1:310400905922:web:481adc832514ce78c8815b"};
@@ -173,7 +173,7 @@ if(auth){
     auth.signInWithPopup(pr).catch(e=>{if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return auth.signInWithRedirect(pr);$('lerr').textContent=msgErro(e);});};
   $('sair').onclick=()=>auth.signOut();
   auth.onAuthStateChanged(u=>{if(!u||u.isAnonymous){mostra('entrar');return;}
-    $('quem').textContent='Conectado como '+(u.displayName||u.email);mostra('app');numeros();acessos();confirmados();});
+    $('quem').textContent='Conectado como '+(u.displayName||u.email);mostra('app');numeros();acessos();});
 }
 // Acessos aos jogos (o portal soma sozinho em acessos/d/<dia>/<jogo>; nomes em acessos/n)
 let AC=null,acP=7;
@@ -232,14 +232,9 @@ $('abas').onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
 addEventListener('hashchange',()=>aba(location.hash.slice(1)));aba(location.hash.slice(1));
 /* ---------- convites em vídeo ---------- */
 $('cvLista').innerHTML=CONVITES.map((c,i)=>`<section class="box"><div class="cvv"><a href="${c.link}" aria-label="Abrir ${esc(c.titulo)}"><img src="${c.capa}" alt=""></a><div><h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p></div></div>
-  <div class="dois"><a class="btn" href="${c.link}">▶ Apresentar</a><button class="gh" data-copia="${i}">🔗 Copiar link</button></div>
-  <details><summary>Quem confirmou <span class="nums" style="margin:0" id="cfN${i}"></span></summary><ul class="cfL" id="cfL${i}"></ul></details></section>`).join('');
+  <div class="dois"><a class="btn" href="${c.link}">▶ Apresentar</a><button class="gh" data-copia="${i}">🔗 Copiar link</button></div></section>`).join('');
 $('cvLista').onclick=e=>{const b=e.target.closest('[data-copia]');if(!b)return;const u=new URL(CONVITES[b.dataset.copia].link,location.href).href,f=t=>{b.textContent=t;setTimeout(()=>b.textContent='🔗 Copiar link',1800);};
   try{navigator.clipboard.writeText(u).then(()=>f('✓ Copiado'),()=>f('Não copiou'));}catch(x){f('Não copiou');}};
 $('cpD').addEventListener('toggle',()=>{if($('cpD').open&&!$('cpB').firstChild&&window.AMDConvites)AMDConvites.monta($('cpB'));});
-/* e-mail vem dentro de "autorizou": CONVITE|nome|e-mail|texto */
-function confirmados(){db.ref('contatos').once('value').then(s=>{const T=Object.values(s.val()||{});CONVITES.forEach((c,i)=>{const L=T.filter(x=>x&&x.jogo===c.jogo).sort((a,b)=>b.t-a.t);
-  $('cfN'+i).innerHTML='<span><b>'+L.length+'</b></span>';
-  $('cfL'+i).innerHTML=L.map(x=>{const p=String(x.autorizou||'').split('|'),v=p[0]==='CONVITE',w=String(x.w||'').replace(/^55(\d\d)(\d+)(\d{4})$/,'($1) $2-$3');return '<li><b>'+esc(v?p[1]:x.n)+'</b>'+esc(w)+(v?' · '+esc(p[2]):'')+'</li>';}).join('')||'<li>Ninguém confirmou ainda.</li>';});}).catch(()=>{CONVITES.forEach((c,i)=>{$('cfL'+i).innerHTML='<li>Não deu para ler agora. Atualize a página.</li>';});});}
 </script>
 </body></html>
