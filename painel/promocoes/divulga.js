@@ -41,8 +41,16 @@ const DIVULGA=(()=>{
     try{const b=blobs[k]=blobs[k]||await desenha(fmt);if(v!==vez||!$('dvImg'))return;if(ver.src)URL.revokeObjectURL(ver.src);ver.src=URL.createObjectURL(b);ver.hidden=false;$('dvImg').blob=b;document.querySelectorAll('[data-dv=env],[data-dv=bx]').forEach(b=>b.disabled=false);}
     catch(e){if(v===vez)toast('Não consegui montar o card. Atualize a página.',1);}
   }
+  /* No computador, o "Copiar" da janela do sistema cola o card duas vezes no WhatsApp e perde o texto. Aqui vão a imagem e o texto na mesma cópia:
+     colar normal traz o card; colar sem formatação (Shift junto) traz só o texto, para a legenda. */
+  const PC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!!window.ClipboardItem,CMD=/Mac/.test(navigator.platform)?['⌘ V','⌘ Shift V']:['Ctrl V','Ctrl Shift V'];
+  const png=async b=>{const m=await createImageBitmap(b),c=document.createElement('canvas');c.width=m.width;c.height=m.height;c.getContext('2d').drawImage(m,0,0);return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(),'image/png'));};
+  async function copiaTudo(bl){
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':png(bl),'text/plain':new Blob([texto()],{type:'text/plain'})})]);toast('Card e texto copiados');const d=$('dvDica');d.classList.add('ok');d.querySelector('b').textContent='✅ Copiado! Agora, no WhatsApp:';}
+    catch(e){baixa(bl,nome());copia(texto(),'Card baixado e texto copiado');}
+  }
   function secao(){if(!MARCA[CID])return'';return`<section class="box" id="divulgar"><h2>📣 Divulgar a promoção</h2><div class="g2" role="group" aria-label="Formato do card">${[['feed','Feed'],['story','Story']].map(([k,t])=>`<button type="button" class="${k===fmt?'':'gh'}" data-dv="${k}" aria-pressed="${k===fmt}">${t}</button>`).join('')}</div>
-   <div class="dv"><img id="dvImg" alt="Card da promoção com QR Code" hidden><div><button type="button" data-dv="env">📤 Compartilhar card e texto</button><button type="button" class="gh" data-dv="bx">Baixar card</button><button type="button" class="gh" data-dv="cp">Copiar texto com o link</button></div></div>
+   <div class="dv"><img id="dvImg" alt="Card da promoção com QR Code" hidden><div>${PC?'<button type="button" data-dv="env">📋 Copiar card e texto</button>':'<button type="button" data-dv="env">📤 Compartilhar card e texto</button>'}<button type="button" class="gh" data-dv="bx">Baixar card</button><button type="button" class="gh" data-dv="cp">${PC?'Copiar só o texto':'Copiar texto com o link'}</button>${PC?`<div class="dica" id="dvDica" role="status"><b>Para mandar no WhatsApp:</b><ol><li>Na conversa, aperte <kbd>${CMD[0]}</kbd>. Entra o card.</li><li>Clique em “Adicione uma legenda” e aperte <kbd>${CMD[1]}</kbd>. Entra o texto com o link.</li></ol></div>`:''}</div></div>
    <label class="c">Texto que vai junto (pode mudar)<textarea id="dvTxt" rows="6">${esc(texto())}</textarea></label></section>`;}
   document.addEventListener('input',e=>{if(e.target.id==='dvTxt')txt[PID]=e.target.value;});
   document.addEventListener('click',async e=>{const b=e.target.closest('[data-dv]');if(!b)return;const a=b.dataset.dv;
@@ -50,7 +58,7 @@ const DIVULGA=(()=>{
     if(a==='cp')return copia(texto(),'Texto copiado');
     if(ALT[a]){fmt=a;document.querySelectorAll('#divulgar [aria-pressed]').forEach(x=>{const on=x.dataset.dv===a;x.setAttribute('aria-pressed',on);x.classList.toggle('gh',!on);});return prepara();}
     const bl=$('dvImg').blob;if(!bl)return;
-    if(a==='bx')return baixa(bl,nome());
+    if(a==='bx')return baixa(bl,nome());if(PC)return copiaTudo(bl);
     const f=new File([bl],nome(),{type:bl.type}),d={files:[f],text:texto()};
     if(navigator.canShare&&navigator.canShare(d)){try{await navigator.share(d);}catch(x){if(x.name!=='AbortError')toast('Não abriu o compartilhar. Use Baixar card.',1);}return;}
     baixa(bl,nome());copia(texto(),'Card baixado e texto copiado');});
