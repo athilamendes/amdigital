@@ -1,6 +1,7 @@
 /* Card de divulgação da promoção (feed 4:5 e story 9:16) com QR Code, desenhado no aparelho com os dados salvos: período e link.
+   Mesmo visual do desafio (visual.css): foto de fundo, letra Chakra Petch, painel de vidro e brilho laranja (pedido dele, 24/12).
    Usa do painel.js: PS, PID, CID, C, LINK, TZ, esc, copia, baixa, toast. Cliente novo: uma linha em MARCA. */
-const MARCA={sf:{logo:'../../marca/clientes/simplifique.svg',fundo:'#22386c',escuro:'#182a54',cor:'#f58523'}};
+const MARCA={sf:{logo:'../../marca/clientes/simplifique.svg',fundo:'#22386c',escuro:'#182a54',cor:'#f58523',foto:'../../simplifique/fotos/card.webp',letra:['Chakra Petch','../../simplifique/letra/chakra-']}};
 const DIVULGA=(()=>{
   const W=1080,E=2,ALT={feed:1350,story:1920},$=i=>document.getElementById(i);
   let fmt='feed',blobs={},vez=0,txt={},imgs={};
@@ -11,28 +12,32 @@ const DIVULGA=(()=>{
   /* o SVG entra com tamanho em pixels, senão o Safari e o Firefox desenham borrado ou vazio */
   const svg=(u,larg)=>imgs[u]=imgs[u]||fetch(u).then(r=>r.text()).then(t=>new Promise((ok,no)=>{const s=new DOMParser().parseFromString(t,'image/svg+xml').documentElement,v=s.getAttribute('viewBox').split(/\s+/);s.setAttribute('width',larg);s.setAttribute('height',Math.round(larg*v[3]/v[2]));
     const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)],{type:'image/svg+xml'}));})).catch(e=>{delete imgs[u];throw e;});
+  const foto=u=>imgs[u]=imgs[u]||new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;}).catch(e=>{delete imgs[u];throw e;});
+  const letra=([n,u])=>imgs[u]=imgs[u]||Promise.all([600,700].map(w=>new FontFace(n,`url(${u}${w}.woff2)`,{weight:w}).load().then(f=>document.fonts.add(f)))).catch(e=>{delete imgs[u];throw e;});
   async function desenha(f){
-    const M=MARCA[CID],p=PS[PID],H=ALT[f],st=f==='story',c=document.createElement('canvas');c.width=W*E;c.height=H*E;const x=c.getContext('2d');x.scale(E,E);
-    const [lg,ei]=await Promise.all([svg(M.logo,1200),svg('../../marca/assinatura-games.svg',1800),...['900','800','700'].map(w=>document.fonts.load(w+' 60px Montserrat','Aãç'))]);
-    const fonte=(w,s)=>x.font=`${w} ${s}px Montserrat,system-ui,sans-serif`,cabe=(t,w,s,l)=>{fonte(w,s);while(x.measureText(t).width>l&&s>20)fonte(w,--s);return s;};
-    const rr=(a,b,l,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,l,h,r):x.rect(a,b,l,h);x.fill();};
-    const hex=(cx,cy,r)=>{x.beginPath();for(let i=0;i<6;i++)x.lineTo(cx+r*Math.cos(Math.PI/3*i+Math.PI/6),cy+r*Math.sin(Math.PI/3*i+Math.PI/6));x.closePath();x.fill();};
-    x.fillStyle=M.fundo;x.fillRect(0,0,W,H);x.fillStyle=M.escuro;hex(960,H*.5,330);hex(60,H*.84,300);
-    /* topo branco com a logomarca */
-    const tp=st?530:310,ly=st?170:28,lh=st?310:254,lw=lh*lg.width/lg.height;
-    x.fillStyle=M.cor;x.fillRect(0,0,W,tp+12);x.fillStyle='#fff';x.fillRect(0,0,W,tp);x.drawImage(lg,(W-lw)/2,ly,lw,lh);
-    x.textAlign='center';x.textBaseline='alphabetic';
+    const M=MARCA[CID],p=PS[PID],H=ALT[f],st=f==='story',c=document.createElement('canvas');c.width=W*E;c.height=H*E;const x=c.getContext('2d');x.scale(E,E);x.imageSmoothingQuality='high';
+    const [lg,ei,ft]=await Promise.all([svg(M.logo,1200),svg('../../marca/assinatura-games.svg',1800),foto(M.foto),letra(M.letra)]);
+    const fonte=(w,s)=>x.font=`${w} ${s}px "${M.letra[0]}",system-ui,sans-serif`,cabe=(t,w,s,l)=>{fonte(w,s);while(x.measureText(t).width>l&&s>20)fonte(w,--s);return s;};
+    const cx=(a,b,l,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,l,h,r):x.rect(a,b,l,h);},brilho=(cor,n)=>{x.shadowColor=cor;x.shadowBlur=n*E;},fosco=()=>{x.shadowColor='transparent';x.shadowBlur=0;};
+    const grad=(y0,y1,...ps)=>{const g=x.createLinearGradient(0,y0,0,y1);ps.forEach(([a,b])=>g.addColorStop(a,b));return g;};
+    const rh=st?190:120,ry=H-rh,mg=st?54:44,ph=st?460:404,py=ry-(st?56:22)-ph,lh=st?270:204,ly=st?150:36;
+    /* foto da casa à noite, com sombra embaixo para o texto aparecer bem */
+    const fh=W*ft.height/ft.width,fy=st?-40:-230;x.fillStyle='#070b1c';x.fillRect(0,0,W,H);x.drawImage(ft,0,fy,W,fh);
+    x.fillStyle=grad(0,ry,[0,'rgba(7,11,28,.1)'],[st?.38:.24,'rgba(7,11,28,.12)'],[st?.5:.4,'rgba(7,11,28,.74)'],[.72,'rgba(7,11,28,.94)'],[1,'#070b1c']);x.fillRect(0,0,W,H);
+    /* logomarca no quadro branco iluminado */
+    const lw=lh*lg.width/lg.height,qw=lw+92,qh=lh+44;brilho('rgba(245,133,35,.75)',34);x.fillStyle='#fff';cx((W-qw)/2,ly,qw,qh,34);x.fill();fosco();x.strokeStyle=M.cor;x.lineWidth=5;x.stroke();x.drawImage(lg,(W-lw)/2,ly+22,lw,lh);
     /* só o convite e "aponte a câmera": sem nome da promoção, sem passos e sem repetir o cupom (pedido dele, 24/12) */
-    let y=tp+(st?56:28);for(const[l,s,cor]of[['Aceite o desafio',st?112:106,'#fff'],['e ganhe seu',st?112:106,'#fff'],['cupom exclusivo',st?124:118,'#ffc933']]){const k=cabe(l,900,s,W-100);y+=k*1.06;x.fillStyle=cor;x.fillText(l,W/2,y);}
-    const q=qrcode(0,'M');q.addData(LINK[CID]);q.make();const n=q.getModuleCount(),qs=st?510:392,qx=st?(W-qs)/2:W-60-qs,qy=y+(st?60:46),m=Math.floor((qs-2*28)*E/n)/E,of=(qs-m*n)/2,ox=Math.round((qx+of)*E)/E,oy=Math.round((qy+of)*E)/E;
-    x.fillStyle='#fff';rr(qx,qy,qs,qs,30);x.fillStyle='#000';for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(ox+j*m,oy+r*m,m,m);
-    x.fillStyle='#fff';const per=periodo(p);
-    if(st){y=qy+qs+100;cabe('Aponte a câmera',900,84,W-110);x.fillText('Aponte a câmera',W/2,y);y+=86;x.fillStyle='#ffc933';cabe(per,800,54,W-110);x.fillText(per,W/2,y);}
-    else{x.textAlign='left';fonte(900,98);x.fillText('Aponte',60,qy+118);x.fillText('a câmera',60,qy+222);
-      /* seta para o QR Code */x.fillStyle=M.cor;x.beginPath();for(const[a,b]of[[60,276],[400,276],[400,246],[470,301],[400,356],[400,326],[60,326]])x.lineTo(a,qy+b);x.closePath();x.fill();
-      x.textAlign='center';x.fillStyle='#ffc933';cabe(per,800,50,W-110);x.fillText(per,W/2,qy+qs+66);}
-    /* rodapé EITAH Live Games */
-    const rh=st?180:130,ry=H-rh,eh=st?116:104,ew=eh*ei.width/ei.height;x.fillStyle='#fff';x.fillRect(0,ry,W,rh);x.drawImage(ei,60,ry+(rh-eh)/2-(st?10:0),ew,eh);x.fillStyle='#1e1714';x.textAlign='right';fonte(800,46);x.fillText('@eitahlive',W-60,ry+rh/2+(st?6:16));
+    x.textAlign='center';x.textBaseline='alphabetic';const ls=[['Aceite o desafio',st?122:104,'#fff'],['e ganhe seu',st?122:104,'#fff'],['cupom exclusivo',st?134:116,'#ffb057']];
+    let y=py-(st?64:40);for(const[l,s,cor]of ls.reverse()){const k=cabe(l,700,s,W-90);brilho(cor==='#fff'?'rgba(0,0,0,.7)':'rgba(245,133,35,.7)',cor==='#fff'?14:26);x.fillStyle=cor;x.fillText(l,W/2,y);y-=k*1.0;}fosco();
+    /* painel de vidro com o QR Code */
+    brilho('rgba(245,133,35,.45)',28);x.fillStyle='#0c1434';cx(mg,py,W-2*mg,ph,38);x.fill();fosco();x.fillStyle=grad(py,py+ph,[0,'rgba(70,98,180,.34)'],[1,'rgba(20,30,70,.1)']);x.fill();x.strokeStyle=M.cor;x.lineWidth=3;x.stroke();
+    const q=qrcode(0,'M');q.addData(LINK[CID]);q.make();const n=q.getModuleCount(),qs=ph-44,qx=W-mg-22-qs,qy=py+22,m=Math.floor((qs-2*26)*E/n)/E,of=(qs-m*n)/2,ox=Math.round((qx+of)*E)/E,oy=Math.round((qy+of)*E)/E;
+    x.fillStyle='#fff';cx(qx,qy,qs,qs,24);x.fill();x.fillStyle='#000';for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(ox+j*m,oy+r*m,m,m);
+    const tx=mg+40,tl=qx-tx-34,ks=Math.min(cabe('a câmera',700,130,tl),st?116:102),per=periodo(p);x.textAlign='left';x.fillStyle='#fff';fonte(700,ks);let ty=py+(st?50:32)+ks*.76;x.fillText('Aponte',tx,ty);x.fillText('a câmera',tx,ty+=ks*.96);
+    /* seta para o QR Code */const sy=ty+(st?74:58),g=x.createLinearGradient(tx,0,tx+tl,0);g.addColorStop(0,'#ffa94d');g.addColorStop(1,'#ea7312');brilho('rgba(245,133,35,.7)',18);x.fillStyle=g;x.beginPath();for(const[a,b]of[[0,-20],[tl-62,-20],[tl-62,-42],[tl,0],[tl-62,42],[tl-62,20],[0,20]])x.lineTo(tx+a,sy+b);x.closePath();x.fill();fosco();
+    x.fillStyle='#ffd9b0';cabe(per,700,st?56:52,tl);x.fillText(per,tx,py+ph-(st?48:32));
+    /* rodapé com as 3 marcas EITAH */
+    const eh=st?116:92,ew=eh*ei.width/ei.height;x.fillStyle='#181311';x.fillRect(0,ry,W,rh);x.drawImage(ei,56,ry+(rh-eh)/2-(st?10:0),ew,eh);x.fillStyle='#fff';x.textAlign='right';fonte(700,46);x.fillText('@eitahlive',W-56,ry+rh/2+(st?6:16));
     return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.94));
   }
   const nome=()=>`promocao-${CID}-${fmt}.jpg`;
