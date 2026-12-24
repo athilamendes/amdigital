@@ -15,12 +15,12 @@ window.CONVITE={
  /* perguntas para escrever; n = quantas respostas cabem (1 a 3) */
  abertas:[{t:'O que não pode faltar?',n:1}],
  festa:{titulo:'Nome do seu evento',quando:'Sábado, 16 de janeiro de 2027, às 20h',onde:'Local do evento',inicio:'20270116T200000',fim:'20270117T000000',aviso:'Data e local de exemplo'},
- /* cenários para o vídeo com fundo trocável (filme:true); os campos estão explicados em cena.js */
+ /* cenários para o vídeo com fundo trocável (filme:true); os campos estão explicados em cena.js. largo = o que muda na tela deitada do computador */
  fundos:[
-  {id:'havai',nome:'Praia do Havaí',img:'fundos/havai.jpg',luz:[.86,.68,.66],borda:[1,.46,.22],de:[.12,-.9],som:.62,mar:[.425,.545],ar:1,fogo:[0,.36,.42,.5]},
-  {id:'falesia',nome:'Praia com falésia',img:'fundos/falesia.jpg',luz:[1,.86,.70],borda:[1,.62,.22],de:[-.62,-.6],som:.6,mar:[.415,.52],ar:0},
-  {id:'havai-desenho',nome:'Havaí em desenho',img:'fundos/havai-desenho.jpg',luz:[1.02,.9,.80],borda:[1,.62,.25],de:[.1,-.9],som:.5,mar:[.43,.58],ar:.8},
-  {id:'reveillon',nome:'Réveillon à noite',img:'fundos/reveillon.jpg',luz:[.88,.78,.76],borda:[.75,.55,.45],de:[.35,-.8],som:.55,mar:[.455,.575],ar:.8}],
+  {id:'havai',nome:'Praia do Havaí',img:'fundos/havai.jpg',luz:[.86,.68,.66],borda:[1,.46,.22],de:[.12,-.9],som:.62,mar:[.425,.545],ar:1,fogo:[0,.36,.42,.5],largo:{img:'fundos/havai-largo.jpg',mar:[.47,.70],fogo:[0,.36,.24,.58]}},
+  {id:'falesia',nome:'Praia com falésia',img:'fundos/falesia.jpg',luz:[1,.86,.70],borda:[1,.62,.22],de:[-.62,-.6],som:.6,mar:[.415,.52],ar:0,largo:{img:'fundos/falesia-largo.jpg',mar:[.42,.56]}},
+  {id:'havai-desenho',nome:'Havaí em desenho',img:'fundos/havai-desenho.jpg',luz:[1.02,.9,.80],borda:[1,.62,.25],de:[.1,-.9],som:.5,mar:[.43,.58],ar:.8,largo:{img:'fundos/havai-desenho-largo.jpg',mar:[.44,.58]}},
+  {id:'reveillon',nome:'Réveillon à noite',img:'fundos/reveillon.jpg',luz:[.88,.78,.76],borda:[.75,.55,.45],de:[.35,-.8],som:.55,mar:[.455,.575],ar:.8,largo:{img:'fundos/reveillon-largo.jpg',mar:[.485,.65]}}],
  videos:[{id:'athilinha',nome:'Athilinha (modelo)',video:'video.mp4',bytes:4599810,capa_img:'capa.jpg',aniv:'aniversariante.webp',cenas:[
   {fase:'sim',fala:0,espera:6.417,fim:14.417,leg:[[0,"Ei! Você mesmo!"],[1.55,"Este convite é pra você,"],[3.25,"e tem um lugar com o seu nome!"],[5,"E aí... você vem?"]]},
   {fase:'baloes',fala:14.417,espera:19.25,fim:27.25,leg:[[0,"Eu sabia!"],[0.85,"Então me ajuda: estoura esses balões,"],[3.1,"pra gente começar!"]]},

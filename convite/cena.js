@@ -3,13 +3,13 @@
    fundo = {img, luz:[r,g,b] tinta do ambiente, borda:[r,g,b] contraluz, de:[x,y] de onde vem a luz, som: força da sombra, mar:[y0,y1] faixa de água, ar: palmeiras nas laterais, zona:[x,y,tamanho] recorte da foto, fogo:[x0,y0,x1,y1] onde as luzes tremem} */
 window.CENA=(()=>{
 const LW=720,LH=1280,V='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}',
-F=`precision highp float;uniform sampler2D B,P;uniform vec2 tam,de,mar,bt;uniform vec3 luz,borda,zona;uniform vec4 fogo;uniform float t,som,ar,so;
+F=`precision highp float;uniform sampler2D B,P;uniform vec2 tam,de,mar,bt;uniform vec3 qd;uniform vec3 luz,borda,zona;uniform vec4 fogo;uniform float t,som,ar,so;
 float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec4 pes(vec2 f){vec2 u=vec2(f.x/720.,f.y/1280.);if(u.x<.003||u.x>.997||u.y<0.||u.y>1.)return vec4(0.);float m=clamp((texture2D(P,vec2(.5+u.x*.5,u.y)).r-.04)/.9,0.,1.);return vec4(texture2D(P,vec2(u.x*.5,u.y)).rgb,m);}
 float mas(vec2 f){return pes(f).a;}
-void main(){vec2 f=vec2(gl_FragCoord.x,tam.y-gl_FragCoord.y)*(720./tam.x);f.y+=1280.-tam.y*(720./tam.x);
+void main(){vec2 px=vec2(gl_FragCoord.x,tam.y-gl_FragCoord.y),f=px/qd.z+qd.xy,z=f; /* f = posição no quadro do personagem (720x1280) */
  vec2 cam=vec2(sin(t*.37)*2.6+sin(t*.83)*1.1,sin(t*.51+1.)*2.2);f=vec2(360.,700.)+(f-vec2(360.,700.))/(1.012+.006*sin(t*.23))+cam;
- vec2 u=vec2(f.x/720.,f.y/1280.),q=u;
+ vec2 u=(px+(f-z)*qd.z)/tam,q=u;
  /* água e folhas se mexem */
  if(mar.y>mar.x){float k=smoothstep(mar.x,mar.x+.012,u.y)*(1.-smoothstep(mar.y-.03,mar.y,u.y)),pr=(u.y-mar.x)/(mar.y-mar.x);q.y+=k*(.0008+.0034*pr)*sin(t*1.5-pr*9.+u.x*7.+sin(u.x*19.+t*.6));q.x+=k*.0022*sin(t*1.1+u.y*160.);}
  if(ar>0.){float k=ar*(1.-smoothstep(.36,.46,u.y))*smoothstep(.12,.5,abs(u.x-.5));q+=k*vec2(.0032*sin(t*.95+u.y*9.)+.0012*sin(t*2.3+u.y*25.),.0016*sin(t*1.2+u.x*12.));}
@@ -37,9 +37,11 @@ function nova(cv,w,h){cv.width=w;cv.height=h;const g=cv.getContext('webgl',{pres
  try{g.attachShader(p,sh(g.VERTEX_SHADER,V));g.attachShader(p,sh(g.FRAGMENT_SHADER,F));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw g.getProgramInfoLog(p);}catch(e){console.warn(e);return null;}
  g.useProgram(p);const U=n=>g.getUniformLocation(p,n),b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
  const tx=n=>{const t=g.createTexture();g.activeTexture(g.TEXTURE0+n);g.bindTexture(g.TEXTURE_2D,t);for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);g.texImage2D(g.TEXTURE_2D,0,g.RGB,1,1,0,g.RGB,g.UNSIGNED_BYTE,new Uint8Array(3));};tx(0);tx(1);
- g.uniform1i(U('B'),0);g.uniform1i(U('P'),1);g.uniform2f(U('tam'),w,h);
+ g.uniform1i(U('B'),0);g.uniform1i(U('P'),1);
+ /* cx = onde o personagem fica na largura (0 a 1); vazio = quadro em pé, como no celular */
+ let R=LW/LH;const tamanho=(w,h,cx)=>{cv.width=w;cv.height=h;g.viewport(0,0,w,h);R=w/h;g.uniform2f(U('tam'),w,h);if(cx===undefined)g.uniform3f(U('qd'),0,LH-h*LW/w,w/LW);else{const e=h/1180;g.uniform3f(U('qd'),360-cx*w/e,85,e);}};tamanho(w,h);
  const poe=(n,s)=>{g.activeTexture(g.TEXTURE0+n);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,s);};
- return{fundo(i,f){poe(0,i);const o=f.luz?f:{...f,...luzDe(i)},r=(i.width/i.height)/(LW/LH);g.uniform2f(U('bt'),r>1?1/r:1,r>1?1:r);g.uniform3f(U('luz'),...o.luz);g.uniform3f(U('borda'),...(o.borda||[0,0,0]));g.uniform2f(U('de'),...(o.de||[0,-1]));g.uniform1f(U('som'),o.som??.6);g.uniform2f(U('mar'),...(o.mar||[0,0]));g.uniform1f(U('ar'),o.ar||0);g.uniform4f(U('fogo'),...(o.fogo||[2,2,2,2]));g.uniform3f(U('zona'),...(o.zona||[0,0,1]));},
+ return{tamanho,fundo(i,f){poe(0,i);const o=f.luz?f:{...f,...luzDe(i)},r=(i.width/i.height)/R;g.uniform2f(U('bt'),r>1?1/r:1,r>1?1:r);g.uniform3f(U('luz'),...o.luz);g.uniform3f(U('borda'),...(o.borda||[0,0,0]));g.uniform2f(U('de'),...(o.de||[0,-1]));g.uniform1f(U('som'),o.som??.6);g.uniform2f(U('mar'),...(o.mar||[0,0]));g.uniform1f(U('ar'),o.ar||0);g.uniform4f(U('fogo'),...(o.fogo||[2,2,2,2]));g.uniform3f(U('zona'),...(o.zona||[0,0,1]));},
   quadro(s){poe(1,s);},desenha(t,sem){g.uniform1f(U('t'),t);g.uniform1f(U('so'),sem?0:1);g.drawArrays(g.TRIANGLES,0,3);}};}
 return{nova,img,
  /* imagem parada (capa, card e ingresso): fundo + personagem num quadro só. h corta por cima */
