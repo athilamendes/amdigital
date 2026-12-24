@@ -945,8 +945,10 @@ function onSai(){if(!ON.code)return;try{ON.es&&ON.es.close();}catch(e){}clearInt
 /* ---------- convite = luta ao vivo 1x1 (quem convida x quem recebe o link), sem o placar comparativo do 👥 Desafie outra pessoa ---------- */
 function novoCod(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c;}
 function linkLuta(code){let b='https://athilamendes.github.io/amdigital/';try{const L=topWin().location;if(/^https?:$/.test(L.protocol)&&!/\/(jogos|m)\/[^/]*$/.test(L.pathname))b=L.origin+L.pathname.replace(/[^/]*$/,'');}catch(e){}return b+'#jogo=arthur-no-octogono&sala='+code;}
-function textoLuta(code){const n=meuLook().nome;return `🥊 *${n} te desafiou para uma luta AO VIVO no octógono!*\n\nArthur no Octógono · Liga Octo\nVocê contra ${n}, cada um no seu celular. A luta começa assim que você entrar.\n\nToque no link 👇\n${linkLuta(code)}\n\n_EITAH Live Games_`;}
-function mandaConvite(code){const u='https://wa.me/?text='+encodeURIComponent(textoLuta(code));
+/* convite: card "Você foi desafiado!" do portal (cartao-disputa.js) e só o link na mensagem */
+function cartaoP(){const C=acha('AMDCartao');return C&&C.convida?C:null;}
+function textoLuta(code){const C=cartaoP();return C?C.texto(C.link(code,'arthur-no-octogono')):`🔥 *${meuLook().nome} te desafiou para uma luta ao vivo!* 👇\n${linkLuta(code)}`;}
+function mandaConvite(code){const C=cartaoP();if(C){C.convida({nome:meuLook().nome,jogo:'Arthur no Octógono'},C.link(code,'arthur-no-octogono'),navigator);return;}const u='https://wa.me/?text='+encodeURIComponent(textoLuta(code));
   try{const d=topWin().document;const a=d.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';d.body.append(a);a.click();setTimeout(()=>a.remove(),1000);return;}catch(e){}
   try{window.open(u,'_blank');}catch(e){}}
 function copiaLink(code,bt){const t=textoLuta(code);const ok=()=>{if(bt)bt.innerHTML='✅ Copiado! Cole no WhatsApp';};

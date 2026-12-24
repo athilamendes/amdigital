@@ -1233,12 +1233,14 @@ function telaCriar(){const g=jogoAberto();if(!g)return;const VV=window.AMDVivo&&
   if(VV)b.querySelector('[data-vv]').onclick=()=>{esconde();VV.abre(g.id);};
   const n=b.querySelector('[name=n]'),er=b.querySelector('.er');
   if(!nome)setTimeout(()=>{try{if(matchMedia('(pointer:fine)').matches)n.focus();}catch(e){}},300);
+  /* card do convite pronto antes do toque (o iPhone só abre o compartilhar logo depois do toque) */
+  let cod=novoCodigo(),pt=0;const prep=()=>{clearTimeout(pt);pt=setTimeout(()=>{const nm=n.value.replace(/\s+/g,' ').trim(),e=b.querySelector('[name=jj]');if(nm&&celular())AMDCartao.prepara(dadosConvite(cod,{g:g.slug,j:g.nome,jj:e?e.value:null,p:{[ME]:{n:nm}}}));},250);};prep();n.addEventListener('input',prep);b.addEventListener('change',prep);
   b.querySelector('[data-ou]').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome primeiro.';n.focus();return;}ls.set('amd-sala-nome',nm);const jjE=b.querySelector('[name=jj]'),bt=e.currentTarget;bt.disabled=true;
     try{await criar({g,nome:nm,ate:null,jj:jjE?jjE.value:null});S.novo=1;S.mandou1=0;telaSala();}catch(x){bt.disabled=false;er.textContent='Não deu para criar o desafio agora. Confira a internet e toque de novo.';}};
   b.querySelector('.wa:not(.vvb)').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome primeiro.';n.focus();return;}ls.set('amd-sala-nome',nm);
     const jjE=b.querySelector('[name=jj]'),jj=jjE?jjE.value:null;const bt=e.currentTarget;bt.disabled=true;bt.textContent='Abrindo o WhatsApp…';
     /* o código nasce aqui mesmo: o WhatsApp abre no mesmo toque (o iPhone bloqueia abrir depois de esperar a internet) */
-    const code=novoCodigo();enviaConvite(textoConvite(code,{g:g.slug,j:g.nome,jj,h:ME,p:{[ME]:{n:nm}}}));
+    const code=cod;cod=novoCodigo();mandaWhats(code,{g:g.slug,j:g.nome,jj,h:ME,p:{[ME]:{n:nm}}});
     try{await criar({g,nome:nm,ate:null,jj,code});S.novo=1;S.mandou1=1;telaSala();}
     catch(x){bt.disabled=false;bt.textContent='📲 Mandar convite no WhatsApp';er.textContent=navigator.onLine===false?'Sem internet. O desafio precisa de internet. O convite que abriu no WhatsApp não vai funcionar: conecte e toque de novo.':'Não deu para criar o desafio agora ('+(typeof x==='number'?'erro '+x:'sem resposta')+'). Não mande o convite que abriu: toque de novo em instantes.';}};}
 function abreLink(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);}
@@ -1247,16 +1249,13 @@ async function criar({g,nome,ate,jj,code}){let ok=false;
     const room={g:g.slug,j:g.nome,h:ME,sd,t:SV,p:{[ME]:{n:nome,t:SV}}};if(ate)room.ate=ate;if(jj)room.jj=jj;
     try{await api(code,'PUT',room);ok=true;}catch(s){if(s!==401&&s!==403)throw s;if(i===3)throw s;code=novoCodigo();}}
   S.room=null;S.feito=false;S.jogando=false;ouve(code);await api(code).then(d=>{S.room=d;}).catch(()=>{});presenca(nome).catch(()=>{});return code;}
-function textoConvite(code,rr){const r=rr||S.room||{};const eu=((r.p&&r.p[ME])||jogadores().find(j=>j.id===ME)||{}).n||ls.get('amd-sala-nome','');
-  const hh=ms=>{const d=new Date(ms);return d.getHours()+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):'');};
-  if(r.ate)return `👥 *${eu} te desafiou!*\n\n🎮 ${r.j}${r.jj?' · '+r.jj:''}\n⏰ Vale até as ${hh(r.ate)}${diaTxt(r.ate)==='amanhã'?' de amanhã':''}\n\nToque no link e bora ver quem ganha 👇\n${linkSala(code,r.g)}\n\n_EITAH Live Games_`;
-  return `👥 *${eu} te chamou para o desafio ${r.j}${r.jj?' · '+r.jj:''}!*\n\nÉ você contra ${eu}, agora, cada um no seu celular:\n1️⃣ Toque no link\n2️⃣ Digite seu nome\n3️⃣ Quando aparecer 3, 2, 1, valendo! Ganha quem fizer o melhor resultado.\n\n👉 ${linkSala(code,r.g)}\n\n_EITAH Live Games_`;}
-function mandaWhats(code){enviaConvite(textoConvite(code));}
+/* convite = card "Você foi desafiado!" com todo o texto na imagem; na mensagem vai só o link (cartao-disputa.js) */
+function dadosConvite(code,rr){const r=rr||S.room||{};const eu=((r.p&&r.p[ME])||jogadores().find(j=>j.id===ME)||{}).n||ls.get('amd-sala-nome','');return {nome:eu,jogo:[r.j,r.jj].filter(Boolean).join(' · ')||'Desafio ao vivo',link:AMDCartao.link(code,r.g)};}
+function textoConvite(code,rr){const r=rr||S.room||{};return AMDCartao.texto(AMDCartao.link(code,r.g));}
+function mandaWhats(code,rr){const r=rr||S.room||{};AMDCartao.convida(dadosConvite(code,rr),AMDCartao.link(code,r.g));}
 /* no celular usa a janela de compartilhar do sistema: escolhe o WhatsApp, envia e volta sozinho para o jogo
    (abrir o app do WhatsApp direto deixa a pessoa presa lá). No computador abre o WhatsApp Web. */
 function celular(){try{return !!navigator.share&&matchMedia('(pointer:coarse)').matches;}catch(e){return false;}}
-function enviaConvite(t){if(celular()){try{navigator.share({text:t}).catch(e=>{if(!(e&&e.name==='AbortError'))abreLink('https://wa.me/?text='+encodeURIComponent(t));});return;}catch(e){}}
-  abreLink('https://wa.me/?text='+encodeURIComponent(t));}
 function convida(code,abreWhats){if(abreWhats)mandaWhats(code);telaSala();}
 /* sala: espera, contagem, valendo, placar */
 function telaSala(){S.vi='sala';desenha();}
@@ -1302,14 +1301,15 @@ function desenhaVelho(){const r=S.room;const L=jogadores();const fim=acabou();co
 function copiaTexto(t){let ok=false;try{const i=document.createElement('textarea');i.value=t;i.setAttribute('readonly','');i.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(i);i.focus();i.setSelectionRange(0,t.length);ok=document.execCommand('copy');i.remove();}catch(e){}
   if(ok)return Promise.resolve(true);try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>false);}catch(e){}return Promise.resolve(false);}
 function copia(c,msg){return copiaTexto(textoConvite(c)).then(ok=>{toast(ok?(msg||'✅ Convite copiado! É só colar.'):'Não deu para copiar. Use o botão verde.');return ok;});}
-function compartilha(c){enviaConvite(textoConvite(c));}
+function compartilha(c){mandaWhats(c);}
 /* outros jeitos de convidar: o e-mail abre pronto; o Instagram não aceita texto pronto, então copia e abre as mensagens */
-const CANAIS='<div class="cn"><button type="button" data-a="ml">✉️ E-mail</button><button type="button" data-a="ig">📷 Instagram</button><button type="button" data-a="cp">🔗 Copiar</button></div>';
+const CANAIS='<button class="gh" type="button" data-a="lk">👆 Mandar foto clicável</button><div class="cn"><button type="button" data-a="ml">✉️ E-mail</button><button type="button" data-a="ig">📷 Instagram</button><button type="button" data-a="cp">🔗 Copiar</button></div>';
 function acao(a,bt){const c=S.code;
-  if(a==='ml'){S.mandou1=1;const r=S.room||{};location.href='mailto:?subject='+encodeURIComponent('Te desafio no '+(r.jj||r.j||'EITAH Live Games')+'!')+'&body='+encodeURIComponent(textoConvite(c).replace(/[*_]/g,''));return;}
+  if(a==='ml'){S.mandou1=1;const r=S.room||{};location.href='mailto:?subject='+encodeURIComponent('Você foi desafiado! Ao vivo, agora')+'&body='+encodeURIComponent(textoConvite(c).replace(/[*_]/g,''));return;}
   if(a==='ig'){S.mandou1=1;copia(c,'✅ Copiado! Escolha a pessoa e cole.');abreLink('https://www.instagram.com/direct/inbox/');return;}
   if(a==='wa'){S.mandou1=1;S.ultimo=null;mandaWhats(c);setTimeout(desenha,300);}else if(a==='cp')copia(c);else if(a==='sh')compartilha(c);
-  else if(a==='av'){const r=S.room||{};abreLink('https://wa.me/?text='+encodeURIComponent(`👥 Estou te esperando no nosso desafio de *${r.j||'hoje'}*${r.jj?' · '+r.jj:''}! Toque no link e a partida começa na hora 👇\n${linkSala(c)}\n\n_EITAH Live Games_`));}
+  else if(a==='av')mandaWhats(c);
+  else if(a==='lk'){S.mandou1=1;AMDCartao.soLink(AMDCartao.link(c,(S.room||{}).g));}
   else if(a==='fx')esconde();
   else if(a==='ct'){const O=ordem(jogadores()),v=O[0],emp=O[1]&&O[1].s===v.s,m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),g=jogoAberto(),p1=String(v.n).split(' ')[0];
     AMDCartao.abre({titulo:emp?'🤝 Deu empate!':'🏆 '+v.n+' venceu!',jogo:(()=>{const d=document.createElement('i');d.innerHTML=nomeJogo().replace('<small>',' <small>');return d.textContent.trim()||'Desafio ao vivo';})(),selo:g&&window.AMDMesmaTela&&AMDMesmaTela(g.id)?'':'Disputa ao vivo',linhas:O.map((j,i)=>({pos:emp?1:i+1,n:j.n,v:String(j.x!=null?j.x:j.s)})),chama:emp?'E você, encara?':v.id===ME?'Duvido você ganhar de mim!':'Você encara '+p1+'?',link:'https://athilamendes.github.io/amdigital/'+(m?'m/'+m[1]+'.html':'')});}

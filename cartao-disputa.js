@@ -82,6 +82,46 @@ async function desenha(o){
   const lk=o.link.replace(/^https?:\/\//,'').replace(/\.html$/,'');x.fillStyle='#181311';cabe(x,lk,'800',32,tw);x.fillText(lk,tx,Y+184);
   x.fillStyle='#e9dfda';x.font='700 28px'+F;x.fillText('Plataforma ',56,1312);const pw=x.measureText('Plataforma ').width;x.fillStyle='#fff';x.font='900 28px'+F;x.fillText('EITAH LIVE GAMES',56+pw,1312);x.textAlign='right';x.fillStyle='#fb6a03';x.font='900 36px'+F;x.fillText('@eitahlive',W-56,1312);
   return new Promise(r=>c.toBlob(r,'image/jpeg',.93));}
+/* ---------- convite ao vivo: "VOCÊ FOI DESAFIADO!" (pedido de 24/12) ----------
+   Vai o card (texto todo na imagem) e, na mensagem, só o link curto c/?CODIGO-jogo, que tem a mesma chamada na prévia.
+   prepara(o) deixa o card pronto antes do toque; convida(o,link,nav) abre o compartilhar. o={nome,jogo,marca,selo,link}; o QR Code leva para a mesma sala */
+const guarda={};const fig=u=>guarda[u]||(guarda[u]=img(u).then(i=>{if(!i)delete guarda[u];return i;}));
+async function desenhaConvite(o){
+  try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 40px Inter')));}catch(e){}
+  const [lg,mk,at]=await Promise.all([fig('jogos/aovivo/eitah.svg'),o.marca?fig('jogos/aovivo/g-'+o.marca+'.webp'):null,fig('cards/athilinha-aponta.webp')]);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.textBaseline='alphabetic';
+  x.fillStyle='#181311';x.fillRect(0,0,W,H);let g=x.createRadialGradient(700,620,40,700,620,900);g.addColorStop(0,'#7a2cf0');g.addColorStop(.55,'rgba(74,28,150,.8)');g.addColorStop(1,'rgba(24,19,17,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(790,800,0,790,800,330);g.addColorStop(0,'#fb6a03');g.addColorStop(1,'#fa1652');x.fillStyle=g;x.beginPath();x.arc(790,800,330,0,7);x.fill();
+  if(lg)x.drawImage(lg,36,28,240,240*492/927);
+  const sl=(o.selo||'Ao vivo, agora').toUpperCase();x.font='900 40px'+F;const sw=x.measureText(sl).width+100;rr(x,W-56-sw,52,sw,76,38,'#fa1652');x.fillStyle='#fff';x.beginPath();x.arc(W-56-sw+42,90,13,0,7);x.fill();x.fillText(sl,W-56-sw+68,104);
+  x.fillStyle='#fff';x.font='900 124px'+F;x.fillText('VOCÊ FOI',50,290);x.fillStyle='#ffc933';cabe(x,'DESAFIADO!','900',190,W-104);x.fillText('DESAFIADO!',48,452);
+  if(at){const h=1230,w=h*at.naturalWidth/at.naturalHeight;x.drawImage(at,798-w/2,470,w,h);}
+  /* quem chamou e para qual jogo */
+  x.fillStyle='#e9dfda';x.font='800 38px'+F;x.fillText('Quem desafiou:',56,548);
+  const J=titulo(x,o.jogo,376,150),js=Math.min(J.s,mk?48:56),lh=mk?Math.min(68,330*mk.naturalHeight/mk.naturalWidth):0,bh=J.L.length*js+(mk?lh+20:0)+84;
+  const T=titulo(x,o.nome||'Um amigo',430,Math.min(210,1016-bh-22-566)),s=Math.min(T.s,92);let y=566+s*.86;x.fillStyle='#fff';x.font='900 '+s+'px'+F;T.L.forEach(l=>{x.fillText(l,54,y);y+=s;});
+  const jy=Math.min(Math.max(y-s*.86+34,736),1016-bh);
+  rr(x,56,jy,430,bh,28,'#fff');x.fillStyle='#7a2cf0';x.font='900 30px'+F;x.fillText('O jogo é',82,jy+46);x.fillStyle='#181311';x.font='900 '+js+'px'+F;let q=jy+58+js*.82;J.L.forEach(l=>{x.fillText(l,81,q);q+=js;});
+  if(mk){const lw=lh*mk.naturalWidth/mk.naturalHeight,ly=jy+bh-lh-22;if(o.marca==='nh')rr(x,76,ly-8,lw+20,lh+16,14,'#181311');x.drawImage(mk,o.marca==='nh'?86:82,ly,lw,lh);}
+  g=x.createLinearGradient(0,1000,0,1270);g.addColorStop(0,'rgba(24,19,17,0)');g.addColorStop(1,'#181311');x.fillStyle=g;x.fillRect(0,1000,W,350);
+  rr(x,40,1036,W-80,232,34,'#fb6a03');const Q=o.link?qrMatriz(o.link):null;let tx=80;if(Q){rr(x,54,1050,204,204,24,'#fff');const k=172/Q.length;x.fillStyle='#181311';Q.forEach((r,b)=>r.forEach((d,a)=>{if(d)x.fillRect(70+a*k,1066+b*k,k+.5,k+.5);}));tx=290;}
+  x.fillStyle='#181311';cabe(x,'Toque no link e entre 👇','900',82,W-66-tx);x.fillText('Toque no link e entre 👇',tx,1146);x.font='800 40px'+F;if(Q)x.fillText('Está do lado? Aponte a câmera.',tx,1212);
+  x.textAlign='left';x.fillStyle='#fff';x.font='900 30px'+F;x.fillText('EITAH LIVE GAMES',56,1316);x.textAlign='right';x.fillStyle='#fb6a03';x.font='900 38px'+F;x.fillText('@eitahlive',W-56,1316);
+  return new Promise(r=>c.toBlob(b=>r(b&&new File([b],'voce-foi-desafiado.jpg',{type:'image/jpeg'})),'image/jpeg',.92));}
+const pr={k:'',p:null,f:null};
+function prepara(o){const k=JSON.stringify([o.nome,o.jogo,o.marca,o.selo,o.link]);if(pr.k===k&&pr.p)return pr.p;pr.k=k;pr.f=null;const p=pr.p=desenhaConvite(o).then(f=>{if(pr.k===k){pr.f=f;if(!f)pr.p=null;}return f;},()=>{if(pr.k===k)pr.p=null;return null;});return p;}
+function base(){try{if(/^https?:$/.test(location.protocol))return location.origin+location.pathname.replace(/[^/]*$/,'');}catch(e){}return 'https://athilamendes.github.io/amdigital/';}
+const link=(cod,jogo)=>base()+'c/?'+cod+(jogo&&jogo!=='quem-sabe-primeiro'?'-'+jogo:'');
+const texto=l=>'🔥 *Entre agora* 👇\n'+l;
+/* celular: compartilhar do sistema com o card; computador (ou sem suporte): WhatsApp com o link, e a prévia mostra a chamada */
+async function convida(o,l,nav){nav=nav||navigator;const t=texto(l),wa=()=>{const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);};
+  let cel=false;try{cel=!!nav.share&&matchMedia('(pointer:coarse)').matches;}catch(e){}if(!cel)return wa();
+  o.link=l;const p=prepara(o);let f=pr.f;if(!f)f=await Promise.race([p,new Promise(r=>setTimeout(()=>r(null),2500))]);
+  const vai=d=>nav.share(d).then(()=>1,e=>e&&e.name==='AbortError'?1:0);let ok=0;
+  try{if(f&&nav.canShare&&nav.canShare({files:[f]}))ok=await vai({files:[f],text:t});if(!ok)ok=await vai({text:t});}catch(e){}if(!ok)wa();}
+/* convite clicável: vai só o endereço; o WhatsApp mostra a foto "Você foi desafiado!" (c/index.html) e o toque na foto abre a sala */
+function soLink(l,nav){nav=nav||navigator;const wa=()=>{const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(l);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);};
+  try{if(nav.share&&matchMedia('(pointer:coarse)').matches){nav.share({url:l}).catch(e=>{if(e.name!=='AbortError')wa();});return;}}catch(e){}wa();}
 function copia(t){let ok=false;try{const i=document.createElement('textarea');i.value=t;i.readOnly=true;i.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';cx.append(i);i.focus();i.setSelectionRange(0,t.length);ok=document.execCommand('copy');i.remove();}catch(e){}return ok?Promise.resolve(true):navigator.clipboard?navigator.clipboard.writeText(t).then(()=>true,()=>false):Promise.resolve(false);}
 function fecha(){vez++;if(!cx)return;const u=cx.dataset.u;cx.remove();cx=null;if(u)setTimeout(()=>URL.revokeObjectURL(u),2000);}
 async function abre(o){fecha();const eu=vez;if(!document.getElementById('amdct-st')){const st=document.createElement('style');st.id='amdct-st';st.textContent='#amdct{position:fixed;inset:0;z-index:2147483647;background:rgba(12,8,6,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));font-family:Inter,system-ui,sans-serif;color:#fff}#amdct img{flex:0 1 auto;min-height:0;max-width:min(100%,560px);object-fit:contain;border-radius:16px;-webkit-touch-callout:default;user-select:auto}#amdct .av{min-height:20px;font-weight:700;font-size:15px;text-align:center}#amdct .l{flex:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:min(100%,560px)}#amdct button{border:0;border-radius:14px;padding:13px 6px;font:900 16px/1.1 Inter,system-ui,sans-serif;background:#2e2420;color:#fff;cursor:pointer}#amdct .p{grid-column:1/-1;background:#25d366;color:#06331a;font-size:19px}@media (max-height:520px) and (orientation:landscape){#amdct{display:grid;grid-template-columns:auto minmax(200px,340px);grid-template-rows:1fr auto auto 1fr;justify-content:center;column-gap:16px}#amdct img{grid-row:1/-1;height:calc(100dvh - 20px);max-width:none}#amdct .av{grid-column:2;grid-row:2}#amdct .l{grid-column:2;grid-row:3;width:100%}}';document.head.append(st);}
@@ -96,5 +136,5 @@ async function abre(o){fecha();const eu=vez;if(!document.getElementById('amdct-s
   q('c').onclick=()=>{let d=null;try{if(navigator.canShare&&navigator.canShare({files:[f],text:t}))d={files:[f],text:t};else if(navigator.canShare&&navigator.canShare({files:[f]}))d={files:[f]};}catch(e){}
     if(d){navigator.share(d).catch(e=>{if(e.name!=='AbortError'){baixa();av('Card baixado. Agora é só anexar na conversa.');}});return;}
     baixa();copia(t).then(ok=>av(ok?'✅ Card baixado e convite copiado. É só anexar e colar.':'✅ Card baixado. É só anexar na conversa.'));};}
-window.AMDCartao={abre,fecha,desenha};
+window.AMDCartao={abre,fecha,desenha,prepara,convida,soLink,link,texto,desenhaConvite};
 })();
