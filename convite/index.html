@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<title>Convite de aniversário em vídeo</title>
-<meta name="claude:search" content="Convite de aniversário em vídeo interativo, em português. O vídeo toca em tela cheia e a pessoa brinca por cima dele: acerta o botão SIM que foge, estoura balões, responde uma pergunta e confirma presença com nome, WhatsApp e e-mail. Visual de festa com bandeirinhas e balões.">
+<meta property="og:title" content="Você vem?"><meta property="og:description" content="Você recebeu um convite em vídeo. Assista, jogue e garanta seu ingresso."><meta property="og:image" content="https://athilamendes.github.io/amdigital/convite/previa-link.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<title>Convite em vídeo</title>
+<meta name="claude:search" content="Convite em vídeo interativo para qualquer evento, em português. O vídeo toca em tela cheia e a pessoa brinca por cima dele: acerta o botão SIM que foge, estoura balões, responde uma pergunta e confirma presença com nome, WhatsApp e e-mail. Visual de festa com bandeirinhas e balões.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
@@ -76,7 +77,7 @@ dl{margin:0 0 12px;display:grid;gap:4px}dl div{border-top:2px dashed #cdbf9d;pad
   <label id="lz">WhatsApp com DDD<input id="zap" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(00) 00000-0000"></label>
   <label id="lq">Quantas pessoas vão, contando com você?<input id="qtd" type="number" inputmode="numeric" min="1" max="10" value="1"></label>
   <label id="lm">E-mail<input id="mail" type="email" inputmode="email" autocomplete="email" maxlength="80" autocapitalize="none"></label>
-  <label class="lg"><input id="ok" type="checkbox"><span>Autorizo o uso destes dados só para falar comigo sobre esta festa.</span></label>
+  <label class="lg"><input id="ok" type="checkbox"><span>Autorizo o uso destes dados só para falar comigo sobre este evento.</span></label>
   <p id="erro" role="alert"></p>
   <button class="verde" id="enviar">Confirmar: eu vou!</button>
   <button type="button" class="liso" id="naoVou">Não vou conseguir ir</button>
@@ -113,7 +114,7 @@ const anima=f=>{let vivo=true,u=performance.now();const q=n=>{if(!vivo)return;f(
 
 const segue=()=>vai(cena+1),fases={
  /* 1: acertar o SIM que foge */
- sim:()=>{titulo('Você vem?','Acerte o SIM 3 vezes');const W=jogo.clientWidth,H=jogo.clientHeight,y0=H*.42,y1=H-190,s=el('button',{id:'sim',textContent:'SIM'}),n=el('button',{id:'nao',textContent:'NÃO'});jogo.append(s,n);
+ sim:()=>{titulo(C.chamada||'Você vem?','Acerte o SIM 3 vezes');const W=jogo.clientWidth,H=jogo.clientHeight,y0=H*.42,y1=H-190,s=el('button',{id:'sim',textContent:'SIM'}),n=el('button',{id:'nao',textContent:'NÃO'});jogo.append(s,n);
   let x=W/2-64,y=(y0+y1)/2,a=.7,vel=calmo?60:150,k=0,no=0;
   parar=anima(d=>{x+=Math.cos(a)*vel*d;y+=Math.sin(a)*vel*d;if(x<8||x>W-136){a=Math.PI-a;x=Math.max(8,Math.min(W-136,x));}if(y<y0||y>y1){a=-a;y=Math.max(y0,Math.min(y1,y));}s.style.transform=`translate(${x}px,${y}px)`;});
   const pega=e=>{e.preventDefault();k++;som(440+k*160,.14);festa(x+64,y+39,12);if(k>=3){parar();vitoria();s.onpointerdown=s.onclick=null;titulo('Você disse SIM!');setTimeout(segue,550);return;}
@@ -124,7 +125,7 @@ const segue=()=>vai(cena+1),fases={
  /* 2: estourar balões */
  baloes:()=>{const W=jogo.clientWidth,H=jogo.clientHeight;let n=0,id=0;const B=[];const placar=()=>titulo('Estoure os balões!',`${n} de ${C.baloes}`);placar();
   const nasce=y=>{const c=cores[id++%4],e=el('button',{className:'bl'});e.setAttribute('aria-label','Balão');e.innerHTML=`<svg viewBox="0 0 86 128"><path d="M43 100q9 12-3 28" stroke="#fff" stroke-width="2" fill="none"/><path d="M43 92l-9 12h18z" fill="${c}"/><ellipse cx="43" cy="49" rx="39" ry="47" fill="${c}" stroke="#fff" stroke-width="3"/><ellipse cx="29" cy="30" rx="8" ry="13" fill="#fff" opacity=".75" transform="rotate(25 29 30)"/></svg>`;
-   const b={e,x:8+Math.random()*(W-102),y,v:(calmo?50:85)+Math.random()*70,f:Math.random()*6};const pega=ev=>{ev.preventDefault();if(!b.e)return;festa(b.x+43,b.y+50);b.e.remove();b.e=null;B.splice(B.indexOf(b),1);n++;som(700,.08,'square',160);placar();if(n>=C.baloes){parar();vitoria();titulo('A festa está aberta!');jogo.replaceChildren();setTimeout(segue,600);}else if(n+B.length<C.baloes+3)nasce(H);};
+   const b={e,x:8+Math.random()*(W-102),y,v:(calmo?50:85)+Math.random()*70,f:Math.random()*6};const pega=ev=>{ev.preventDefault();if(!b.e)return;festa(b.x+43,b.y+50);b.e.remove();b.e=null;B.splice(B.indexOf(b),1);n++;som(700,.08,'square',160);placar();if(n>=C.baloes){parar();vitoria();titulo('Muito bem!');jogo.replaceChildren();setTimeout(segue,600);}else if(n+B.length<C.baloes+3)nasce(H);};
    e.onpointerdown=pega;e.onclick=ev=>{if(ev.detail===0)pega(ev);};B.push(b);jogo.append(e);};
   for(let i=0;i<6;i++)nasce(H*.55+i*H*.13);
   parar=anima(d=>{for(const b of B){b.y-=b.v*d;b.f+=d*2;if(b.y<-130)b.y=H,b.x=8+Math.random()*(W-102);b.e.style.transform=`translate(${b.x+Math.sin(b.f)*6}px,${b.y}px)`;}});},
@@ -143,7 +144,7 @@ $('zap').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').r
 /* grava a confirmação e soma as vagas na mesma operação. A chave é o WhatsApp: cada número confirma uma vez só */
 const MSG={dup:'Este WhatsApp já confirmou presença.',cheio:'As vagas acabaram. Fale com quem convidou você.',fechado:'As confirmações já foram encerradas.'};
 async function envia(p){if(C.teste)return;const id=C.id,k=C.pede.zap?'55'+p.w:guarda.g('aparelho-'+id,null)||'d'+[...crypto.getRandomValues(new Uint8Array(20))].map(x=>(x%36).toString(36)).join('');guarda.s('aparelho-'+id,k);
- const d={n:p.n.slice(0,60),cod:p.cod,q:p.q,t:{'.sv':'timestamp'},ok:'Autorizo o uso destes dados só para falar comigo sobre esta festa.'};if(C.pede.zap)d.w=k;if(C.pede.mail)d.m=p.m;
+ const d={n:p.n.slice(0,60),cod:p.cod,q:p.q,t:{'.sv':'timestamp'},ok:'Autorizo o uso destes dados só para falar comigo sobre este evento.'};if(C.pede.zap)d.w=k;if(C.pede.mail)d.m=p.m;
  const antes=guarda.g('tentou-'+id,null);guarda.s('tentou-'+id,{k,cod:p.cod});
  const r=await fetch(DB+'/convites.json',{method:'PATCH',body:JSON.stringify({[`conf/${id}/${k}`]:d,[`cont/${id}`]:{'.sv':{increment:p.q}}})});if(r.ok)return;
  if(r.status!==401&&r.status!==403)throw r.status;
@@ -199,9 +200,9 @@ const abre=(...f)=>{$('tela').replaceChildren(...f);$('tela').hidden=false;},vol
 async function telaIngresso(I){const i=el('img',{alt:'Seu ingresso'}),p=el('p',{textContent:'Mostre este QR Code na entrada.'}),b=el('button',{textContent:'Salvar ou compartilhar'});let f;b.onclick=()=>manda(f,p);abre(el('div',{className:'im'},i),p,b,volta());f=await mostraImg(i,await artIngresso(I),'ingresso.jpg');}
 function telaFoto(I){let P=null,lado=!!C.aniv,z=1,f=null,vez=0;const i=el('img',{alt:'Card Eu já estou lá'}),p=el('p',{textContent:'Sua foto fica só no seu celular.'}),arq=el('input',{type:'file',accept:'image/*',id:'arq'}),tx=el('span',{textContent:'Escolher ou tirar foto'}),zo=el('input',{type:'range',min:.6,max:1.5,step:.02,value:1,hidden:true,ariaLabel:'Tamanho da foto'}),b=el('button',{textContent:'Compartilhar',className:'verde',disabled:true});b.style.opacity=.45;
  const faz=async()=>{const v=++vez,c=await artFoto(I,P,lado,z);if(v===vez)f=await mostraImg(i,c,'eu-ja-estou-la.jpg');},ch=(t,l)=>{const k=el('button',{className:'ch',textContent:t});k.setAttribute('aria-pressed',l===lado);k.onclick=()=>{lado=l;[...k.parentNode.children].forEach(o=>o.setAttribute('aria-pressed',o===k));faz();};return k;};
- arq.onchange=async()=>{const a=arq.files[0];if(!a)return;p.textContent='Colocando você na festa...';arq.disabled=true;try{P=await recorta(a);z=1;zo.value=1;zo.hidden=false;await faz();b.disabled=false;b.style.opacity=1;tx.textContent='Trocar foto';p.textContent='Arraste a barra para ajustar o tamanho.';vitoria();}catch(e){p.textContent='Não consegui abrir essa foto. Tente outra.';}arq.disabled=false;arq.value='';};
+ arq.onchange=async()=>{const a=arq.files[0];if(!a)return;p.textContent='Colocando você no evento...';arq.disabled=true;try{P=await recorta(a);z=1;zo.value=1;zo.hidden=false;await faz();b.disabled=false;b.style.opacity=1;tx.textContent='Trocar foto';p.textContent='Arraste a barra para ajustar o tamanho.';vitoria();}catch(e){p.textContent='Não consegui abrir essa foto. Tente outra.';}arq.disabled=false;arq.value='';};
  zo.oninput=()=>{z=+zo.value;faz();};b.onclick=()=>manda(f,p);
- abre(el('div',{className:'im'},i),C.aniv?el('div',{className:'g'},ch('Com o aniversariante',true),ch('No meio da festa',false)):'',zo,p,el('div',{className:'g'},el('label',{className:'arq'},tx,arq),b),volta());faz();recortador().catch(()=>{});}
+ abre(el('div',{className:'im'},i),C.aniv?el('div',{className:'g'},ch(C.anivModelo?'Com o Athilinha':'Com quem convidou',true),ch('Só eu',false)):'',zo,p,el('div',{className:'g'},el('label',{className:'arq'},tx,arq),b),volta());faz();recortador().catch(()=>{});}
 $('naoVou').onclick=()=>{$('ficha').hidden=true;titulo('Que pena!','Se mudar de ideia, o convite continua valendo.');const b=el('button',{textContent:'Mudei de ideia: eu vou!'});b.style.cssText='position:absolute;left:18px;right:18px;bottom:22px';b.onclick=()=>{b.remove();titulo('');$('ficha').hidden=false;};jogo.replaceChildren(b);};
 
 /* baixa o vídeo inteiro antes: os pulos entre as cenas ficam instantâneos */
