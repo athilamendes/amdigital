@@ -46,6 +46,8 @@ window.CONVITE={
  prontos:{almoconilo:{modo:'tela',video:'meu',meu:{u:'almoco-nilo.mp4',b:5247242,d:22.45,p:[[14.8,22.4]],q:true},amb:'capa-almoco-nilo.jpg',
   fases:[],chamada:'Você vem para o almoço?',pede:{zap:true,mail:false,qtd:false},
   festa:{titulo:'Almoço na Nilo Distribuidora',onde:'Nilo Distribuidora',data:'2026-12-28',hora:'11:30'}},
+ testedeuso:{nome:'Vídeo novo: teste de uso',modo:'tela',video:'meu',meu:{u:'teste-de-uso.mp4',b:9918632,d:56.5,p:[[54.5,56.4]],q:true},amb:'capa-teste-de-uso.jpg',
+  fases:[],chamada:'Você vem?',pede:{zap:true,mail:false,qtd:false},festa:{titulo:'',onde:'',data:'',hora:''}},
  reveillon:{video:'reveillon',fundo:'havai',
   itens:{texto:'Escolha os sabores',lista:[{k:'lagosta',n:'Lagosta',d:'lagosta',p:16},{k:'camarao',n:'Camarão',d:'camarao',p:14},{k:'queijo',n:'Queijo',d:'queijo',p:10},{k:'carne',n:'Carne',d:'carne',p:12}]},
   fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:false},
