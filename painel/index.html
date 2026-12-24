@@ -176,6 +176,7 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 <section class="box" id="entrar"><h2>Entrar</h2><p class="sub">Use a sua conta Google (a mesma do Firebase).</p><div class="row"><button id="login">Entrar com Google</button></div><p class="err" id="lerr"></p><p class="sub" id="inapp" hidden>Abriu pelo Instagram ou outro app? O Google não deixa entrar por aí: toque nos 3 pontinhos e escolha <b>Abrir no navegador</b> (Chrome ou Safari).</p></section>
 <div id="app" hidden style="gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button><button class="gh" id="atual">↻ Atualizar</button></div>
+  <section class="box" id="sconv"><details id="cvD"><summary class="scS">📣 Convidar para o portal</summary><div id="cvB" style="margin-top:12px;--cv-ink:var(--ink);--cv-mu:var(--muted);--cv-li:var(--line)"></div></details></section>
   <section class="box" id="sdest"><details id="dsD"><summary class="scS">⭐ Destaque do momento<span id="dsAg"></span></summary>
     <div class="dsG"><label>Desafio<select id="dsJ"><option value="">Carregando…</option></select></label>
       <label>Título do banner<input id="dsT" maxlength="50"></label>
@@ -894,6 +895,7 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
 #dsF{-webkit-appearance:none;appearance:none;min-height:46px;max-width:100%}
 .dsC{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center;margin-top:12px;padding:10px;border:2px solid var(--line);border-radius:16px;max-width:520px}.dsC img{width:100%;aspect-ratio:4/5;border-radius:10px;background:var(--bg);display:block}.dsC>div{display:grid;gap:7px;min-width:0}.dsC b{font-size:14px}.dsC button{font-size:13.5px;padding:.7em .3em;width:100%}
 #dsD>.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dsD .row button{font-size:14px;padding:.75em .4em}</style>
+<script src="../convites.js?v=1"></script><script>/* 3 convites prontos: monta ao abrir a área */document.getElementById('cvD').addEventListener('toggle',function(){const b=document.getElementById('cvB');if(this.open&&!b.firstChild&&window.AMDConvites)AMDConvites.monta(b);});</script>
 <script id="agradecer">
 /* 23/12 (pedido do Áthila): agradecer quem jogou. O toque no WhatsApp do contato pergunta se quer mandar o card.
    O WhatsApp não deixa o site mandar imagem direto para um número: a conversa certa abre com o texto e o link /obrigado/ (a prévia do link é o card), e o card com o nome fica copiado para colar.
@@ -961,6 +963,6 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
 })();
 </script>
 <style>.agS{display:inline-block;margin:4px 0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted)}#conv .lk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit}#conv.agr .bx>.lk{display:block;margin:12px auto 0;font-size:14px}#conv.agr pre{overflow-wrap:anywhere}.agX{display:inline-block;background:#c8102e;color:#fff;font-weight:800;border-radius:10px;padding:.45em .8em;cursor:not-allowed}.agV{color:#d3152f}#conv.agr img{max-height:46vh;width:auto;max-width:100%;margin:auto}#conv.agr .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#conv.agr .row button{font-size:15px;padding:.85em .3em;margin:0;width:100%}#conv.agr .ok-msg:empty,#conv.agr .dica:empty{display:none}#conv.agr .dica{margin:10px 0;font-size:14px;line-height:1.35}</style>
-<style id="scli-css">:is(#scli,#sdest,#sord) details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}:is(#scli,#sdest,#sord) details>summary.scS::before{content:"▸ "}:is(#scli,#sdest,#sord) details[open]>summary.scS::before{content:"▾ "}:is(#scli,#sdest,#sord) details[open]>summary.scS{color:#f28c1e}
+<style id="scli-css">:is(#scli,#sdest,#sord,#sconv) details>summary.scS{cursor:pointer;list-style:none;font-weight:800;font-size:1.15rem}:is(#scli,#sdest,#sord,#sconv) details>summary.scS::before{content:"▸ "}:is(#scli,#sdest,#sord,#sconv) details[open]>summary.scS::before{content:"▾ "}:is(#scli,#sdest,#sord,#sconv) details[open]>summary.scS{color:#f28c1e}
 .scR{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:8px 10px}.scN{flex:1 1 140px;font-weight:700}.scV{font-size:1.5rem;letter-spacing:.18em;font-variant-numeric:tabular-nums;min-width:4.6em}.scR button{padding:.45em .8em}</style>
 </body></html>

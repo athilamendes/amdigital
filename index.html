@@ -2058,7 +2058,7 @@ async function shareGame(portal){const id=portal?null:curId();const text=shareTe
     if(cardFile&&navigator.canShare&&navigator.canShare({files:[cardFile]})){try{await navigator.share({files:[cardFile],text:shareCurto(id)});return;}catch(e){if(e&&e.name==='AbortError')return;}}
     try{await navigator.share({text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   copyText(text,'Texto e link copiados');}
-$('pshare').addEventListener('click',()=>shareGame(true));
+$('pshare').addEventListener('click',()=>window.AMDConvites?AMDConvites.abre():shareGame(true)); /* 3 convites prontos: convites.js */
 function setReorder(on){reordering=on;document.body.classList.toggle('reorder',on);$('reordbar').hidden=!on;$('reord').hidden=on;if(on)$('reordbar').scrollIntoView({block:'nearest'});}
 $('reord').addEventListener('click',()=>setReorder(true));$('reordok').addEventListener('click',()=>{setReorder(false);toast('Ordem salva');});
 $('reorddef').addEventListener('click',()=>{saveOrd({});renderMenu();toast('Ordem original');});
@@ -2145,6 +2145,7 @@ icBotao();destPinta();document.addEventListener('DOMContentLoaded',destPinta);se
 })();
 </script>
 <script src="novos-jogos.js"></script>
+<script src="convites.js"></script>
 <style id="amd-tela">/*amd-tela-inicio*/
 /* EITAH Live Games · tela cheia no celular (30/11/2026).
    Durante a partida (classe .jogando na .stage) o jogo ocupa a tela: barra de botões compacta em uma linha,
