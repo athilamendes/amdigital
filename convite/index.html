@@ -49,13 +49,21 @@ input[type=text],input[type=tel],input[type=email]{display:block;width:100%;heig
 .folha button,.folha a.b{width:100%}.verde{background:#148a4d!important;color:#fff!important}
 .liso{background:none!important;color:#0d4549!important;font-size:16px;font-weight:600;min-height:44px;text-decoration:underline}
 #erro{color:#b3190f;min-height:22px;margin:0 0 4px;font-size:15px}
+#ing{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:12px;align-items:center;margin-bottom:12px}#ing canvas{width:116px;height:116px;display:block;background:#fff;border-radius:10px}#ing dl{margin:0}#ing small{display:block;text-align:center;font-size:13px;margin-top:2px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.folha .g>*{font-size:17px;padding:8px}.g .t{grid-column:1/-1;font-size:22px!important}.folha .g>.t~:last-child:nth-child(even),.folha .g>:first-child:not(.t)~:last-child:nth-child(odd){grid-column:1/-1}
+#tela{position:absolute;inset:0;z-index:8;background:#072a2d;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 14px}
+#tela .im{flex:1;min-height:0;position:relative}#tela img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#tela p{margin:0;text-align:center;font-size:15px;min-height:20px}#tela button,.arq{font-size:17px;min-height:50px}
+.arq{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;margin:0;border-radius:16px;background:var(--sol);color:var(--tinta);cursor:pointer;padding:8px}.arq input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.arq:focus-within{outline:4px solid #fff}
+#tela .ch{background:none;border:2px solid var(--creme);color:var(--creme);font-size:15px}#tela .ch[aria-pressed=true]{background:var(--creme);color:var(--tinta)}
+#tela input[type=range]{width:100%;height:32px;accent-color:var(--sol)}#tela .liso{color:var(--creme)!important}
 dl{margin:0 0 12px;display:grid;gap:4px}dl div{border-top:2px dashed #cdbf9d;padding-top:6px}dt{font-size:14px;color:#51625f}dd{margin:0;font-size:19px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 #capa{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px;text-align:center;background:url(capa.jpg) 50% 25%/cover}
 #capa::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(7,42,45,.94) 74%)}
 #capa>*{position:relative}#capa h1{margin:0;font-size:clamp(33px,10vw,44px);line-height:1;color:#fff}#capa p{margin:0;color:#fff}
 #capa button{min-height:66px;font-size:26px}#capa button:disabled{background:#e4d9bd;color:#4e4a3c}
 #som{position:absolute;right:12px;bottom:12px;z-index:7}
-@media(max-height:640px){.folha h2{font-size:22px}input[type=text],input[type=tel],input[type=email]{height:42px}#ops button{min-height:52px;font-size:21px}}
+@media(max-height:640px){#tela{gap:6px}#tela button,.arq{min-height:44px;font-size:15px}.folha h2{font-size:22px}input[type=text],input[type=tel],input[type=email]{height:42px}#ops button{min-height:52px;font-size:21px}}
 @media(prefers-reduced-motion:reduce){.folha,#ops button.x{animation:none}}
 </style></head><body>
 <div id="app"><div id="palco">
@@ -65,17 +73,18 @@ dl{margin:0 0 12px;display:grid;gap:4px}dl div{border-top:2px dashed #cdbf9d;pad
  <form id="ficha" class="folha" hidden novalidate>
   <h2>Confirme sua presença</h2>
   <label>Nome<input id="nome" type="text" autocomplete="name" maxlength="60"></label>
-  <label>WhatsApp com DDD<input id="zap" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(00) 00000-0000"></label>
-  <label>E-mail<input id="mail" type="email" inputmode="email" autocomplete="email" maxlength="80" autocapitalize="none"></label>
+  <label id="lz">WhatsApp com DDD<input id="zap" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(00) 00000-0000"></label>
+  <label id="lm">E-mail<input id="mail" type="email" inputmode="email" autocomplete="email" maxlength="80" autocapitalize="none"></label>
   <label class="lg"><input id="ok" type="checkbox"><span>Autorizo o uso destes dados só para falar comigo sobre esta festa.</span></label>
   <p id="erro" role="alert"></p>
   <button class="verde" id="enviar">Confirmar: eu vou!</button>
   <button type="button" class="liso" id="naoVou">Não vou conseguir ir</button>
  </form>
  <section id="fim" class="folha" hidden></section>
+ <section id="tela" hidden></section>
  <div id="capa"><h1>Você recebeu um convite</h1><p>Ligue o som e responda dentro do vídeo.</p><button id="play" disabled>Carregando 0%</button></div>
 </div><footer><img src="eitah.svg" alt="EITAH Live Games"><span>@eitahlive</span></footer></div>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="qrcode.js"></script>
 <script>{
 const C=window.CONVITE,$=i=>document.getElementById(i),v=$('v'),jogo=$('jogo'),leg=$('leg'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e;};
@@ -127,7 +136,8 @@ const fases=[
  ()=>{}
 ];
 
-/* ficha */
+/* ficha: só pede o que está ligado em config.js */
+$('lz').hidden=!C.pede.zap;$('lm').hidden=!C.pede.mail;
 const campos=['nome','zap','mail'],rasc=guarda.g('rascunho',{});campos.forEach(i=>{$(i).value=rasc[i]||'';$(i).oninput=()=>{rasc[i]=$(i).value;guarda.s('rascunho',rasc);};});
 $('zap').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'').slice(0,11);e.target.value=d.length<3?d:`(${d.slice(0,2)}) `+(d.length>10?d.slice(2,7)+'-'+d.slice(7):d.length>6?d.slice(2,6)+'-'+d.slice(6):d.slice(2));});
 /* mesmo Firebase dos outros desafios: contatos/ só o dono lê. O e-mail vai dentro de "autorizou", o campo que cabe na regra publicada */
@@ -136,21 +146,63 @@ async function envia(p){if(C.teste)return;
  const r=await fetch(`https://amdigital-ranking-default-rtdb.firebaseio.com/contatos/${id}.json`,{method:'PUT',body:JSON.stringify({n:p.n.slice(0,24),w:'55'+p.w,jogo:'Convite de aniversário',x:C.id,t:{'.sv':'timestamp'},autorizou:['CONVITE',p.n.replace(/\|/g,' '),p.m.replace(/\|/g,' '),'Autorizo o uso destes dados só para falar comigo sobre esta festa.'].join('|').slice(0,300)})});if(!r.ok)throw r.status;
  guarda.s('envio',null);}
 $('ficha').onsubmit=async e=>{e.preventDefault();const n=$('nome').value.trim(),w=$('zap').value.replace(/\D/g,''),m=$('mail').value.trim(),er=(t,i)=>{$('erro').textContent=t;$(i).focus();som(170,.2,'sawtooth',110);};
- if(n.length<2)return er('Escreva o seu nome.','nome');if(!/^[1-9]\d{9,10}$/.test(w))return er('Confira o WhatsApp, com DDD.','zap');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return er('Confira o e-mail.','mail');if(!$('ok').checked)return er('Marque a autorização para confirmar.','ok');
+ if(n.length<2)return er('Escreva o seu nome.','nome');if(C.pede.zap&&!/^[1-9]\d{9,10}$/.test(w))return er('Confira o WhatsApp, com DDD.','zap');if(C.pede.mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return er('Confira o e-mail.','mail');if(!$('ok').checked)return er('Marque a autorização para confirmar.','ok');
  $('erro').textContent='';$('enviar').disabled=true;$('enviar').textContent='Confirmando...';
- try{await envia({n,w,m,t:Date.now()});}catch(x){$('erro').textContent='Não consegui confirmar. Veja a internet e toque de novo.';return;}finally{$('enviar').disabled=false;$('enviar').textContent='Confirmar: eu vou!';}
- document.activeElement.blur();$('ficha').hidden=true;campos.forEach(i=>{$(i).value='';});guarda.s('rascunho',{});$('ok').checked=false;vitoria();ingresso(n);vai(4);$('barras').lastElementChild.classList.add('ok');};
-function ingresso(n){const F=C.festa,u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(F.titulo)+'&dates='+F.inicio+'/'+F.fim+'&ctz=America/Sao_Paulo&location='+encodeURIComponent(F.onde),li=(a,b)=>el('div',{},el('dt',{textContent:a}),el('dd',{textContent:b}));
- const de=el('button',{className:'liso',textContent:'Brincar de novo'});de.onclick=()=>{$('fim').hidden=true;vai(0);};
- const ag=el('a',{className:'b',href:u,target:'_blank',rel:'noopener',textContent:'Pôr na agenda'});
- $('fim').replaceChildren(el('h2',{textContent:n.split(' ')[0]+', sua presença está confirmada!'}),el('dl',{},li('Quando',F.quando),li('Onde',F.onde)),...(F.aviso?[el('p',{style:'margin:0 0 10px;font-size:14px',textContent:F.aviso})]:[]),ag,de);$('fim').hidden=false;}
+ const cod=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+ try{await envia({n,w,m,cod,t:Date.now()});guarda.s('ingresso',{n,cod});}catch(x){$('erro').textContent='Não consegui confirmar. Veja a internet e toque de novo.';return;}finally{$('enviar').disabled=false;$('enviar').textContent='Confirmar: eu vou!';}
+ document.activeElement.blur();$('ficha').hidden=true;campos.forEach(i=>{$(i).value='';});guarda.s('rascunho',{});$('ok').checked=false;vitoria();ingresso({n,cod});vai(4);$('barras').lastElementChild.classList.add('ok');};
+/* ---------- ingresso ---------- */
+const F=C.festa,primeiro=n=>n.trim().split(/\s+/)[0],textoQR=I=>C.teste?`TESTE ${F.titulo} | ${I.n} | ${I.cod}`:`${C.porta}#${C.id}-${I.cod}`;
+function qr(x,txt,X,Y,L){const q=qrcode(0,'M');q.addData(unescape(encodeURIComponent(txt)));q.make();const n=q.getModuleCount(),m=L/(n+8);x.fillStyle='#fff';x.fillRect(X,Y,L,L);x.fillStyle='#10292b';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))x.fillRect(X+(c+4)*m,Y+(r+4)*m,m+.4,m+.4);}
+function ingresso(I){const li=(a,b)=>el('div',{},el('dt',{textContent:a}),el('dd',{textContent:b})),bot=(t,f,c='')=>{const b=el('button',{textContent:t,className:c});b.onclick=f;return b;},g=el('div',{className:'g'}),q=el('canvas',{width:464,height:464});qr(q.getContext('2d'),textoQR(I),0,0,464);
+ if(C.foto)g.append(bot('Eu já estou lá! Pôr minha foto',()=>telaFoto(I),'t verde'));
+ if(C.ingresso)g.append(bot('Salvar ingresso',()=>telaIngresso(I)));
+ if(C.agenda)g.append(el('a',{className:'b',target:'_blank',rel:'noopener',textContent:'Pôr na agenda',href:'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(F.titulo)+'&dates='+F.inicio+'/'+F.fim+'&ctz=America/Sao_Paulo&location='+encodeURIComponent(F.onde)}));
+ if(C.whats!==null)g.append(el('a',{className:'b',target:'_blank',rel:'noopener',textContent:'Avisar no WhatsApp',href:`https://wa.me/${C.whats}?text=`+encodeURIComponent(`Presença confirmada! Eu vou: ${F.titulo}, ${F.quando}.`)}));
+ $('fim').replaceChildren(el('h2',{textContent:primeiro(I.n)+', sua presença está confirmada!'}),el('div',{id:'ing'},el('dl',{},li('Quando',F.quando),li('Onde',F.onde)),C.ingresso?el('div',{},q,el('small',{textContent:I.cod})):''),...(F.aviso?[el('p',{style:'margin:0 0 8px;font-size:14px',textContent:F.aviso})]:[]),g);
+ if(C.teste)$('fim').append(bot('Recomeçar o teste',()=>{guarda.s('ingresso',null);$('fim').hidden=true;vai(0);},'liso'));
+ $('fim').hidden=false;}
+
+/* ---------- imagens: ingresso e foto na festa (tudo feito no aparelho, nada é enviado) ---------- */
+const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;}),memo={},pega=u=>memo[u]=memo[u]||img(u);
+const letra=(x,t,px,X,Y,larg,al='center')=>{do{x.font=`800 ${px}px "Baloo 2",system-ui,sans-serif`;px-=2;}while(x.measureText(t).width>larg&&px>20);x.textAlign=al;x.fillText(t,X,Y);};
+async function base(alt){const c=el('canvas',{width:1080,height:alt}),x=c.getContext('2d');await document.fonts.load('800 40px "Baloo 2"').catch(()=>{});x.drawImage(await pega('festa.jpg'),0,0,1080,1920);return[c,x];}
+async function rodape(x,alt){x.fillStyle='#072a2d';x.fillRect(0,alt-90,1080,90);const l=await pega('eitah.svg');const h=60,w=h*l.width/l.height;x.drawImage(l,40,alt-75,w,h);x.fillStyle='#fff4dc';letra(x,'@eitahlive',34,1040,alt-33,400,'right');}
+async function artIngresso(I){const[c,x]=await base(1350);x.fillStyle='#fff4dc';x.beginPath();x.roundRect(90,250,900,960,44);x.fill();x.globalCompositeOperation='source-over';x.fillStyle='#1a7376';for(const X of[90,990]){x.beginPath();x.arc(X,640,34,0,7);x.fill();}
+ x.strokeStyle='#cdbf9d';x.lineWidth=5;x.setLineDash([18,14]);x.beginPath();x.moveTo(140,640);x.lineTo(940,640);x.stroke();x.fillStyle='#10292b';letra(x,F.titulo,74,540,355,800);letra(x,I.n,58,540,440,800);x.fillStyle='#51625f';letra(x,F.quando,40,540,520,800);letra(x,F.onde,40,540,578,800);qr(x,textoQR(I),330,680,420);x.fillStyle='#10292b';letra(x,I.cod,50,540,1165,800);await rodape(x,1350);return c;}
+/* recorta a pessoa do fundo; se o aparelho não conseguir, a foto entra numa moldura */
+let seg=null;const recortador=()=>seg=seg||(async()=>{const u=f=>new URL('foto/'+f,document.baseURI).href,{ImageSegmenter:S}=await import(u('vision_bundle.mjs'));return S.createFromOptions({wasmLoaderPath:u('vision_wasm_internal.js'),wasmBinaryPath:u('vision_wasm_internal.wasm')},{baseOptions:{modelAssetPath:u('seg.tflite'),delegate:'CPU'},runningMode:'IMAGE',outputConfidenceMasks:true,outputCategoryMask:false});})().catch(e=>{seg=null;throw e;});
+async function recorta(f){const i=await img(URL.createObjectURL(f)),k=Math.min(1,1000/Math.max(i.width,i.height)),c=el('canvas',{width:Math.round(i.width*k),height:Math.round(i.height*k)}),x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);
+ try{const r=(await recortador()).segment(c),m=r.confidenceMasks[0],a=m.getAsFloat32Array(),w=m.width,h=m.height,k2=el('canvas',{width:w,height:h}),y=k2.getContext('2d'),d=y.createImageData(w,h);let x0=w,x1=0,y0=h,y1=0,n=0;
+  for(let p=0;p<a.length;p++){let v=Math.max(0,Math.min(1,(a[p]-.35)/.4));v=v*v*(3-2*v);d.data[p*4+3]=v*255;if(v>.5){n++;const X=p%w,Y=p/w|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;}}
+  r.close&&r.close();if(n<a.length*.04)throw 'sem pessoa';y.putImageData(d,0,0);x.globalCompositeOperation='destination-in';x.imageSmoothingQuality='high';x.drawImage(k2,0,0,c.width,c.height);
+  const s=c.width/w,o=el('canvas',{width:(x1-x0+1)*s,height:(y1-y0+1)*s});o.getContext('2d').drawImage(c,-x0*s,-y0*s);return{c:o,rec:true};}
+ catch(e){x.globalCompositeOperation='source-over';x.drawImage(i,0,0,c.width,c.height);return{c,rec:false};}}
+async function artFoto(I,P,lado,z){const[c,x]=await base(1350),B=985,cx=lado?300:540;
+ if(lado){const a=await pega('aniversariante.webp'),h=1330,w=h*a.width/a.height;x.drawImage(a,790-w*.46,235,w,h);}
+ if(P){const p=P.c;if(P.rec){const k=Math.min((lado?760:880)/p.height,(lado?640:1000)/p.width)*z,w=p.width*k,h=p.height*k;x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=26;x.drawImage(p,cx-w/2,B+15-h,w,h);x.restore();}
+  else{const L=(lado?470:640)*z,k=Math.max(L/p.width,L*1.1/p.height),w=L/k,h=L*1.1/k;x.save();x.translate(cx,B-60-L*.6);x.rotate(-.06);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=30;x.fillRect(-L/2-22,-L*.55-22,L+44,L*1.1+80);x.shadowBlur=0;x.drawImage(p,(p.width-w)/2,(p.height-h)/2,w,h,-L/2,-L*.55,L,L*1.1);x.restore();}}
+ x.fillStyle='#e8392d';x.fillRect(0,B,1080,365);x.fillStyle='#fff';letra(x,'EU JÁ ESTOU LÁ!',128,540,B+122,980);x.fillStyle='#fff4dc';letra(x,'Presença confirmada: '+primeiro(I.n),52,540,B+190,980);letra(x,F.titulo+' · '+F.quando.replace(/ de (\d{4})/,''),38,540,B+245,980);await rodape(x,1350);return c;}
+
+/* ---------- tela da imagem ---------- */
+async function mostraImg(i,c,nome){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(i.src)URL.revokeObjectURL(i.src);i.src=URL.createObjectURL(b);return new File([b],nome,{type:'image/jpeg'});}
+async function manda(f,aviso){if(!f)return;try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(e){if(e.name==='AbortError')return;}
+ try{const a=el('a',{href:URL.createObjectURL(f),download:f.name});a.click();}catch(e){}aviso.textContent='Se não salvar sozinho, segure o dedo na imagem e toque em Salvar.';}
+const abre=(...f)=>{$('tela').replaceChildren(...f);$('tela').hidden=false;},volta=()=>{const b=el('button',{className:'liso',textContent:'Voltar'});b.onclick=()=>{$('tela').hidden=true;};return b;};
+async function telaIngresso(I){const i=el('img',{alt:'Seu ingresso'}),p=el('p',{textContent:'Mostre este QR Code na entrada.'}),b=el('button',{textContent:'Salvar ou compartilhar'});let f;b.onclick=()=>manda(f,p);abre(el('div',{className:'im'},i),p,b,volta());f=await mostraImg(i,await artIngresso(I),'ingresso.jpg');}
+function telaFoto(I){let P=null,lado=true,z=1,f=null,vez=0;const i=el('img',{alt:'Card Eu já estou lá'}),p=el('p',{textContent:'Sua foto fica só no seu celular.'}),arq=el('input',{type:'file',accept:'image/*',id:'arq'}),tx=el('span',{textContent:'Escolher ou tirar foto'}),zo=el('input',{type:'range',min:.6,max:1.5,step:.02,value:1,hidden:true,ariaLabel:'Tamanho da foto'}),b=el('button',{textContent:'Compartilhar',className:'verde',disabled:true});b.style.opacity=.45;
+ const faz=async()=>{const v=++vez,c=await artFoto(I,P,lado,z);if(v===vez)f=await mostraImg(i,c,'eu-ja-estou-la.jpg');},ch=(t,l)=>{const k=el('button',{className:'ch',textContent:t});k.setAttribute('aria-pressed',l===lado);k.onclick=()=>{lado=l;[...k.parentNode.children].forEach(o=>o.setAttribute('aria-pressed',o===k));faz();};return k;};
+ arq.onchange=async()=>{const a=arq.files[0];if(!a)return;p.textContent='Colocando você na festa...';arq.disabled=true;try{P=await recorta(a);z=1;zo.value=1;zo.hidden=false;await faz();b.disabled=false;b.style.opacity=1;tx.textContent='Trocar foto';p.textContent='Arraste a barra para ajustar o tamanho.';vitoria();}catch(e){p.textContent='Não consegui abrir essa foto. Tente outra.';}arq.disabled=false;arq.value='';};
+ zo.oninput=()=>{z=+zo.value;faz();};b.onclick=()=>manda(f,p);
+ abre(el('div',{className:'im'},i),el('div',{className:'g'},ch('Com o aniversariante',true),ch('No meio da festa',false)),zo,p,el('div',{className:'g'},el('label',{className:'arq'},tx,arq),b),volta());faz();recortador().catch(()=>{});}
 $('naoVou').onclick=()=>{$('ficha').hidden=true;titulo('Que pena!','Se mudar de ideia, o convite continua valendo.');const b=el('button',{textContent:'Mudei de ideia: eu vou!'});b.style.cssText='position:absolute;left:18px;right:18px;bottom:22px';b.onclick=()=>{b.remove();titulo('');$('ficha').hidden=false;};jogo.replaceChildren(b);};
 
 /* baixa o vídeo inteiro antes: os pulos entre as cenas ficam instantâneos */
 const bt=$('play');
 async function carrega(){bt.disabled=true;try{const r=await fetch(C.video);if(!r.ok)throw r.status;const tot=+r.headers.get('content-length')||C.bytes||0,L=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await L.read();if(done)break;P.push(value);n+=value.length;bt.textContent=tot?`Carregando ${Math.min(99,Math.round(n/tot*100))}%`:'Carregando...';}
- v.src=URL.createObjectURL(new Blob(P,{type:'video/mp4'}));v.load();bt.textContent='Abrir o convite';bt.disabled=false;bt.onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
-  v.play().then(()=>{$('capa').hidden=true;vai(0);}).catch(()=>{bt.textContent='Toque de novo para abrir';});};}
+ v.src=URL.createObjectURL(new Blob(P,{type:'video/mp4'}));v.load();bt.textContent='Abrir o convite';bt.disabled=false;const I=guarda.g('ingresso',null);if(I){$('capa').querySelector('h1').textContent='Sua presença já está confirmada';$('capa').querySelector('p').textContent='Ingresso de '+I.n;bt.textContent='Ver meu ingresso';}
+ bt.onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+  v.play().then(()=>{$('capa').hidden=true;if(I){ingresso(I);vai(4);}else vai(0);}).catch(()=>{bt.textContent='Toque de novo para abrir';});};}
  catch(e){bt.textContent='Tentar carregar de novo';bt.disabled=false;bt.onclick=carrega;}}
 document.addEventListener('visibilitychange',()=>{if(cena<0)return;document.hidden?v.pause():v.play().catch(()=>{});});
 carrega();olha();

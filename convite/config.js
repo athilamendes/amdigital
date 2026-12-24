@@ -3,6 +3,10 @@
 window.CONVITE={
  teste:true, /* true = nada é enviado nem guardado */
  id:'aniversario-teste',
+ pede:{zap:true,mail:true}, /* o que o convidado preenche, além do nome */
+ whats:'', /* número de quem convida, com 55 e DDD; '' = a pessoa escolhe o contato; null = sem botão */
+ agenda:true, ingresso:true, foto:true,
+ porta:'https://athilamendes.github.io/amdigital/convite/porta/', /* página que lê o QR Code (ainda não existe) */
  video:'video.mp4', bytes:4664511,
  cenas:[{fala:0,espera:6.417,fim:14.417},{fala:14.417,espera:19.375,fim:27.375},{fala:27.375,espera:32.5,fim:40.5},{fala:40.5,espera:45.625,fim:53.625},{fala:53.625,espera:56.958,fim:64.958}],
  legendas:[
