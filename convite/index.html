@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Convite de aniversário em vídeo</title>
+<meta name="claude:search" content="Convite de aniversário em vídeo interativo, em português. O vídeo toca em tela cheia e a pessoa brinca por cima dele: acerta o botão SIM que foge, estoura balões, responde uma pergunta e confirma presença com nome, WhatsApp e e-mail. Visual de festa com bandeirinhas e balões.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--mar:#0d4549;--coral:#e8392d;--sol:#ffc53d;--creme:#fff4dc;--tinta:#10292b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#072a2d;color:var(--creme);font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#app{position:relative;height:100dvh;max-width:calc((100dvh - 44px)*.62);margin:auto;display:flex;flex-direction:column;background:var(--mar)}
+@media(max-width:600px){#app{max-width:none}}
+#palco{position:relative;flex:1;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+footer{height:calc(44px + env(safe-area-inset-bottom));padding:0 16px env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:space-between;background:#072a2d;font-size:15px}
+footer img{height:34px;display:block}
+button,a.b{font:800 20px/1.1 "Baloo 2",system-ui,sans-serif;border:0;border-radius:16px;min-height:54px;padding:10px 20px;cursor:pointer;color:var(--tinta);background:var(--sol);text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#barras{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:5px;z-index:5;pointer-events:none}
+#barras i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+#barras i::after{content:"";display:block;height:100%;width:0;background:#fff;transition:width .4s}
+#barras i.ok::after{width:100%}
+#titulo{position:absolute;top:calc(24px + env(safe-area-inset-top));left:14px;right:14px;text-align:center;font-weight:800;font-size:clamp(25px,7.4vw,34px);line-height:1.02;color:#fff;text-shadow:0 2px 0 rgba(7,42,45,.55),0 0 18px rgba(7,42,45,.75);z-index:4;pointer-events:none}
+#titulo:not(:empty)::before{content:"";position:absolute;inset:-60px -14px -34px;z-index:-1;background:linear-gradient(rgba(7,42,45,.92) 62%,transparent)}
+#titulo small{display:block;font-size:17px;font-weight:600;line-height:1.2;margin-top:4px}
+#leg{position:absolute;left:18px;right:18px;bottom:24px;text-align:center;z-index:3;pointer-events:none}
+#leg span{background:rgba(7,42,45,.86);color:#fff;font-size:21px;padding:5px 12px;border-radius:10px;box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.65}
+#jogo{position:absolute;inset:0;z-index:5}
+#sim{position:absolute;left:0;top:0;width:128px;height:78px;font-size:36px;background:#17a35b;color:#fff;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.35);will-change:transform}
+#nao{position:absolute;left:50%;bottom:22px;width:150px;margin-left:-75px;background:var(--coral);color:#fff;border:4px solid #fff;transition:transform .35s}
+#nao.cai{transition:transform .9s cubic-bezier(.5,0,.9,.4);transform:translateY(300px) rotate(70deg)!important}
+.bl{position:absolute;left:0;top:0;width:86px;height:128px;padding:0;background:none;min-height:0;will-change:transform}
+.bl svg{width:100%;height:100%;display:block;pointer-events:none}
+.pop{position:absolute;pointer-events:none;width:12px;height:12px;border-radius:3px}
+#ops{position:absolute;left:18px;right:18px;bottom:20px;display:grid;gap:10px}
+#ops button{min-height:64px;font-size:25px;background:var(--creme);border:4px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#ops button.x{background:#d9cfb8;color:#6b6250;animation:t .35s}#ops button.v{background:#17a35b;color:#fff}
+@keyframes t{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.folha{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--creme);color:var(--tinta);border-radius:24px 24px 0 0;padding:16px 18px 18px;max-height:88%;overflow:auto;animation:s .35s}
+@keyframes s{from{transform:translateY(60%)}}
+.folha h2{margin:0 0 8px;font-size:26px;line-height:1.05}
+label{display:block;font-size:15px;margin-bottom:7px}
+input[type=text],input[type=tel],input[type=email]{display:block;width:100%;height:48px;font:600 18px "Baloo 2",system-ui,sans-serif;border:2px solid #0d4549;border-radius:12px;padding:0 13px;background:#fff;color:var(--tinta)}
+.lg{display:flex;gap:10px;align-items:center;margin:10px 0;line-height:1.2}
+.lg input{width:26px;height:26px;flex:none;accent-color:#17a35b}
+.folha button,.folha a.b{width:100%}.verde{background:#148a4d!important;color:#fff!important}
+.liso{background:none!important;color:#0d4549!important;font-size:16px;font-weight:600;min-height:44px;text-decoration:underline}
+#erro{color:#b3190f;min-height:22px;margin:0 0 4px;font-size:15px}
+dl{margin:0 0 12px;display:grid;gap:4px}dl div{border-top:2px dashed #cdbf9d;padding-top:6px}dt{font-size:14px;color:#51625f}dd{margin:0;font-size:19px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#capa{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px;text-align:center;background:url(capa.jpg) 50% 25%/cover}
+#capa::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(7,42,45,.94) 74%)}
+#capa>*{position:relative}#capa h1{margin:0;font-size:clamp(33px,10vw,44px);line-height:1;color:#fff}#capa p{margin:0;color:#fff}
+#capa button{min-height:66px;font-size:26px}#capa button:disabled{background:#e4d9bd;color:#4e4a3c}
+#som{position:absolute;right:12px;bottom:12px;z-index:7}
+@media(max-height:640px){.folha h2{font-size:22px}input[type=text],input[type=tel],input[type=email]{height:42px}#ops button{min-height:52px;font-size:21px}}
+@media(prefers-reduced-motion:reduce){.folha,#ops button.x{animation:none}}
+</style></head><body>
+<div id="app"><div id="palco">
+ <video id="v" playsinline webkit-playsinline preload="auto"></video>
+ <div id="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div id="titulo" role="status" aria-live="polite"></div><div id="leg"></div><div id="jogo"></div>
+ <form id="ficha" class="folha" hidden novalidate>
+  <h2>Confirme sua presença</h2>
+  <label>Nome<input id="nome" type="text" autocomplete="name" maxlength="60"></label>
+  <label>WhatsApp com DDD<input id="zap" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(00) 00000-0000"></label>
+  <label>E-mail<input id="mail" type="email" inputmode="email" autocomplete="email" maxlength="80" autocapitalize="none"></label>
+  <label class="lg"><input id="ok" type="checkbox"><span>Autorizo o uso destes dados só para falar comigo sobre esta festa.</span></label>
+  <p id="erro" role="alert"></p>
+  <button class="verde" id="enviar">Confirmar: eu vou!</button>
+  <button type="button" class="liso" id="naoVou">Não vou conseguir ir</button>
+ </form>
+ <section id="fim" class="folha" hidden></section>
+ <div id="capa"><h1>Você recebeu um convite</h1><p>Ligue o som e responda dentro do vídeo.</p><button id="play" disabled>Carregando 0%</button></div>
+</div><footer><img src="eitah.svg" alt="EITAH Live Games"><span>@eitahlive</span></footer></div>
+<script src="config.js"></script>
+<script>{
+const C=window.CONVITE,$=i=>document.getElementById(i),v=$('v'),jogo=$('jogo'),leg=$('leg'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e;};
+const guarda={g:(k,d)=>{try{return JSON.parse(localStorage.getItem('convite-'+k))??d;}catch(e){return d;}},s:(k,x)=>{try{localStorage.setItem('convite-'+k,JSON.stringify(x));}catch(e){}}};
+try{localStorage.removeItem('convite-lista');}catch(e){}
+const cores=['#ff5a4f','#ffc53d','#ff8fb0','#5fd3c4','#fff4dc'];
+let cena=-1,esperando=false,parar=null;
+
+/* sons curtos, baixos */
+let ac;const som=(f,d=.09,tipo='triangle',f2=f)=>{if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);};
+const vitoria=()=>[523,659,784].forEach((f,i)=>setTimeout(()=>som(f,.18),i*90));
+
+const titulo=(t,s)=>$('titulo').replaceChildren(t||'',...(s?[el('small',{textContent:s})]:[]));
+function festa(x,y,n=16){for(let i=0;i<n;i++){const p=el('i',{className:'pop'});p.style.cssText=`left:${x}px;top:${y}px;background:${cores[i%5]};z-index:8`;$('palco').append(p);const a=Math.random()*6.28,d=50+Math.random()*90;
+ p.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+50}px) rotate(300deg)`,opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>p.remove();}}
+
+/* o vídeo nunca para: durante o desafio ele repete o trecho de espera */
+function vai(i){if(parar)parar();parar=null;jogo.replaceChildren();titulo('');cena=i;esperando=false;v.currentTime=C.cenas[i].fala+.02;v.play().catch(()=>{});[...$('barras').children].forEach((b,k)=>b.classList.toggle('ok',k<i));}
+function olha(){requestAnimationFrame(olha);if(cena<0||v.seeking)return;const c=C.cenas[cena],t=v.currentTime;
+ if(!esperando){let s='';for(const[q,x]of C.legendas[cena])if(t-c.fala>=q)s=x;if(leg.dataset.t!==s){leg.dataset.t=s;leg.replaceChildren(...(s?[el('span',{textContent:s})]:[]));}
+  if(t>=c.espera-.03){esperando=true;leg.dataset.t='';leg.replaceChildren();fases[cena]();}}
+ if(t>=c.fim-.06||v.ended){v.currentTime=c.espera+.02;if(v.paused)v.play().catch(()=>{});}}
+/* repete a cada quadro até a fase acabar */
+const anima=f=>{let vivo=true,u=performance.now();const q=n=>{if(!vivo)return;f(Math.min(.05,(n-u)/1000));u=n;requestAnimationFrame(q);};requestAnimationFrame(q);return()=>vivo=false;};
+
+const fases=[
+ /* 1: acertar o SIM que foge */
+ ()=>{titulo('Você vem?','Acerte o SIM 3 vezes');const W=jogo.clientWidth,H=jogo.clientHeight,y0=H*.42,y1=H-190,s=el('button',{id:'sim',textContent:'SIM'}),n=el('button',{id:'nao',textContent:'NÃO'});jogo.append(s,n);
+  let x=W/2-64,y=(y0+y1)/2,a=.7,vel=calmo?60:150,k=0,no=0;
+  parar=anima(d=>{x+=Math.cos(a)*vel*d;y+=Math.sin(a)*vel*d;if(x<8||x>W-136){a=Math.PI-a;x=Math.max(8,Math.min(W-136,x));}if(y<y0||y>y1){a=-a;y=Math.max(y0,Math.min(y1,y));}s.style.transform=`translate(${x}px,${y}px)`;});
+  const pega=e=>{e.preventDefault();k++;som(440+k*160,.14);festa(x+64,y+39,12);if(k>=3){parar();vitoria();s.onpointerdown=s.onclick=null;titulo('Você disse SIM!');setTimeout(()=>vai(1),550);return;}
+   titulo(['','Um SIM!','SIM, SIM!'][k],k==1?'Faltam 2':'Falta 1');vel*=1.4;
+   const ox=x,oy=y;do{x=8+Math.random()*(W-144);y=y0+Math.random()*(y1-y0);}while(Math.hypot(x-ox,y-oy)<Math.min(W,y1-y0)*.45);a=Math.random()*6.28;};
+  s.onpointerdown=pega;s.onclick=e=>{if(e.detail===0)pega(e);};
+  n.onclick=()=>{no++;som(170,.2,'sawtooth',110);if(no>=3){n.classList.add('cai');n.disabled=true;titulo('O NÃO caiu!','Agora só resta o SIM');}else{titulo(['Não entendi...','Esse botão está com defeito'][no-1],'Tenta o SIM');n.style.transform=`scale(${1-no*.25})`;}};},
+ /* 2: estourar balões */
+ ()=>{const W=jogo.clientWidth,H=jogo.clientHeight;let n=0,id=0;const B=[];const placar=()=>titulo('Estoure os balões!',`${n} de ${C.baloes}`);placar();
+  const nasce=y=>{const c=cores[id++%4],e=el('button',{className:'bl'});e.setAttribute('aria-label','Balão');e.innerHTML=`<svg viewBox="0 0 86 128"><path d="M43 100q9 12-3 28" stroke="#fff" stroke-width="2" fill="none"/><path d="M43 92l-9 12h18z" fill="${c}"/><ellipse cx="43" cy="49" rx="39" ry="47" fill="${c}" stroke="#fff" stroke-width="3"/><ellipse cx="29" cy="30" rx="8" ry="13" fill="#fff" opacity=".75" transform="rotate(25 29 30)"/></svg>`;
+   const b={e,x:8+Math.random()*(W-102),y,v:(calmo?50:85)+Math.random()*70,f:Math.random()*6};const pega=ev=>{ev.preventDefault();if(!b.e)return;festa(b.x+43,b.y+50);b.e.remove();b.e=null;B.splice(B.indexOf(b),1);n++;som(700,.08,'square',160);placar();if(n>=C.baloes){parar();vitoria();titulo('A festa está aberta!');jogo.replaceChildren();setTimeout(()=>vai(2),600);}else if(n+B.length<C.baloes+3)nasce(H);};
+   e.onpointerdown=pega;e.onclick=ev=>{if(ev.detail===0)pega(ev);};B.push(b);jogo.append(e);};
+  for(let i=0;i<6;i++)nasce(H*.55+i*H*.13);
+  parar=anima(d=>{for(const b of B){b.y-=b.v*d;b.f+=d*2;if(b.y<-130)b.y=H,b.x=8+Math.random()*(W-102);b.e.style.transform=`translate(${b.x+Math.sin(b.f)*6}px,${b.y}px)`;}});},
+ /* 3: pergunta */
+ ()=>{const P=C.pergunta;titulo(P.texto);let er=0,foi=false;const o=el('div',{id:'ops'});P.opcoes.forEach((t,i)=>{const b=el('button',{textContent:t});b.onclick=()=>{if(foi)return;if(i===P.certa){foi=true;b.className='v';vitoria();const r=b.getBoundingClientRect(),q=$('palco').getBoundingClientRect();festa(r.left-q.left+r.width/2,r.top-q.top,24);setTimeout(()=>vai(3),750);}
+   else{b.className='x';b.disabled=true;som(170,.2,'sawtooth',110);titulo(P.erros[er++%P.erros.length],P.texto);}};o.append(b);});jogo.append(o);},
+ /* 4: confirmação */
+ ()=>{$('ficha').hidden=false;},
+ /* 5: ingresso */
+ ()=>{}
+];
+
+/* ficha */
+const campos=['nome','zap','mail'],rasc=guarda.g('rascunho',{});campos.forEach(i=>{$(i).value=rasc[i]||'';$(i).oninput=()=>{rasc[i]=$(i).value;guarda.s('rascunho',rasc);};});
+$('zap').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'').slice(0,11);e.target.value=d.length<3?d:`(${d.slice(0,2)}) `+(d.length>10?d.slice(2,7)+'-'+d.slice(7):d.length>6?d.slice(2,6)+'-'+d.slice(6):d.slice(2));});
+/* mesmo Firebase dos outros desafios: contatos/ só o dono lê. O e-mail vai dentro de "autorizou", o campo que cabe na regra publicada */
+async function envia(p){if(C.teste)return;
+ let id=guarda.g('envio',null);if(!id){id=[...crypto.getRandomValues(new Uint8Array(15))].map(x=>x.toString(36).padStart(2,'0')).join('');guarda.s('envio',id);}
+ const r=await fetch(`https://amdigital-ranking-default-rtdb.firebaseio.com/contatos/${id}.json`,{method:'PUT',body:JSON.stringify({n:p.n.slice(0,24),w:'55'+p.w,jogo:'Convite de aniversário',x:C.id,t:{'.sv':'timestamp'},autorizou:['CONVITE',p.n.replace(/\|/g,' '),p.m.replace(/\|/g,' '),'Autorizo o uso destes dados só para falar comigo sobre esta festa.'].join('|').slice(0,300)})});if(!r.ok)throw r.status;
+ guarda.s('envio',null);}
+$('ficha').onsubmit=async e=>{e.preventDefault();const n=$('nome').value.trim(),w=$('zap').value.replace(/\D/g,''),m=$('mail').value.trim(),er=(t,i)=>{$('erro').textContent=t;$(i).focus();som(170,.2,'sawtooth',110);};
+ if(n.length<2)return er('Escreva o seu nome.','nome');if(!/^[1-9]\d{9,10}$/.test(w))return er('Confira o WhatsApp, com DDD.','zap');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m))return er('Confira o e-mail.','mail');if(!$('ok').checked)return er('Marque a autorização para confirmar.','ok');
+ $('erro').textContent='';$('enviar').disabled=true;$('enviar').textContent='Confirmando...';
+ try{await envia({n,w,m,t:Date.now()});}catch(x){$('erro').textContent='Não consegui confirmar. Veja a internet e toque de novo.';return;}finally{$('enviar').disabled=false;$('enviar').textContent='Confirmar: eu vou!';}
+ document.activeElement.blur();$('ficha').hidden=true;campos.forEach(i=>{$(i).value='';});guarda.s('rascunho',{});$('ok').checked=false;vitoria();ingresso(n);vai(4);$('barras').lastElementChild.classList.add('ok');};
+function ingresso(n){const F=C.festa,u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(F.titulo)+'&dates='+F.inicio+'/'+F.fim+'&ctz=America/Sao_Paulo&location='+encodeURIComponent(F.onde),li=(a,b)=>el('div',{},el('dt',{textContent:a}),el('dd',{textContent:b}));
+ const de=el('button',{className:'liso',textContent:'Brincar de novo'});de.onclick=()=>{$('fim').hidden=true;vai(0);};
+ const ag=el('a',{className:'b',href:u,target:'_blank',rel:'noopener',textContent:'Pôr na agenda'});
+ $('fim').replaceChildren(el('h2',{textContent:n.split(' ')[0]+', sua presença está confirmada!'}),el('dl',{},li('Quando',F.quando),li('Onde',F.onde)),...(F.aviso?[el('p',{style:'margin:0 0 10px;font-size:14px',textContent:F.aviso})]:[]),ag,de);$('fim').hidden=false;}
+$('naoVou').onclick=()=>{$('ficha').hidden=true;titulo('Que pena!','Se mudar de ideia, o convite continua valendo.');const b=el('button',{textContent:'Mudei de ideia: eu vou!'});b.style.cssText='position:absolute;left:18px;right:18px;bottom:22px';b.onclick=()=>{b.remove();titulo('');$('ficha').hidden=false;};jogo.replaceChildren(b);};
+
+/* baixa o vídeo inteiro antes: os pulos entre as cenas ficam instantâneos */
+const bt=$('play');
+async function carrega(){bt.disabled=true;try{const r=await fetch(C.video);if(!r.ok)throw r.status;const tot=+r.headers.get('content-length')||C.bytes||0,L=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await L.read();if(done)break;P.push(value);n+=value.length;bt.textContent=tot?`Carregando ${Math.min(99,Math.round(n/tot*100))}%`:'Carregando...';}
+ v.src=URL.createObjectURL(new Blob(P,{type:'video/mp4'}));v.load();bt.textContent='Abrir o convite';bt.disabled=false;bt.onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+  v.play().then(()=>{$('capa').hidden=true;vai(0);}).catch(()=>{bt.textContent='Toque de novo para abrir';});};}
+ catch(e){bt.textContent='Tentar carregar de novo';bt.disabled=false;bt.onclick=carrega;}}
+document.addEventListener('visibilitychange',()=>{if(cena<0)return;document.hidden?v.pause():v.play().catch(()=>{});});
+carrega();olha();
+}</script></body></html>

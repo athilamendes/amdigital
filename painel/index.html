@@ -895,7 +895,9 @@ $('csvR').onclick=()=>{const rows=[['Marca','Desafio','Posição','Nome','Cargo'
 #dsF{-webkit-appearance:none;appearance:none;min-height:46px;max-width:100%}
 .dsC{display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center;margin-top:12px;padding:10px;border:2px solid var(--line);border-radius:16px;max-width:520px}.dsC img{width:100%;aspect-ratio:4/5;border-radius:10px;background:var(--bg);display:block}.dsC>div{display:grid;gap:7px;min-width:0}.dsC b{font-size:14px}.dsC button{font-size:13.5px;padding:.7em .3em;width:100%}
 #dsD>.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dsD .row button{font-size:14px;padding:.75em .4em}</style>
-<script src="../convites.js?v=1"></script><script>/* 3 convites prontos: monta ao abrir a área */document.getElementById('cvD').addEventListener('toggle',function(){const b=document.getElementById('cvB');if(this.open&&!b.firstChild&&window.AMDConvites)AMDConvites.monta(b);});</script>
+<script src="../convites.js?v=1"></script><script>/* 3 convites prontos: monta ao abrir a área */document.getElementById('cvD').addEventListener('toggle',function(){const b=document.getElementById('cvB');if(this.open&&!b.firstChild&&window.AMDConvites)AMDConvites.monta(b);});
+/* link direto para uma área (ex.: painel/#dsD, painel/#int), usado nas abas do Painel geral */
+auth.onAuthStateChanged(u=>{const e=u&&/^#(dsD|int|cvD|orD|scD)$/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(e)setTimeout(()=>{if(e.tagName==='DETAILS')e.open=true;e.scrollIntoView({block:'start'});},400);});</script>
 <script id="agradecer">
 /* 23/12 (pedido do Áthila): agradecer quem jogou. O toque no WhatsApp do contato pergunta se quer mandar o card.
    O WhatsApp não deixa o site mandar imagem direto para um número: a conversa certa abre com o texto e o link /obrigado/ (a prévia do link é o card), e o card com o nome fica copiado para colar.
