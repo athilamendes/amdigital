@@ -1085,6 +1085,7 @@ const css=`#amdsala{position:fixed;inset:0;z-index:2147483100;background:rgba(10
 #amdsala .ok:active,#amdsala .wa:active{transform:translateY(3px);box-shadow:none}
 #amdsala .ok:disabled{opacity:.45;cursor:default}
 #amdsala .gh{background:transparent;border:2px solid rgba(255,255,255,.16);color:#c2b5ad;font:700 15px Montserrat,Inter,sans-serif;padding:.55em 1em;border-radius:12px;cursor:pointer}
+#amdsala .cn{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#amdsala .cn button{border:2px solid rgba(255,255,255,.16);background:#181311;color:#fffdfb;border-radius:12px;padding:.75em .2em;font:800 13.5px/1.1 Montserrat,Inter,sans-serif;cursor:pointer;white-space:nowrap}html[data-tema=claro] #amdsala .cn button{background:#f6f1ee;color:#1e1714;border-color:rgba(40,25,15,.16)}
 #amdsala .er{color:#ff8a8d;font-size:13px;font-weight:700}
 #amdsala .cd{font-size:120px;font-weight:900;color:#fb6a03;line-height:1;font-variant-numeric:tabular-nums}
 #amdsala .vl{font-size:44px;font-weight:900;color:#3ddc84;line-height:1.05}
@@ -1217,9 +1218,11 @@ function telaCriar(){const g=jogoAberto();if(!g)return;const nome=ls.get('amd-sa
     <ol class="cm"><li>Você manda o convite pelo <b>WhatsApp</b>.</li><li>A pessoa toca no link e digita o nome.</li><li>Aparece <b>3, 2, 1</b> nos dois celulares e vocês se desafiam <b>ao mesmo tempo</b>. Ganha quem fizer o melhor resultado.</li></ol>
     <input name="n" maxlength="20" autocomplete="off" placeholder="Seu nome" value="${esc(nome)}">
     ${g.jogos&&g.jogos.length?`<label class="mu" style="text-align:left">Qual desafio?<select name="jj" aria-label="Qual desafio">${g.jogos.map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>`:''}
-    <div class="er"></div><button class="wa" type="button">📲 Mandar convite no WhatsApp</button>${celular()?'<p class="mu">Escolha o <b>WhatsApp</b> na lista e a pessoa. Depois de enviar, você volta sozinho para esta tela.</p>':''}`);
+    <div class="er"></div><button class="wa" type="button">📲 Mandar convite no WhatsApp</button><button class="gh" type="button" data-ou>E-mail, Instagram ou copiar o link</button>${celular()?'<p class="mu">Escolha o <b>WhatsApp</b> na lista e a pessoa. Depois de enviar, você volta sozinho para esta tela.</p>':''}`);
   const n=b.querySelector('[name=n]'),er=b.querySelector('.er');
   if(!nome)setTimeout(()=>{try{if(matchMedia('(pointer:fine)').matches)n.focus();}catch(e){}},300);
+  b.querySelector('[data-ou]').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome primeiro.';n.focus();return;}ls.set('amd-sala-nome',nm);const jjE=b.querySelector('[name=jj]'),bt=e.currentTarget;bt.disabled=true;
+    try{await criar({g,nome:nm,ate:null,jj:jjE?jjE.value:null});S.novo=1;S.mandou1=0;telaSala();}catch(x){bt.disabled=false;er.textContent='Não deu para criar o desafio agora. Confira a internet e toque de novo.';}};
   b.querySelector('.wa').onclick=async e=>{const nm=n.value.replace(/\s+/g,' ').trim();if(!nm){er.textContent='Digite seu nome primeiro.';n.focus();return;}ls.set('amd-sala-nome',nm);
     const jjE=b.querySelector('[name=jj]'),jj=jjE?jjE.value:null;const bt=e.currentTarget;bt.disabled=true;bt.textContent='Abrindo o WhatsApp…';
     /* o código nasce aqui mesmo: o WhatsApp abre no mesmo toque (o iPhone bloqueia abrir depois de esperar a internet) */
@@ -1266,8 +1269,8 @@ function desenha(){if(S.vi!=='sala'||!S.room)return;const r=S.room;const L=jogad
   else if(r.ini){h=passos(3)+cab+`<p class="big">⏰ A partida já começou!</p><p><b>${on}</b> já está no desafio. Toque abaixo e comece a sua agora.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="jg">▶️ Começar minha partida</button>`;}
   else if(!o&&S.meuRev===S.code){h=passos(2)+cab+`<p class="big">⏳ Esperando ${esc(S.revContra||'o outro')} aceitar a revanche</p><p>Apareceu um aviso na tela de ${esc(S.revContra||'quem desafiou você')}. Quando aceitar, a contagem começa sozinha.</p>`+
       `<button class="wa" type="button" data-a="wa">📲 Chamar no WhatsApp</button><div class="rw"><button class="gh" type="button" data-a="sai">Cancelar revanche</button></div>`;}
-  else if(!o){h=passos(2)+cab+`<p class="big">⏳ Esperando alguém aceitar</p><ol class="cm"><li>${S.mandou1?'Convite enviado. Se não chegou, toque em Mandar de novo.':'Mande o convite no WhatsApp.'}</li><li><b>Deixe esta tela aberta</b>${celular()?'':' (se foi para o WhatsApp, volte para cá)'}.</li><li>Quando a pessoa aceitar, a partida começa sozinha.</li></ol>`+
-      `<button class="wa" type="button" data-a="wa">📲 ${S.mandou1?'Mandar o convite de novo':'Mandar convite no WhatsApp'}</button><div class="rw"><button class="gh" type="button" data-a="cp">Copiar convite</button><button class="gh" type="button" data-a="sai">Cancelar desafio</button></div>`;}
+  else if(!o){h=passos(2)+cab+`<p class="big">⏳ Esperando alguém aceitar</p><ol class="cm"><li>${S.mandou1?'Convite enviado. Se não chegou, toque em Mandar de novo.':'Escolha abaixo por onde mandar o convite.'}</li><li><b>Deixe esta tela aberta</b>${celular()?'':' (se foi para o WhatsApp, volte para cá)'}.</li><li>Quando a pessoa aceitar, a partida começa sozinha.</li></ol>`+
+      `<button class="wa" type="button" data-a="wa">📲 ${S.mandou1?'Mandar o convite de novo':'Mandar convite no WhatsApp'}</button>${CANAIS}<div class="rw"><button class="gh" type="button" data-a="sai">Cancelar desafio</button></div>`;}
   else if(!online(o)){h=passos(2)+cab+`<p class="big">⏳ Esperando ${on} voltar</p><p><b>${on}</b> ${r.h===ME?'aceitou, mas ':''}não está com o desafio aberto agora (deve estar no WhatsApp). Assim que voltar para esta tela, <b>a contagem começa sozinha</b>.</p>`+
       `<button class="wa" type="button" data-a="av">📲 Avisar ${on} no WhatsApp</button><div class="rw"><button class="gh" type="button" data-a="sai">Cancelar desafio</button></div>`;}
   else{h=passos(2)+cab+`<p class="big">✅ ${on} está aqui!</p><p>A contagem vai começar…</p>`;if(S.chegou!==S.code+o.id){S.chegou=S.code+o.id;try{toque();}catch(e){}}}
@@ -1276,17 +1279,26 @@ function desenha(){if(S.vi!=='sala'||!S.room)return;const r=S.room;const L=jogad
 /* salas antigas (até um horário) ou com mais de 2 pessoas: tela de antes */
 function desenhaVelho(){const r=S.room;const L=jogadores();const fim=acabou();const eu=L.find(j=>j.id===ME);const jaFez=fez(eu);
   const cab=`<div class="tt">👥 Desafio${r.ate?' · até '+horaTxt(r.ate):''}</div><div class="jg">${nomeJogo()}</div>`;
-  const conv=`<div class="rw"><button class="wa" type="button" data-a="wa">Convidar no WhatsApp</button><button class="gh" type="button" data-a="cp">Copiar convite</button></div>`;let h;
+  const conv=`<div class="rw"><button class="wa" type="button" data-a="wa">Convidar no WhatsApp</button></div>${CANAIS}`;let h;
   if(fim){const O=ordem(L),v=O[0],emp=O[1]&&fez(O[1])&&O[1].s===v.s;h=cab+`<div class="win">${emp?'🤝 Empate!':v.id===ME?'🏆 Você venceu!':'🏆 '+esc(v.n)+' venceu!'}</div>`+linhas(true)+`<div class="rw"><button class="gh" type="button" data-a="fx">Fechar</button><button class="gh" type="button" data-a="sai">Sair do desafio</button></div>`;}
   else if(jaFez)h=cab+`<p>Seu resultado já foi para o placar.</p>`+linhas(false)+(r.ate?conv:'')+`<div class="rw"><button class="gh" type="button" data-a="fx">Fechar</button></div>`;
   else if(r.ini||r.ate){const passou=r.ate&&agora()>r.ate;h=cab+(passou?'<p>O horário do desafio já passou.</p>':'<p>Comece agora: vale a sua primeira partida.</p>')+linhas(false)+(passou?'':`<button class="ok" type="button" data-a="jg">Aceitar o desafio</button>`)+(r.ate?conv:'');}
   else{const on=L.filter(online);h=cab+'<p>Todo mundo na sala? Toque em Começar.</p>'+linhas(false)+`<button class="ok" type="button" data-a="go"${on.length<2?' disabled':''}>Começar (${on.length} jogadores)</button>`;}
   const b=caixa(h);b.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>acao(x.dataset.a,x));}
+/* copiar o convite: tenta na hora (vale também antes de abrir outro app) e, se o celular não deixar, usa o jeito novo */
+function copiaTexto(t){let ok=false;try{const i=document.createElement('textarea');i.value=t;i.setAttribute('readonly','');i.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text';document.body.append(i);i.focus();i.setSelectionRange(0,t.length);ok=document.execCommand('copy');i.remove();}catch(e){}
+  if(ok)return Promise.resolve(true);try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>false);}catch(e){}return Promise.resolve(false);}
+function copia(c,msg){return copiaTexto(textoConvite(c)).then(ok=>{toast(ok?(msg||'✅ Convite copiado! É só colar.'):'Não deu para copiar. Use o botão verde.');return ok;});}
+function compartilha(c){enviaConvite(textoConvite(c));}
+/* outros jeitos de convidar: o e-mail abre pronto; o Instagram não aceita texto pronto, então copia e abre as mensagens */
+const CANAIS='<div class="cn"><button type="button" data-a="ml">✉️ E-mail</button><button type="button" data-a="ig">📷 Instagram</button><button type="button" data-a="cp">🔗 Copiar</button></div>';
 function acao(a,bt){const c=S.code;
+  if(a==='ml'){S.mandou1=1;const r=S.room||{};location.href='mailto:?subject='+encodeURIComponent('Te desafio no '+(r.jj||r.j||'EITAH Live Games')+'!')+'&body='+encodeURIComponent(textoConvite(c).replace(/[*_]/g,''));return;}
+  if(a==='ig'){S.mandou1=1;copia(c,'✅ Copiado! Escolha a pessoa e cole.');abreLink('https://www.instagram.com/direct/inbox/');return;}
   if(a==='wa'){S.mandou1=1;S.ultimo=null;mandaWhats(c);setTimeout(desenha,300);}else if(a==='cp')copia(c);else if(a==='sh')compartilha(c);
   else if(a==='av'){const r=S.room||{};abreLink('https://wa.me/?text='+encodeURIComponent(`👥 Estou te esperando no nosso desafio de *${r.j||'hoje'}*${r.jj?' · '+r.jj:''}! Toque no link e a partida começa na hora 👇\n${linkSala(c)}\n\n_EITAH Live Games_`));}
   else if(a==='fx')esconde();
-  else if(a==='sai')sair(true);
+  else if(a==='sai'){sair(true);toast('Desafio cancelado');}
   else if(a==='go'){bt.disabled=true;api(`${c}/ini`,'PUT',agora()+5000).then(v=>{if(typeof v==='number'){S.room.ini=v;}}).catch(()=>api(`${c}/ini`).then(v=>{if(v)S.room.ini=v;}));}
   else if(a==='jg'){S.liberado=true;comeca();}
   else if(a==='nv')revanche(bt);
