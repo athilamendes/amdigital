@@ -239,7 +239,7 @@ const dt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',
 const zap=w=>{w=String(w||'');const l=w.replace(/^55/,'');return l.length>=10?`(${l.slice(0,2)}) ${l.slice(2,-4)}-${l.slice(-4)}`:w;};
 /* nomes legíveis: "Desafios Gaudi · Veio Contínuo" vira marca "Desafios Gaudi" + desafio "Veio Contínuo"; jogos rápidos ficam em "Jogos rápidos" */
 const MARCAS={'desafios-gaudi':'Desafios Gaudi','desafios-atlas':'Desafios Atlas','desafios-3m':'Desafios 3M','desafios-romazi':'Desafios Romazi','desafios-casterine':'Desafios Casterine',
-  'desafios-wd-40':'Desafios WD-40','conexao-roco':'Conexão Roco','resolve-para-voce':'Resolve para Você','novo-horizonte':'Novo Horizonte','jogos-revestir-home-center':'Revestir Home Center',
+  'desafios-wd-40':'Desafios WD-40','conexao-roco':'Conexão Roco','resolve-para-voce':'Mundial Prime Resolve para Você','novo-horizonte':'Novo Horizonte','jogos-revestir-home-center':'Revestir Home Center',
   'acerte-o-tempo':'Acerte o Tempo','caca-palavras':'Caça-Palavras','sudoku-rapido':'Sudoku Rápido'};
 const RAP={turbo:'Toque Turbo',reflexo:'Reflexo Relâmpago',numeros:'Caça aos Números',cor:'Cor ou Palavra',conta:'Conta Rápida',sequencia:'Sequência de Luzes',alvo:'Alvo Certo',pares:'Pares de Memória',maior:'Qual é Maior?',tempo:'Acerte o Tempo'};
 const titulo=t=>t.split('-').filter(Boolean).map(p=>p[0].toUpperCase()+p.slice(1)).join(' ');
