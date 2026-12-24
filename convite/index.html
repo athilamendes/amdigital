@@ -42,6 +42,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid #fff;
 #jogo{position:absolute;inset:0;z-index:5}
 #sim{position:absolute;left:0;top:0;width:128px;height:78px;font-size:36px;background:#17a35b;color:#fff;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.35);will-change:transform}
 #nao{position:absolute;left:50%;bottom:22px;width:150px;margin-left:-75px;background:var(--coral);color:#fff;border:4px solid #fff;transition:transform .35s}
+@keyframes nasce{from{scale:0}70%{scale:1.18}}.nasce{animation:nasce .4s}
 #nao.cai{transition:transform .9s cubic-bezier(.5,0,.9,.4);transform:translateY(300px) rotate(70deg)!important}
 .bl{position:absolute;left:0;top:0;width:86px;height:128px;padding:0;background:none;min-height:0;will-change:transform}
 .bl svg{width:100%;height:100%;display:block;pointer-events:none}
@@ -73,6 +74,7 @@ input[type=text],input[type=tel],input[type=email],input[type=number]{display:bl
 #tela .im{flex:1;min-height:0;position:relative}#tela .im canvas{pointer-events:none}#tela img,#tela .im canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 #tela p{margin:0;text-align:center;font-size:15px;min-height:20px}#tela button,.arq{font-size:17px;min-height:50px}
 .arq{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;margin:0;border-radius:16px;background:var(--sol);color:var(--tinta);cursor:pointer;padding:8px}.arq input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.arq:focus-within{outline:4px solid #fff}
+#tela .sai{background:var(--creme);color:var(--tinta)}#tela .g button{width:100%}.tchau{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--creme);text-align:center}.tchau i{font:800 60px/1 inherit;font-style:normal;font-size:60px;width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:#17a35b;color:#fff}.tchau h2{margin:0;font-size:36px;line-height:1.05}#tela .tchau p{font-size:20px;line-height:1.3}#tela .tchau .como{background:var(--creme);color:var(--tinta);font-weight:800;padding:14px 18px;border-radius:16px}
 #tela .ch{background:none;border:2px solid var(--creme);color:var(--creme);font-size:15px}#tela .ch[aria-pressed=true]{background:var(--creme);color:var(--tinta)}
 #tela input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--sol)}#tela .bar{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;font-size:15px;color:var(--creme);margin:-3px 0}#tela .mexe{touch-action:none;cursor:grab}#tela .liso{color:var(--creme)!important}
 dl{margin:0 0 12px;display:grid;gap:4px}dl div{border-top:2px dashed #cdbf9d;padding-top:6px}dt{font-size:14px;color:#51625f}dd{margin:0;font-size:19px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
@@ -141,17 +143,33 @@ let olho=null;function sobe(x){if(olho)olho.disconnect();olho=null;const P=$('pa
  if(typeof x==='number')return poe(x);const f=()=>poe(x.offsetHeight+(x.classList.contains('folha')?-26:26));olho=new ResizeObserver(f);olho.observe(x);olho.observe(P);f();}
 
 /* o vídeo nunca para: durante o desafio ele repete o trecho de espera */
-function vai(i){if(parar)parar();parar=null;jogo.replaceChildren();titulo('');sobe($('fim').hidden?null:$('fim'));cena=i;esperando=false;v.muted=false;v.currentTime=C.cenas[i].fala+.02;v.play().catch(()=>{});[...$('barras').children].forEach((b,k)=>b.classList.toggle('ok',k<i));}
+function vai(i){if(parar)parar();parar=null;jogo.replaceChildren();titulo('');sobe($('fim').hidden?null:$('fim'));const corrido=cena>=0&&C.cenas[cena].sobre&&v.currentTime<C.cenas[i].volta;cena=i;esperando=false;v.muted=false;/* acertou o SIM no meio da fala: o vídeo segue, sem cortar a voz */if(!corrido)v.currentTime=C.cenas[i].fala+.02;v.play().catch(()=>{});[...$('barras').children].forEach((b,k)=>b.classList.toggle('ok',k<i));}
 function olha(){requestAnimationFrame(olha);if(cena<0||v.seeking)return;const c=C.cenas[cena],t=v.currentTime;
  if(!esperando){let s='';for(const[q,x]of C.cenas[cena].leg)if(t-c.fala>=q)s=x;if(leg.dataset.t!==s){leg.dataset.t=s;leg.replaceChildren(...(s?[el('span',{textContent:s})]:[]));}
-  if(t>=c.espera-.03){esperando=true;v.muted=!!c.mudo;leg.dataset.t='';leg.replaceChildren();fases[C.cenas[cena].fase]();}}
- if(t>=c.fim-.06||v.ended){v.currentTime=c.espera+.02;if(v.paused)v.play().catch(()=>{});}}
+  if(t>=c.espera-.03){esperando=true;v.muted=!!c.mudo&&t>=(c.volta||0)-.03;leg.dataset.t='';leg.replaceChildren();fases[C.cenas[cena].fase]();}}
+ else if(c.volta&&c.mudo&&!v.muted&&t>=c.volta)v.muted=true;
+ if(t>=c.fim-.06||v.ended){v.currentTime=(c.volta||c.espera)+.02;if(v.paused)v.play().catch(()=>{});}}
 /* repete a cada quadro até a fase acabar */
 const anima=f=>{let vivo=true,u=performance.now();const q=n=>{if(!vivo)return;f(Math.min(.05,(n-u)/1000));u=n;requestAnimationFrame(q);};requestAnimationFrame(q);return()=>vivo=false;};
 
+/* onde um ponto do quadro (0 a 1) cai dentro de #jogo, com o vídeo cortado ou inteiro */
+function noQuadro(){const s=getComputedStyle(v),W=v.offsetWidth,H=v.offsetHeight,k=Math[s.objectFit==='contain'?'min':'max'](W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*k,h=v.videoHeight*k,[px,py]=s.objectPosition.split(' ').map(x=>parseFloat(x)/100),l=v.offsetLeft-jogo.offsetLeft,t=v.offsetTop-jogo.offsetTop;
+ return{p:(x,y)=>[l+(W-w)*px+x*w,t+(H-h)*py+y*h],x0:l+Math.max(0,(W-w)*px),x1:l+Math.min(W,(W-w)*px+w),y0:t+Math.max(0,(H-h)*py),y1:t+Math.min(H,(H-h)*py+h)};}
+/* SIM e NÃO por cima do vídeo do dono, enquanto ele fala. Com "mira", nascem onde ele aponta; o SIM foge no primeiro toque, sempre abaixo do rosto */
+function simSobre(c){const m=c.mira,q=noQuadro(),L=128,A=78,s=el('button',{id:'sim',textContent:'SIM'}),n=el('button',{id:'nao',textContent:'NÃO'}),x0=q.x0+8,x1=q.x1-L-8,y0=q.y0+(q.y1-q.y0)*.56,y1=Math.max(y0+10,q.y1-(m?A+20:172)),dentro=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let solto=!m,k=0,no=0,f=0,vel=calmo?60:150,a=.7,x=(x0+x1)/2,y=(y0+y1)/2,falou=false,disse=false;
+ if(m){[x,y]=q.p(...m.sim);x=dentro(x-L/2,x0,x1);y=dentro(y-A/2,q.y0+20,y1);const[X,Y]=q.p(...m.nao);n.style.cssText=`width:112px;margin:0;bottom:auto;left:${dentro(X-56,x0,q.x1-120)}px;top:${Math.max(q.y0+20,Y-30)}px`;n.hidden=true;}else n.style.left=(q.x0+q.x1)/2+'px';
+ s.classList.add('nasce');jogo.append(s,n);som(620,.12);
+ parar=anima(d=>{const t=v.currentTime;if(n.hidden&&(t>=m.n||t<c.espera-.1)){n.hidden=false;n.classList.add('nasce');som(300,.12);}
+  if(!falou&&(t>=c.volta||t<c.espera-.1)){falou=true;if(!disse)titulo(C.chamada||'Você vem?','Toque no SIM!');}
+  if(solto){x+=Math.cos(a)*vel*d;y+=Math.sin(a)*vel*d;if(x<x0||x>x1){a=Math.PI-a;x=dentro(x,x0,x1);}if(y<y0||y>y1){a=-a;y=dentro(y,y0,y1);}}f+=d;const tr=calmo?0:1;s.style.transform=`translate(${x+tr*4*Math.sin(f*47)}px,${y+tr*(solto?(k?14:10):4)*Math.sin(f*(k?26:19))}px) rotate(${tr*4*Math.sin(f*33)}deg)`;});
+ const pega=e=>{e.preventDefault();k++;disse=true;som(440+k*160,.14);festa(jogo.offsetLeft+x+64,jogo.offsetTop+y+39,12);if(k>=2){parar();vitoria();jogo.replaceChildren();setTimeout(()=>{segue();if(!esperando)titulo('Você disse SIM!');},550);titulo('Você disse SIM!');return;}
+  titulo('Tem certeza?','Acerte o SIM de novo');s.textContent='SIM!';vel*=1.5;solto=true;const ox=x,oy=y;let i=0;do{x=x0+Math.random()*(x1-x0);y=y0+Math.random()*(y1-y0);}while(Math.hypot(x-ox,y-oy)<(x1-x0)*.4&&++i<40);a=Math.random()*6.28;};
+ s.onpointerdown=pega;s.onclick=e=>{if(e.detail===0)pega(e);};
+ n.onclick=()=>{no++;disse=true;som(170,.2,'sawtooth',110);if(no>=3){n.classList.add('cai');n.disabled=true;titulo('O NÃO caiu!','Agora só resta o SIM');}else{titulo(['Não entendi...','Esse botão está com defeito'][no-1],'Tenta o SIM');n.style.transform=`scale(${1-no*.2})`;}};}
 const segue=()=>vai(cena+1),fases={
  /* 1: acertar o SIM, que foge tremendo; no segundo toque a pessoa confirma que tem certeza */
- sim:()=>{titulo(C.chamada||'Você vem?','Tente acertar o SIM!');const W=jogo.clientWidth,H=jogo.clientHeight,y0=LARGO?20:H*.56,y1=H-172,s=el('button',{id:'sim',textContent:'SIM'}),n=el('button',{id:'nao',textContent:'NÃO'});jogo.append(s,n);sobe(H*.46);
+ sim:()=>{const c=C.cenas[cena];if(c.sobre)return simSobre(c);titulo(C.chamada||'Você vem?','Tente acertar o SIM!');const W=jogo.clientWidth,H=jogo.clientHeight,y0=LARGO?20:H*.56,y1=H-172,s=el('button',{id:'sim',textContent:'SIM'}),n=el('button',{id:'nao',textContent:'NÃO'});jogo.append(s,n);sobe(H*.46);
   let x=W/2-64,y=(y0+y1)/2,a=.7,vel=calmo?60:150,k=0,no=0,f=0;
   parar=anima(d=>{x+=Math.cos(a)*vel*d;y+=Math.sin(a)*vel*d;if(x<8||x>W-136){a=Math.PI-a;x=Math.max(8,Math.min(W-136,x));}if(y<y0||y>y1){a=-a;y=Math.max(y0,Math.min(y1,y));}f+=d;const tr=calmo?0:1;s.style.transform=`translate(${x+tr*4*Math.sin(f*47)}px,${Math.max(y0-10,Math.min(y1+10,y+tr*(k?20:14)*Math.sin(f*(k?26:19))))}px) rotate(${tr*4*Math.sin(f*33)}deg)`;});
   const pega=e=>{e.preventDefault();k++;som(440+k*160,.14);festa(jogo.offsetLeft+x+64,jogo.offsetTop+y+39,12);if(k>=2){parar();vitoria();s.onpointerdown=s.onclick=null;titulo('Você disse SIM!');setTimeout(segue,550);return;}
@@ -224,7 +242,7 @@ function ingresso(I){const li=(a,b)=>el('div',{},el('dt',{textContent:a}),el('dd
  if(C.ingresso)g.append(bot('Salvar ingresso',()=>telaIngresso(I)));
  if(C.agenda)g.append(el('a',{className:'b',target:'_blank',rel:'noopener',textContent:'Pôr na agenda',href:'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(F.titulo)+'&dates='+F.inicio+'/'+F.fim+'&ctz=America/Sao_Paulo&location='+encodeURIComponent(F.onde)}));
  if(C.whats||C.whats===''&&C.card===false)g.append(el('a',{className:'b',target:'_blank',rel:'noopener',textContent:'Avisar no WhatsApp',href:`https://wa.me/${C.whats}?text=`+encodeURIComponent(`Presença confirmada! Eu vou: ${F.titulo}, ${F.quando}.`)}));
- $('fim').replaceChildren(el('h2',{textContent:'Tudo certo, '+primeiro(I.n)+'!'}),el('p',{className:'pronto',textContent:C.card===false?'Presença confirmada. Você não precisa fazer mais nada.':'Confirmado! Agora conte para o grupo.'}),...(C.card===false?[]:[blocoVou(I)]),el('div',{id:'ing',className:C.ingresso?'':'semqr'},el('dl',{},li('Quando',F.quando),li('Onde',F.onde),...(I.q>1?[li('Vale para',I.q+' pessoas')]:[]),...(nItens(I.ped)?[li('Seu pedido',listaPed(I.ped)),...(valorPed(I.ped)?[li('Valor previsto',reais(valorPed(I.ped)))]:[])]:[])),C.ingresso?el('div',{},q,el('small',{textContent:I.cod})):''),...(F.aviso?[el('p',{style:'margin:0 0 8px;font-size:14px',textContent:F.aviso})]:[]),...(podeMudar()?[bot('Mudar meu pedido',()=>telaPedido(I),'mudar')]:[]),bot('Concluir',conclui,C.card===false?'verde fecha':'fecha dois'),...(g.children.length?[el('p',{className:'sq',textContent:'Se quiser, você ainda pode:'}),g]:[]));
+ $('fim').replaceChildren(el('h2',{textContent:'Tudo certo, '+primeiro(I.n)+'!'}),el('p',{className:'pronto',textContent:C.card===false?'Presença confirmada. Você não precisa fazer mais nada.':'Confirmado! Agora conte para o grupo.'}),...(C.card===false?[]:[blocoVou(I)]),el('div',{id:'ing',className:C.ingresso?'':'semqr'},el('dl',{},li('Quando',F.quando),li('Onde',F.onde),...(I.q>1?[li('Vale para',I.q+' pessoas')]:[]),...(nItens(I.ped)?[li('Seu pedido',listaPed(I.ped)),...(valorPed(I.ped)?[li('Valor previsto',reais(valorPed(I.ped)))]:[])]:[])),C.ingresso?el('div',{},q,el('small',{textContent:I.cod})):''),...(F.aviso?[el('p',{style:'margin:0 0 8px;font-size:14px',textContent:F.aviso})]:[]),...(podeMudar()?[bot('Mudar meu pedido',()=>telaPedido(I),'mudar')]:[]),bot('Sair',sair,C.card===false?'verde fecha':'fecha dois'),...(g.children.length?[el('p',{className:'sq',textContent:'Se quiser, você ainda pode:'}),g]:[]));
  if(C.teste)$('fim').append(bot('Recomeçar o teste',()=>{guarda.s('ingresso-'+C.id,null);$('fim').hidden=true;vai(0);},'liso'));
  $('fim').hidden=false;sobe($('fim'));}
 
@@ -241,8 +259,9 @@ function telaPedido(I){const P={...I.ped},o=el('div',{id:'muda'}),tot=el('p',{cl
   catch(x){e.textContent=x.msg||'Não consegui salvar. Veja a internet e toque de novo.';s.disabled=v.disabled=false;s.textContent='Salvar meu pedido';}};
  $('fim').replaceChildren(el('h2',{textContent:'Mudar meu pedido'}),o,tot,e,s,v);pinta();$('fim').scrollTop=0;sobe($('fim'));}
 
-/* Concluir: some tudo, fica o personagem e o aviso de que já pode fechar */
-function conclui(){vitoria();$('fim').hidden=true;titulo('Tudo pronto!','Pode fechar esta página. Até lá!');const b=el('button',{textContent:C.ingresso?'Ver meu ingresso de novo':'Ver minha confirmação de novo',className:'verde'});b.style.cssText='position:absolute;left:18px;right:18px;bottom:20px;font-size:17px;background:rgba(7,42,45,.85)!important';b.onclick=()=>{b.remove();titulo('');$('fim').hidden=false;sobe($('fim'));};jogo.replaceChildren(b);sobe(94);$('fim').scrollTop=0;}
+/* Sair: para o vídeo e tenta fechar a aba. O navegador só deixa fechar sozinho em alguns casos; nos outros fica a despedida, dizendo como fechar */
+function sair(){v.pause();$('fim').hidden=true;titulo('');const pc=matchMedia('(hover:hover) and (pointer:fine)').matches,b=el('button',{className:'liso',textContent:C.ingresso?'Ver meu ingresso de novo':'Ver minha confirmação de novo'});b.onclick=()=>{$('tela').hidden=true;$('fim').hidden=false;$('fim').scrollTop=0;sobe($('fim'));v.play().catch(()=>{});};
+ abre(el('div',{className:'tchau'},el('i',{textContent:'✓'}),el('h2',{textContent:'Pronto, até lá!'}),el('p',{textContent:'Sua presença está confirmada.'}),el('p',{className:'como',textContent:pc?`Para fechar, clique no X da aba ou aperte ${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} W.`:'Já pode fechar esta página e voltar para o WhatsApp.'})),b);try{window.close();}catch(e){}}
 
 /* ---------- imagens: ingresso e foto na festa (tudo feito no aparelho, nada é enviado) ---------- */
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;}),memo={},pega=u=>memo[u]=memo[u]||img(u);
@@ -293,7 +312,7 @@ async function artFoto(I,P,lado,z,dx=0,dy=0,esc=1){const L=await camadas(I,lado,
 async function mostraImg(i,c,nome){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(i.src)URL.revokeObjectURL(i.src);i.src=URL.createObjectURL(b);return new File([b],nome,{type:'image/jpeg'});}
 async function manda(f,aviso){if(!f)return;try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(e){if(e.name==='AbortError')return;}
  try{const a=el('a',{href:URL.createObjectURL(f),download:f.name});a.click();}catch(e){}aviso.textContent='Se não salvar sozinho, segure o dedo na imagem e toque em Salvar.';}
-const abre=(...f)=>{$('tela').replaceChildren(...f);$('tela').hidden=false;},volta=()=>{const b=el('button',{className:'liso',textContent:'Voltar'});b.onclick=()=>{$('tela').hidden=true;};return b;};
+const abre=(...f)=>{$('tela').replaceChildren(...f);$('tela').hidden=false;},volta=()=>{const b=el('button',{className:'liso',textContent:'Voltar'}),s=el('button',{className:'sai',textContent:'Sair'});b.onclick=()=>{$('tela').hidden=true;};s.onclick=sair;return el('div',{className:'g'},b,s);};
 async function telaIngresso(I){const i=el('img',{alt:'Seu ingresso'}),p=el('p',{textContent:'Mostre este QR Code na entrada.'}),b=el('button',{textContent:'Salvar ou compartilhar'});let f;b.onclick=()=>manda(f,p);abre(el('div',{className:'im'},i),p,b,volta());f=await mostraImg(i,await artIngresso(I),'ingresso.jpg');}
 function telaFoto(I){let P=null,lado=!!C.aniv,z=1,dx=0,dy=0,f=null,fila=false,vez=null;const i=el('img',{alt:'Card Eu já estou lá',draggable:false}),p=el('p',{textContent:'Sua foto fica só no seu celular.'}),arq=el('input',{type:'file',accept:'image/*',id:'arq'}),tx=el('span',{textContent:'Escolher ou tirar foto'}),b=el('button',{textContent:'Compartilhar',className:'verde',disabled:true}),
   bar=(t,a,min,max,step)=>{const r=el('input',{type:'range',min,max,step,value:a});return{r,l:el('label',{className:'bar',hidden:true},el('span',{textContent:t}),r)};},zo=bar('Tamanho',1,.6,1.8,.02),po=bar('Posição',0,-600,600,4);b.style.opacity=.45;
@@ -329,6 +348,8 @@ async function inicia(){const M=window.CONVITE,q=new URLSearchParams(location.se
   if(!pr&&!tem&&(!e.ativo||e.fecha&&Date.now()>e.fecha))return fora(c.festa.titulo,MSG.fechado);
   const V=c.meu&&c.video==='meu'?{video:c.meu.u,bytes:c.meu.b,capa_img:e.amb,cenas:c.cenas}:M.videos.find(x=>x.id===c.video)||M.videos[0];if(!V.capa_img&&c.meu)delete V.capa_img;
   C={...M,...V,...c,video:V.video,id,teste:pr,fecha:e.fecha,vagas:e.vagas,aniv:e.aniv||(V.aniv||''),anivDono:e.aniv,anivModelo:!e.aniv&&!!V.aniv,amb:e.amb||''};if(c.video!=='meu')delete C.meu;C.cenas=(c.cenas||V.cenas).filter(x=>x.fase==='ficha'||x.fase==='fim'||c.fases.includes(x.fase)||x.fase==='qtds'&&c.fases.includes('itens'));
+  /* vídeo do dono: o SIM e o NÃO entram por cima, no meio da fala (meu.m, marcado no painel, ou miras do config.js), e o que vem depois só repete quando ele se cala */
+  if(C.meu&&C.cenas[0].fase==='sim'){const a=C.cenas[0],b=C.cenas[1],m=C.meu.m||(M.miras||{})[C.meu.u],s=m?m.s:a.espera*.5;if(s<a.espera-.3){C.cenas=[{...a,espera:Math.max(.3,s),volta:a.espera,sobre:1,mira:m},{...b,espera:b.fala<=a.espera?m&&m.f||a.espera:b.espera,volta:b.espera},...C.cenas.slice(2)];}}
   $('capa').querySelector('h1').textContent=c.capa||'Você recebeu um convite';document.title=c.festa.titulo;}
  else{C={...M,...M.videos[0],anivModelo:true};C.cenas=C.cenas.filter(x=>x.fase==='ficha'||x.fase==='fim'||C.fases.includes(x.fase==='qtds'?'itens':x.fase));}
  if(C.filme){FUNDO=C.amb?{img:C.amb}:C.fundos.find(f=>f.id===C.fundo)||C.fundos[0];try{ENC=CENA.nova($('cn'),720,1280);if(!ENC)throw 0;ajusta();await poeFundo();$('cn').hidden=false;$('palco').classList.add('filme');
