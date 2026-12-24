@@ -168,6 +168,9 @@ body.reorder .card .num{display:none}
 @keyframes lastplay{0%,60%{box-shadow:0 0 0 4px var(--signal)}100%{box-shadow:0 0 0 0 transparent}}
 .card.lastplay{animation:lastplay 2.2s ease-out}
 .sec h2 .cnt{color:var(--signal);letter-spacing:.06em}
+.aov{position:absolute;top:-9px;left:12px;z-index:1;display:flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:999px;background:#7a2cf0;color:#fff;font-weight:900;font-size:10px;letter-spacing:.02em;white-space:nowrap}
+.aov svg{width:15px;height:12px}.aov.dois{background:linear-gradient(90deg,#7a2cf0,#fa1652)}
+.aovi{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#7a2cf0,#fa1652);color:#fff;font-weight:900;font-size:clamp(14px,3.9vw,18px);padding:.45em .95em;border-radius:999px;transform:rotate(-2deg)}.aovi svg{width:26px;height:20px;flex:none}
 .card .novo{position:absolute;top:11px;left:50%;transform:translateX(-50%);background:var(--signal);color:var(--paper-ink);font-weight:900;font-size:11px;letter-spacing:.04em;padding:.2em .6em;border-radius:999px;white-space:nowrap}
 @media (max-width:620px){.card .novo{left:auto;right:30px;transform:none;top:8px;font-size:10px}}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99;background:#fb6a03;color:#181311;font-weight:800;padding:12px 20px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.4);white-space:nowrap}
@@ -356,7 +359,7 @@ body:has(#rkp) #eitah-tema-btn{display:none!important}
 #menu #g-brand .card .logo{height:32px;padding:3px 7px;align-self:flex-start}#menu #g-brand .card .logo img{max-height:26px!important}
 #menu #g-quick .card{display:grid;grid-template-columns:32px 1fr;gap:4px 8px;align-content:center;align-items:center}#menu #g-quick .card .ico{width:32px;height:32px;border-radius:8px}#menu #g-quick .card .ico svg{width:21px;height:21px}
 #menu #g-quick .card>:is(p,.tags,.qhits,.mv){grid-column:1/-1}#menu #g-quick .card .num{display:none}
-#menu .card .novo{top:-6px;right:8px;font-size:9.5px}#menu #g-brand .card .novo{right:auto;left:10px}
+#menu .card .novo{top:-6px;right:8px;font-size:9.5px}#menu .card .aov{top:-8px;left:8px}#menu #g-brand .card .aov{left:auto;right:8px;top:24px}#menu #g-brand .card .novo{right:auto;left:10px}
 .herobtns:has(#fs:not([hidden])) #pshare{grid-column:1/-1;order:3}.sec{gap:10px}}
 </style>
 <div class="menu" id="menu">
@@ -1819,6 +1822,11 @@ const ADDED={caca:'2026-11-28',sudoku:'2026-11-28',nh:'2026-11-28',rz:'2026-11-2
   duelo:'2026-11-28',cabo:'2026-11-28',duelocontas:'2026-11-28',troco:'2026-11-28',torre:'2026-11-28',mira:'2026-11-28',seta:'2026-11-28',diferente:'2026-11-28',quantos:'2026-11-28',nave:'2026-11-28',
   pista:'2026-11-28',salto:'2026-11-28',gravidade:'2026-11-28',trilha:'2026-11-28',escudo:'2026-11-28',tacada:'2026-11-28',abre:'2026-11-28'};
 function isNew(id){const e=[...BRAND,...EXT].find(x=>x.id===id)||GAMES[id]||{};const d=e.added||ADDED[id];if(!d)return false;const t=Date.parse(d+'T00:00:00-03:00');return Date.now()-t<7*864e5&&Date.now()>=t;}
+/* selo de disputa ao vivo: 2 = os dois na mesma tela; 1 = convite com placar ao vivo; 0 = não tem */
+const MESMA_TELA=['octogono','vento'];
+function nivelVivo(id){const e=[...BRAND,...EXT].find(x=>x.id===id),g=GAMES[id];if(MESMA_TELA.includes(id)||(!e&&g&&g.tela))return 2;return (e||g)&&!(e||g).norec?1:0;}
+const DUPLA='<svg viewBox="0 0 26 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="8" cy="6" r="3.6"/><path d="M2 18c0-4 2.600-6 6-6s6 2 6 6"/><circle cx="18.500" cy="6.500" r="3"/><path d="M18.500 12c3 0 5.500 2 5.500 5.500"/></g></svg>';
+const seloVivo=id=>{const n=nivelVivo(id);return n===2?`<span class="aov dois">${DUPLA}Ao vivo a dois</span>`:n===1?`<span class="aov" title="Dá para convidar alguém e disputar ao vivo">${DUPLA}</span>`:'';};
 function renderMenu(){
   const rec=loadRec();
   const gb=$('g-brand'),gq=$('g-quick');if(gb)gb.innerHTML='';gq.innerHTML='';
@@ -1828,7 +1836,7 @@ function renderMenu(){
   const bIds=BRAND.map(b=>b.id).filter(id=>!OC.includes(id)),qIds=[...EXT.map(g=>g.id),...QUICK].filter(id=>(EXT.some(x=>x.id===id)||GAMES[id])&&!OC.includes(id))
     .sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR',{sensitivity:'base',ignorePunctuation:true}));let n=0;
   if($('cnt-b'))$('cnt-b').textContent='· '+bIds.length;$('cnt-q').textContent='· '+qIds.length;
-  function add(grid,key,list,id,inner,open){if(key!==add.k){add.k=key;n=0;}const c=h('div','card',`<span class="num">${String(++n).padStart(2,'0')}</span>`+(isNew(id)?'<span class="novo">★ Novo</span>':'')+inner);c.dataset.id=id;c.setAttribute('role','button');c.tabIndex=0;
+  function add(grid,key,list,id,inner,open){if(key!==add.k){add.k=key;n=0;}const c=h('div','card',`<span class="num">${String(++n).padStart(2,'0')}</span>`+(isNew(id)?'<span class="novo">★ Novo</span>':'')+seloVivo(id)+inner);c.dataset.id=id;c.setAttribute('role','button');c.tabIndex=0;
     const idx=ordered(list,key).indexOf(id),mv=h('div','mv',`<button class="up" aria-label="Mover para cima">↑</button><button class="dn" aria-label="Mover para baixo">↓</button>`);
     mv.querySelector('.up').disabled=idx===0;mv.querySelector('.dn').disabled=idx===list.length-1;
     mv.querySelector('.up').addEventListener('click',e=>{e.stopPropagation();move(key,list,id,-1);});mv.querySelector('.dn').addEventListener('click',e=>{e.stopPropagation();move(key,list,id,1);});
@@ -1894,7 +1902,7 @@ let spaceFn=null;
 /* botão "Desafie outra pessoa" (convite ao vivo do AMDSala) */
 function poeDesafie(A){try{if((!cur.norec||cur.tela)&&window.AMDSala)A.append(AMDSala.btDesafie(true));}catch(e){}}
 function intro(){run++;clearTimers();spaceFn=null;const A=arena();
-  A.innerHTML=`<h2>${cur.name}</h2><p class="lead">${cur.how}</p>`;
+  A.innerHTML=`${nivelVivo(cur.id)?`<div class="aovi">${DUPLA}${nivelVivo(cur.id)===2?'Ao vivo a dois, na mesma tela':'Dispute ao vivo com quem você quiser'}</div>`:''}<h2>${cur.name}</h2><p class="lead">${cur.how}</p>`;
   const b=h('button','btn','Começar');b.addEventListener('click',countdown);A.append(b);poeDesafie(A);A.insertAdjacentHTML('beforeend',(cur.norec?'':rankHtml(cur,-1,true))+recLine()+'<div class="small kbhint">No teclado: '+(cur.kb||(cur.id==='reflexo'?'a barra de espaço vale como toque.':'setas para escolher e barra de espaço para tocar.'))+'</div>');if(!cur.norec){rankZerar(A,cur,intro);const g=cur,my=run;R()&&R().busca(g.id,low(g)).then(ch=>{if(ch&&my===run&&cur===g){const rk=A.querySelector('.rank');if(rk){rk.outerHTML=rankHtml(g,-1,true);rankZerar(A,g,intro);}}});}b.focus();spaceFn=countdown;}
 function countdown(){run++;clearTimers();spaceFn=null;const my=run,A=arena();const c=h('div','count','3');A.append(h('div','small',cur.name),c);let n=3;
   const iv=setInterval(()=>{if(my!==run)return clearInterval(iv);n--;if(n>0)c.textContent=n;else{clearInterval(iv);play();}},700);timers.push(iv);}
