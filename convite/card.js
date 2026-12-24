@@ -5,7 +5,7 @@ window.CARDCONVITE=async function(d,base){
  await Promise.all(['800','600'].map(p=>document.fonts.load(p+' 40px "Baloo 2"').catch(()=>{})));
  const cabe=(t,px,larg,peso=800)=>{do{x.font=`${peso} ${px}px ${fam}`;px-=2;}while(x.measureText(t).width>larg&&px>24);return px+2;};
  if(d.filme){const f=await CENA.foto(d.filme.fundo,d.aniv?null:d.filme.aponta);x.drawImage(f,0,0,1080,1920);const g=x.createLinearGradient(0,0,0,330);g.addColorStop(0,'rgba(28,14,34,.6)');g.addColorStop(1,'rgba(28,14,34,0)');x.fillStyle=g;x.fillRect(0,0,1080,330);}
- else{const f=await img(d.amb||'festa.jpg'),k=Math.max(1080/f.width,(d.amb?1350:1920)/f.height);x.drawImage(f,(1080-f.width*k)/2,0,f.width*k,f.height*k);}
+ else{const f=await img(d.amb||'festa.jpg'),k=Math.max(1080/f.width,(d.amb?1350:1920)/f.height);const H=f.height*k,sobe=d.sem?Math.max(0,Math.min(H*.36-510,H-1350)):0; /* vídeo do dono: rosto entre o título e as placas */x.drawImage(f,(1080-f.width*k)/2,-sobe,f.width*k,H);}
  if(d.amb&&!d.filme){const g=x.createLinearGradient(0,0,0,520);g.addColorStop(0,'rgba(7,42,45,.85)');g.addColorStop(1,'rgba(7,42,45,0)');x.fillStyle=g;x.fillRect(0,0,1080,520);}
  if(d.aniv){const a=await img(d.aniv),z=Math.min(680/a.height,680/a.width),w=a.width*z,h=a.height*z;x.drawImage(a,Math.min(720-w/2,1070-w),915-h,w,h);}
  else if(!d.filme&&!d.sem){const a=await img('aponta.webp'),h=1230,w=h*a.width/a.height;x.drawImage(a,320,250,w,h);}

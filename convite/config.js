@@ -38,7 +38,11 @@ window.CONVITE={
   {fase:'ficha',fala:57.75,espera:61.167,fim:69.167,leg:[[0,"Pra fechar,"],[1.45,"coloquem o nome e o WhatsApp."]]},
   {fase:'fim',fala:69.167,espera:71.875,fim:79.875,leg:[[0,"Fechado!"],[0.75,"Espero vocês no Icapuí!"]]}]}],
  /* convites já preenchidos: painel/convites/#novo=<nome> abre o formulário com estes dados */
- prontos:{reveillon:{video:'reveillon',fundo:'havai',
+ /* meu = vídeo do dono já nesta pasta (campos em meu-video.js); amb = quadro dele, usado no card e na capa */
+ prontos:{almoconilo:{video:'meu',meu:{u:'almoco-nilo.mp4',b:5247242,d:22.45,p:[[14.8,22.4]],q:true},amb:'capa-almoco-nilo.jpg',
+  fases:['sim'],chamada:'Você vem para o almoço?',pede:{zap:true,mail:false,qtd:false},
+  festa:{titulo:'Almoço na Nilo Distribuidora',onde:'Nilo Distribuidora',data:'2026-12-28',hora:'11:30'}},
+ reveillon:{video:'reveillon',fundo:'havai',
   itens:{texto:'Escolha os sabores',lista:[{k:'lagosta',n:'Lagosta',d:'lagosta',p:16},{k:'camarao',n:'Camarão',d:'camarao',p:14},{k:'queijo',n:'Queijo',d:'queijo',p:10},{k:'carne',n:'Carne',d:'carne',p:12}]},
   fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:false},
   abertas:[{t:'Quem você gostaria que cantasse no dia 30?',n:1},{t:'Onde será o Réveillon de 2027?',n:1},{t:'Quais os 3 destinos de viagem para 2027 em que vamos juntos?',n:3}],
