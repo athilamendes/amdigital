@@ -68,7 +68,7 @@ function est(i){const p=PS[i],n=Date.now();if(!p)return'';if(i!==C.vig)return'ar
 
 /* ---------- telas ---------- */
 const ABAS=()=>[['promo','Promoção'],['cont','Contatos'],['lojas','Lojas'],['hist','Histórico'],...(DONO?[['acesso','Acesso']]:[])];
-function pinta(){$('cab').innerHTML=`<h1>${esc(C.nome)}</h1>`;
+function pinta(){$('cab').innerHTML=`<div class="cli">${CID==='sf'?'<img src="../../marca/clientes/simplifique.svg" alt="">':''}<h1>${esc(C.nome)}</h1></div>`;
   $('abas').innerHTML=ABAS().map(([k,t])=>`<button role="tab" data-aba="${k}" aria-selected="${k===aba}">${t}</button>`).join('');$('corpo').innerHTML=({promo:tPromo,cont:tCont,lojas:tLojas,hist:tHist,acesso:tAcesso})[aba]();
   if(aba==='promo'&&$('qr')){const q=qrcode(0,'M');q.addData(LINK[CID]);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});}}
 const chips=v=>`<div class="lj" data-v="${v}"><button type="button" data-l="*" aria-pressed="${v==='*'}">Todas</button>${LJS().filter(l=>C.lojas[l].on||v.split(',').includes(l)).map(l=>`<button type="button" data-l="${l}" aria-pressed="${v==='*'||v.split(',').includes(l)}">${esc(nLoja(l))}</button>`).join('')}</div>`;
