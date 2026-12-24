@@ -31,7 +31,7 @@ details>div{display:grid;gap:8px;padding:6px 0}.sub{color:var(--muted);font-size
 @media(min-width:1000px){main{max-width:1240px}#novo{justify-self:start;padding-inline:28px}#lista section,#form:not([hidden]),#prontos section{grid-template-columns:1fr 1fr;gap:14px 18px;padding:20px;align-items:start}#lista [data-card]{order:2;grid-column:1/-1;grid-template-columns:320px minmax(0,340px)}#lista details{order:3;grid-column:1/-1}#lista .pd[role=alert]{grid-column:2}#form>h2,#form>.err,#form>.g2:last-child{grid-column:1/-1}#form>.g2:last-child{max-width:560px}#lista details .p{padding:10px 0}#prontos p.sub{align-self:center}#prontos button{justify-self:start;padding-inline:24px}h1{font-size:28px}h2{font-size:22px}}
 @media(min-width:1500px){body{zoom:1.2}}@media(min-width:1900px){body{zoom:1.45}}@media(min-width:2400px){body{zoom:1.85}}@media(min-width:3000px){body{zoom:2.3}}
 #vd{width:100%;max-height:44vh;background:#000;border-radius:12px}
-</style></head><body><main>
+</style><style id="as3">img.as3.as3{content:normal;width:min(62vw,264px)!important;height:auto!important;max-width:none!important;max-height:none!important;display:block;margin:0;opacity:1;filter:none!important;background:none!important;padding:0!important}.as3-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;max-width:none;margin:22px auto 0;padding:14px 8px 6px;border-top:1px solid rgba(140,125,117,.35);background:none}.as3-pe b{font:800 14px/1 Montserrat,Inter,system-ui,sans-serif;color:#fb6a03}html[data-tema=claro] .as3-pe b{color:#b84d00}</style></head><body><main>
 <div class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><a href="../../painel-geral/#convites">‹ Painel geral</a></div>
 <h1>Convites em vídeo</h1>
 <section class="box" id="entrar" hidden><p class="sub">Entre com a sua conta Google, a mesma dos outros painéis.</p><button id="login">Entrar com Google</button><p class="err" id="lerr"></p></section>
@@ -42,7 +42,7 @@ details>div{display:grid;gap:8px;padding:6px 0}.sub{color:var(--muted);font-size
  <form class="box" id="form" hidden></form>
  <p class="sub" id="msg" role="status">Carregando...</p>
  <div id="lista" style="display:grid;gap:12px"></div>
-</div></main>
+</div><footer class="as3-pe"><img class="as3" src="../../marca/assinatura-games.svg" alt="EITAH Live Shop, EITAH Live Games e EITAH Live Hub"><b>@eitahlive</b></footer></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../../convite/config.js"></script><script src="../../convite/cena.js"></script><script src="../../convite/card.js"></script><script src="../../convite/itens.js"></script><script src="../../convite/perguntas.js"></script><script src="../../convite/meu-video.js"></script>
 <script>{

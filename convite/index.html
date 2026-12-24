@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta property="og:title" content="Você vem?"><meta property="og:description" content="Você recebeu um convite em vídeo. Abra e confirme sua presença."><meta property="og:image" content="https://athilamendes.github.io/amdigital/convite/previa-link.jpg?v=1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Você vem?"><meta property="og:description" content="Você recebeu um convite em vídeo. Abra e confirme sua presença."><meta property="og:image" content="https://athilamendes.github.io/amdigital/convite/previa-link.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <title>Convite em vídeo</title>
 <meta name="claude:search" content="Convite em vídeo interativo para qualquer evento, em português. O vídeo toca em tela cheia e a pessoa brinca por cima dele: acerta o botão SIM que foge, estoura balões, responde uma pergunta e confirma presença com nome, WhatsApp e e-mail. Visual de festa com bandeirinhas e balões.">
 <meta name="robots" content="noindex">
@@ -83,7 +83,7 @@ dl{margin:0 0 12px;display:grid;gap:4px}dl div{border-top:2px dashed #cdbf9d;pad
 #som{position:absolute;right:12px;bottom:12px;z-index:7}
 @media(max-height:640px){#app:not(.largo) #titulo{font-size:22px}#app:not(.largo) #titulo small{font-size:15px}#tela{gap:6px}#tela button,.arq{min-height:44px;font-size:15px}.folha h2{font-size:22px}input[type=text],input[type=tel],input[type=email],input[type=number]{height:42px}#ops button{min-height:52px;font-size:21px}}
 @media(prefers-reduced-motion:reduce){.folha,#ops button.x,#its .it{animation:none}}
-</style></head><body>
+</style><style id="as3">img.as3.as3{content:normal;width:min(62vw,264px)!important;height:auto!important;max-width:none!important;max-height:none!important;display:block;margin:0;opacity:1;filter:none!important;background:none!important;padding:0!important}.as3-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;max-width:none;margin:22px auto 0;padding:14px 8px 6px;border-top:1px solid rgba(140,125,117,.35);background:none}.as3-pe b{font:800 14px/1 Montserrat,Inter,system-ui,sans-serif;color:#fb6a03}html[data-tema=claro] .as3-pe b{color:#b84d00}footer{height:calc(56px + env(safe-area-inset-bottom))!important;gap:8px}#app{max-width:calc((100dvh - 56px)*.62)!important}</style></head><body>
 <div id="app"><div id="palco">
  <video id="v" playsinline webkit-playsinline preload="auto"></video><canvas id="cn" hidden></canvas>
  <div id="barras" aria-hidden="true"></div>
@@ -102,7 +102,7 @@ dl{margin:0 0 12px;display:grid;gap:4px}dl div{border-top:2px dashed #cdbf9d;pad
  <section id="fim" class="folha" hidden></section>
  <section id="tela" hidden></section>
  <div id="capa"><h1>Você recebeu um convite</h1><p>Ligue o som e responda dentro do vídeo.</p><button id="play" disabled>Carregando 0%</button></div>
-</div><footer><img src="eitah.svg" alt="EITAH Live Games"><span>@eitahlive</span></footer></div>
+</div><footer><img class="as3" src="../marca/assinatura-games.svg" alt="EITAH Live Shop, EITAH Live Games e EITAH Live Hub"><span>@eitahlive</span></footer></div>
 <script src="config.js"></script><script src="cena.js"></script><script src="itens.js"></script><script src="perguntas.js"></script><script src="qrcode.js"></script>
 <script>{
 let C;const $=i=>document.getElementById(i),v=$('v'),jogo=$('jogo'),leg=$('leg'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -248,7 +248,7 @@ function conclui(){vitoria();$('fim').hidden=true;titulo('Tudo pronto!','Pode fe
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;}),memo={},pega=u=>memo[u]=memo[u]||img(u);
 const letra=(x,t,px,X,Y,larg,al='center')=>{do{x.font=`800 ${px}px "Baloo 2",system-ui,sans-serif`;px-=2;}while(x.measureText(t).width>larg&&px>20);x.textAlign=al;x.fillText(t,X,Y);};
 async function base(alt,rosto){const c=el('canvas',{width:1080,height:alt}),x=c.getContext('2d');await document.fonts.load('800 40px "Baloo 2"').catch(()=>{});const f=ENC?memo.fundo=memo.fundo||await CENA.foto(FUNDO):await pega(C.amb||'festa.jpg'),k=Math.max(1080/f.width,(C.amb&&!ENC?alt:1920)/f.height);const H=f.height*k,sobe=rosto&&C.meu?Math.max(0,Math.min(H*.36-rosto,H-alt)):0;x.drawImage(f,(1080-f.width*k)/2,-sobe,f.width*k,H);return[c,x];}
-async function rodape(x,alt){x.fillStyle='#072a2d';x.fillRect(0,alt-90,1080,90);const l=await pega('eitah.svg');const h=60,w=h*l.width/l.height;x.drawImage(l,40,alt-75,w,h);x.fillStyle='#fff4dc';letra(x,'@eitahlive',34,1040,alt-33,400,'right');}
+async function rodape(x,alt){x.fillStyle='#072a2d';x.fillRect(0,alt-90,1080,90);const l=await pega('../marca/assinatura-games.svg');const h=72,w=h*l.width/l.height;x.drawImage(l,40,alt-81,w,h);x.fillStyle='#fff4dc';letra(x,'@eitahlive',34,1040,alt-33,400,'right');}
 async function artIngresso(I){const[c,x]=await base(1350);x.fillStyle='#fff4dc';x.beginPath();x.roundRect(90,250,900,960,44);x.fill();x.globalCompositeOperation='source-over';x.fillStyle=ENC?'#4b3046':'#1a7376';for(const X of[90,990]){x.beginPath();x.arc(X,640,34,0,7);x.fill();}
  x.strokeStyle='#cdbf9d';x.lineWidth=5;x.setLineDash([18,14]);x.beginPath();x.moveTo(140,640);x.lineTo(940,640);x.stroke();x.fillStyle='#10292b';letra(x,F.titulo,74,540,355,800);letra(x,I.n+(I.q>1?` + ${I.q-1}`:''),58,540,440,800);x.fillStyle='#51625f';letra(x,F.quando,40,540,520,800);letra(x,F.onde,40,540,578,800);qr(x,textoQR(I),330,680,420);x.fillStyle='#10292b';letra(x,I.cod,50,540,1165,800);await rodape(x,1350);return c;}
 /* card "Eu estarei lá", para mandar no grupo logo depois de confirmar */

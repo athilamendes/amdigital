@@ -60,7 +60,7 @@ function rr(x,a,b,w,h,r,c){x.fillStyle=c;x.beginPath();if(x.roundRect)x.roundRec
 function titulo(x,t,l,alt){for(let s=112;s>=40;s-=4){x.font='900 '+s+'px'+F;const L=[];let a='';t.split(/\s+/).forEach(p=>{const b=a?a+' '+p:p;if(a&&x.measureText(b).width>l){L.push(a);a=p;}else a=b;});L.push(a);if(L.length<=3&&L.length*s*.98<=alt&&L.every(k=>x.measureText(k).width<=l))return {s,L};}return {s:40,L:[corta(x,t,l)]};}
 async function desenha(o){
   try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 40px Inter')));}catch(e){}
-  const [lg,mk,at]=await Promise.all([img('jogos/aovivo/eitah.svg'),img(o.marca?'jogos/aovivo/g-'+o.marca+'.webp':''),img('cards/athilinha-joinha.webp')]);
+  const [pe,lg,mk,at]=await Promise.all([img('marca/assinatura-games.svg'),img('jogos/aovivo/eitah.svg'),img(o.marca?'jogos/aovivo/g-'+o.marca+'.webp':''),img('cards/athilinha-joinha.webp')]);
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.textBaseline='alphabetic';
   x.fillStyle='#181311';x.fillRect(0,0,W,H);let g=x.createRadialGradient(760,400,40,760,400,820);g.addColorStop(0,'#6a26d6');g.addColorStop(.5,'rgba(74,28,150,.75)');g.addColorStop(1,'rgba(24,19,17,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(870,430,0,870,430,235);g.addColorStop(0,'#fb6a03');g.addColorStop(1,'#fa1652');x.fillStyle=g;x.beginPath();x.arc(870,430,235,0,7);x.fill();
@@ -80,7 +80,8 @@ async function desenha(o){
   const Y=1022,hq=232;rr(x,56,Y,W-112,hq,30,'#fff');const Q=qrMatriz(o.link);let tx=84;if(Q){const q=hq-44,k=q/Q.length;x.fillStyle='#181311';Q.forEach((r,b)=>r.forEach((d,a)=>{if(d)x.fillRect(78+a*k,Y+22+b*k,k+.5,k+.5);}));tx=78+q+30;}
   const tw=W-56-28-tx;x.fillStyle='#181311';cabe(x,o.chama,'900',50,tw);x.fillText(o.chama,tx,Y+82);x.fillStyle='#7a2cf0';cabe(x,'Aponte a câmera e chame alguém para jogar','800',34,tw);x.fillText('Aponte a câmera e chame alguém para jogar',tx,Y+134);
   const lk=o.link.replace(/^https?:\/\//,'').replace(/\.html$/,'');x.fillStyle='#181311';cabe(x,lk,'800',32,tw);x.fillText(lk,tx,Y+184);
-  x.fillStyle='#e9dfda';x.font='700 28px'+F;x.fillText('Plataforma ',56,1312);const pw=x.measureText('Plataforma ').width;x.fillStyle='#fff';x.font='900 28px'+F;x.fillText('EITAH LIVE GAMES',56+pw,1312);x.textAlign='right';x.fillStyle='#fb6a03';x.font='900 36px'+F;x.fillText('@eitahlive',W-56,1312);
+  if(pe)x.drawImage(pe,56,1263,434,76); /* assinatura com as 3 marcas */
+  x.textAlign='right';x.fillStyle='#fb6a03';x.font='900 36px'+F;x.fillText('@eitahlive',W-56,1312);
   return new Promise(r=>c.toBlob(r,'image/jpeg',.93));}
 /* ---------- convite ao vivo: "VOCÊ FOI DESAFIADO!" (pedido de 24/12) ----------
    Vai o card (texto todo na imagem) e, na mensagem, só o link curto c/?CODIGO-jogo, que tem a mesma chamada na prévia.
@@ -88,7 +89,7 @@ async function desenha(o){
 const guarda={};const fig=u=>guarda[u]||(guarda[u]=img(u).then(i=>{if(!i)delete guarda[u];return i;}));
 async function desenhaConvite(o){
   try{await Promise.all(['900','800','700'].map(p=>document.fonts.load(p+' 40px Inter')));}catch(e){}
-  const [lg,mk,at]=await Promise.all([fig('jogos/aovivo/eitah.svg'),o.marca?fig('jogos/aovivo/g-'+o.marca+'.webp'):null,fig('cards/athilinha-aponta.webp')]);
+  const [pe,lg,mk,at]=await Promise.all([fig('marca/assinatura-games.svg'),fig('jogos/aovivo/eitah.svg'),o.marca?fig('jogos/aovivo/g-'+o.marca+'.webp'):null,fig('cards/athilinha-aponta.webp')]);
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.textBaseline='alphabetic';
   x.fillStyle='#181311';x.fillRect(0,0,W,H);let g=x.createRadialGradient(700,620,40,700,620,900);g.addColorStop(0,'#7a2cf0');g.addColorStop(.55,'rgba(74,28,150,.8)');g.addColorStop(1,'rgba(24,19,17,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(790,800,0,790,800,330);g.addColorStop(0,'#fb6a03');g.addColorStop(1,'#fa1652');x.fillStyle=g;x.beginPath();x.arc(790,800,330,0,7);x.fill();
@@ -106,7 +107,8 @@ async function desenhaConvite(o){
   g=x.createLinearGradient(0,1000,0,1270);g.addColorStop(0,'rgba(24,19,17,0)');g.addColorStop(1,'#181311');x.fillStyle=g;x.fillRect(0,1000,W,350);
   rr(x,40,1036,W-80,232,34,'#fb6a03');const Q=o.link?qrMatriz(o.link):null;let tx=80;if(Q){rr(x,54,1050,204,204,24,'#fff');const k=172/Q.length;x.fillStyle='#181311';Q.forEach((r,b)=>r.forEach((d,a)=>{if(d)x.fillRect(70+a*k,1066+b*k,k+.5,k+.5);}));tx=290;}
   x.fillStyle='#181311';cabe(x,'Toque no link e entre 👇','900',82,W-66-tx);x.fillText('Toque no link e entre 👇',tx,1146);x.font='800 40px'+F;if(Q)x.fillText('Está do lado? Aponte a câmera.',tx,1212);
-  x.textAlign='left';x.fillStyle='#fff';x.font='900 30px'+F;x.fillText('EITAH LIVE GAMES',56,1316);x.textAlign='right';x.fillStyle='#fb6a03';x.font='900 38px'+F;x.fillText('@eitahlive',W-56,1316);
+  if(pe)x.drawImage(pe,56,1274,388,68); /* assinatura com as 3 marcas */
+  x.textAlign='right';x.fillStyle='#fb6a03';x.font='900 38px'+F;x.fillText('@eitahlive',W-56,1316);
   return new Promise(r=>c.toBlob(b=>r(b&&new File([b],'voce-foi-desafiado.jpg',{type:'image/jpeg'})),'image/jpeg',.92));}
 const pr={k:'',p:null,f:null};
 function prepara(o){const k=JSON.stringify([o.nome,o.jogo,o.marca,o.selo,o.link]);if(pr.k===k&&pr.p)return pr.p;pr.k=k;pr.f=null;const p=pr.p=desenhaConvite(o).then(f=>{if(pr.k===k){pr.f=f;if(!f)pr.p=null;}return f;},()=>{if(pr.k===k)pr.p=null;return null;});return p;}

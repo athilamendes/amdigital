@@ -13,7 +13,7 @@ const DIVULGA=(()=>{
     const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(s)],{type:'image/svg+xml'}));})).catch(e=>{delete imgs[u];throw e;});
   async function desenha(f){
     const M=MARCA[CID],p=PS[PID],H=ALT[f],st=f==='story',c=document.createElement('canvas');c.width=W*E;c.height=H*E;const x=c.getContext('2d');x.scale(E,E);
-    const [lg,ei]=await Promise.all([svg(M.logo,1200),svg('../../marca/eitah-live-games.svg',900),...['900','800','700'].map(w=>document.fonts.load(w+' 60px Montserrat','Aãç'))]);
+    const [lg,ei]=await Promise.all([svg(M.logo,1200),svg('../../marca/assinatura-games.svg',1800),...['900','800','700'].map(w=>document.fonts.load(w+' 60px Montserrat','Aãç'))]);
     const fonte=(w,s)=>x.font=`${w} ${s}px Montserrat,system-ui,sans-serif`,cabe=(t,w,s,l)=>{fonte(w,s);while(x.measureText(t).width>l&&s>20)fonte(w,--s);return s;};
     const rr=(a,b,l,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,l,h,r):x.rect(a,b,l,h);x.fill();};
     const hex=(cx,cy,r)=>{x.beginPath();for(let i=0;i<6;i++)x.lineTo(cx+r*Math.cos(Math.PI/3*i+Math.PI/6),cy+r*Math.sin(Math.PI/3*i+Math.PI/6));x.closePath();x.fill();};
@@ -32,7 +32,7 @@ const DIVULGA=(()=>{
       /* seta para o QR Code */x.fillStyle=M.cor;x.beginPath();for(const[a,b]of[[60,276],[400,276],[400,246],[470,301],[400,356],[400,326],[60,326]])x.lineTo(a,qy+b);x.closePath();x.fill();
       x.textAlign='center';x.fillStyle='#ffc933';cabe(per,800,50,W-110);x.fillText(per,W/2,qy+qs+66);}
     /* rodapé EITAH Live Games */
-    const rh=st?180:130,ry=H-rh,eh=st?104:92,ew=eh*ei.width/ei.height;x.fillStyle='#fff';x.fillRect(0,ry,W,rh);x.drawImage(ei,60,ry+(rh-eh)/2-(st?10:0),ew,eh);x.fillStyle='#1e1714';x.textAlign='right';fonte(800,46);x.fillText('@eitahlive',W-60,ry+rh/2+(st?6:16));
+    const rh=st?180:130,ry=H-rh,eh=st?116:104,ew=eh*ei.width/ei.height;x.fillStyle='#fff';x.fillRect(0,ry,W,rh);x.drawImage(ei,60,ry+(rh-eh)/2-(st?10:0),ew,eh);x.fillStyle='#1e1714';x.textAlign='right';fonte(800,46);x.fillText('@eitahlive',W-60,ry+rh/2+(st?6:16));
     return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.94));
   }
   const nome=()=>`promocao-${CID}-${fmt}.jpg`;

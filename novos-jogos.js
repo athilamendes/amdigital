@@ -799,8 +799,8 @@ function poly(c,x,y,r,n,rot){c.beginPath();for(let i=0;i<n;i++){const a=rot+i*6.
 function star(c,x,y,r,rot){c.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,rr2=i%2?r*.45:r;i?c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2):c.moveTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2);}c.closePath();}
 const cssEsc=document.createElement('style');cssEsc.textContent=`/* computador (03/12): faixa EITAH + @eitahlive também durante a partida, e botão Claro/Escuro sem cobrir o Recomeçar */
 @media (min-width:701px){
-  html body .stage.jogando>.zone:not(.top){display:flex!important;flex:none!important;align-items:center;justify-content:center;gap:10px;height:36px;min-height:0!important;padding:6px 0 0!important;margin:0!important}
-  html body .stage.jogando>.zone:not(.top) img{height:30px!important;max-height:30px!important;width:auto!important;max-width:30vw!important}
+  html body .stage.jogando>.zone:not(.top){display:flex!important;flex:none!important;align-items:center;justify-content:center;gap:10px;height:50px;min-height:0!important;padding:4px 0 0!important;margin:0!important}
+  html body .stage.jogando>.zone:not(.top) img.logo{width:264px!important}
   .stage.jogando>.zone:not(.top)::after{content:'@eitahlive';font:800 15px/1 Montserrat,Inter,system-ui,sans-serif;color:var(--muted,#8a7d75)}
   body:has(#stage:not([hidden])) #eitah-tema-btn{right:max(176px,calc(env(safe-area-inset-right,0px) + 176px))!important}
 }
