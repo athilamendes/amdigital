@@ -736,7 +736,7 @@ SF.cardRanking=async({P,titulo,periodo,final,premio,atual,todos,un,tema})=>{cons
   const resto=P.filter(p=>todos||p.pts!==0).length-L.length;if(resto>0){x.font=F(600,28);x.fillStyle='#b9aca5';x.fillText('+ '+resto+' no ranking',W/2,y2);y2+=48;}
   if(premio){x.font=F(800,32);x.fillStyle='#fff';x.fillText(corta((final?'🏆 Levou ':'🏆 Campeão da semana leva ')+premio,W-120),W/2,Math.min(y2+10,1190));}
   x.font=F(600,24);x.fillStyle='#b9aca5';x.fillText(atual,W/2,1238);
-  x.font=F(900,40);x.fillStyle='#fff';x.fillText('@eitahlive',W/2,1300);
+  const pe=await SF.carregaImg(SF.BASE+'../marca/assinatura-games.svg');if(pe)x.drawImage(pe,W/2-345,1258,457,80);x.textAlign='left';x.font=F(900,36);x.fillStyle='#fff';x.fillText('@eitahlive',W/2+136,1324);x.textAlign='center';
   return new Promise(ok=>cv.toBlob(b=>ok(b),'image/png'));};
 /* card de convite/aviso 1080x1350 (estilo EITAH): selo, imagem, título, linhas "rótulo … valor", caixa com código/QR */
 SF.cardInfo=async({selo,cor,img,imgFundo,imgMax,titulo,sub,linhas,caixa,rodape})=>{
@@ -770,8 +770,8 @@ SF.cardInfo=async({selo,cor,img,imgFundo,imgMax,titulo,sub,linhas,caixa,rodape})
     const qr=caixa.qr?await SF.carregaImg(caixa.qr):null,qs=boxH-40,cx=qr?(70+(W-140-qs-30)/2):W/2;
     if(qr){rr(W-70-qs-20,boxTop+20,qs,qs,16);x.fillStyle='#fff';x.fill();x.imageSmoothingEnabled=false;x.drawImage(qr,W-70-qs-12,boxTop+28,qs-16,qs-16);x.imageSmoothingEnabled=true;}
     x.font=F(800,32);x.fillStyle='#d9cfc9';x.fillText(caixa.rot,cx,boxTop+62);x.font=F(900,84);x.fillStyle='#fff';x.fillText(corta(caixa.val,qr?W-140-qs-60:W-180),cx,boxTop+150);}
-  x.font=F(600,26);x.fillStyle='#b9aca5';if(rodape)x.fillText(corta(rodape,W-120),W/2,H-62);
-  x.font=F(900,40);x.fillStyle='#fff';x.fillText('@eitahlive',W/2,H-18);
+  x.font=F(600,26);x.fillStyle='#b9aca5';if(rodape)x.fillText(corta(rodape,W-120),W/2,H-80);
+  const pe=await SF.carregaImg(SF.BASE+'../marca/assinatura-games.svg');if(pe)x.drawImage(pe,W/2-285,H-68,343,60);x.textAlign='left';x.font=F(900,34);x.fillStyle='#fff';x.fillText('@eitahlive',W/2+82,H-18);x.textAlign='center';
   return new Promise(ok=>cv.toBlob(b=>ok(b),'image/png'));};
 /* card "PRÊMIO PAGO" para mandar ao ganhador (pedido do Áthila 17/12: abre sozinho ao marcar como pago) */
 SF.avRedondo=async(src,ini)=>{const S=420,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');
@@ -1046,6 +1046,9 @@ SF._alb={rr:(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,
     x.restore();},
   pontinhos:(x,a,b,w,h,c)=>{x.save();x.fillStyle=c;for(let j=b;j<b+h;j+=22)for(let i=a+((j/22)%2?11:0);i<a+w;i+=22){x.beginPath();x.arc(i,j,3.2,0,7);x.fill();}x.restore();}};
 /* p: {u,n,l,pos,pts,fotos,com}  -> canvas 1080x1350 */
+/* faixa no pé da imagem com a assinatura das 3 marcas EITAH (24/12) */
+SF.rodape3=async cv=>{const pe=await SF.carregaImg(SF.BASE+'../marca/assinatura-games.svg');if(!pe)return cv;const f=104,c=document.createElement('canvas');c.width=cv.width;c.height=cv.height+f;const x=c.getContext('2d');
+  x.fillStyle='#181311';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0);const y=cv.height+(f-80)/2,m=c.width/2;x.drawImage(pe,m-345,y,457,80);x.font=SF._alb.F(900,36);x.textAlign='left';x.fillStyle='#fff';x.fillText('@eitahlive',m+136,y+66);return c;};
 SF.cardFigurinha=async({p,camp,ano})=>{const A=SF._alb;await A.fontes();const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textAlign='center';
   ano=ano||String(new Date(SF.agora()).getFullYear());
   x.fillStyle='#ece6da';x.fillRect(0,0,W,H);A.rr(x,24,24,W-48,H-48,44);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;x.fill();x.shadowColor='transparent';
@@ -1072,7 +1075,7 @@ SF.cardFigurinha=async({p,camp,ano})=>{const A=SF._alb;await A.fontes();const W=
     x.fillStyle='#f5c000';x.font=A.F(900,48);x.fillText(String(v==null?0:v),bx+bw/2,by+60);x.fillStyle='rgba(255,255,255,.8)';A.fit(x,t,700,19,bw-14);x.fillText(t,bx+bw/2,by+96);});
   x.restore();
   x.fillStyle='#9a8f7f';x.font=A.F(700,22);x.fillText('FIGURINHA OFICIAL DO TIME · @eitahlive',W/2,H-30);
-  return cv;};
+  return SF.rodape3(cv);};
 /* foto do time posada: até 3 fileiras, a de trás em pé e maior. L = [{u,n,l,pos}] */
 SF.cardFotoTime=async({L,camp,ano,titulo})=>{const A=SF._alb;await A.fontes();const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textAlign='center';
   ano=ano||String(new Date(SF.agora()).getFullYear());
@@ -1099,7 +1102,7 @@ SF.cardFotoTime=async({L,camp,ano,titulo})=>{const A=SF._alb;await A.fontes();co
   const leg=NF===1?[['',nomes(filas[0])]]:filas.map((fl,f)=>[f===0?'Frente: ':f===NF-1?'Atrás: ':'Meio: ',nomes(fl)]).reverse();
   const LH=40,LY=H-30-leg.length*LH-24;A.rr(x,40,LY,W-80,leg.length*LH+30,18);x.fillStyle='rgba(10,20,48,.82)';x.fill();
   leg.forEach(([r,t],i)=>{const tx=r+t;A.fit(x,tx,700,27,W-130);x.fillStyle='#fff';x.fillText(tx,W/2,LY+44+i*LH);});
-  return cv;};
+  return SF.rodape3(cv);};
 /* itens do visualizador: 1º a foto do time, depois uma figurinha por jogador (ordem do ranking do mês) */
 SF.albumItens=({lista,time,camp})=>{const T=SF.agora(),P=SF.placar(lista||[],time,{mes:SF.mes(T)}),M=new Map(P.map(p=>[p.u,p]));
   const L=SF.albumMembros(time).map(m=>Object.assign({},m,M.get(m.u)||{pts:0,fotos:0,com:0})).sort((a,b)=>(a.pos||999)-(b.pos||999)||String(a.n).localeCompare(b.n));
