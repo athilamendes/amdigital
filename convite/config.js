@@ -15,6 +15,12 @@ window.CONVITE={
  /* perguntas para escrever; n = quantas respostas cabem (1 a 3) */
  abertas:[{t:'O que não pode faltar?',n:1}],
  festa:{titulo:'Nome do seu evento',quando:'Sábado, 16 de janeiro de 2027, às 20h',onde:'Local do evento',inicio:'20270116T200000',fim:'20270117T000000',aviso:'Data e local de exemplo'},
+ /* cenários para o vídeo com fundo trocável (filme:true); os campos estão explicados em cena.js */
+ fundos:[
+  {id:'havai',nome:'Praia do Havaí',img:'fundos/havai.jpg',luz:[.86,.68,.66],borda:[1,.46,.22],de:[.12,-.9],som:.62,mar:[.425,.545],ar:1,fogo:[0,.36,.42,.5]},
+  {id:'falesia',nome:'Praia com falésia',img:'fundos/falesia.jpg',luz:[1,.86,.70],borda:[1,.62,.22],de:[-.62,-.6],som:.6,mar:[.415,.52],ar:0},
+  {id:'havai-desenho',nome:'Havaí em desenho',img:'fundos/havai-desenho.jpg',luz:[1.02,.9,.80],borda:[1,.62,.25],de:[.1,-.9],som:.5,mar:[.43,.58],ar:.8},
+  {id:'reveillon',nome:'Réveillon à noite',img:'fundos/reveillon.jpg',luz:[.88,.78,.76],borda:[.75,.55,.45],de:[.35,-.8],som:.55,mar:[.455,.575],ar:.8}],
  videos:[{id:'athilinha',nome:'Athilinha (modelo)',video:'video.mp4',bytes:4599810,capa_img:'capa.jpg',aniv:'aniversariante.webp',cenas:[
   {fase:'sim',fala:0,espera:6.417,fim:14.417,leg:[[0,"Ei! Você mesmo!"],[1.55,"Este convite é pra você,"],[3.25,"e tem um lugar com o seu nome!"],[5,"E aí... você vem?"]]},
   {fase:'baloes',fala:14.417,espera:19.25,fim:27.25,leg:[[0,"Eu sabia!"],[0.85,"Então me ajuda: estoura esses balões,"],[3.1,"pra gente começar!"]]},
@@ -22,7 +28,8 @@ window.CONVITE={
   {fase:'abertas',fala:31.3,espera:31.4,fim:39.292,leg:[]},{fase:'itens',fala:31.3,espera:31.4,fim:39.292,leg:[]},{fase:'qtds',fala:31.3,espera:31.4,fim:39.292,leg:[]}, /* sem fala própria neste vídeo: repete a espera da pergunta */
   {fase:'ficha',fala:39.292,espera:44.167,fim:52.167,leg:[[0,"Acertou!"],[0.8,"Agora confirma aqui embaixo,"],[2.7,"que o seu lugar já está te esperando!"]]},
   {fase:'fim',fala:52.167,espera:55.167,fim:63.167,leg:[[0,"Presença confirmada!"],[1.6,"Nos vemos lá!"]]}]},
- {id:'reveillon',nome:'Athilinha: Réveillon e espetinhos',video:'reveillon-2.mp4',bytes:5580128,capa_img:'capa-reveillon.jpg',aniv:'aniversariante.webp',cenas:[
+ {id:'reveillon',nome:'Athilinha na praia: Réveillon e espetinhos',filme:true,video:'praia.mp4',bytes:5642419,acena:'praia-acena.jpg',aponta:'praia-aponta.jpg',aniv:'praia-joinha.webp',
+  /* aparelho sem WebGL: vídeo antigo, já com o fundo pronto (mesmos tempos) */ reserva:{filme:false,video:'reveillon-2.mp4',bytes:5580128,capa_img:'capa-reveillon.jpg',aniv:'aniversariante.webp'},cenas:[
   {fase:'sim',fala:0,espera:5.5,fim:13.5,leg:[[0,"E aí, casais apaixonados, tudo bom?"],[3,"Vocês vêm para o Icapuí?"]]},
   {fase:'abertas',fala:13.5,espera:19.25,fim:27.25,leg:[[0,"Ótimo, que bom!"],[1.8,"Primeiro, três perguntas rápidas pra vocês!"]]},
   {fase:'itens',fala:27.25,espera:36.583,fim:44.583,leg:[[0,"Agora vamos descobrir quantos espetinhos separar pra vocês."],[6.6,"Escolham os sabores!"]]},
@@ -30,7 +37,7 @@ window.CONVITE={
   {fase:'ficha',fala:57.75,espera:61.167,fim:69.167,leg:[[0,"Pra fechar,"],[1.45,"coloquem o nome e o WhatsApp."]]},
   {fase:'fim',fala:69.167,espera:71.875,fim:79.875,leg:[[0,"Fechado!"],[0.75,"Espero vocês no Icapuí!"]]}]}],
  /* convites já preenchidos: painel/convites/#novo=<nome> abre o formulário com estes dados */
- prontos:{reveillon:{video:'reveillon',fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:true},
+ prontos:{reveillon:{video:'reveillon',fundo:'havai',fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:true},
   abertas:[{t:'Quem você gostaria que cantasse no dia 30?',n:1},{t:'Onde será o Réveillon de 2027?',n:1},{t:'Quais os 3 destinos de viagem para 2027 em que vamos juntos?',n:3}],
   festa:{titulo:'Réveillon no Icapuí',onde:'Praia de Tremembé, Icapuí',data:'2026-12-30',hora:''}}}
 };
