@@ -1,4 +1,4 @@
-/* Card de divulgação da promoção (feed 4:5 e story 9:16) com QR Code, desenhado no aparelho com os dados salvos: nome, período e link.
+/* Card de divulgação da promoção (feed 4:5 e story 9:16) com QR Code, desenhado no aparelho com os dados salvos: período e link.
    Usa do painel.js: PS, PID, CID, C, LINK, TZ, esc, copia, baixa, toast. Cliente novo: uma linha em MARCA. */
 const MARCA={sf:{logo:'../../marca/clientes/simplifique.svg',fundo:'#22386c',escuro:'#182a54',cor:'#f58523'}};
 const DIVULGA=(()=>{
@@ -6,7 +6,7 @@ const DIVULGA=(()=>{
   let fmt='feed',blobs={},vez=0,txt={},imgs={};
   const dia=(t,ano)=>new Date(t).toLocaleDateString('pt-BR',{...TZ,day:'2-digit',month:'2-digit',...(ano?{year:'numeric'}:{})});
   const periodo=p=>{const a=dia(p.ini,true),b=dia(p.fim,true);return a===b?'Somente em '+b:'De '+(a.slice(6)===b.slice(6)?dia(p.ini):a)+' a '+b;};
-  const padrao=p=>`🎁 *${p.nome}*\n\nAceite o desafio da ${C.nome}! Participe e garanta o seu cupom exclusivo.\n\n📅 ${periodo(p)}\n👉 ${LINK[CID]}`;
+  const padrao=p=>`🎁 *Aceite o desafio da ${C.nome} e ganhe seu cupom exclusivo!*\n\n📅 ${periodo(p)}\n👉 ${LINK[CID]}`;
   const texto=()=>txt[PID]??padrao(PS[PID]);
   /* o SVG entra com tamanho em pixels, senão o Safari e o Firefox desenham borrado ou vazio */
   const svg=(u,larg)=>imgs[u]=imgs[u]||fetch(u).then(r=>r.text()).then(t=>new Promise((ok,no)=>{const s=new DOMParser().parseFromString(t,'image/svg+xml').documentElement,v=s.getAttribute('viewBox').split(/\s+/);s.setAttribute('width',larg);s.setAttribute('height',Math.round(larg*v[3]/v[2]));
@@ -22,15 +22,15 @@ const DIVULGA=(()=>{
     const tp=st?530:310,ly=st?170:28,lh=st?310:254,lw=lh*lg.width/lg.height;
     x.fillStyle=M.cor;x.fillRect(0,0,W,tp+12);x.fillStyle='#fff';x.fillRect(0,0,W,tp);x.drawImage(lg,(W-lw)/2,ly,lw,lh);
     x.textAlign='center';x.textBaseline='alphabetic';
-    /* nome da promoção */
-    let y=tp+(st?80:42);const s=cabe(p.nome,900,st?56:50,860),pw=x.measureText(p.nome).width+80,ph=st?100:88;x.fillStyle=M.cor;rr((W-pw)/2,y,pw,ph,ph/2);x.fillStyle='#1b1207';x.textBaseline='middle';x.fillText(p.nome,W/2,y+ph/2+3);x.textBaseline='alphabetic';
-    y+=ph+(st?120:96);x.fillStyle='#fff';let t='Aceite o desafio e ganhe';let k=cabe(t,900,st?80:76,W-110);x.fillText(t,W/2,y);t='seu cupom exclusivo';k=cabe(t,900,st?98:92,W-110);y+=k*1.08;x.fillStyle='#ffc933';x.fillText(t,W/2,y);
-    /* QR Code */
-    const q=qrcode(0,'M');q.addData(LINK[CID]);q.make();const n=q.getModuleCount(),qs=st?520:400,qx=st?(W-qs)/2:W-60-qs,qy=y+(st?56:50),m=Math.floor((qs-2*28)*E/n)/E,of=(qs-m*n)/2,ox=Math.round((qx+of)*E)/E,oy=Math.round((qy+of)*E)/E;
+    /* só o convite e "aponte a câmera": sem nome da promoção, sem passos e sem repetir o cupom (pedido dele, 24/12) */
+    let y=tp+(st?56:28);for(const[l,s,cor]of[['Aceite o desafio',st?112:106,'#fff'],['e ganhe seu',st?112:106,'#fff'],['cupom exclusivo',st?124:118,'#ffc933']]){const k=cabe(l,900,s,W-100);y+=k*1.06;x.fillStyle=cor;x.fillText(l,W/2,y);}
+    const q=qrcode(0,'M');q.addData(LINK[CID]);q.make();const n=q.getModuleCount(),qs=st?510:392,qx=st?(W-qs)/2:W-60-qs,qy=y+(st?60:46),m=Math.floor((qs-2*28)*E/n)/E,of=(qs-m*n)/2,ox=Math.round((qx+of)*E)/E,oy=Math.round((qy+of)*E)/E;
     x.fillStyle='#fff';rr(qx,qy,qs,qs,30);x.fillStyle='#000';for(let r=0;r<n;r++)for(let j=0;j<n;j++)if(q.isDark(r,j))x.fillRect(ox+j*m,oy+r*m,m,m);
-    if(st){y=qy+qs+76;x.fillStyle='#fff';t='Aponte a câmera e garanta o seu cupom';cabe(t,800,50,W-110);x.fillText(t,W/2,y);y+=84;x.fillStyle='#ffc933';t=periodo(p);cabe(t,900,62,W-110);x.fillText(t,W/2,y);}
-    else{x.textAlign='left';fonte(900,76);x.fillStyle='#fff';['Aponte','a câmera','e garanta','o seu cupom'].forEach((l,i)=>{if(i===3)x.fillStyle='#ffc933';x.fillText(l,60,qy+88+i*88);});
-      x.textAlign='center';x.fillStyle='#ffc933';t=periodo(p);cabe(t,900,58,W-110);x.fillText(t,W/2,qy+qs+80);}
+    x.fillStyle='#fff';const per=periodo(p);
+    if(st){y=qy+qs+100;cabe('Aponte a câmera',900,84,W-110);x.fillText('Aponte a câmera',W/2,y);y+=86;x.fillStyle='#ffc933';cabe(per,800,54,W-110);x.fillText(per,W/2,y);}
+    else{x.textAlign='left';fonte(900,98);x.fillText('Aponte',60,qy+118);x.fillText('a câmera',60,qy+222);
+      /* seta para o QR Code */x.fillStyle=M.cor;x.beginPath();for(const[a,b]of[[60,276],[400,276],[400,246],[470,301],[400,356],[400,326],[60,326]])x.lineTo(a,qy+b);x.closePath();x.fill();
+      x.textAlign='center';x.fillStyle='#ffc933';cabe(per,800,50,W-110);x.fillText(per,W/2,qy+qs+66);}
     /* rodapé EITAH Live Games */
     const rh=st?180:130,ry=H-rh,eh=st?104:92,ew=eh*ei.width/ei.height;x.fillStyle='#fff';x.fillRect(0,ry,W,rh);x.drawImage(ei,60,ry+(rh-eh)/2-(st?10:0),ew,eh);x.fillStyle='#1e1714';x.textAlign='right';fonte(800,46);x.fillText('@eitahlive',W-60,ry+rh/2+(st?6:16));
     return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.94));
