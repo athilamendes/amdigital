@@ -120,6 +120,11 @@ h2.res{border:1.5px solid currentColor;box-shadow:0 0 28px color-mix(in srgb,cur
 .pare.vai{background:linear-gradient(180deg,#ff5a4e,#d4211a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 44px rgba(255,60,45,.65)}
 /* fornecedor: vitrine iluminada */
 .pcs>div{border:0;background:radial-gradient(circle at 50% 30%,#fff 55%,#e6edfb);box-shadow:0 0 0 2px var(--la),0 0 60px var(--luz)}
+/* raspadinha do fornecedor: a marca só aparece debaixo da película */
+.pcs.rasp{position:relative}.rasp:not(.pt)>div>*{visibility:hidden}.rasp:not(.ok)>div{animation:none}.rasp.ok>div{animation:pula .5s ease-out}
+.rasp canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;transition:opacity .4s}.rasp canvas:focus-visible{outline:4px solid var(--la);outline-offset:4px;border-radius:26px}.rasp.ok canvas{opacity:0;pointer-events:none}
+.dedo{position:absolute;left:50%;top:54%;font:normal calc(min(110px,20vw,19vh)*var(--k))/1 system-ui;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(10,20,50,.45));animation:dedo 1.9s ease-in-out infinite}.rasp.v .dedo{top:50%;translate:0 -50%}.rasp.indo .dedo,.rasp.ok .dedo{display:none}
+@keyframes dedo{0%,100%{transform:translateX(-135%) rotate(-8deg)}50%{transform:translateX(35%) rotate(8deg)}}@media(prefers-reduced-motion:reduce){.dedo{animation:none;transform:translateX(-50%)}}
 .qf{border:0;box-shadow:0 0 0 2px var(--la),0 0 22px var(--luz)}
 .ig svg{color:var(--la);filter:drop-shadow(0 0 14px var(--luz))}
 input[type=text]:focus,input[type=tel]:focus{border-color:var(--la);box-shadow:0 0 0 3px var(--luz);outline:0}.escuro input::placeholder{color:#a9b8de}.lgpd{border-color:var(--la)}.lgpd:has(:checked){box-shadow:0 0 22px color-mix(in srgb,var(--ok) 35%,transparent)}
@@ -204,10 +209,29 @@ const temLg=x=>x.lg&&/^data:image\//.test(x.lg),parceiros=()=>deLoja('forn').sli
 function poeTopo(so){const f=so?[]:parceiros();$('topo').className=f.length?'cf':'';$('topo').innerHTML=LOGO+(f.length?`<div class="pat${f.length>1?' n':''}">${f.map(x=>temLg(x)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`:`<b>${esc(x.n)}</b>`).join('')}</div>`:'');ajusta();}
 /* frase que apresenta o fornecedor (pedido dele, 24/12: direta e vendedora). Com logomarca, o nome não se repete. Lê-se "Na Simplifique tem" + marca */
 const FRASE='Na Simplifique tem';
-/* página do fornecedor parceiro: abre depois da escolha da loja e passa sozinha em 6 segundos, ou no toque do botão */
+/* página do fornecedor parceiro, em raspadinha (pedido dele, 24/12): a pessoa passa o dedo e descobre a marca. Raspou 45%, a marca aparece inteira
+   e a página passa sozinha em 6 segundos, ou no toque do botão. Quem não raspar em 8 segundos ganha o botão "Mostrar a marca" para não ficar parado. */
 function destaque(f){const L=parceiros();if(!L.length){poeTopo();return f();}poeTopo(true);
-  tela(`<h2 class="pcd">${FRASE}</h2><div class="pcs${L.length>1?' v':''}">${L.map(x=>`<div>${temLg(x)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`:`<b>${esc(x.n)}</b>`}</div>`).join('')}</div><button class="bt conta" id="go">Começar</button>`,true);
-  const t=M.firstElementChild;let foi=false;const v=()=>{if(foi||!t.isConnected)return;foi=true;poeTopo();f();};$('go').onclick=v;setTimeout(v,6000);}
+  tela(`<h2 class="pcd" id="rt" aria-live="polite">Raspe e descubra!</h2><div class="pcs rasp${L.length>1?' v':''}" id="ra">${L.map(x=>`<div>${temLg(x)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`:`<b>${esc(x.n)}</b>`}</div>`).join('')}<canvas id="rc" role="button" tabindex="0" aria-label="Mostrar a marca"></canvas><i class="dedo" aria-hidden="true">👆</i></div><button class="bt az" id="go" style="visibility:hidden">Mostrar a marca</button>`,true);
+  const t=M.firstElementChild,ra=$('ra'),c=$('rc'),x=c.getContext('2d'),N=26;let foi=false,aberta=false,W=0,H=0,R=0,ant=null,alvo=0,limpo=new Set();
+  const v=()=>{if(foi||!t.isConnected)return;foi=true;poeTopo();f();};
+  const abre=()=>{if(aberta)return;aberta=true;ob.disconnect();ra.classList.add('ok');vib(60);$('rt').textContent=FRASE;const b=$('go');b.className='bt conta';b.textContent='Começar';b.style.visibility='';b.onclick=v;setTimeout(()=>c.remove(),450);setTimeout(v,6000);};
+  /* película prateada, com um retângulo para cada marca */
+  const caixas=()=>[...ra.querySelectorAll(':scope>div')].map(d=>[d.offsetLeft,d.offsetTop,d.offsetWidth,d.offsetHeight]);
+  const pinta=()=>{if(aberta||!ra.clientWidth||(ra.clientWidth===W&&ra.clientHeight===H))return;W=ra.clientWidth;H=ra.clientHeight;const D=Math.min(devicePixelRatio||1,2);c.width=W*D;c.height=H*D;x.scale(D,D);R=Math.max(26,Math.min(W,H)*.1);limpo=new Set();ant=null;alvo=0;
+    for(const[a,b,l,h]of caixas()){x.save();x.beginPath();x.roundRect?x.roundRect(a,b,l,h,26):x.rect(a,b,l,h);x.clip();const g=x.createLinearGradient(a,b,a+l,b+h);[[0,'#aeb9d2'],[.22,'#eef2fa'],[.42,'#b4bfd8'],[.62,'#f6f8fd'],[.8,'#a9b5d0'],[1,'#d9e0ee']].forEach(q=>g.addColorStop(...q));x.fillStyle=g;x.fillRect(a,b,l,h);
+      x.strokeStyle='rgba(34,56,108,.13)';x.lineWidth=1.5;const e=26;for(let i=0,y=b;y<b+h+e;y+=e*1.5,i++)for(let z=a+(i%2)*e*.866;z<a+l+e;z+=e*1.732){x.beginPath();for(let n=0;n<6;n++)x.lineTo(z+e*Math.sin(Math.PI/3*n),y+e*Math.cos(Math.PI/3*n));x.closePath();x.stroke();}
+      const z=Math.min(l*.128,h*.3,76);x.fillStyle='#22386c';x.textAlign='center';x.font=`700 ${z}px Tec,system-ui,sans-serif`;x.fillText('Passe o dedo',a+l/2,b+h*(h>200?.36:.62));x.restore();}
+    const cx=caixas();for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(cx.some(q=>dentro(i,j,q)))alvo++;ra.classList.add('pt');};
+  const dentro=(i,j,[a,b,l,h])=>{const X=(i+.5)*W/N,Y=(j+.5)*H/N;return X>=a&&X<=a+l&&Y>=b&&Y<=b+h;};
+  const raspa=e=>{const q=c.getBoundingClientRect(),X=(e.clientX-q.left)*W/q.width,Y=(e.clientY-q.top)*H/q.height,[ax,ay]=ant||[X,Y];x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineWidth=R*2;x.beginPath();x.moveTo(ax,ay);x.lineTo(X+.01,Y);x.stroke();
+    const n=Math.max(1,Math.ceil(Math.hypot(X-ax,Y-ay)/(R/2))),cx=caixas();for(let k=0;k<=n;k++){const px=ax+(X-ax)*k/n,py=ay+(Y-ay)*k/n;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(Math.hypot((i+.5)*W/N-px,(j+.5)*H/N-py)<R&&cx.some(q=>dentro(i,j,q)))limpo.add(i*N+j);}
+    ant=[X,Y];if(limpo.size>=alvo*.45)abre();};
+  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId);}catch(_){}ra.classList.add('indo');ant=null;raspa(e);};
+  c.onpointermove=e=>{if(ant&&!aberta){if(e.buttons===0&&e.pointerType==='mouse'){ant=null;return;}for(const g of(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]))if(!aberta)raspa(g);}};c.onpointerup=c.onpointercancel=()=>{ant=null;};
+  c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre();}};
+  const ob=new ResizeObserver(pinta);pinta();ob.observe(ra);if(document.fonts&&!document.fonts.check('700 20px Tec'))document.fonts.ready.then(()=>{if(!limpo.size){W=0;pinta();}});
+  $('go').onclick=abre;setTimeout(()=>{if(!aberta&&$('go'))$('go').style.visibility='';},8000);}
 async function pega(k){if(DEMO)return k.split('/').reduce((o,x)=>o==null?null:o[x],ls.g('promo-demo',{}))??null;const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
   try{const r=await fetch(RAIZ+k+'.json',{signal:c.signal,cache:'no-store'});if(r.status===401||r.status===403)return null;if(!r.ok)throw 0;return await r.json();}finally{clearTimeout(t);}}
 async function comeca(){tela(`<div class="lg">${LOGO}</div>`,false,'est');let g=null;
