@@ -84,7 +84,8 @@ $('lista').onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return
  try{if(a==='copia'){await navigator.clipboard.writeText(l);b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar link',1500);}
  if(a==='card')return card(i);
  if(a==='env'){if(navigator.canShare&&navigator.canShare({files:[CD.f]}))await navigator.share({files:[CD.f],text:texto(i)}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(texto(i));}
- if(a==='ci'){try{await navigator.clipboard.write([new ClipboardItem({'image/png':CD.png})]);b.textContent='Card copiado';}catch(x){b.textContent='Segure o dedo na imagem';}}
+ if(a==='ci'){try{await navigator.clipboard.write([new ClipboardItem({'image/png':CD.png})]);b.textContent='Card copiado';}catch(x){b.textContent=PC?'Clique com o botão direito na imagem e copie':'Segure o dedo na imagem';return;}}
+ if(a==='cc'){const p=b.parentNode.querySelector('[role=status]');try{await navigator.clipboard.write([new ClipboardItem({'image/png':CD.png,'text/plain':new Blob([texto(i)],{type:'text/plain'})})]);b.textContent='Copiado! Agora vá ao WhatsApp';p.innerHTML=`<b>1.</b> Na conversa, aperte <b>${TC} V</b> uma vez: entra o card.<br><b>2.</b> Sem enviar ainda, aperte <b>${TC} Shift V</b>: entra o texto com o link.<br><b>3.</b> Envie.`;}catch(x){p.textContent='O navegador não deixou copiar. Clique na página e tente de novo.';}}
  if(a==='ct'){await navigator.clipboard.writeText(texto(i));b.textContent='Texto copiado';}
  if(a==='pz')location.href='https://wa.me/?text='+encodeURIComponent(textoPed(i));
  if(a==='pc'){await navigator.clipboard.writeText(textoPed(i));b.textContent='Lista copiada';}
@@ -98,14 +99,15 @@ $('lista').onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return
  }catch(x){$('msg').textContent=erro(x);}};
 
 /* ---------- card do convite: título em cima, dados reais do evento embaixo ---------- */
-let CD=null;const texto=i=>{const c=EV[i].c;return `🎉 *${c.chamada||'Você vem?'}*\n${c.festa.titulo}\n🗓 ${c.festa.quando}\n📍 ${c.festa.onde}\nClique aqui e confirme sua presença 👇\n${SITE}?f=${i}`;};
+/* no computador, o compartilhar do sistema perde o texto e pode repetir a imagem: lá vai tudo numa cópia só: colar traz o card, colar com Shift traz só o texto (como em painel/promocoes) */
+const PC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!!window.ClipboardItem,TC=/Mac/.test(navigator.platform)?'⌘':'Ctrl';let CD=null;const texto=i=>{const c=EV[i].c;return `🎉 *${c.chamada||'Você vem?'}*\n${c.festa.titulo}\n🗓 ${c.festa.quando}\n📍 ${c.festa.onde}\nClique aqui e confirme sua presença 👇\n${SITE}?f=${i}`;};
 const filmeDe=e=>{const V=M.videos.find(v=>v.id===e.c.video);if(!V||!V.filme)return null;const f=e.amb?{img:e.amb}:M.fundos.find(x=>x.id===e.c.fundo)||M.fundos[0];return{fundo:{...f,img:e.amb||SITE+f.img},aponta:SITE+V.aponta};};
 /* tudo o que aparece no card: se algo mudar com ele aberto, é montado de novo sozinho */
 const marcaCard=i=>{const e=EV[i],c=e.c;return JSON.stringify([c.chamada,c.festa,c.fundo,c.video,e.aniv,e.amb]);};let montando=null;
 async function card(i,refaz){if(!refaz&&CD&&CD.i===i){CD=null;return pinta();}const s=marcaCard(i);montando=s;$('msg').textContent='Montando o card...';const e=EV[i],F=e.c.festa,cv=await CARDCONVITE({titulo:e.c.chamada||'Você vem?',evento:F.titulo,quando:F.quando.replace(/ de \d{4}/,''),onde:F.onde,aniv:e.aniv,amb:e.amb,filme:filmeDe(e),sem:e.c.video==='meu'},SITE),bl=(t,q)=>new Promise(r=>cv.toBlob(r,t,q)),jpg=await bl('image/jpeg',.92);
  if(montando!==s||refaz&&!CD)return; /* mudou de novo, ou o card foi fechado, enquanto este era montado */
  montando=null;CD={i,s,u:URL.createObjectURL(jpg),png:await bl('image/png'),f:new File([jpg],'convite.jpg',{type:'image/jpeg'})};$('msg').textContent='';pinta();}
-function pintaCard(){if(!CD)return;const d=document.querySelector(`[data-card="${CD.i}"]`);if(!d){CD=null;return;}if(CD.s!==marcaCard(CD.i)){if(montando!==marcaCard(CD.i))card(CD.i,true);d.hidden=false;d.innerHTML='<p class="sub">Atualizando o card...</p>';return;}d.hidden=false;d.innerHTML=`<img src="${CD.u}" alt="Card do convite"><div><button data-a="env">Enviar card + texto</button><button class="gh" data-a="ci">Copiar card</button><button class="gh" data-a="ct">Copiar texto</button></div>`;}
+function pintaCard(){if(!CD)return;const d=document.querySelector(`[data-card="${CD.i}"]`);if(!d){CD=null;return;}if(CD.s!==marcaCard(CD.i)){if(montando!==marcaCard(CD.i))card(CD.i,true);d.hidden=false;d.innerHTML='<p class="sub">Atualizando o card...</p>';return;}d.hidden=false;d.innerHTML=`<img src="${CD.u}" alt="Card do convite"><div>${PC?`<button data-a="cc">Copiar card e texto</button><p class="sub" role="status" style="font-size:15px;line-height:1.6">Copia os dois de uma vez, para colar no WhatsApp.</p><button class="gh" data-a="ct">Copiar só o texto</button>`:'<button data-a="env">Enviar card + texto</button><button class="gh" data-a="ci">Copiar card</button><button class="gh" data-a="ct">Copiar texto</button>'}</div>`;}
 
 /* ---------- criar e editar ---------- */
 const op=(id,t,on)=>`<label class="op"><input type="checkbox" id="${id}" ${on?'checked':''}>${t}</label>`,cp=(id,t,v,x='')=>`<label class="c">${t}<input id="${id}" value="${esc(v)}" ${x}></label>`;

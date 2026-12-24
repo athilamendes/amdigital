@@ -262,8 +262,10 @@ async function artVou(I){const[c,x]=await base(1350,560),g=x.createLinearGradien
 function blocoVou(I){let f=null;const i=el('img',{alt:'Card: eu estarei lá, eu confirmei'}),p=el('p',{textContent:'Toque e escolha o grupo no WhatsApp.'}),b=el('button',{className:'verde',textContent:'Preparando o card...',disabled:true}),link=C.id?new URL('?f='+C.id,location.href.split(/[?#]/)[0]).href:'',
   txt=`Eu estarei lá! Já confirmei: ${F.titulo}, ${F.quando}.`+(link?`\n\nConfirme também: ${link}`:'');
  p.setAttribute('role','status');
- b.onclick=async()=>{const d={files:[f],text:txt};try{if(navigator.canShare&&navigator.canShare(d)){await navigator.share(d);p.textContent='Se quiser mandar de novo, é só tocar.';return;}}catch(e){if(e.name==='AbortError')return;}
-  try{await navigator.clipboard.write([new ClipboardItem({'image/png':(async()=>{const m=await createImageBitmap(f),c=el('canvas',{width:m.width,height:m.height});c.getContext('2d').drawImage(m,0,0);return new Promise(r=>c.toBlob(r,'image/png'));})()})]);p.textContent='Card copiado! Abra o grupo no WhatsApp e cole.';}catch(e){manda(f,p);}};
+ /* no computador, o compartilhar do sistema perde o texto: card e texto vão na mesma cópia (colar = card, colar com Shift = texto) */
+ const PC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!!window.ClipboardItem,TC=/Mac/.test(navigator.platform)?'⌘':'Ctrl';
+ b.onclick=async()=>{const d={files:[f],text:txt};try{if(!PC&&navigator.canShare&&navigator.canShare(d)){await navigator.share(d);p.textContent='Se quiser mandar de novo, é só tocar.';return;}}catch(e){if(e.name==='AbortError')return;}
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':(async()=>{const m=await createImageBitmap(f),c=el('canvas',{width:m.width,height:m.height});c.getContext('2d').drawImage(m,0,0);return new Promise(r=>c.toBlob(r,'image/png'));})(),...(PC?{'text/plain':new Blob([txt],{type:'text/plain'})}:{})})]);p.textContent=PC?`Copiado! No grupo do WhatsApp, ${TC} V cola o card e ${TC} Shift V cola o texto. Depois é só enviar.`:'Card copiado! Abra o grupo no WhatsApp e cole.';}catch(e){manda(f,p);}};
  artVou(I).then(c=>mostraImg(i,c,'eu-estarei-la.jpg')).then(a=>{f=a;b.disabled=false;b.textContent='Mandar no grupo';}).catch(()=>{o.remove();});
  const o=el('div',{id:'vou'},i,el('div',{},el('b',{textContent:'Seu card está pronto'}),b,p));return o;}
 /* recorta a pessoa do fundo; se o aparelho não conseguir, a foto entra numa moldura */
