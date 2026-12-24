@@ -47,7 +47,7 @@ const auth=firebase.auth(),db=firebase.database(),R=p=>db.ref('convites/'+p);
 let EV={},CF={},CT={},ouvindo=false,aberto={},ed=null;
 const erro=e=>/permission/i.test(e&&(e.code||e.message)||'')?'O Firebase recusou. Confira se você entrou com a sua conta e se as regras novas foram coladas (Painel dos Desafios > regras).':'Não deu certo. Confira a internet e tente de novo.';
 $('login').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(e=>{if(e.code==='auth/popup-blocked')return auth.signInWithRedirect(p);$('lerr').textContent='Não deu para entrar. Tente de novo pelo Safari ou Chrome.';});};
-auth.onAuthStateChanged(u=>{const s=!!u&&!u.isAnonymous;$('entrar').hidden=s;$('app').hidden=!s;if(s&&!ouvindo){ouvindo=true;ouve();}});
+auth.onAuthStateChanged(u=>{const s=!!u&&!u.isAnonymous;$('entrar').hidden=s;$('app').hidden=!s;if(s&&!ouvindo){ouvindo=true;ouve();novoPronto();}});
 /* convites/ev só pode ser lido por id: a lista de ids do dono fica em idx, que só ele lê */
 function ouve(){const f=e=>{$('msg').textContent=erro(e);};R('conf').on('value',s=>{CF=s.val()||{};pinta();},f);R('idx').on('value',s=>{const ids=Object.keys(s.val()||{});for(const i of ids)if(!EV[i]){EV[i]={};R('ev/'+i).on('value',x=>{const e=x.val();if(e){try{e.c=JSON.parse(e.c);}catch(y){return;}EV[i]=e;}else delete EV[i];pinta();},f);R('cont/'+i).on('value',x=>{CT[i]=x.val()||0;pinta();},f);}
  $('msg').textContent=ids.length?'':'Nenhum convite ainda. Toque em Novo convite.';pinta();},f);}
@@ -94,7 +94,7 @@ function pintaCard(){if(!CD)return;const d=document.querySelector(`[data-card="$
 
 /* ---------- criar e editar ---------- */
 const op=(id,t,on)=>`<label class="op"><input type="checkbox" id="${id}" ${on?'checked':''}>${t}</label>`,cp=(id,t,v,x='')=>`<label class="c">${t}<input id="${id}" value="${esc(v)}" ${x}></label>`;
-function formulario(i){const e=i&&EV[i],c=e?e.c:{video:M.videos[0].id,fases:['sim','baloes','pergunta'],pede:{zap:true,mail:true,qtd:true},agenda:true,ingresso:true,foto:true,whats:'',capa:'Você recebeu um convite',pergunta:M.pergunta,festa:{titulo:'',onde:'',data:'',hora:'20:00'}},f=c.festa,P=c.pergunta,I=c.itens||M.itens,A=c.abertas||[];ed={i,c,aniv:e&&e.aniv||'',amb:e&&e.amb||'',cenas:c.cenas||null};
+function formulario(i,pronto){const e=i&&EV[i],c=e?e.c:{video:M.videos[0].id,fases:['sim','baloes','pergunta'],pede:{zap:true,mail:true,qtd:true},agenda:true,ingresso:true,foto:true,whats:'',capa:'Você recebeu um convite',pergunta:M.pergunta,festa:{titulo:'',onde:'',data:'',hora:'20:00'},...pronto},f=c.festa,P=c.pergunta,I=c.itens||M.itens,A=c.abertas||[];ed={i,c,aniv:e&&e.aniv||'',amb:e&&e.amb||'',cenas:c.cenas||null};
  $('form').innerHTML=`<h2>${i?'Editar convite':'Novo convite'}</h2>${cp('f_t','Nome do evento',f.titulo,'maxlength="50" placeholder="Casamento, treinamento, aniversário..."')}
  <div class="g2">${cp('f_d','Data',f.data,'type="date"')}${cp('f_h','Horário',f.hora,'type="time"')}</div>${cp('f_c','Título do convite',c.chamada||'Você vem?','maxlength="40"')}${cp('f_o','Local',f.onde,'maxlength="90" placeholder="Salão, rua e número"')}
  <details open><summary>O que o convidado responde</summary><div class="g2">${op('p_z','WhatsApp',c.pede.zap)}${op('p_m','E-mail',c.pede.mail)}${op('p_q','Quantas pessoas vão',c.pede.qtd)}</div><p class="sub">O nome sempre é pedido. Com o WhatsApp ligado, cada número confirma uma vez só.</p></details>
@@ -142,4 +142,6 @@ function pintaPorta(){const m=/^#e=([a-z0-9-]+)\.([A-Z2-9]{6})$/.exec(location.h
  S.innerHTML=!p?`<h2>Ingresso não encontrado</h2><p class="sub">${esc(t)}</p>`:`<p class="sub">${esc(t)}</p><h2>${esc(p.n)}</h2><p style="margin:0;font-size:18px;font-weight:800">${p.r?'Recusado: não está na lista':p.e?'Já entrou às '+dm(p.e):'Pode entrar: '+p.q+(p.q>1?' pessoas':' pessoa')}</p>${vale?'<button id="entra">Marcar entrada</button>':''}`;
  if(vale)$('entra').onclick=()=>{$('entra').disabled=true;R(`conf/${m[1]}/${p.k}/e`).transaction(x=>x?undefined:Date.now()).then(r=>{if(!r.committed)$('msg').textContent='Este ingresso já tinha entrado.';}).catch(x=>{$('msg').textContent=erro(x);});};}
 addEventListener('hashchange',pintaPorta);
+/* #novo=<nome> abre um convite já preenchido (config.js, prontos) */
+function novoPronto(){const m=/^#novo=(\w+)$/.exec(location.hash),p=m&&Object.hasOwn(M.prontos,m[1])&&M.prontos[m[1]];if(p){history.replaceState(null,'',location.pathname);formulario(null,p);$('msg').textContent='';}}
 }</script></body></html>
