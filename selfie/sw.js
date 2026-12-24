@@ -1,10 +1,10 @@
 // Champions Mendes: guarda o jogo e o painel no aparelho para abrir SEM INTERNET (só consulta).
 // Com internet: busca sempre a versão nova na rede (não atrasa nada) e guarda uma cópia.
 // Sem internet: abre a última cópia guardada. Os dados (ranking, fotos, prêmios) ficam no IndexedDB (comum.js, SF.off*).
-const CACHE='cm-offline-1';
+const CACHE='cm-offline-2';
 const CORE=['./','index.html','comum.js','painel/','painel/index.html','qrcode.js','editadas.json',
   'arte/dividir-crescer.webp','arte/logo-athila-branca.png','arte/mont-500.woff2','arte/mont-700.woff2','arte/mont-800.woff2',
-  '../qrcode.js','../marca/eitah-live-games.svg','../marca/eitah-live-games-branca.svg','../marca/eitah-live-games-icone.svg','../marca/eitah-live-games-icone-180.png',
+  '../qrcode.js','../marca/assinatura-games.svg','../marca/eitah-live-games.svg','../marca/eitah-live-games-branca.svg','../marca/eitah-live-games-icone.svg','../marca/eitah-live-games-icone-180.png',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'];
 const abs=u=>new URL(u,self.registration.scope).href;
 const chave=u=>{const x=new URL(u);return x.origin+x.pathname;};

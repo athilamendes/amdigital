@@ -12,13 +12,13 @@ html:not([data-tema=claro]) button,html:not([data-tema=claro]) .b{color:#181311}
 summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:9px 11px}summary::-webkit-details-marker{display:none}summary i{font-style:normal;font-weight:900;font-size:20px;color:var(--or)}summary b{display:block}summary u{text-decoration:none;font-weight:900;font-size:19px}
 .dt{padding:0 11px 11px;display:grid;gap:8px}.px{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--bg);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}.av{color:var(--bad);font-size:14px}.ok{color:var(--ok)}
 .er{color:var(--bad)}#lista,#res,#fora{display:grid;gap:6px}
-</style></head><body><main>
+</style><style id="as3">img.as3.as3{content:normal;width:min(62vw,264px)!important;height:auto!important;max-width:none!important;max-height:none!important;display:block;margin:0;opacity:1;filter:none!important;background:none!important;padding:0!important}.as3-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;max-width:none;margin:22px auto 0;padding:14px 8px 6px;border-top:1px solid rgba(140,125,117,.35);background:none}.as3-pe b{font:800 14px/1 Montserrat,Inter,system-ui,sans-serif;color:#fb6a03}html[data-tema=claro] .as3-pe b{color:#b84d00}</style></head><body><main>
 <div class="row" style="justify-content:space-between"><a href="../../painel-geral/">‹ Painel geral</a><button class="g" id="tema">☀️</button></div>
 <h1>🎄 Ganhadores do Desafio de Natal</h1><p class="sub">Os 20 primeiros, com WhatsApp e Pix. Só você consegue ver. O mesmo WhatsApp ou o mesmo Pix conta uma vez só.</p>
 <section id="entrar" class="row"><button id="login">Entrar com Google</button></section><p class="er" id="er"></p>
 <section id="app" hidden style="display:grid;gap:10px"><p id="st"></p><div class="row"><button id="at">↻ Atualizar</button><button class="g" id="cop">📋 Copiar lista</button><button class="g" id="csv">⬇ Planilha</button><button class="g" id="sair">Sair</button></div>
 <div id="lista"></div><h2>Próximos da fila</h2><p class="sub">Entram se alguém do top 20 for retirado.</p><div id="res"></div><h2>Para conferir</h2><p class="sub">Resultados sem cadastro correspondente. Não ocupam vaga de ganhador.</p><div id="fora"></div></section>
-</main>
+<footer class="as3-pe"><img class="as3" src="../../marca/assinatura-games.svg" alt="EITAH Live Shop, EITAH Live Games e EITAH Live Hub"><b>@eitahlive</b></footer></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>

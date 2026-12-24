@@ -1,7 +1,7 @@
 /* Convites prontos do portal (24/12, pedido do Áthila): 3 versões, cada uma com card de feed, card de story, texto e link.
    Usado no painel (dentro da página: AMDConvites.monta) e no "Compartilhar o portal" (janela: AMDConvites.abre).
    Para trocar um card: refaça cards/convites/ com fonte/convites.js e mude o V. Para trocar um texto: mude aqui. */
-(function(){const LINK='https://athilamendes.github.io/amdigital/',V='1';
+(function(){const LINK='https://athilamendes.github.io/amdigital/',V='2';
 const BASE=new URL('cards/convites/',document.currentScript.src).href;
 const L=[
  {k:'duvido',n:'Provocação',t:'😏 *Duvido você ganhar do Athilinha!*\nEscolhe um desafio, mostra do que é capaz e depois chama aquele amigo que se acha o melhor 😂\nÉ grátis e abre direto no celular 👇'},
