@@ -907,10 +907,10 @@ function onEntra(code){ON.code=code;ON.revAviso=0;ON.pid=myPid();ON.peers={};ON.
   lobby();}
 function onLista(){const now=Date.now();return Object.entries(ON.peers).filter(([id,p])=>p&&String(p.b||'').startsWith('octo')&&p.st!=='fim'&&now-(p.t||0)<30000).map(([id,p])=>Object.assign({id},p)).sort((a,b)=>a.id<b.id?-1:1);}
 function lobby(){const L=onLista();const two=L.slice(0,2);const euDentro=two.some(p=>p.id===ON.pid);const op=L.find(p=>p.id!==ON.pid);
-  const msg=L.length<2?(ON.host?'<span style="display:block;background:#ffc933;color:#181311;border-radius:14px;padding:12px;line-height:1.25"><b style="display:block;font-size:1.35em;color:#181311">⏳ Não saia desta tela!</b>Mande o convite, volte para cá e espere. Quando a pessoa entrar, a luta <b style="color:#181311">começa sozinha</b>.</span>':'<b>Não saia desta tela.</b> Esperando quem te convidou entrar no octógono… A luta começa sozinha.'):euDentro?'Os dois estão no octógono. <b>A luta já vai começar!</b>':'Já tem 2 lutando nesta sala.';
+  const msg=L.length<2?(ON.host?(cartaoP()&&cartaoP().espera?cartaoP().espera(1,'A luta <u>começa sozinha</u> quando a pessoa entrar.'):'<b>Não saia desta tela!</b> A luta começa sozinha quando a pessoa entrar.'):'<b>Não saia desta tela.</b> Esperando quem te convidou entrar no octógono… A luta começa sozinha.'):euDentro?'Os dois estão no octógono. <b>A luta já vai começar!</b>':'Já tem 2 lutando nesta sala.';
   const html=`<h2>🥊 Luta ao vivo</h2>
     <div class="vsx"><span class="eu">${escH(meuLook().nome)}</span><span class="xx">X</span><span class="${op?'eu':'esp'}">${op?escH(op.n):'seu convidado'}</span></div>
-    <p>${msg}</p>
+    <div>${msg}</div>
     <div class="row">${L.length<2?'<button class="mb hot" data-d>📲 <b>Mandar convite</b> no WhatsApp</button><button class="mb" data-cp>🔗 Copiar link</button>':''}${!euDentro&&L.length>=2?'<button class="mb hot" data-cpu>Lutar contra a máquina</button>':''}<button class="mb" data-sair>Sair</button></div>
     <p style="font-size:.8rem;opacity:.7">Sala ${escH(ON.code)}</p>`;
   ovOpen(html);const b=$('ovb');const d=b.querySelector('[data-d]');if(d)d.onclick=()=>mandaConvite(ON.code);
