@@ -1,0 +1,24 @@
+/* Planilha do Excel (.xlsx) sem biblioteca: um zip sem compressão com os XML mínimos.
+   PLANILHA(nome da aba, cabeçalho, linhas, linhasVermelhas:Set) devolve um Blob. */
+(function(){
+const enc=new TextEncoder(),T=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[i]=c>>>0;}
+const crc=b=>{let c=0xFFFFFFFF;for(const x of b)c=T[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+const x=t=>String(t??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=n=>{let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s;};
+function zip(fs){const L=[],C=[];let off=0;for(const[n,t]of fs){const nb=enc.encode(n),d=enc.encode(t),k=crc(d);
+  const h=(cent)=>{const v=new DataView(new ArrayBuffer(cent?46:30));let p=0;const w2=a=>{v.setUint16(p,a,true);p+=2;},w4=a=>{v.setUint32(p,a,true);p+=4;};w4(cent?0x02014b50:0x04034b50);if(cent)w2(20);w2(20);w2(0x0800);w2(0);w2(0);w2(0x5C21);w4(k);w4(d.length);w4(d.length);w2(nb.length);w2(0);if(cent){w2(0);w2(0);w2(0);w4(0);w4(off);}return new Uint8Array(v.buffer);};
+  L.push(h(false),nb,d);C.push(h(true),nb);off+=30+nb.length+d.length;}
+  const cs=C.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...L,...C,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+window.PLANILHA=(aba,cab,lin,verm=new Set())=>{
+  const cel=(v,r,c,s)=>typeof v==='number'&&isFinite(v)?`<c r="${col(c)}${r}" s="${s}"><v>${v}</v></c>`:`<c r="${col(c)}${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const larg=cab.map((h,c)=>Math.min(48,Math.max(String(h).length,...lin.slice(0,400).map(l=>String(l[c]??'').length))+3));
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${larg.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${cab.map((h,c)=>cel(h,1,c,1)).join('')}</row>${lin.map((l,i)=>`<row r="${i+2}">${l.map((v,c)=>cel(v,i+2,c,verm.has(i)?2:0)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${col(cab.length-1)}${lin.length+1}"/></worksheet>`;
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N='http://schemas.openxmlformats.org/',O=N+'officeDocument/2006/relationships',K='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  return zip([['[Content_Types].xml',`${H}<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${K}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${K}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${K}styles+xml"/></Types>`],
+   ['_rels/.rels',`${H}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+   ['xl/workbook.xml',`${H}<workbook xmlns="${N}spreadsheetml/2006/main" xmlns:r="${O}"><sheets><sheet name="${x(aba).slice(0,31)}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+   ['xl/_rels/workbook.xml.rels',`${H}<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`],
+   ['xl/styles.xml',`${H}<styleSheet xmlns="${N}spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF9C0006"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF22386C"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" fontId="2" fillId="3" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
+   ['xl/worksheets/sheet1.xml',sheet]]);};
+})();

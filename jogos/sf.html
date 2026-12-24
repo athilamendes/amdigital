@@ -29,6 +29,9 @@ a.bt{display:grid;place-items:center;text-decoration:none}
 .bt.az{background:var(--az);color:#fff;font-size:calc(clamp(18px,5.2vw,22px)*var(--k))}.escuro .bt.az{background:#3a56a0}.bt:disabled{opacity:.5}
 .tela>.ig,.tela>.ops,.tela>.rel,.tela>.cup{flex:1 1 0;min-height:0}
 .ig{background:var(--cx);border-radius:24px;padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(8px*var(--k));text-align:center}.ig svg{width:calc(clamp(56px,14vh,130px)*var(--k));height:calc(clamp(56px,14vh,130px)*var(--k));flex:none;color:var(--la)}.ig b{font-size:calc(clamp(20px,6.6vw,44px)*var(--k));font-weight:900}.ig p{font-size:calc(clamp(19px,5.4vw,28px)*var(--k))}
+.ops.lj{grid-template-columns:repeat(2,minmax(0,1fr))}.ops.lj .op{text-align:center;padding:2px 8px;font-size:calc(clamp(18px,5.4vw,30px)*var(--k))}
+.simnao{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(19px*var(--k));line-height:1.15}.simnao>span{flex:1}.simnao button{flex:none;min-width:74px;min-height:calc(52px*max(var(--k),.8));border:3px solid var(--bd);background:var(--cx);border-radius:14px;font-weight:900;font-size:calc(21px*var(--k));padding:0 10px}.simnao [aria-pressed=true]{border-color:var(--ok);background:var(--okb);color:var(--ok)}
+.pat{display:flex;align-items:center;gap:12px;height:100%;max-width:58%;margin-left:14px;padding-left:14px;border-left:2px solid #c9d3e8}.pat img{height:100%;min-width:0;max-width:150px;object-fit:contain;flex:0 1 auto}.pat b{color:#22386c;font-size:17px;line-height:1.1;font-weight:900;overflow-wrap:anywhere}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lks{display:flex;justify-content:center;gap:10px}.lk{background:none;border:0;padding:calc(10px*var(--k));font-size:calc(16px*max(var(--k),.8));font-weight:700;color:var(--t2);text-decoration:underline;align-self:center}
 .pr{display:flex;align-items:center;gap:6px;font-weight:900}.pr i{flex:1;height:10px;border-radius:9px;background:var(--bd)}.pr i.on{background:var(--la)}.pr b{min-width:calc(112px*var(--k));text-align:right;font-size:calc(23px*var(--k));font-variant-numeric:tabular-nums}
@@ -49,7 +52,7 @@ label.cp{display:grid;gap:4px;font-weight:800;font-size:calc(21px*var(--k))}inpu
 .cup{filter:drop-shadow(0 12px 22px rgba(20,35,80,.38));animation:chega .7s cubic-bezier(.2,1.4,.4,1) both}.cup>svg{display:block;width:100%;height:100%}
 @keyframes chega{from{transform:scale(.8) rotate(-3deg);opacity:0}}.brilho{animation:brilho 3.6s 1s ease-in-out infinite}@keyframes brilho{0%{transform:translateX(-900px)}55%,100%{transform:translateX(2300px)}}
 @media(prefers-reduced-motion:reduce){.cup{animation:none}.brilho{display:none}}
-@media(min-aspect-ratio:1/1){h2.res{flex-direction:row;align-items:center;justify-content:center;gap:.5em}.ops.f{grid-template-columns:repeat(4,minmax(0,1fr))}.ops:not(.f){grid-template-columns:repeat(3,minmax(0,1fr))}.ops:not(.f) .op{text-align:center}.tela{max-width:900px}h1{font-size:calc(min(58px,8.6vh)*var(--k))}h2{font-size:calc(min(48px,7.5vh)*var(--k))}}
+@media(min-aspect-ratio:1/1){.ops.lj:not(.f){grid-template-columns:repeat(4,minmax(0,1fr))}h2.res{flex-direction:row;align-items:center;justify-content:center;gap:.5em}.ops.f{grid-template-columns:repeat(4,minmax(0,1fr))}.ops:not(.f){grid-template-columns:repeat(3,minmax(0,1fr))}.ops:not(.f) .op{text-align:center}.tela{max-width:900px}h1{font-size:calc(min(58px,8.6vh)*var(--k))}h2{font-size:calc(min(48px,7.5vh)*var(--k))}}
 @media(min-width:900px) and (min-height:600px){.tela{max-width:1160px;gap:calc(18px*var(--k));padding:calc(22px*var(--k)) 22px}h1{font-size:calc(min(68px,8.6vh)*var(--k))}h2{font-size:calc(min(60px,7.5vh)*var(--k))}.ab p{font-size:calc(28px*var(--k))}.op{font-size:calc(38px*var(--k))}.op.lo{font-size:calc(27px*var(--k))}.ops.f .op span{font-size:calc(34px*var(--k))}.pr b{font-size:calc(30px*var(--k));min-width:150px}.bt{font-size:calc(34px*var(--k));min-height:calc(72px*var(--k))}.pare{min-height:calc(clamp(110px,20vh,170px)*var(--k));font-size:calc(54px*var(--k))}.pare.fim{font-size:calc(46px*var(--k))}.tela.est{max-width:760px}.tela.est.cp2{max-width:1180px}#topo{height:96px}.lg svg{height:calc(30vh*var(--k))}}
 @media(max-height:640px){#topo{height:58px}footer img{height:28px}}@media(max-height:440px){#topo{height:42px;border-bottom-width:3px}footer img{height:20px}footer{font-size:12px}}
 </style></head><body>
@@ -93,12 +96,12 @@ function tela(h,topo=true,cls=''){cancelAnimationFrame(rel);$('topo').hidden=!to
 function sobra(t){const lim=t.getBoundingClientRect().bottom+1,ult=t.lastElementChild,pri=t.firstElementChild;if(!pri)return false;
   if(ult.getBoundingClientRect().bottom>lim||pri.getBoundingClientRect().top<t.getBoundingClientRect().top-1)return true;
   const ig=t.querySelector('.ig');if(ig&&ig.lastElementChild.getBoundingClientRect().bottom>ig.getBoundingClientRect().bottom-7)return true;
-  return [...t.querySelectorAll('.op,.ig,.rel,.bt')].some(e=>e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+2)||[...t.querySelectorAll('.ops.f .op')].some(e=>e.clientHeight<70)||[...t.querySelectorAll('.ops:not(.f) .op')].some(e=>e.clientHeight<44);}
+  return [...t.querySelectorAll('.op,.ig,.rel,.bt')].some(e=>e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+2)||[...t.querySelectorAll('.ops.f .op')].some(e=>e.clientHeight<70)||[...t.querySelectorAll('.ops:not(.f):not(.lj) .op')].some(e=>e.clientHeight<44);}
 function ajusta(){const t=M.firstElementChild;if(!t||M.classList.contains('digita'))return;for(let k=1;k>=.42;k-=.04){t.style.setProperty('--k',k.toFixed(2));if(!sobra(t))break;}}
 addEventListener('resize',ajusta);
 /* só enquanto o teclado está aberto a página pode se mover, para o campo não ficar escondido */
 M.addEventListener('focusin',e=>{if(/text|tel/.test(e.target.type))M.classList.add('digita');});M.addEventListener('focusout',()=>setTimeout(()=>{if(!/text|tel/.test((document.activeElement||{}).type||'')){M.classList.remove('digita');M.scrollTop=0;try{scrollTo(0,0)}catch(e){}ajusta();}},60));
-const prog=n=>`<div class="pr" aria-label="Etapa ${n} de 4">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}<b id="pt">${num(P)} pts</b></div>`;
+const prog=()=>`<div class="pr" aria-label="Etapa ${ix} de ${E.length}">${E.map((e,i)=>`<i class="${i<ix?'on':''}"></i>`).join('')}<b id="pt">${num(P)} pts</b></div>`;
 const soma=n=>{P+=n;$('pt').textContent=num(P)+' pts';};
 /* marcou, passou: o resultado aparece no lugar da pergunta (nada muda de posição) e a próxima etapa abre sozinha. Tocar em qualquer lugar adianta. */
 /* o resultado cabe na mesma altura que a pergunta ocupava */
@@ -106,30 +109,54 @@ function encolhe(h){for(let f=parseFloat(getComputedStyle(h).fontSize);f>15&&h.s
 function segue(tit,txt,bom,ms,f){const h=M.querySelector('h2'),t=M.firstElementChild;h.style.height=Math.max(h.offsetHeight,h.scrollHeight)+'px';h.className='res'+(bom?'':' no');h.setAttribute('role','status');h.innerHTML=esc(tit)+(txt?`<small>${esc(txt)}</small>`:'');encolhe(h);
   let foi=false;const vai=()=>{if(foi||!t.isConnected)return;foi=true;f();};setTimeout(vai,ms);setTimeout(()=>t.addEventListener('click',vai),350);}
 
-function inicio(){P=0;fase='';insta=0;ss.s(null);const v=ls.g('sf-voucher',null);
+/* ===== PROMOÇÃO POR LOJA (24/12): painel/promocoes grava em promo/ no Firebase. A pessoa escolhe a loja e as etapas saem do que vale para ela.
+   ?teste=1 = abre mesmo fora do período e não grava nada. ?demo=1 = lê a demonstração do painel, guardada neste aparelho. Sem nada ativado no banco, segue o desafio modelo de 4 etapas. */
+const CID='sf',RAIZ='https://amdigital-ranking-default-rtdb.firebaseio.com/promo/',QS=new URLSearchParams(location.search),TESTE=QS.has('teste'),DEMO=QS.has('demo');
+const LGPD2='Autorizo a Simplifique Home Center e a EITAH Live Games a guardar e usar meus dados nesta promoção.';
+let PR=null,CL=null,LJ='',E=[],ix=0,RS=[],tempo=null;
+const vai=()=>{if(ix>=E.length)return dados();const f=E[ix++];f();};
+const lista=o=>Object.entries(o||{}).sort((a,b)=>(a[1].o||0)-(b[1].o||0)||(a[0]<b[0]?-1:1)).map(x=>x[1]).filter(x=>x.on&&(x.lj==='*'||x.lj.split(',').includes(LJ)));
+const deLoja=t=>PR?lista(PR[t]):[];
+function etapas(){return PR?[...deLoja('perg').map(q=>()=>mostraPerg(q.q,[q.a,q.b,q.c])),PR.insta&&segueInsta,PR.fase&&aFase,PR.crono&&crono].filter(Boolean):[pergunta,segueInsta,aFase,crono];}
+function poeTopo(){const f=deLoja('forn').slice(0,3);$('topo').innerHTML=LOGO+(f.length?`<div class="pat">${f.map(x=>x.lg&&/^data:image\//.test(x.lg)?`<img src="${esc(x.lg)}" alt="${esc(x.n)}">`:`<b>${esc(x.n)}</b>`).join('')}</div>`:'');}
+async function pega(k){if(DEMO)return k.split('/').reduce((o,x)=>o==null?null:o[x],ls.g('promo-demo',{}))??null;const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+  try{const r=await fetch(RAIZ+k+'.json',{signal:c.signal,cache:'no-store'});if(r.status===401||r.status===403)return null;if(!r.ok)throw 0;return await r.json();}finally{clearTimeout(t);}}
+async function comeca(){tela(`<div class="lg">${LOGO}</div>`,false,'est');let g=null;
+  try{const cli=await pega('cli/'+CID);g={cli,pid:cli&&cli.vig,p:cli&&cli.vig?await pega(`p/${CID}/${cli.vig}`):null};if(!DEMO)ls.s('sf-promo',g);}
+  catch(e){g=ls.g('sf-promo',null);if(!g){tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>A internet está fraca</h1></div><button class="bt" id="go">Tentar de novo</button>`,false,'est');$('go').onclick=comeca;return;}}
+  if(!g.cli)return retoma();CL=g.cli;if(!g.p)return fechado('Nenhuma promoção no ar agora','Volte em breve!');PR={...g.p,id:g.pid};const n=Date.now();
+  if(!TESTE){if(!PR.on||n>PR.fim)return fechado('Esta promoção terminou','Fique de olho na próxima!');if(n<PR.ini)return fechado('Falta pouco!','A promoção começa em '+dia(PR.ini)+'.');}retoma();}
+function fechado(t,x){const v=ls.g('sf-voucher',null);tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>${t}</h1><p>${esc(x)}</p></div>${v?'<button class="bt az" id="ve">Ver meu cupom</button>':''}<a class="bt" href="https://www.instagram.com/${CFG.insta}/" target="_blank" rel="noopener">Siga a Simplifique</a>`,false,'est');if(v)$('ve').onclick=()=>voucher(v);}
+function escolheLoja(){LJ='';poeTopo();const v=ls.g('sf-voucher',null),L=Object.keys(CL.lojas||{}).filter(l=>{if(!CL.lojas[l].on)return false;LJ=l;const n=etapas().length;LJ='';return n;}).sort((a,b)=>a.slice(1)-b.slice(1));
+  if(!L.length)return fechado('Nenhuma promoção no ar agora','Volte em breve!');
+  tela(`<h2>Em qual loja você está?</h2><div class="ops lj">${L.map(l=>`<button class="op" data-l="${l}">${esc(CL.lojas[l].n)}</button>`).join('')}</div>${v&&!TESTE&&!DEMO?'<div class="lks"><button class="lk" id="ve">Ver meu cupom</button></div>':''}`,true);
+  if($('ve'))$('ve').onclick=()=>voucher(v);M.querySelectorAll('.op').forEach(b=>b.onclick=()=>{LJ=b.dataset.l;b.classList.add('sel');poeTopo();E=etapas();ix=0;setTimeout(vai,180);});}
+
+function inicio(){P=0;fase='';insta=0;ix=0;RS=[];tempo=null;ss.s(null);if(PR)return escolheLoja();E=etapas();const v=ls.g('sf-voucher',null);
   tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>4 desafios e um cupom para você</h1></div>
   <button class="bt" id="go">Aceitar o desafio</button>${v?'<button class="bt az" id="ve">Ver meu cupom</button>':''}<button class="lk" id="tm">Fundo claro ou escuro</button>`,false,'est');
-  $('go').onclick=pergunta;$('tm').onclick=tema;if(v)$('ve').onclick=()=>voucher(v);}
+  $('go').onclick=vai;$('tm').onclick=tema;if(v)$('ve').onclick=()=>voucher(v);}
 
-function pergunta(){const u=ls.g('sf-ult',-1);let i;do i=Math.floor(Math.random()*PERG.length);while(i===u);ls.s('sf-ult',i);const q=PERG[i],o=q.r.map((t,k)=>[t,k]);
+function pergunta(){const u=ls.g('sf-ult',-1);let i;do i=Math.floor(Math.random()*PERG.length);while(i===u);ls.s('sf-ult',i);mostraPerg(PERG[i].q,PERG[i].r);}
+function mostraPerg(q,r){const o=r.map((t,k)=>[t,k]);marca();
   for(let a=o.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[o[a],o[b]]=[o[b],o[a]];}
-  tela(prog(1)+`<h2>${esc(q.q)}</h2><div class="ops">${o.map(x=>`<button class="op${x[0][0]==='@'?' lo':''}" data-k="${x[1]}">${esc(x[0])}</button>`).join('')}</div>`,true);
+  tela(prog()+`<h2>${esc(q)}</h2><div class="ops">${o.map(x=>`<button class="op${x[0][0]==='@'?' lo':''}" data-k="${x[1]}">${esc(x[0])}</button>`).join('')}</div>`,true);
   const B=[...M.querySelectorAll('.op')];B.forEach(b=>b.onclick=()=>{B.forEach(x=>{x.disabled=true;if(x.dataset.k==='0')x.classList.add('ok');});
-    const ok=b.dataset.k==='0';if(ok)soma(CFG.pts.pergunta);else{b.classList.add('no');vib(120);}
-    segue(ok?`Acertou! +${CFG.pts.pergunta} pontos`:'Quase!',ok?'':'A resposta certa está em verde.',ok,ok?1400:2300,segueInsta);});}
+    const ok=b.dataset.k==='0';RS.push([q,r[+b.dataset.k],ok?1:0]);if(ok)soma(CFG.pts.pergunta);else{b.classList.add('no');vib(120);}
+    segue(ok?`Acertou! +${CFG.pts.pergunta} pontos`:'Quase!',ok?'':'A resposta certa está em verde.',ok,ok?1400:2300,vai);});}
 
 /* 2ª tarefa (pedido dele, 24/12): seguir no Instagram. O Instagram não deixa seguir sozinho nem conta para a página se a pessoa seguiu:
    o botão abre o perfil, a pessoa toca em Seguir, volta e confirma. Os pontos valem pela palavra dela. */
 let insta=0;
-function segueInsta(){marca('insta');const url='https://www.instagram.com/'+CFG.insta+'/';
-  tela(prog(2)+`<h2>Siga a Simplifique no Instagram e ganhe +${CFG.pts.insta} pontos!</h2><div class="ig"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8"><rect x="10" y="10" width="80" height="80" rx="24"/><circle cx="50" cy="50" r="19"/></g><circle cx="73" cy="27" r="6" fill="currentColor"/></svg><b>@${CFG.insta}</b><p id="ip">Toque no botão, siga o perfil e volte para esta tela.</p></div>
+function segueInsta(){marca();const url='https://www.instagram.com/'+CFG.insta+'/';
+  tela(prog()+`<h2>Siga a Simplifique no Instagram e ganhe +${CFG.pts.insta} pontos!</h2><div class="ig"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8"><rect x="10" y="10" width="80" height="80" rx="24"/><circle cx="50" cy="50" r="19"/></g><circle cx="73" cy="27" r="6" fill="currentColor"/></svg><b>@${CFG.insta}</b><p id="ip">Toque no botão, siga o perfil e volte para esta tela.</p></div>
   <a class="bt" id="ia" href="${url}" target="_blank" rel="noopener">Abrir e seguir</a><button class="bt" id="is" hidden>Já segui! +${CFG.pts.insta} pontos</button><div class="lks"><a class="lk" id="ib" href="${url}" target="_blank" rel="noopener" hidden>Abrir de novo</a><button class="lk" id="in">Pular esta tarefa</button></div>`,true);
   $('ia').onclick=()=>setTimeout(()=>{if(!$('is'))return;$('is').hidden=false;$('ia').hidden=true;$('ib').hidden=false;$('ip').textContent='Já seguiu? Confirme aqui e ganhe os pontos.';},700);
-  $('is').onclick=()=>{insta=1;P+=CFG.pts.insta;vib(30);aFase();};$('in').onclick=aFase;}
+  $('is').onclick=()=>{insta=1;P+=CFG.pts.insta;vib(30);vai();};$('in').onclick=vai;}
 /* se o celular recarregar a página enquanto a pessoa está no Instagram, ela volta na mesma etapa (até 10 minutos) */
 const ss={g(){try{return JSON.parse(sessionStorage.getItem('sf-anda'))}catch(e){return null}},s(v){try{v?sessionStorage.setItem('sf-anda',JSON.stringify(v)):sessionStorage.removeItem('sf-anda')}catch(e){}}};
-const marca=e=>ss.s({e,P,fase,insta,t:Date.now()});
-function retoma(){const a=ss.g();if(!a||Date.now()-a.t>6e5)return inicio();P=a.P;fase=a.fase;insta=a.insta;({insta:segueInsta,fase:aFase,crono}[a.e]||inicio)();}
+const marca=()=>ss.s({ix:ix-1,P,fase,insta,RS,tempo,LJ,id:PR&&PR.id,t:Date.now()});
+function retoma(){const a=ss.g();if(!a||!(a.ix>=0)||Date.now()-a.t>6e5||a.id!==(PR&&PR.id)||(PR&&!((CL.lojas||{})[a.LJ]||{}).on))return inicio();LJ=a.LJ;E=etapas();if(a.ix>=E.length)return inicio();({P,fase,insta,tempo,ix}=a);RS=a.RS||[];poeTopo();vai();}
 
 /* desenhos das fases */
 const S='stroke="#22386c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
@@ -138,40 +165,49 @@ const IC=[
  `<g fill="#f58523" ${S}><path d="M12 70h32v20H12zM44 70h32v20H44zM76 70h32v20H76zM28 50h32v20H28zM60 50h32v20H60zM12 30h32v20H12z"/></g><path d="M66 34 98 14l10 16-34 12z" fill="#dfe8fb" ${S}/>`,
  `<path d="M22 12h64v24H22z" fill="#f58523" ${S}/><path d="M86 24h18v22H60v14" fill="none" ${S}/><path d="M53 60h14v32H53z" fill="#dfe8fb" ${S}/><path d="M28 36v14M40 36v8" ${S}/>`,
  `<path d="M12 52 60 14l48 38M24 44v46h72V44" fill="#dfe8fb" ${S}/><path d="m44 80 26-26" fill="none" stroke="#22386c" stroke-width="13" stroke-linecap="round"/><path d="m58 44 14-12 18 18-13 13z" fill="#f58523" ${S}/>`];
-function aFase(){marca('fase');tela(prog(3)+`<h2>Em qual fase da obra você está?</h2><div class="ops f">${FASES.map((f,i)=>`<button class="op" data-i="${i}"><svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" rx="14" fill="#fff"/>${IC[i]}</svg><span>${f[0]}</span></button>`).join('')}</div>`,true);
-  const B=[...M.querySelectorAll('.op')];B.forEach(b=>b.onclick=()=>{B.forEach(x=>x.disabled=true);b.classList.add('sel');const f=FASES[+b.dataset.i];fase=f[0];soma(CFG.pts.fase);segue(`+${CFG.pts.fase} pontos!`,f[1],true,1500,crono);});}
+function aFase(){marca();tela(prog()+`<h2>Em qual fase da obra você está?</h2><div class="ops f">${FASES.map((f,i)=>`<button class="op" data-i="${i}"><svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" rx="14" fill="#fff"/>${IC[i]}</svg><span>${f[0]}</span></button>`).join('')}</div>`,true);
+  const B=[...M.querySelectorAll('.op')];B.forEach(b=>b.onclick=()=>{B.forEach(x=>x.disabled=true);b.classList.add('sel');const f=FASES[+b.dataset.i];fase=f[0];soma(CFG.pts.fase);segue(`+${CFG.pts.fase} pontos!`,f[1],true,1500,vai);});}
 
 /* pontos: 5,00 exato = tudo; cada centésimo longe do 5 tira um pouco; a 1 segundo ou mais, zero */
 const ptsCrono=c=>Math.max(0,Math.round(CFG.pts.crono*(1-Math.abs(c-500)/100)/5)*5);
 const fmt=c=>Math.floor(c/100)+','+String(c%100).padStart(2,'0');
-function crono(){marca('crono');tela(prog(4)+`<h2>Cronômetro Simplifique: pare no 5 e ganhe pontos!</h2><div class="rel"><b id="t">0,00</b><span>segundos</span></div><div id="ar"><button class="bt pare" id="bp" style="width:100%">Começar</button></div>`,true);
+function crono(){marca();tela(prog()+`<h2>Cronômetro Simplifique: pare no 5 e ganhe pontos!</h2><div class="rel"><b id="t">0,00</b><span>segundos</span></div><div id="ar"><button class="bt pare" id="bp" style="width:100%">Começar</button></div>`,true);
   let t0=0,fim=false;const b=$('bp');
   const para=()=>{if(fim)return;fim=true;cancelAnimationFrame(rel);const c=Math.min(999,Math.floor((performance.now()-t0)/10)),n=ptsCrono(c),d=Math.abs(c-500);$('t').textContent=fmt(c);soma(n);vib(n?30:120);
     const h=M.querySelector('h2');h.style.height=h.offsetHeight+'px';h.className='res'+(n?'':' no');h.setAttribute('role','status');
     h.innerHTML=d===0?`No 5 exato!<small>+${n} pontos</small>`:n?`${d<=10?'Quase perfeito!':d<=40?'Muito bem!':'Passou perto!'}<small>${fmt(d)} s ${c<500?'antes':'depois'} do 5: +${n} pontos</small>`:'Longe do 5!<small>Mas o seu cupom está garantido</small>';encolhe(h);
-    b.textContent='Pegar meu cupom';b.classList.remove('vai');b.classList.add('fim');b.disabled=true;setTimeout(()=>{b.disabled=false;b.onclick=dados;},700);};
+    b.textContent=ix<E.length?'Próximo desafio':'Pegar meu cupom';tempo=c/100;b.classList.remove('vai');b.classList.add('fim');b.disabled=true;setTimeout(()=>{b.disabled=false;b.onclick=vai;},700);};
   const roda=()=>{const c=Math.floor((performance.now()-t0)/10);if(c>=999)return para();$('t').textContent=fmt(c);rel=requestAnimationFrame(roda);};
   const toca=()=>{if(fim)return;if(!t0){t0=performance.now();b.textContent='PARE!';b.classList.add('vai');roda();}else if(performance.now()-t0>400)para();};
   b.addEventListener('pointerdown',e=>{if(fim)return;e.preventDefault();toca();});b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat&&!fim){e.preventDefault();toca();}});}
 
 function dados(){ss.s(null);tela(`<div class="ab"><h1>Você fez ${num(P)} pontos!</h1><p>Preencha e receba o cupom.</p></div>
   <label class="cp">Seu nome<input type="text" id="n" maxlength="40" autocomplete="name" enterkeyhint="next"></label><label class="cp">WhatsApp com DDD<input type="tel" id="w" inputmode="numeric" maxlength="16" placeholder="(85) 99999-9999" autocomplete="tel-national"></label>
-  <label class="lgpd"><input type="checkbox" id="ok"><span><b>Toque e autorize (LGPD)</b>${LGPD}</span></label><div class="er" id="er" role="alert"></div><button class="bt" id="go">Receber meu cupom</button>`,true,'est');
+  <label class="lgpd"><input type="checkbox" id="ok"><span><b>Toque e autorize (LGPD)</b>${PR?LGPD2:LGPD}</span></label>${PR?'<div class="simnao" role="group" aria-label="Podemos falar com você pelo WhatsApp?"><span>Podemos falar com você pelo WhatsApp?</span><button type="button" id="zs" aria-pressed="false">Sim</button><button type="button" id="zn" aria-pressed="false">Não</button></div>':''}<div class="er" id="er" role="alert"></div><button class="bt" id="go">Receber meu cupom</button>`,true,'est');
+  let pode=null;if(PR)for(const[k,v]of[['zs',true],['zn',false]])$(k).onclick=()=>{pode=v;$('zs').setAttribute('aria-pressed',v);$('zn').setAttribute('aria-pressed',!v);};
   const w=$('w');w.oninput=()=>{let d=w.value.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);w.value=d.length>7?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d;};
   /* nome: Enter vai para o WhatsApp; número completo fecha o teclado sozinho */
   $('n').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();w.focus();}};w.addEventListener('input',()=>{if(/^[1-9]{2}9\d{8}$/.test(w.value.replace(/\D/g,'')))w.blur();});
   $('go').onclick=async()=>{const n=$('n').value.replace(/\s+/g,' ').trim(),d=w.value.replace(/\D/g,''),er=t=>{$('er').textContent=t;if(M.clientHeight>300){M.classList.remove('digita');ajusta();}};
-    if(n.length<2){er('Escreva o seu nome.');return $('n').focus();}if(!/^[1-9]{2}9\d{8}$/.test(d)){er('Confira o WhatsApp: DDD e 9 números.');return w.focus();}if(!$('ok').checked)return er('Para receber o cupom, toque na autorização (LGPD).');
-    $('go').disabled=true;const h=await resumo('55'+d),cod=codigo(h),v={n,p:P,cod,t:Date.now()};
+    if(n.length<2){er('Escreva o seu nome.');return $('n').focus();}if(!/^[1-9]{2}9\d{8}$/.test(d)){er('Confira o WhatsApp: DDD e 9 números.');return w.focus();}if(!$('ok').checked)return er('Para receber o cupom, toque na autorização (LGPD).');if(PR&&pode===null)return er('Responda: podemos falar com você pelo WhatsApp?');
+    $('go').disabled=true;const h=await resumo((PR?PR.id+':':'')+'55'+d),cod=codigo(h),v={n,p:P,cod,t:Date.now()};
+    if(PR)return promoFim(h,'55'+d,pode,v);
     const nr=n.length<=24?n:(n.split(' ')[0].slice(0,12)+' '+n.split(' ').pop().slice(0,11));
     /* mesmo formato dos contatos do Painel dos Desafios. A chave sai do WhatsApp: o mesmo número só entra uma vez, e o código do voucher dele é sempre o mesmo. */
     const F=ls.g('sf-fila',[]);F.push(['sf-'+h.slice(0,32),{n:nr,l:'Simplifique Home Center',c:'Obra: '+fase,w:'55'+d,jogo:'Desafios Simplifique Home Center',x:`Cupom ${cod} · ${P} pts${insta?' · Insta':''}`,t:Date.now(),autorizou:LGPD}]);ls.s('sf-fila',F);
     ls.s('sf-voucher',v);manda();voucher(v);};}
+/* cadastro da promoção: entra em promo/lead, que só os administradores leem. Mesmo WhatsApp na mesma promoção = um cadastro e um cupom só */
+function promoFim(h,w,zap,v){const br=(deLoja('bri')[0]||{}).t||'',fo=deLoja('forn').map(x=>x.n).join(', ').slice(0,200),ln=CL.lojas[LJ].n;
+  Object.assign(v,{pr:1,br,fo,ln,vale:PR.vale||'',teste:TESTE});let rs=JSON.stringify(RS);if(rs.length>2900)rs=JSON.stringify(RS.map(x=>[x[0].slice(0,50),x[1].slice(0,40),x[2]]).slice(0,25));
+  const reg={n:v.n,w,lj:LJ,ln,zap,autorizou:LGPD2,cod:v.cod,pts:P,fase,resp:rs,forn:fo,bri:br,t:v.t,s:{'.sv':'timestamp'}};if(PR.insta)reg.insta=!!insta;if(tempo!=null)reg.crono=tempo;
+  if(DEMO){const d=ls.g('promo-demo',{}),a=((d.lead=d.lead||{})[CID]=d.lead[CID]||{});(a[PR.id]=a[PR.id]||{})[h.slice(0,32)]={...reg,s:Date.now()};ls.s('promo-demo',d);}
+  else if(!TESTE){const F=ls.g('sf-fila',[]);F.push([`lead/${CID}/${PR.id}/${h.slice(0,32)}`,reg]);ls.s('sf-fila',F);ls.s('sf-voucher',v);manda();}
+  voucher(v);}
 async function resumo(t){t='simplifique:'+t;if(window.crypto&&crypto.subtle){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));return [...h].map(x=>x.toString(16).padStart(2,'0')).join('');}
   /* arquivo aberto sem internet em navegador que não libera o crypto */let o='';for(let k=0;k<8;k++){let h=2166136261^k*7919;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;o+=h.toString(16).padStart(8,'0');}return o;}
 const codigo=h=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[parseInt(h.substr(40+i*2,2),16)%32];return 'SIM-'+s;};
 /* envia o que estiver guardado; sem internet, tenta de novo quando ela voltar. 401 = este WhatsApp já estava cadastrado. */
-let indo=false;async function manda(){if(indo)return;indo=true;try{for(;;){const F=ls.g('sf-fila',[]);if(!F.length)break;const r=await fetch(DB+F[0][0]+'.json',{method:'PUT',body:JSON.stringify(F[0][1])});if(!r.ok&&r.status!==401&&r.status!==403&&r.status!==400)break;const G=ls.g('sf-fila',[]);G.shift();ls.s('sf-fila',G);}}catch(e){}indo=false;}
+let indo=false;async function manda(){if(indo)return;indo=true;try{for(;;){const F=ls.g('sf-fila',[]);if(!F.length)break;const r=await fetch((F[0][0].includes('/')?RAIZ:DB)+F[0][0]+'.json',{method:'PUT',body:JSON.stringify(F[0][1])});if(!r.ok&&r.status!==401&&r.status!==403&&r.status!==400)break;const G=ls.g('sf-fila',[]);G.shift();ls.s('sf-fila',G);}}catch(e){}indo=false;}
 addEventListener('online',manda);manda();
 
 const dia=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
@@ -188,18 +224,18 @@ function cupom(v,deitado,vivo){const W=deitado?1600:1000,H=deitado?760:1330,R=46
   const P=deitado?1120:880,forma=deitado
    ?`M${R} 0H${P-N}a${N} ${N} 0 0 0 ${2*N} 0H${W-R}a${R} ${R} 0 0 1 ${R} ${R}V${H-R}a${R} ${R} 0 0 1-${R} ${R}H${P+N}a${N} ${N} 0 0 0-${2*N} 0H${R}a${R} ${R} 0 0 1-${R}-${R}V${R}a${R} ${R} 0 0 1 ${R}-${R}z`
    :`M${R} 0H${W-R}a${R} ${R} 0 0 1 ${R} ${R}V${P-N}a${N} ${N} 0 0 0 0 ${2*N}V${H-R}a${R} ${R} 0 0 1-${R} ${R}H${R}a${R} ${R} 0 0 1-${R}-${R}V${P+N}a${N} ${N} 0 0 0 0-${2*N}V${R}a${R} ${R} 0 0 1 ${R}-${R}z`;
-  let hx='';for(let a=0;a<14;a++)for(let b=0;b<10;b++)hx+=hexa(a*130+(b%2)*65,b*112,56);
+  const pm=(v.pr?v.br:CFG.premio).replace(/[.!\s]+$/,'');let hx='';for(let a=0;a<14;a++)for(let b=0;b<10;b++)hx+=hexa(a*130+(b%2)*65,b*112,56);
   const lg=(x,y,w)=>LOGO.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${Math.round(w*494/746)}" `);
   const painel=deitado?'M0 0H330L430 380L330 760H0z':'M0 0H1000V250L500 352L0 250z',borda=deitado?'M330 0L430 380L330 760':'M0 250L500 352L1000 250';
   const sx=deitado?1360:500,sw=deitado?416:860;
   const meio=deitado
-   ?tx('CUPOM',cx+15,128,54,'#fff',cw,800,'letter-spacing="26"')+tx('EXCLUSIVO',cx,262,140,'url(#ou)',cw)+tx('Reservado para',cx,350,34,'#c6d0ea',cw,700)+tx(v.n,cx,418,64,'#fff',cw)+tx('Apresente este cupom no caixa',cx,540,40,'#fff',cw,800)+tx('e '+CFG.premio+'!',cx,614,68,lar,cw)
-   :tx('CUPOM',515,430,52,'#fff',cw,800,'letter-spacing="28"')+tx('EXCLUSIVO',500,574,152,'url(#ou)',cw)+tx('Reservado para',500,646,36,'#c6d0ea',cw,700)+tx(v.n,500,714,62,'#fff',cw)+tx('Apresente no caixa e '+CFG.premio+'!',500,806,48,'#ffb066',cw,900);
-  const info=`${num(v.p)} pontos · ${dia(v.t)}`,fim=[CFG.validade,CFG.modelo?'Modelo: prêmio a definir':''].filter(Boolean).join(' · ');
+   ?tx('CUPOM',cx+15,128,54,'#fff',cw,800,'letter-spacing="26"')+tx('EXCLUSIVO',cx,262,140,'url(#ou)',cw)+tx('Reservado para',cx,350,34,'#c6d0ea',cw,700)+tx(v.n,cx,418,64,'#fff',cw)+(pm?tx('Apresente este cupom no caixa',cx,540,40,'#fff',cw,800)+tx('e '+pm+'!',cx,614,68,lar,cw):tx('Obrigado por participar!',cx,590,60,lar,cw))
+   :tx('CUPOM',515,430,52,'#fff',cw,800,'letter-spacing="28"')+tx('EXCLUSIVO',500,574,152,'url(#ou)',cw)+tx('Reservado para',500,646,36,'#c6d0ea',cw,700)+tx(v.n,500,714,62,'#fff',cw)+tx(pm?'Apresente no caixa e '+pm+'!':'Obrigado por participar!',500,806,48,'#ffb066',cw,900);
+  const info=`${num(v.p)} pontos · ${dia(v.t)}`,fim=(v.pr?[v.teste?'TESTE, sem valor':'',v.ln,v.vale?'Vale até '+v.vale.split('-').reverse().join('/'):'',v.fo]:[CFG.validade,CFG.modelo?'Modelo: prêmio a definir':'']).filter(Boolean).join(' · ');
   const canhoto=deitado
    ?tx('Nº DO CUPOM',sx,130,34,az,sw,900,'letter-spacing="4"')+tx(v.cod,sx,226,96,az,sw)+barras(v.cod,sx-sw/2,276,sw,190)+tx(num(v.p)+' pontos',sx,552,54,az,sw)+tx(dia(v.t),sx,606,34,az,sw,800)+(fim?tx(fim,sx,668,30,az,sw,800):'')
    :tx('Nº DO CUPOM',504,952,36,az,sw,900,'letter-spacing="6"')+tx(v.cod,500,1076,136,az,sw)+barras(v.cod,110,1106,780,112)+tx(info,500,1262,36,az,sw,800)+(fim?tx(fim,500,1304,30,az,sw,800):'');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family='${FT}' role="img" aria-label="${esc('Cupom exclusivo Simplifique número '+v.cod+', de '+v.n+'. Apresente no caixa e '+CFG.premio+'.')}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family='${FT}' role="img" aria-label="${esc('Cupom exclusivo Simplifique número '+v.cod+', de '+v.n+'. '+(pm?'Apresente no caixa e '+pm+'.':''))}">
   <defs><clipPath id="cf"><path d="${forma}"/></clipPath><linearGradient id="fa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4d96"/><stop offset=".55" stop-color="#22386c"/><stop offset="1" stop-color="#131f42"/></linearGradient>
   <linearGradient id="ou" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".35" stop-color="#f58523"/><stop offset=".55" stop-color="#ffc27a"/><stop offset="1" stop-color="#f58523"/></linearGradient>
   <linearGradient id="la" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa64d"/><stop offset="1" stop-color="#f58523"/></linearGradient>
@@ -214,7 +250,7 @@ function cupom(v,deitado,vivo){const W=deitado?1600:1000,H=deitado?760:1330,R=46
 const deita=()=>innerWidth>=900&&innerWidth>innerHeight;
 function voucher(v){tela(`<div class="cup" id="cu"></div><div class="dois"><button class="bt az" id="sv">Salvar cupom</button><button class="bt az" id="op">Outra pessoa</button></div>`,false,'est cp2');
   let d=null;const poe=()=>{if(!$('cu'))return removeEventListener('resize',poe);if(d!==deita()){d=deita();$('cu').innerHTML=cupom(v,d,true);}};poe();addEventListener('resize',poe);
-  $('sv').onclick=()=>salva(v);$('op').onclick=()=>{ls.x('sf-voucher');inicio();};}
+  $('sv').onclick=()=>salva(v);$('op').onclick=()=>{ls.x('sf-voucher');LJ='';PR||!CL?inicio():comeca();};}
 /* imagem salva: 1080 x 1560, o mesmo cupom em pé com a faixa da EITAH */
 async function salva(v){const b=$('sv');b.disabled=true;try{const c=document.createElement('canvas');c.width=1080;c.height=1560;const x=c.getContext('2d');
   const carrega=u=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=n;i.src=u;});
@@ -225,5 +261,5 @@ async function salva(v){const b=$('sv');b.disabled=true;try{const c=document.cre
   if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))await navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')baixa(bl,f.name);});else baixa(bl,f.name);
  }catch(e){b.textContent='Tire um print da tela';}b.disabled=false;}
 function baixa(bl,n){const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
-retoma();
+comeca();
 </script></body></html>
