@@ -39,7 +39,7 @@ window.CONVITE={
  /* convites já preenchidos: painel/convites/#novo=<nome> abre o formulário com estes dados */
  prontos:{reveillon:{video:'reveillon',fundo:'havai',
   itens:{texto:'Escolha os sabores',lista:[{k:'lagosta',n:'Lagosta',d:'lagosta',p:16},{k:'camarao',n:'Camarão',d:'camarao',p:14},{k:'queijo',n:'Queijo',d:'queijo',p:10},{k:'carne',n:'Carne',d:'carne',p:12}]},
-  fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:true},
+  fases:['sim','abertas','itens'],chamada:'Vocês vêm para o Icapuí?',pede:{zap:true,mail:false,qtd:false},
   abertas:[{t:'Quem você gostaria que cantasse no dia 30?',n:1},{t:'Onde será o Réveillon de 2027?',n:1},{t:'Quais os 3 destinos de viagem para 2027 em que vamos juntos?',n:3}],
   festa:{titulo:'Réveillon no Icapuí',onde:'Praia de Tremembé, Icapuí',data:'2026-12-30',hora:''}}}
 };
