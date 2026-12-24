@@ -133,7 +133,7 @@ async function comeca(){tela(`<div class="lg">${LOGO}</div>`,false,'est');let g=
 function fechado(t,x){const v=ls.g('sf-voucher',null);tela(`<div class="lg">${LOGO}</div><div class="ab"><h1>${t}</h1><p>${esc(x)}</p></div>${v?'<button class="bt az" id="ve">Ver meu cupom</button>':''}<a class="bt" href="https://www.instagram.com/${CFG.insta}/" target="_blank" rel="noopener">Siga a Simplifique</a>`,false,'est');if(v)$('ve').onclick=()=>voucher(v);}
 function escolheLoja(){LJ='';poeTopo();const v=ls.g('sf-voucher',null),L=Object.keys(CL.lojas||{}).filter(l=>{if(!CL.lojas[l].on)return false;LJ=l;const n=etapas().length;LJ='';return n;}).sort((a,b)=>a.slice(1)-b.slice(1));
   if(!L.length)return fechado('Nenhuma promoção no ar agora','Volte em breve!');
-  tela(`<h2>Em qual loja você está?</h2><div class="ops lj">${L.map(l=>`<button class="op" data-l="${l}">${esc(CL.lojas[l].n)}</button>`).join('')}</div>${v&&!TESTE&&!DEMO?'<div class="lks"><button class="lk" id="ve">Ver meu cupom</button></div>':''}`,true);
+  tela(`<h2>Em qual loja você está?</h2><div class="ops lj">${L.map(l=>`<button class="op" data-l="${l}">${esc(CL.lojas[l].n).replace(/\//g,"/<wbr>")}</button>`).join('')}</div>${v&&!TESTE&&!DEMO?'<div class="lks"><button class="lk" id="ve">Ver meu cupom</button></div>':''}`,true);
   if($('ve'))$('ve').onclick=()=>voucher(v);M.querySelectorAll('.op').forEach(b=>b.onclick=()=>{LJ=b.dataset.l;b.classList.add('sel');poeTopo();E=etapas();ix=0;setTimeout(vai,180);});}
 
 function inicio(){P=0;fase='';insta=0;ix=0;RS=[];tempo=null;ss.s(null);if(PR)return escolheLoja();E=etapas();const v=ls.g('sf-voucher',null);
