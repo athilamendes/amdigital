@@ -1272,9 +1272,10 @@ function desenha(){if(S.vi!=='sala'||!S.room)return;const r=S.room;const L=jogad
     h=passos(4)+cab+`<div class="win">${emp?'🤝 Empate!':v.id===ME?'🏆 Você venceu!':'🏆 '+esc(v.n)+' venceu!'}</div>`+(wo?`<p class="mu">${esc(O[1].n)} fechou o desafio antes de terminar.</p>`:'')+
       (o?placar2(eu,o,true,emp):'')+
       (r.rev?`<button class="ok" type="button" data-a="rv">👥 ${on} quer desafiar de novo: aceitar</button>`:`<button class="ok" type="button" data-a="nv">🔁 Desafiar de novo: ${on}</button>`)+
+      (window.AMDCartao&&!wo&&o?'<button class="ok" type="button" data-a="ct" style="background:#ffc933;color:#181311">🏆 Card do resultado</button>':'')+
       `<div class="rw"><button class="gh" type="button" data-a="sai">Sair do desafio</button></div>`;}
   else if(jaFez){h=passos(4)+cab+`<p class="big">✅ Você terminou!</p><p>Agora é só esperar <b>${on}</b> terminar. O resultado aparece aqui sozinho.</p>`+placar2(eu,o,false,false)+`<div class="rw"><button class="gh" type="button" data-a="fx">Fechar e ver o desafio</button></div>`;}
-  else if(t){const s=Math.ceil((r.ini-agora())/1000);
+  else if(t){if(window.AMDCartao)AMDCartao.fecha();const s=Math.ceil((r.ini-agora())/1000);
     h=passos(3)+`<div class="tt">👥 Prepare-se!</div><div class="jg">Você × ${on}</div><div class="cd">${s}</div><p>${r.jj?`O desafio <b>${esc(r.jj)}</b> abre sozinho. Comece assim que aparecer.`:'O desafio começa sozinho. Comece assim que aparecer.'}</p>`;
     const w=$('amdsala'),cd=aberta()&&w.querySelector('.cd');if(cd){if(cd.textContent!==String(s))cd.textContent=s;}else caixa(h,false);return;}
   else if(r.ini&&S.jogando){h=passos(3)+cab+`<p class="big">🎮 Você está no desafio!</p><p>Termine a sua partida. O placar de <b>${on}</b> fica no topo da tela e o resultado aparece aqui no fim.</p>`+placar2(eu,o,false,false)+`<button class="ok" type="button" data-a="fx">Voltar para o desafio</button>`;}
@@ -1310,6 +1311,8 @@ function acao(a,bt){const c=S.code;
   if(a==='wa'){S.mandou1=1;S.ultimo=null;mandaWhats(c);setTimeout(desenha,300);}else if(a==='cp')copia(c);else if(a==='sh')compartilha(c);
   else if(a==='av'){const r=S.room||{};abreLink('https://wa.me/?text='+encodeURIComponent(`👥 Estou te esperando no nosso desafio de *${r.j||'hoje'}*${r.jj?' · '+r.jj:''}! Toque no link e a partida começa na hora 👇\n${linkSala(c)}\n\n_EITAH Live Games_`));}
   else if(a==='fx')esconde();
+  else if(a==='ct'){const O=ordem(jogadores()),v=O[0],emp=O[1]&&O[1].s===v.s,m=/[#&]jogo=([a-z0-9-]+)/.exec(location.hash),g=jogoAberto(),p1=String(v.n).split(' ')[0];
+    AMDCartao.abre({titulo:emp?'🤝 Deu empate!':'🏆 '+v.n+' venceu!',jogo:(()=>{const d=document.createElement('i');d.innerHTML=nomeJogo().replace('<small>',' <small>');return d.textContent.trim()||'Desafio ao vivo';})(),selo:g&&window.AMDMesmaTela&&AMDMesmaTela(g.id)?'':'Disputa ao vivo',linhas:O.map((j,i)=>({pos:emp?1:i+1,n:j.n,v:String(j.x!=null?j.x:j.s)})),chama:emp?'E você, encara?':v.id===ME?'Duvido você ganhar de mim!':'Você encara '+p1+'?',link:'https://athilamendes.github.io/amdigital/'+(m?'m/'+m[1]+'.html':'')});}
   else if(a==='sai'){sair(true);toast('Desafio cancelado');}
   else if(a==='go'){bt.disabled=true;api(`${c}/ini`,'PUT',agora()+5000).then(v=>{if(typeof v==='number'){S.room.ini=v;}}).catch(()=>api(`${c}/ini`).then(v=>{if(v)S.room.ini=v;}));}
   else if(a==='jg'){S.liberado=true;comeca();}
@@ -1849,6 +1852,7 @@ function isNew(id){const e=[...BRAND,...EXT].find(x=>x.id===id)||GAMES[id]||{};c
 /* selo "Ao vivo na mesma tela": SÓ nos desafios em que todos veem a mesma tela, cada um no seu celular (pedido de 24/12) */
 const MESMA_TELA=['octogono','qsp','acerte','pixel'];
 function mesmaTela(id){return MESMA_TELA.includes(id)||!!(GAMES[id]&&GAMES[id].tela);}
+window.AMDMesmaTela=mesmaTela;
 function renderMenu(){
   const rec=loadRec();
   const gb=$('g-brand'),gq=$('g-quick');if(gb)gb.innerHTML='';gq.innerHTML='';
@@ -2026,7 +2030,8 @@ function pedeSenhaCli(id,ok){const b=BRAND.find(x=>x.id===id)||{name:gameName(id
   w.querySelector('.no').onclick=()=>{w.remove();try{if(/jogo=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);}catch(e){}};}
 function openBrand(id){if(!cliLiberado(id)){pedeSenhaCli(id,()=>openBrand0(id));return;}openBrand0(id);cliReconfere(id);}
 function openBrand0(id){markPos(id);conta(id);setHash(id);const v=$('brandv');const f=document.createElement('iframe');f.setAttribute('allow','fullscreen; screen-wake-lock; web-share; clipboard-write');f.title=[...BRAND,...EXT].find(b=>b.id===id).name;if(window.__modo){f.name='modo='+window.__modo;window.__modo=null;}
-  if(AMDVivo.tem(id)&&AMDVivo.retoma(id)){f.dataset.vivo='1';f.src=AMDVivo.url(id);}else if(window.AMD_SRC&&AMD_SRC[id])f.src=AMD_SRC[id];else f.srcdoc=cache[id]||(cache[id]=decode('b-'+id));f.addEventListener('load',()=>{try{f.focus();f.contentWindow.focus();}catch(e){}});v.append(f);$('menu').hidden=true;v.hidden=false;document.body.style.overflow='hidden';keepAwake(true);}
+  const vd=window.__vivo;window.__vivo=null;
+  if(vd&&AMDVivo.tem(id)&&!AMDVivo.retoma(id)){f.dataset.vivo='1';f.src=AMDVivo.url(id,vd);try{sessionStorage.setItem('qsp-de',id);}catch(e){}}else if(vd&&id==='qsp'&&AMD_SRC.qsp)f.src=AMD_SRC.qsp+'?modo='+vd;else if(AMDVivo.tem(id)&&AMDVivo.retoma(id)){f.dataset.vivo='1';f.src=AMDVivo.url(id);}else if(window.AMD_SRC&&AMD_SRC[id])f.src=AMD_SRC[id];else f.srcdoc=cache[id]||(cache[id]=decode('b-'+id));f.addEventListener('load',()=>{try{f.focus();f.contentWindow.focus();}catch(e){}});v.append(f);$('menu').hidden=true;v.hidden=false;document.body.style.overflow='hidden';keepAwake(true);}
 /* ---------- modo "Ao vivo na mesma tela" DENTRO dos jogos que já existem (pedido de 24/12) ----------
    Os links já divulgados não mudam: a página da marca abre igual, e os jogos Produto Certo e Atenda o Cliente oferecem a disputa ao vivo.
    A disputa roda em jogos/aovivo.html, no mesmo quadro do jogo. VIVO: cartão do portal -> marca (perguntas) ou disputa fixa. */
@@ -2092,7 +2097,8 @@ addEventListener('popstate',()=>{if(backing){backing=false;if(/jogo=/.test(locat
   if(!$('stage').hidden)closeGame();else if(!$('brandv').hidden)$('bback').click();
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}});
 function findBySlug(s){for(const b of [...BRAND,...EXT])if(slug(b.name)===s||b.id===s)return['ext',b.id];for(const id in GAMES)if(slug(GAMES[id].name)===s||id===s)return['quick',id];return null;}
-function openFromHash(){const m=/[#&]jogo=([^&]+)/.exec(location.hash);if(!m)return;const mo=/[#&]modo=([a-z0-9-]+)/.exec(location.hash);window.__modo=mo?mo[1]:null;const f=findBySlug(decodeURIComponent(m[1]));if(!f)return;
+function openFromHash(){const m=/[#&]jogo=([^&]+)/.exec(location.hash);if(!m)return;const mo=/[#&]modo=([a-z0-9-]+)/.exec(location.hash);window.__modo=mo?mo[1]:null;const vv=/[#&]vivo=(sabe|balcao|revela|crono|cabo|memoria)\b/.exec(location.hash);window.__vivo=vv?vv[1]:null; /* links v/<marca>-produto e v/<marca>-cliente: abrem direto na disputa ao vivo */
+  const f=findBySlug(decodeURIComponent(m[1]));if(!f)return;
   if(!$('brandv').hidden||!$('stage').hidden)return;if(f[0]==='ext')openBrand(f[1]);else openGame(f[1]);}
 function toast(msg){const t=h('div','toast',msg);document.body.append(t);setTimeout(()=>t.remove(),2200);}
 /* compartilhar: vai o card (imagem com a explicação) + texto com o link clicável */
@@ -2202,6 +2208,7 @@ icBotao();destPinta();document.addEventListener('DOMContentLoaded',destPinta);se
 </script>
 <script src="novos-jogos.js"></script>
 <script src="convites.js"></script>
+<script src="cartao-disputa.js"></script>
 <style id="amd-tela">/*amd-tela-inicio*/
 /* EITAH Live Games · tela cheia no celular (30/11/2026).
    Durante a partida (classe .jogando na .stage) o jogo ocupa a tela: barra de botões compacta em uma linha,
