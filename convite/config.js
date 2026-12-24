@@ -12,12 +12,14 @@ window.CONVITE={
  pergunta:{texto:'O que não pode faltar neste dia?',opcoes:['Comida boa','Música','Você!'],certa:2,erros:['Quase! Tenta outra!','Ainda não é essa!']},
  /* escolha de itens com quantidade; só aparece quando ligada no criador. k = nome curto e fixo, d = desenho (itens.js) */
  itens:{texto:'Escolha os sabores',lista:[{k:'lagosta',n:'Lagosta',d:'lagosta'},{k:'camarao',n:'Camarão',d:'camarao'},{k:'queijo',n:'Queijo',d:'queijo'},{k:'carne',n:'Carne',d:'carne'}]},
+ /* perguntas para escrever; n = quantas respostas cabem (1 a 3) */
+ abertas:[{t:'O que não pode faltar?',n:1}],
  festa:{titulo:'Nome do seu evento',quando:'Sábado, 16 de janeiro de 2027, às 20h',onde:'Local do evento',inicio:'20270116T200000',fim:'20270117T000000',aviso:'Data e local de exemplo'},
  videos:[{id:'athilinha',nome:'Athilinha (modelo)',video:'video.mp4',bytes:4599810,capa_img:'capa.jpg',aniv:'aniversariante.webp',cenas:[
   {fase:'sim',fala:0,espera:6.417,fim:14.417,leg:[[0,"Ei! Você mesmo!"],[1.55,"Este convite é pra você,"],[3.25,"e tem um lugar com o seu nome!"],[5,"E aí... você vem?"]]},
   {fase:'baloes',fala:14.417,espera:19.25,fim:27.25,leg:[[0,"Eu sabia!"],[0.85,"Então me ajuda: estoura esses balões,"],[3.1,"pra gente começar!"]]},
   {fase:'pergunta',fala:27.25,espera:31.292,fim:39.292,leg:[[0,"Mandou bem!"],[0.85,"Agora, a pergunta que vale o seu ingresso!"]]},
-  {fase:'itens',fala:31.3,espera:31.4,fim:39.292,leg:[]},{fase:'qtds',fala:31.3,espera:31.4,fim:39.292,leg:[]}, /* sem fala própria neste vídeo: repete a espera da pergunta */
+  {fase:'abertas',fala:31.3,espera:31.4,fim:39.292,leg:[]},{fase:'itens',fala:31.3,espera:31.4,fim:39.292,leg:[]},{fase:'qtds',fala:31.3,espera:31.4,fim:39.292,leg:[]}, /* sem fala própria neste vídeo: repete a espera da pergunta */
   {fase:'ficha',fala:39.292,espera:44.167,fim:52.167,leg:[[0,"Acertou!"],[0.8,"Agora confirma aqui embaixo,"],[2.7,"que o seu lugar já está te esperando!"]]},
   {fase:'fim',fala:52.167,espera:55.167,fim:63.167,leg:[[0,"Presença confirmada!"],[1.6,"Nos vemos lá!"]]}]}]
 };
