@@ -38,6 +38,8 @@ window.CONVITE={
   {fase:'ficha',fala:57.75,espera:61.167,fim:69.167,leg:[[0,"Pra fechar,"],[1.45,"coloquem o nome e o WhatsApp."]]},
   {fase:'fim',fala:69.167,espera:71.875,fim:79.875,leg:[[0,"Fechado!"],[0.75,"Espero vocês no Icapuí!"]]}]}],
  /* convites já preenchidos: painel/convites/#novo=<nome> abre o formulário com estes dados */
+ /* vídeo do dono em que ele aponta para os botões. Tempos em segundos: s = entra o SIM, n = entra o NÃO, f = a ficha pode subir. sim/nao = centro do botão no quadro (0 a 1) */
+ miras:{'almoco-nilo.mp4':{s:8.9,n:11.4,f:13.1,sim:[.2,.205],nao:[.83,.25]}},
  /* meu = vídeo do dono já nesta pasta (campos em meu-video.js); amb = quadro dele, usado no card e na capa */
  prontos:{almoconilo:{video:'meu',meu:{u:'almoco-nilo.mp4',b:5247242,d:22.45,p:[[14.8,22.4]],q:true},amb:'capa-almoco-nilo.jpg',
   fases:['sim'],chamada:'Você vem para o almoço?',pede:{zap:true,mail:false,qtd:false},
