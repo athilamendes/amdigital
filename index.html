@@ -168,8 +168,8 @@ body.reorder .card .num{display:none}
 @keyframes lastplay{0%,60%{box-shadow:0 0 0 4px var(--signal)}100%{box-shadow:0 0 0 0 transparent}}
 .card.lastplay{animation:lastplay 2.2s ease-out}
 .sec h2 .cnt{color:var(--signal);letter-spacing:.06em}
-.aov{position:absolute;top:-9px;left:12px;z-index:1;display:flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:999px;background:#7a2cf0;color:#fff;font-weight:900;font-size:10px;letter-spacing:.02em;white-space:nowrap}
-.aov svg{width:15px;height:12px}.aov.dois{background:linear-gradient(90deg,#7a2cf0,#fa1652)}
+.aov{position:absolute;top:-9px;left:12px;z-index:1;display:flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:999px;background:linear-gradient(90deg,#7a2cf0,#fa1652);color:#fff;font-weight:900;font-size:10px;letter-spacing:.02em;white-space:nowrap}
+.aov svg{width:15px;height:12px}.card:has(.aov) .novo{display:none}
 .aovi{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#7a2cf0,#fa1652);color:#fff;font-weight:900;font-size:clamp(14px,3.9vw,18px);padding:.45em .95em;border-radius:999px;transform:rotate(-2deg)}.aovi svg{width:26px;height:20px;flex:none}
 .card .novo{position:absolute;top:11px;left:50%;transform:translateX(-50%);background:var(--signal);color:var(--paper-ink);font-weight:900;font-size:11px;letter-spacing:.04em;padding:.2em .6em;border-radius:999px;white-space:nowrap}
 @media (max-width:620px){.card .novo{left:auto;right:30px;transform:none;top:8px;font-size:10px}}
@@ -359,7 +359,7 @@ body:has(#rkp) #eitah-tema-btn{display:none!important}
 #menu #g-brand .card .logo{height:32px;padding:3px 7px;align-self:flex-start}#menu #g-brand .card .logo img{max-height:26px!important}
 #menu #g-quick .card{display:grid;grid-template-columns:32px 1fr;gap:4px 8px;align-content:center;align-items:center}#menu #g-quick .card .ico{width:32px;height:32px;border-radius:8px}#menu #g-quick .card .ico svg{width:21px;height:21px}
 #menu #g-quick .card>:is(p,.tags,.qhits,.mv){grid-column:1/-1}#menu #g-quick .card .num{display:none}
-#menu .card .novo{top:-6px;right:8px;font-size:9.5px}#menu .card .aov{top:-8px;left:8px}#menu #g-brand .card .aov{left:auto;right:8px;top:24px}#menu #g-brand .card .novo{right:auto;left:10px}
+#menu .card .novo{top:-6px;right:8px;font-size:9.5px}#menu .card .aov{top:-8px;left:8px}#menu #g-brand .card .novo{right:auto;left:10px}
 .herobtns:has(#fs:not([hidden])) #pshare{grid-column:1/-1;order:3}.sec{gap:10px}}
 </style>
 <div class="menu" id="menu">
@@ -1013,6 +1013,7 @@ const ME=pid();
 function novoCodigo(){let c='';const a=new Uint32Array(6);try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<6;i++)a[i]=Math.random()*1e9;}for(let i=0;i<6;i++)c+=ALF[a[i]%ALF.length];return c;}
 function lerSala(h){const m=/[#&?]sala=([A-Za-z0-9]{6})\b/.exec(h||'');return m?m[1].toUpperCase():null;}
 const linkCod=lerSala(location.hash);
+const proprio=h=>/[#&]jogo=quem-sabe-primeiro\b/.test(h||'');let conviteProprio=proprio(location.hash)&&linkCod||'';const SP=!!conviteProprio;
 /* ---------- sorteio com semente (todos recebem a mesma sequência) ---------- */
 function mulberry(a){a=a>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 function hs(s){let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
@@ -1469,18 +1470,19 @@ setInterval(()=>{if(S.code&&!noJogo()&&!aberta()){const g=S.room&&S.room.g;setTi
 function ligaRank(){const R=window.AMDRank;if(!R||R.__sala)return;const f=R.fim;R.fim=function(o){try{resultado(o);}catch(e){}return f.apply(this,arguments);};R.__sala=1;}
 ligaRank();
 /* link com #sala=: guarda o código antes do portal trocar o endereço */
-function veLink(h){const c=lerSala(h);if(!c)return;setTimeout(()=>entra(c),700);}
+/* o Quem Sabe Primeiro tem sala própria (2 a 10 pessoas): só guarda o código para ele ler */
+function veLink(h){const c=lerSala(h);if(!c)return;if(proprio(h)){conviteProprio=c;return;}setTimeout(()=>entra(c),700);}
 addEventListener('hashchange',()=>{const c=lerSala(location.hash);if(c&&c!==S.code)veLink(location.hash);});
 function inicia(){ligaRank();botao();
-  if(linkCod)veLink('#sala='+linkCod);
+  if(linkCod&&!conviteProprio&&!SP)veLink('#sala='+linkCod);
   else{const v=ss.get('amd-sala');if(v&&v.code)setTimeout(()=>{const g=jogoAberto();api(v.code).then(r=>{if(r&&g&&r.g===g.slug&&r.p&&r.p[ME]){S.room=r;ouve(v.code);S.feito=typeof r.p[ME].s==='number';telaSala();}else ss.del('amd-sala');}).catch(()=>{});},900);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inicia);else setTimeout(inicia,0);
-window.AMDSala={btDesafie,abreSozinho,codigo:()=>S.code||linkCod,pid:()=>ME,sala:()=>S.room,vivo:()=>S.vivo||{},emPartida,mandaTela,agora,antes,resultado,parcial,abre,entra,sair,DB:()=>DB};
+window.AMDSala={convite:()=>{const c=conviteProprio;conviteProprio='';return c;},btDesafie,abreSozinho,codigo:()=>S.code||linkCod,pid:()=>ME,sala:()=>S.room,vivo:()=>S.vivo||{},emPartida,mandaTela,agora,antes,resultado,parcial,abre,entra,sair,DB:()=>DB};
 })();
 
 /*amd-sala-fim*/</script>
 
-<script>window.AMD_SRC={"ic": "jogos/ic.html", "carneiro": "carneiro/index.html", "au": "jogos/au.html", "ni": "jogos/ni.html", "bs": "jogos/bs.html", "pf": "jogos/pf.html", "cm": "jogos/cm.html", "rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "mz": "jogos/mz.html", "df": "jogos/df.html", "sancho": "jogos/sancho.html", "cl": "jogos/cl.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html", "vento": "jogos/vento.html", "natal": "jogos/natal.html", "athilinha": "jogos/athilinha.html", "jessica": "jogos/jessica.html", "luana": "jogos/luana.html", "bia": "jogos/bia.html", "marina": "jogos/marina.html", "octogono": "jogos/octogono.html", "manopla": "jogos/manopla.html", "campmma": "jogos/campmma.html", "pesagem": "jogos/pesagem.html", "samurai": "jogos/samurai.html", "tomate": "jogos/tomate.html", "pixel": "jogos/pixel.html", "selfie": "selfie/index.html"};</script>
+<script>window.AMD_SRC={"qsp": "jogos/aovivo.html", "ic": "jogos/ic.html", "carneiro": "carneiro/index.html", "au": "jogos/au.html", "ni": "jogos/ni.html", "bs": "jogos/bs.html", "pf": "jogos/pf.html", "cm": "jogos/cm.html", "rz": "jogos/rz.html", "ca": "jogos/ca.html", "atlas": "jogos/atlas.html", "mz": "jogos/mz.html", "df": "jogos/df.html", "sancho": "jogos/sancho.html", "cl": "jogos/cl.html", "roco": "jogos/roco.html", "3m": "jogos/3m.html", "mp": "jogos/mp.html", "nh": "jogos/nh.html", "wd": "jogos/wd.html", "gd": "jogos/gd.html", "acerte": "jogos/acerte.html", "caca": "jogos/caca.html", "sudoku": "jogos/sudoku.html", "vento": "jogos/vento.html", "natal": "jogos/natal.html", "athilinha": "jogos/athilinha.html", "jessica": "jogos/jessica.html", "luana": "jogos/luana.html", "bia": "jogos/bia.html", "marina": "jogos/marina.html", "octogono": "jogos/octogono.html", "manopla": "jogos/manopla.html", "campmma": "jogos/campmma.html", "pesagem": "jogos/pesagem.html", "samurai": "jogos/samurai.html", "tomate": "jogos/tomate.html", "pixel": "jogos/pixel.html", "selfie": "selfie/index.html"};</script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -1783,7 +1785,7 @@ const QUICK=['reflexo','numeros','cor','conta','sequencia','alvo','pares','turbo
 /* mais jogos em arquivo separado (novos-jogos.js) usam este motor */
 window.AMD={def,QUICK,ICON,GAMES,h,rnd,shuffle,dec,SND,feedback,renderMenu};
 /* jogos em arquivo próprio (abrem em tela cheia), genéricos, sem marca: aparecem primeiro na lista */
-const EXT=[{id:'carneiro',name:'Carneiro no Ponto',desc:'O carneiro está na brasa! Toque em cada carne quando ela estiver dourada, sem deixar queimar, e suba no ranking ao vivo da mesa.',tags:['45 s','Ranking ao vivo'],ico:'carneiro',norec:1,added:'2026-12-23'},
+const EXT=[{id:'qsp',games:['Quem Sabe Primeiro','Revela ao Vivo','Leilão do Balcão','Cabo do Conhecimento'],name:'Quem Sabe Primeiro',desc:'De 2 a 10 pessoas, todas na mesma tela. O primeiro que acerta o produto trava os outros.',tags:['Ao vivo','2 a 10 pessoas','Produtos'],ico:'qsp',norec:1,added:'2026-12-24'},{id:'carneiro',name:'Carneiro no Ponto',desc:'O carneiro está na brasa! Toque em cada carne quando ela estiver dourada, sem deixar queimar, e suba no ranking ao vivo da mesa.',tags:['45 s','Ranking ao vivo'],ico:'carneiro',norec:1,added:'2026-12-23'},
  {id:'acerte',name:'Acerte o Tempo',desc:'Será que você acerta o tempo? Pare o cronômetro em 5,00 segundos cravados.',tags:['10 s','Reflexo'],ico:'tempo'},
  {id:'caca',name:'Caça-Palavras',desc:'Ache as palavras escondidas na grade antes do tempo acabar.',tags:['90 s','Atenção'],ico:'caca'},
  {id:'sudoku',name:'Sudoku Rápido',desc:'Complete a grade sem repetir nenhum símbolo na linha, na coluna ou no bloco.',tags:['90 s','Raciocínio'],ico:'sudoku'},
@@ -1801,6 +1803,7 @@ const EXT=[{id:'carneiro',name:'Carneiro no Ponto',desc:'O carneiro está na bra
  {id:'campmma',name:'Arthur no Camp',desc:'8 semanas para preparar o Arthur para a luta: boxe, wrestling, jiu-jitsu, muay thai, cardio ou descanso. Leia o relatório do rival e vença na noite da luta.',tags:['8 semanas','Estratégia'],ico:'campmma',added:'2026-12-03'},
  {id:'selfie',name:'Champions Mendes',desc:'O desafio interno do time: Selfie Premiada no cliente, check-in da reunião, cliente novo e ponto extra valem pontos. Ranking do dia, da semana e do mês. Entra com o código do time.',tags:['Time','Fotos','Ranking'],ico:'selfie',norec:1,added:'2026-12-11'},{id:'pixel',name:'Revela o Produto',desc:'A foto do produto aparece pixelada e vai ficando nítida. Descubra qual é o produto entre A, B, C e D antes de todo mundo! Produtos de 12 marcas.',tags:['10 fotos','Atenção'],ico:'pixel',added:'2026-12-11'},
  {id:'pesagem',name:'Arthur na Pesagem',desc:'Bata o peso da categoria do jeito certo, sem secar demais, e vença a encarada no palco sem piscar.',tags:['5 dias','Estratégia'],ico:'pesagem',added:'2026-12-03'}];
+ICON.qsp=`<svg viewBox="0 0 32 32"><g ${S}><path d="M6 23h20v5H6z"/><path d="M9 23c0-5 3-8 7-8s7 3 7 8"/><path d="M16 10V4M7 13L3 9M25 13l4-4"/></g></svg>`;
 ICON.carneiro=`<svg viewBox="0 0 32 32"><g ${S}><path d="M5 16c-1-6 4-10 10-9 5 1 8 4 7 9-1 5-5 7-9 7s-7-3-8-7z"/><path d="M20 9l6-5"/><path d="M10 15l6-2M11 19l7-3"/><path d="M4 28h24"/></g></svg>`;
 ICON.caca=`<svg viewBox="0 0 32 32"><g ${S}><rect x="4" y="4" width="24" height="24" rx="3"/><path d="M9 10h14M9 16h14M9 22h8"/><circle cx="22" cy="22" r="4"/><path d="m25 25 3 3"/></g></svg>`;
 ICON.samurai=`<svg viewBox="0 0 32 32"><g ${S}><path d="M6 26 24 8"/><path d="M24 8l3-3"/><path d="M9 20l3 3"/><circle cx="22" cy="22" r="5"/><path d="M18 24l8-4"/></g></svg>`;
@@ -1834,11 +1837,9 @@ const ADDED={caca:'2026-11-28',sudoku:'2026-11-28',nh:'2026-11-28',rz:'2026-11-2
   duelo:'2026-11-28',cabo:'2026-11-28',duelocontas:'2026-11-28',troco:'2026-11-28',torre:'2026-11-28',mira:'2026-11-28',seta:'2026-11-28',diferente:'2026-11-28',quantos:'2026-11-28',nave:'2026-11-28',
   pista:'2026-11-28',salto:'2026-11-28',gravidade:'2026-11-28',trilha:'2026-11-28',escudo:'2026-11-28',tacada:'2026-11-28',abre:'2026-11-28'};
 function isNew(id){const e=[...BRAND,...EXT].find(x=>x.id===id)||GAMES[id]||{};const d=e.added||ADDED[id];if(!d)return false;const t=Date.parse(d+'T00:00:00-03:00');return Date.now()-t<7*864e5&&Date.now()>=t;}
-/* selo de disputa ao vivo: 2 = os dois na mesma tela; 1 = convite com placar ao vivo; 0 = não tem */
-const MESMA_TELA=['octogono','vento'];
-function nivelVivo(id){const e=[...BRAND,...EXT].find(x=>x.id===id),g=GAMES[id];if(MESMA_TELA.includes(id)||(!e&&g&&g.tela))return 2;return (e||g)&&!(e||g).norec?1:0;}
-const DUPLA='<svg viewBox="0 0 26 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="8" cy="6" r="3.6"/><path d="M2 18c0-4 2.600-6 6-6s6 2 6 6"/><circle cx="18.500" cy="6.500" r="3"/><path d="M18.500 12c3 0 5.500 2 5.500 5.500"/></g></svg>';
-const seloVivo=id=>{const n=nivelVivo(id);return n===2?`<span class="aov dois">${DUPLA}Ao vivo a dois</span>`:n===1?`<span class="aov" title="Dá para convidar alguém e disputar ao vivo">${DUPLA}</span>`:'';};
+/* selo "Ao vivo na mesma tela": SÓ nos desafios em que todos veem a mesma tela, cada um no seu celular (pedido de 24/12) */
+const MESMA_TELA=['octogono','qsp'];
+function mesmaTela(id){return MESMA_TELA.includes(id)||!!(GAMES[id]&&GAMES[id].tela);}
 function renderMenu(){
   const rec=loadRec();
   const gb=$('g-brand'),gq=$('g-quick');if(gb)gb.innerHTML='';gq.innerHTML='';
@@ -1848,7 +1849,7 @@ function renderMenu(){
   const bIds=BRAND.map(b=>b.id).filter(id=>!OC.includes(id)),qIds=[...EXT.map(g=>g.id),...QUICK].filter(id=>(EXT.some(x=>x.id===id)||GAMES[id])&&!OC.includes(id))
     .sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR',{sensitivity:'base',ignorePunctuation:true}));let n=0;
   if($('cnt-b'))$('cnt-b').textContent='· '+bIds.length;$('cnt-q').textContent='· '+qIds.length;
-  function add(grid,key,list,id,inner,open){if(key!==add.k){add.k=key;n=0;}const c=h('div','card',`<span class="num">${String(++n).padStart(2,'0')}</span>`+(isNew(id)?'<span class="novo">★ Novo</span>':'')+seloVivo(id)+inner);c.dataset.id=id;c.setAttribute('role','button');c.tabIndex=0;
+  function add(grid,key,list,id,inner,open){if(key!==add.k){add.k=key;n=0;}const c=h('div','card',`<span class="num">${String(++n).padStart(2,'0')}</span>`+(isNew(id)?'<span class="novo">★ Novo</span>':'')+(mesmaTela(id)?`<span class="aov">Ao vivo na mesma tela</span>`:'')+inner);c.dataset.id=id;c.setAttribute('role','button');c.tabIndex=0;
     const idx=ordered(list,key).indexOf(id),mv=h('div','mv',`<button class="up" aria-label="Mover para cima">↑</button><button class="dn" aria-label="Mover para baixo">↓</button>`);
     mv.querySelector('.up').disabled=idx===0;mv.querySelector('.dn').disabled=idx===list.length-1;
     mv.querySelector('.up').addEventListener('click',e=>{e.stopPropagation();move(key,list,id,-1);});mv.querySelector('.dn').addEventListener('click',e=>{e.stopPropagation();move(key,list,id,1);});
@@ -1914,7 +1915,7 @@ let spaceFn=null;
 /* botão "Desafie outra pessoa" (convite ao vivo do AMDSala) */
 function poeDesafie(A){try{if((!cur.norec||cur.tela)&&window.AMDSala)A.append(AMDSala.btDesafie(true));}catch(e){}}
 function intro(){run++;clearTimers();spaceFn=null;const A=arena();
-  A.innerHTML=`${nivelVivo(cur.id)?`<div class="aovi">${DUPLA}${nivelVivo(cur.id)===2?'Ao vivo a dois, na mesma tela':'Dispute ao vivo com quem você quiser'}</div>`:''}<h2>${cur.name}</h2><p class="lead">${cur.how}</p>`;
+  A.innerHTML=`${mesmaTela(cur.id)?`<div class="aovi">Ao vivo na mesma tela</div>`:''}<h2>${cur.name}</h2><p class="lead">${cur.how}</p>`;
   const b=h('button','btn','Começar');b.addEventListener('click',countdown);A.append(b);poeDesafie(A);A.insertAdjacentHTML('beforeend',(cur.norec?'':rankHtml(cur,-1,true))+recLine()+'<div class="small kbhint">No teclado: '+(cur.kb||(cur.id==='reflexo'?'a barra de espaço vale como toque.':'setas para escolher e barra de espaço para tocar.'))+'</div>');if(!cur.norec){rankZerar(A,cur,intro);const g=cur,my=run;R()&&R().busca(g.id,low(g)).then(ch=>{if(ch&&my===run&&cur===g){const rk=A.querySelector('.rank');if(rk){rk.outerHTML=rankHtml(g,-1,true);rankZerar(A,g,intro);}}});}b.focus();spaceFn=countdown;}
 function countdown(){run++;clearTimers();spaceFn=null;const my=run,A=arena();const c=h('div','count','3');A.append(h('div','small',cur.name),c);let n=3;
   const iv=setInterval(()=>{if(my!==run)return clearInterval(iv);n--;if(n>0)c.textContent=n;else{clearInterval(iv);play();}},700);timers.push(iv);}
