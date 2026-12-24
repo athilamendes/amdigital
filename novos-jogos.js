@@ -34,6 +34,19 @@ const css=`
 .rope::before{content:"";position:absolute;left:3%;right:3%;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:repeating-linear-gradient(90deg,#d8b47a 0 12px,#9c7640 12px 24px)}
 .rope::after{content:"";position:absolute;left:50%;top:8%;bottom:8%;width:2px;margin-left:-1px;background:rgba(255,255,255,.35)}
 .rope i{position:absolute;top:50%;left:50%;width:clamp(34px,6.4svh,56px);aspect-ratio:1;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 0 4px var(--bg);z-index:1;transition:left .08s linear}
+.cgcena{width:min(100%,900px);background:linear-gradient(#8fd0f5,#d9f1fb 78%);border-radius:18px;overflow:hidden;color:#1e1714;flex:none}
+.cgcena svg{display:block;width:100%;height:auto;overflow:hidden}
+.cgn{display:flex;justify-content:space-between;gap:10px;padding:8px 10px 0;font-size:clamp(.95rem,3.8vw,1.4rem)}
+.cgn b{padding:.25em .6em;border-radius:10px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#181311}.cgn .p1{background:#ffc933}.cgn .p2{background:#4da3ff}
+.cgt{display:flex;justify-content:space-between;align-items:center;background:#181311;color:#c2b5ad;padding:6px 16px;font-weight:900}
+.cgt span{font-size:clamp(1.9rem,9vw,3.4rem);line-height:1;font-variant-numeric:tabular-nums}.cgt .p1{color:#ffc933}.cgt .p2{color:#4da3ff}.cgt small{font-size:1rem}
+.cgp{animation:cgp .42s ease-in-out infinite alternate;transform-origin:0 141px}@keyframes cgp{from{transform:rotate(-2deg)}to{transform:rotate(-9deg)}}
+.cgcena .cai .cgp{animation:none;transform:rotate(74deg);transition:transform .7s ease-in}.cgcena .festa .cgp{animation:cgf .28s ease-in-out infinite alternate}@keyframes cgf{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.cgpad{width:min(100%,900px);height:min(38svh,340px);border:0;border-radius:24px;color:#181311;cursor:pointer;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;-webkit-tap-highlight-color:transparent}
+.cgpad.p1{background:#ffc933;box-shadow:0 8px 0 #b88900}.cgpad.p2{background:#4da3ff;box-shadow:0 8px 0 #1c66b3}
+.cgpad b{font-size:clamp(2.2rem,11vw,4.4rem);font-weight:900;line-height:1}.cgpad small{font-size:clamp(1rem,4.2vw,1.4rem);font-weight:800}
+.cgpad.a{filter:brightness(1.12)}.cgpad:active{transform:translateY(5px)}.cgpad:disabled{opacity:1;cursor:default}
+@media (max-height:520px) and (orientation:landscape){.cgcena{width:min(100%,104svh)}.cgn{padding-top:4px;font-size:.9rem}.cgt{padding:2px 12px}.cgt span{font-size:1.3rem}.cgpad{width:min(100%,104svh);height:21svh;border-radius:16px}.cgpad b{font-size:1.7rem}.cgpad small{font-size:.85rem}}
 .troco{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,560px)}
 .troco div{background:var(--card);border-radius:16px;padding:clamp(10px,2svh,18px) 8px;display:flex;flex-direction:column;gap:4px}
 .troco small{font-weight:800;font-size:clamp(.75rem,2.6vw,1rem);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -143,11 +156,12 @@ def({id:'duelo',name:'Duelo de Reflexo',desc:'Um contra o outro: quem tocar prim
   }});
 
 /* ---------- 2. Cabo de Guerra (2 jogadores) ---------- */
-def({id:'cabo',name:'Cabo de Guerra',desc:'Dois jogadores tocam sem parar para puxar a corda para o seu lado.',tags:['2 jogadores','20 s','Agilidade'],
-  how:'Cada jogador toca no <b>seu lado</b> o mais rápido que puder. Cada toque puxa a corda. Vence quem trouxer o nó até a <b>sua marca</b>, ou quem estiver na frente quando acabarem os <b>20 segundos</b>.',
+def({id:'cabo',name:'Cabo de Guerra',desc:'Toque sem parar para puxar a corda para o seu lado. Online, cada um no seu celular e os dois na mesma corda, ou a dois no mesmo aparelho.',tags:['2 jogadores','Online ao vivo','20 s','Agilidade'],tela:true,
+  how:'Toque o mais rápido que puder: cada toque puxa a corda para o seu lado. São <b>20 segundos</b>.<br><b>Online:</b> toque em <b>Desafie outra pessoa</b>. Os dois veem a mesma corda, cada um no seu celular.<br><b>No mesmo aparelho:</b> toque em <b>Começar</b> e cada um usa um lado da tela.',
   kb:'Jogador 1: barra de espaço (ou A). Jogador 2: Enter (ou L).',
-  norec:true,again:'Revanche',better:'high',fmt:s=>s,label:'toques de cada jogador',
+  norec:true,get again(){return window.AMDSala&&AMDSala.sala()?'A dois neste aparelho':'Revanche';},better:'high',fmt:s=>typeof s==='number'?s+(s===1?' toque':' toques'):s,label:'toques',
   play(A,api){
+    const SL=window.AMDSala;if(SL&&SL.emPartida&&SL.emPartida())return caboOnline(A,api,SL);
     const rope=h('div','rope','<i></i>'),knot=rope.firstChild,{wrap,P}=duoPads('pull');A.append(api.hudEl(),api.barEl(),rope,wrap);
     const N=16;let pos=0,over=false;const c=[0,0];
     const show=()=>{knot.style.left=(50+pos/N*38)+'%';P[0].lastChild.textContent=c[0];P[1].lastChild.textContent=c[1];api.hud(pos<0?'<span style="color:#ffc933">'+P1+' na frente</span>':pos>0?'<span style="color:#4da3ff">'+P2+' na frente</span>':'Empatado','');};
@@ -159,6 +173,58 @@ def({id:'cabo',name:'Cabo de Guerra',desc:'Dois jogadores tocam sem parar para p
     api.space(()=>tap(0));keys(wrap,e=>duoKeys(e,()=>tap(0),()=>tap(1)));
     show();api.clock(20,()=>finish('Estava na frente quando o tempo acabou.'),true);
   }});
+
+/* ---------- 2b. Cabo de Guerra online: a MESMA corda nos dois celulares ----------
+   Quem convidou é sempre o lado amarelo (esquerda) nas duas telas. Cada celular manda o total de toques (mar/sala-<CODIGO>V/<pid>.s)
+   e desenha a corda pela diferença dos dois totais. O relógio é o do servidor (sala.ini). Vence quem tiver mais toques no fim:
+   assim os dois aparelhos chegam sempre ao mesmo resultado, mesmo com atraso na internet. */
+const CABO_S=20;
+function boneco(x,cor,dir,i){ /* dir 1 = puxa para a esquerda */
+  return '<g transform="translate('+x+' 0) scale('+dir+' 1)"><g class="cgp" style="animation-delay:-'+(i*.13)+'s"><g fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M-14 104 4 122 13 141M-14 104-6 124-13 141" stroke="#2b3a67" stroke-width="10"/><path d="M12 142h9M-14 142h9" stroke="#1b1412" stroke-width="7"/>'+
+    '<path d="M-27 74-14 104" stroke="'+cor+'" stroke-width="19"/><path d="M-26 74-6 90 18 88M-26 74-10 82 6 89" stroke="#e0a981" stroke-width="7"/></g>'+
+    '<circle cx="-33" cy="52" r="13" fill="#e0a981"/><path d="M-46 51a13 13 0 0 1 25-6l-9 1z" fill="#3a2418"/><path d="M-47 49-21 44" stroke="'+cor+'" stroke-width="5" stroke-linecap="round"/></g></g>';}
+function caboOnline(A,api,SL){
+  const r=SL.sala(),eu=SL.pid(),ele=Object.keys(r.p).find(k=>k!==eu&&r.p[k]&&r.p[k].n),ini=r.ini,lado=r.h===eu?0:1;
+  const ids=lado?[ele,eu]:[eu,ele],nomes=ids.map(k=>String(r.p[k].n)),CORES=['#ffc933','#4da3ff'];
+  const cena=h('div','cgcena','<div class="cgn"><b class="p1"></b><b class="p2"></b></div><svg viewBox="-60 16 520 144" aria-hidden="true"><rect x="-60" y="136" width="520" height="24" fill="#4c7a3a"/><rect x="-60" y="136" width="520" height="4" fill="#6fa554"/>'+
+    '<path d="M100 134v26" stroke="#ffc933" stroke-width="4"/><path d="M300 134v26" stroke="#4da3ff" stroke-width="4"/><ellipse cx="200" cy="147" rx="46" ry="10" fill="#5b3a22"/><ellipse cx="192" cy="145" rx="26" ry="4" fill="#7a5233"/>'+
+    '<g class="cgm"><path d="M12 88H388" stroke="#9c7640" stroke-width="7" stroke-linecap="round"/><path d="M12 88H388" stroke="#e3c48f" stroke-width="5" stroke-dasharray="7 5"/>'+
+    '<g class="t0">'+boneco(62,CORES[0],1,0)+boneco(122,CORES[0],1,1)+'</g><g class="t1">'+boneco(338,CORES[1],-1,2)+boneco(278,CORES[1],-1,3)+'</g>'+
+    '<path d="M200 88v26l-9-7-9 7V88z" fill="#ff3d7f" transform="translate(9 0)"/><circle cx="200" cy="88" r="7" fill="#fff"/></g></svg><div class="cgt"><span class="p1">0</span><small>toques</small><span class="p2">0</span></div>');
+  const nb=cena.querySelectorAll('.cgn b'),nt=cena.querySelectorAll('.cgt span'),mv=cena.querySelector('.cgm'),T=[cena.querySelector('.t0'),cena.querySelector('.t1')];
+  nb.forEach((b,i)=>{b.textContent=(i===lado?'Você: ':'')+nomes[i];});
+  const pad=h('button','cgpad p'+(lado+1),'<b>PUXE!</b><small>Toque sem parar</small>');pad.type='button';
+  const hud=api.hudEl();A.append(hud,api.barEl(),cena,pad);
+  const doOutro=()=>{const v=SL.vivo()[ele];return v||{};};
+  const meuAntes=SL.vivo()[eu]; /* recomeçou no meio: continua de onde estava */
+  let meu=meuAntes&&+meuAntes.s||0,dele=0,visto=0,mandado=-1,ocup=false,parou=false,x=0,fimEm=0,aviso='';
+  const manda=fim=>{if(ocup||(!fim&&meu===mandado))return;const m=meu;ocup=true;
+    SL.mandaTela({n:m+' toques',s:m,b:fim?'fim':'vai'}).then(()=>{mandado=m;if(fim)mandouFim=true;}).catch(()=>{}).then(()=>{ocup=false;});};
+  let mandouFim=false;
+  function tap(){if(parou)return;meu++;SND.tone(lado?700:520,0,.04,'square',.06);pad.classList.toggle('a');mostra();}
+  function mostra(){const c=lado?[visto,meu]:[meu,visto];nt[0].textContent=Math.round(c[0]);nt[1].textContent=Math.round(c[1]);}
+  function placarTxt(){const d=meu-dele;const t=d===0?'Empatado':d>0?'Você está na frente':nomes[1-lado]+' na frente';if(t!==aviso){aviso=t;const s=hud.firstChild;s.textContent=t;s.style.color=d===0?'':CORES[d>0?lado:1-lado];}}
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();tap();});
+  api.space(tap);keys(pad,e=>{if(/^(Enter|a|l|ArrowLeft|ArrowRight)$/i.test(e.key)){tap();return true;}return false;});
+  api.every(()=>{const v=doOutro();if(typeof v.s==='number'&&v.s>dele)dele=v.s;
+    visto+=(dele-visto)*.25;if(dele-visto<.4)visto=dele;
+    const alvo=84*Math.tanh((lado?1:-1)*(meu-visto)/16);x+=(alvo-x)*.18;if(!fimEm)mv.setAttribute('transform','translate('+x.toFixed(1)+' 0)');
+    if(!parou){mostra();placarTxt();}},33);
+  api.every(()=>{if(!parou)manda(false);},180);
+  function acaba(){if(parou)return;parou=true;pad.disabled=true;pad.innerHTML='<b>TEMPO!</b><small>Conferindo os toques…</small>';const t0=performance.now();
+    api.every(()=>{if(fimEm)return;if(!mandouFim)manda(true);const v=doOutro(),q=(SL.sala()||{}).p||{},fez=q[ele]&&typeof q[ele].s==='number';
+      if(fez)dele=q[ele].s;const pronto=fez||v.b==='fim';if(!pronto&&performance.now()-t0<4000)return;fimEm=1;
+      if(!pronto){api.end(meu,'');return;}
+      visto=dele;mostra();const w=meu===dele?-1:meu>dele?lado:1-lado;
+      if(w<0){pad.innerHTML='<b>EMPATE!</b><small>Ninguém saiu do lugar</small>';feedback('ok',true);}
+      else{mv.style.transform='translateX('+x.toFixed(1)+'px)';mv.getBoundingClientRect();mv.style.transition='transform .7s ease-in';mv.style.transform='translateX('+(w?96:-96)+'px)';T[1-w].classList.add('cai');T[w].classList.add('festa');
+        pad.innerHTML=w===lado?'<b>VOCÊ VENCEU!</b><small>Puxou todo mundo para a lama</small>':'<b>CAIU NA LAMA!</b><small></small>';if(w!==lado)pad.lastChild.textContent=nomes[w]+' venceu';feedback(w===lado?'ok':'bad',true);}
+      api.after(()=>api.end(meu,''),1900);},120);}
+  const resta=Math.max(0,CABO_S-(SL.agora()-ini)/1000);mostra();placarTxt();
+  /* a barra e o relógio contam pela hora do servidor: param juntos nos dois celulares */
+  if(resta>0)api.clock(resta,acaba,true);else acaba();
+}
 
 /* ---------- 3. Duelo de Contas (2 jogadores) ---------- */
 function conta(){let a,b,r,op=rnd(0,2);
