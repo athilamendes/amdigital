@@ -736,7 +736,7 @@ SF.cardRanking=async({P,titulo,periodo,final,premio,atual,todos,un,tema})=>{cons
   const resto=P.filter(p=>todos||p.pts!==0).length-L.length;if(resto>0){x.font=F(600,28);x.fillStyle='#b9aca5';x.fillText('+ '+resto+' no ranking',W/2,y2);y2+=48;}
   if(premio){x.font=F(800,32);x.fillStyle='#fff';x.fillText(corta((final?'🏆 Levou ':'🏆 Campeão da semana leva ')+premio,W-120),W/2,Math.min(y2+10,1190));}
   x.font=F(600,24);x.fillStyle='#b9aca5';x.fillText(atual,W/2,1238);
-  const pe=await SF.carregaImg(SF.BASE+'../marca/assinatura-games.svg');if(pe)x.drawImage(pe,W/2-345,1258,457,80);x.textAlign='left';x.font=F(900,36);x.fillStyle='#fff';x.fillText('@eitahlive',W/2+136,1324);x.textAlign='center';
+  const pe=await SF.carregaImg(SF.BASE+'../marca/assinatura-games.svg');if(pe){const w=560,h=w*pe.naturalHeight/pe.naturalWidth;x.drawImage(pe,(W-w)/2,1258,w,h);}
   return new Promise(ok=>cv.toBlob(b=>ok(b),'image/png'));};
 /* card de convite/aviso 1080x1350 (estilo EITAH): selo, imagem, título, linhas "rótulo … valor", caixa com código/QR */
 SF.cardInfo=async({selo,cor,img,imgFundo,imgMax,titulo,sub,linhas,caixa,rodape})=>{
@@ -771,7 +771,7 @@ SF.cardInfo=async({selo,cor,img,imgFundo,imgMax,titulo,sub,linhas,caixa,rodape})
     if(qr){rr(W-70-qs-20,boxTop+20,qs,qs,16);x.fillStyle='#fff';x.fill();x.imageSmoothingEnabled=false;x.drawImage(qr,W-70-qs-12,boxTop+28,qs-16,qs-16);x.imageSmoothingEnabled=true;}
     x.font=F(800,32);x.fillStyle='#d9cfc9';x.fillText(caixa.rot,cx,boxTop+62);x.font=F(900,84);x.fillStyle='#fff';x.fillText(corta(caixa.val,qr?W-140-qs-60:W-180),cx,boxTop+150);}
   x.font=F(600,26);x.fillStyle='#b9aca5';if(rodape)x.fillText(corta(rodape,W-120),W/2,H-80);
-  const pe=await SF.carregaImg(SF.BASE+'../marca/assinatura-games.svg');if(pe)x.drawImage(pe,W/2-285,H-68,343,60);x.textAlign='left';x.font=F(900,34);x.fillStyle='#fff';x.fillText('@eitahlive',W/2+82,H-18);x.textAlign='center';
+  const pe=await SF.carregaImg(SF.BASE+'../marca/assinatura-games.svg');if(pe){const w=410,h=w*pe.naturalHeight/pe.naturalWidth;x.drawImage(pe,(W-w)/2,H-68,w,h);}
   return new Promise(ok=>cv.toBlob(b=>ok(b),'image/png'));};
 /* card "PRÊMIO PAGO" para mandar ao ganhador (pedido do Áthila 17/12: abre sozinho ao marcar como pago) */
 SF.avRedondo=async(src,ini)=>{const S=420,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');
@@ -1048,7 +1048,7 @@ SF._alb={rr:(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,
 /* p: {u,n,l,pos,pts,fotos,com}  -> canvas 1080x1350 */
 /* faixa no pé da imagem com a assinatura das 3 marcas EITAH (24/12) */
 SF.rodape3=async cv=>{const pe=await SF.carregaImg(SF.BASE+'../marca/assinatura-games.svg');if(!pe)return cv;const f=104,c=document.createElement('canvas');c.width=cv.width;c.height=cv.height+f;const x=c.getContext('2d');
-  x.fillStyle='#181311';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0);const y=cv.height+(f-80)/2,m=c.width/2;x.drawImage(pe,m-345,y,457,80);x.font=SF._alb.F(900,36);x.textAlign='left';x.fillStyle='#fff';x.fillText('@eitahlive',m+136,y+66);return c;};
+  x.fillStyle='#181311';x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0);const y=cv.height+(f-80)/2,m=c.width/2,h=80,w=h*pe.naturalWidth/pe.naturalHeight;x.drawImage(pe,m-w/2,y,w,h);return c;};
 SF.cardFigurinha=async({p,camp,ano})=>{const A=SF._alb;await A.fontes();const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textAlign='center';
   ano=ano||String(new Date(SF.agora()).getFullYear());
   x.fillStyle='#ece6da';x.fillRect(0,0,W,H);A.rr(x,24,24,W-48,H-48,44);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;x.fill();x.shadowColor='transparent';
@@ -1074,7 +1074,7 @@ SF.cardFigurinha=async({p,camp,ano})=>{const A=SF._alb;await A.fontes();const W=
   st.forEach(([t,v],i)=>{const bx=I+30+i*(bw+14);A.rr(x,bx,by,bw,118,18);x.fillStyle='rgba(255,255,255,.09)';x.fill();x.strokeStyle='rgba(245,192,0,.55)';x.lineWidth=2;x.stroke();
     x.fillStyle='#f5c000';x.font=A.F(900,48);x.fillText(String(v==null?0:v),bx+bw/2,by+60);x.fillStyle='rgba(255,255,255,.8)';A.fit(x,t,700,19,bw-14);x.fillText(t,bx+bw/2,by+96);});
   x.restore();
-  x.fillStyle='#9a8f7f';x.font=A.F(700,22);x.fillText('FIGURINHA OFICIAL DO TIME · @eitahlive',W/2,H-30);
+  x.fillStyle='#9a8f7f';x.font=A.F(700,22);x.fillText('FIGURINHA OFICIAL DO TIME',W/2,H-30);
   return SF.rodape3(cv);};
 /* foto do time posada: até 3 fileiras, a de trás em pé e maior. L = [{u,n,l,pos}] */
 SF.cardFotoTime=async({L,camp,ano,titulo})=>{const A=SF._alb;await A.fontes();const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textAlign='center';
