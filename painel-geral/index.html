@@ -109,7 +109,7 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
 
 <div id="app" hidden style="display:grid;gap:18px">
   <div class="row"><span class="sub" id="quem"></span><button class="gh" id="sair">Sair</button></div>
-  <div id="abas" role="tablist" aria-label="Áreas do painel"><button role="tab" id="t-desafios" aria-controls="p-desafios">Desafios</button><button role="tab" id="t-convites" aria-controls="p-convites">Convites</button><button role="tab" id="t-promocoes" aria-controls="p-promocoes">Promoções</button><button role="tab" id="t-time" aria-controls="p-time">Time</button></div>
+  <div id="abas" role="tablist" aria-label="Áreas do painel"><button role="tab" id="t-desafios" aria-controls="p-desafios">Desafios</button><button role="tab" id="t-convites" aria-controls="p-convites">Vídeo</button><button role="tab" id="t-promocoes" aria-controls="p-promocoes">Promoções</button><button role="tab" id="t-time" aria-controls="p-time">Time</button></div>
   <div class="aba" id="p-desafios" role="tabpanel" aria-labelledby="t-desafios">
   <nav class="cards">
     <a class="card" href="../painel/"><span class="ico j">🎮</span><div><h3>Desafios: ranking e contatos</h3><p>Top de cada desafio, contatos do WhatsApp, filtros por marca e período, planilhas.</p>
@@ -133,7 +133,7 @@ b.addEventListener('click',()=>{if(r.dataset.tema==='claro')delete r.dataset.tem
   </div>
   <div class="aba" id="p-convites" role="tabpanel" aria-labelledby="t-convites" hidden>
     <a class="card" href="../painel/convites/#novo=reveillon"><span class="ico j">🍢</span><div><h3>Réveillon no Icapuí</h3><p>30 de dezembro, com espetinhos. Coloque o horário, mande o link e acompanhe os pedidos.</p></div><span class="seta">›</span></a>
-    <a class="card" href="../painel/convites/"><span class="ico j">🎉</span><div><h3>Criar e acompanhar convites</h3><p>Monte o convite, mande um link só para todos, veja quem confirmou e leia o ingresso na porta.</p></div><span class="seta">›</span></a>
+    <a class="card" href="../painel/convites/"><span class="ico j">🎉</span><div><h3>Criar e acompanhar vídeos</h3><p>Monte o vídeo com botões e perguntas (convite, pesquisa, captação de contatos), mande um link só para todos e veja quem respondeu.</p></div><span class="seta">›</span></a>
     <div id="cvLista" style="display:grid;gap:14px"></div>
     <section class="box"><details id="cpD"><summary>📣 Convites do portal de desafios</summary><div id="cpB" style="margin-top:12px;--cv-ink:var(--ink);--cv-mu:var(--muted);--cv-li:var(--line)"></div></details></section>
   </div>
