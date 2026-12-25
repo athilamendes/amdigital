@@ -43,6 +43,8 @@ window.CONVITE={
  /* meu = vídeo do dono já nesta pasta (campos em meu-video.js); amb = quadro dele, usado no card e na capa */
  /* palavras da tela final; cada convite pode trocar as suas (campo tx) */
  textos:{t:'Tudo certo, {nome}!',c1:'EU ESTAREI LÁ!',c2:'EU CONFIRMEI',bf:'Eu já estou lá! Pôr minha foto',f1:'EU JÁ ESTOU LÁ!',bi:'Salvar ingresso',ba:'Pôr na agenda',bw:'Avisar no WhatsApp',s:'Pronto, até lá!'},
+ /* vídeos que têm página própria de link (convite/v/<chave>/), com a capa como miniatura no WhatsApp. Gerar com provisorio/gera-previa-video.js */
+ capas:['teste-de-uso','almoco-nilo'],
  prontos:{almoconilo:{modo:'tela',video:'meu',meu:{u:'almoco-nilo.mp4',b:5247242,d:22.45,p:[[14.8,22.4]],q:true},amb:'capa-almoco-nilo.jpg',
   fases:[],chamada:'Você vem para o almoço?',pede:{zap:true,mail:false,qtd:false},
   festa:{titulo:'Almoço na Nilo Distribuidora',onde:'Nilo Distribuidora',data:'2026-12-28',hora:'11:30'}},

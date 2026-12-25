@@ -142,8 +142,8 @@ body.pro input:is([type=text],[type=tel],[type=email],[type=number]){font-weight
  <section id="tela" hidden></section>
  <div id="capa"><h1>Você recebeu um convite</h1><p>Ligue o som e responda dentro do vídeo.</p><button id="play" disabled>Carregando 0%</button></div>
 </div><footer><img class="as3" src="../marca/assinatura-iguais.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"><span>@eitahlive</span></footer></div>
-<script src="config.js?v=1224m2345"></script><script src="cena.js?v=1224m2345"></script><script src="itens.js?v=1224m2345"></script><script src="botoes.js?v=1224m2345"></script>
-<script src="perguntas.js?v=1224m2345"></script><script src="qrcode.js?v=1224m2345"></script>
+<script src="config.js?v=1224m2355"></script><script src="cena.js?v=1224m2355"></script><script src="itens.js?v=1224m2355"></script><script src="botoes.js?v=1224m2355"></script>
+<script src="perguntas.js?v=1224m2355"></script><script src="qrcode.js?v=1224m2355"></script>
 <script>{
 let C;const $=i=>document.getElementById(i),v=$('v'),jogo=$('jogo'),leg=$('leg'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e;};
@@ -337,7 +337,7 @@ async function artVou(I){const[c,x]=await base(1350,560),g=x.createLinearGradien
  x.strokeStyle='#fff';x.lineWidth=26;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(-62,-62);x.lineTo(-18,-20);x.lineTo(66,-108);x.stroke();x.fillStyle='#fff';letra(x,TX('c2'),66,0,96,380);x.restore();
  x.fillStyle='#fff4dc';x.beginPath();x.roundRect(50,985,980,245,36);x.fill();x.fillStyle='#10292b';letra(x,F.titulo,80,540,1075,890);x.fillStyle='#33504f';letra(x,F.quando,44,540,1140,890);letra(x,F.onde,44,540,1196,890);await rodape(x,1350);return c;}
 /* o card fica pronto antes do toque: o iPhone só deixa compartilhar no mesmo instante do toque */
-function blocoVou(I){let f=null;const i=el('img',{alt:'Card: eu estarei lá, eu confirmei'}),p=el('p',{textContent:'Toque e escolha o grupo no WhatsApp.'}),b=el('button',{className:'verde',textContent:'Preparando o card...',disabled:true}),link=C.id?new URL('?f='+C.id,location.href.split(/[?#]/)[0]).href:'',
+function blocoVou(I){let f=null;const i=el('img',{alt:'Card: eu estarei lá, eu confirmei'}),p=el('p',{textContent:'Toque e escolha o grupo no WhatsApp.'}),b=el('button',{className:'verde',textContent:'Preparando o card...',disabled:true}),link=C.id?new URL(((k=>k&&(window.CONVITE.capas||[]).includes(k)?'v/'+k+'/':'')(C.meu&&String(C.meu.u||'').replace(/\.mp4$/,'')))+'?f='+C.id,location.href.split(/[?#]/)[0]).href:'',
   txt=`Eu estarei lá! Já confirmei: ${F.titulo}${F.quando?', '+F.quando:''}.`+(link?`\n\nConfirme também: ${link}`:'');
  p.setAttribute('role','status');
  /* no computador, o compartilhar do sistema perde o texto: card e texto vão na mesma cópia (colar = card, colar com Shift = texto) */
