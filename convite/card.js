@@ -14,10 +14,10 @@ window.CARDCONVITE=async function(d,base){
  const px=Math.min(...L.map(t=>cabe(t,L.length>1?140:210,980)));x.font=`${W} ${px}px ${fam}`;const y0=L.length>1?155:215;L.forEach((t,i)=>{const y=y0+i*px*.88;x.fillStyle='#0d4549';x.fillText(t,540,y+8);x.fillStyle='#fff';x.fillText(t,540,y);});
  const placa=(X,Y,w,h,cor,t,t2,g)=>{x.save();x.translate(X+w/2,Y+h/2);x.rotate(g);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;x.shadowOffsetY=12;x.fillStyle='#fff';x.beginPath();x.roundRect(-w/2,-h/2,w,h,h*.18);x.fill();x.shadowColor='transparent';x.fillStyle=cor;const b=h*.05;x.beginPath();x.roundRect(-w/2+b,-h/2+b,w-2*b,h-2*b,h*.14);x.fill();x.fillStyle='#fff';x.font=`${W} ${t2}px ${fam}`;x.fillText(t,0,t2*.33);x.restore();};
  /* d.sem = quadro do vídeo do dono: as placas descem para não cobrir o rosto */
- if(d.tela){}else if(d.sem){placa(50,700,300,172,'#17a35b','SIM',116,-.1);placa(850,768,180,104,'#e8392d','NÃO',54,.1);}else{placa(50,430,330,190,'#17a35b','SIM',128,-.12);placa(120,680,180,104,'#e8392d','NÃO',54,.1);}
+ /* placas SIM e NÃO tiradas de todos os cards (pedido do Áthila, 24/12) */
  /* caixa de baixo: só as linhas que existem (data e local são opcionais), sem buraco */
- const ln=[d.quando,d.onde].filter(Boolean),hb=118+ln.length*58+92,yb=1240-hb;
+ const ln=[d.quando,d.onde].filter(Boolean),hb=40+84+ln.length*58+62+26,yb=1240-hb;
  x.fillStyle='rgba(255,255,255,.6)';x.font=`600 30px ${fam}`;x.fillText('@eitahlive',540,yb-22);
- x.fillStyle='#fff4dc';x.beginPath();x.roundRect(50,yb,980,hb,36);x.fill();x.save();x.clip();x.fillStyle='#ffc53d';x.fillRect(50,1148,980,92);x.restore();
- x.fillStyle='#10292b';cabe(d.evento,82,890);x.fillText(d.evento,540,yb+89);x.fillStyle='#33504f';ln.forEach((t,k)=>{cabe(t,46,890,600);x.fillText(t,540,yb+154+k*58);});x.fillStyle='#10292b';const fr=d.quando?'Clique no link e confirme presença':'Clique no link e assista';cabe(fr,54,890);x.fillText(fr,540,1211);
+ x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=24;x.shadowOffsetY=8;x.fillStyle='#fff4dc';x.beginPath();x.roundRect(50,yb,980,hb,36);x.fill();x.restore();
+ x.fillStyle='#10292b';cabe(d.evento,80,890);x.fillText(d.evento,540,yb+104);x.fillStyle='#33504f';ln.forEach((t,k)=>{cabe(t,46,890,600);x.fillText(t,540,yb+166+k*58);});x.fillStyle='#c2410c';const fr=(d.quando?'Clique no link e confirme presença':'Clique no link e assista')+'  ▶';cabe(fr,44,890);x.fillText(fr,540,yb+hb-34);
  x.fillStyle='#072a2d';x.fillRect(0,1264,1080,86);const l=await img('../marca/assinatura-video.svg'),h=74,w=h*l.width/l.height;x.drawImage(l,(1080-w)/2,1270,w,h);return c;};
