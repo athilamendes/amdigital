@@ -142,8 +142,8 @@ body.pro input:is([type=text],[type=tel],[type=email],[type=number]){font-weight
  <section id="tela" hidden></section>
  <div id="capa"><h1>Você recebeu um convite</h1><p>Ligue o som e responda dentro do vídeo.</p><button id="play" disabled>Carregando 0%</button></div>
 </div><footer><img class="as3" src="../marca/assinatura-iguais.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"><span>@eitahlive</span></footer></div>
-<script src="config.js?v=1225m0055"></script><script src="cena.js?v=1225m0055"></script><script src="itens.js?v=1225m0055"></script><script src="botoes.js?v=1225m0055"></script>
-<script src="perguntas.js?v=1225m0055"></script><script src="qrcode.js?v=1225m0055"></script>
+<script src="config.js?v=1225m0100"></script><script src="cena.js?v=1225m0100"></script><script src="itens.js?v=1225m0100"></script><script src="botoes.js?v=1225m0100"></script>
+<script src="perguntas.js?v=1225m0100"></script><script src="qrcode.js?v=1225m0100"></script>
 <script>{
 let C;const $=i=>document.getElementById(i),v=$('v'),jogo=$('jogo'),leg=$('leg'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e;};
@@ -393,6 +393,9 @@ const bt=$('play');/* aparência do botão de abrir escolhida no painel (mesmas 
 let contou=false;function conta(){try{if(contou||C.teste||!C.id||!/^[a-z0-9-]{1,58}$/.test(C.id)||/[?&](previa|rascunho)=/.test(location.search))return;contou=true;let d;try{d=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});}catch(e){}if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))d=new Date(Date.now()-108e5).toISOString().slice(0,10);fetch(DB+'/acessos/d/'+d+'/v-'+C.id+'.json',{method:'PUT',body:'{".sv":{"increment":1}}',keepalive:true,credentials:'omit'}).catch(()=>{});}catch(e){}}
 async function carrega(){bt.disabled=true;pintaPlay();try{const r=await fetch(C.video);if(!r.ok)throw r.status;const tot=+r.headers.get('content-length')||C.bytes||0,L=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await L.read();if(done)break;P.push(value);n+=value.length;bt.textContent=tot?`Carregando ${Math.min(99,Math.round(n/tot*100))}%`:'Carregando...';}
  v.src=URL.createObjectURL(new Blob(P,{type:'video/mp4'}));v.load();bt.textContent=TX('cb');if(C.cb&&window.BOT)try{bt.insertAdjacentHTML('afterbegin',BOT.icone(C.cb));}catch(e){}if(C.tx&&C.tx.ct)$('capa').querySelector('h1').textContent=C.tx.ct;if(C.tx&&C.tx.cs)$('capa').querySelector('p').textContent=C.tx.cs;for(const[k,s]of[['ct','h1'],['cs','p']])if(C.off&&C.off.includes(k))$('capa').querySelector(s).textContent='';bt.disabled=false;const I=guarda.g('ingresso-'+C.id,null);if(I){$('capa').querySelector('h1').textContent='Sua presença já está confirmada';$('capa').querySelector('p').textContent=(C.ingresso?'Ingresso de ':'Confirmado: ')+I.n;bt.textContent=C.ingresso?'Ver meu ingresso':'Ver minha confirmação';}
+  /* teste dentro do painel: abre direto na tela que está sendo editada (&ir=fic, fim, nao ou sai) */
+  {const ir=/[?&]rascunho=/.test(location.search)&&new URLSearchParams(location.search).get('ir');if(ir&&ir!=='abre'&&!I)try{$('capa').hidden=true;v.muted=true;v.play().catch(()=>{});const fim=()=>ingresso({n:'Maria Teste',cod:'TESTE1',q:1,ped:{},z:C.zerado||0});
+   if(ir==='fic'||ir==='nao'){if(C.semFicha)fim();else{$('ficha').hidden=false;sobe($('ficha'));if(ir==='nao')$('naoVou').onclick();}}else if(ir==='fim')fim();else if(ir==='sai'){fim();sair();}}catch(e){$('capa').hidden=false;}}
  bt.onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
   v.play().then(()=>{$('capa').hidden=true;conta();if(I){ingresso(I);vai(C.cenas.length-1);}else vai(0);}).catch(()=>{bt.textContent='Toque de novo para abrir';});};}
  catch(e){bt.textContent='Tentar carregar de novo';bt.disabled=false;bt.onclick=carrega;}}
