@@ -92,6 +92,19 @@ dl{margin:0 0 12px;display:grid;gap:4px}dl div{border-top:2px dashed #cdbf9d;pad
 #som{position:absolute;right:12px;bottom:12px;z-index:7}
 @media(max-height:640px){#app:not(.largo) #titulo{font-size:22px}#app:not(.largo) #titulo small{font-size:15px}#tela{gap:6px}#tela button,.arq{min-height:44px;font-size:15px}.folha h2{font-size:22px}input[type=text],input[type=tel],input[type=email],input[type=number]{height:42px}#ops button{min-height:52px;font-size:21px}}
 @media(prefers-reduced-motion:reduce){.folha,#ops button.x,#its .it{animation:none}}
+/* visual profissional (c.vis='pro'): letra limpa, vidro, sem cara de desenho */
+body.pro{--sol:#fff;--creme:#f4f4f2;--tinta:#111;background:#0b0b0c}
+body.pro,body.pro button,body.pro a.b,body.pro input,body.pro textarea,body.pro select{font-family:Inter,system-ui,-apple-system,"Helvetica Neue",sans-serif}
+body.pro{font-weight:400}
+body.pro :is(h1,h2,h3){font-weight:700;letter-spacing:-.015em}
+body.pro button:not(.bv),body.pro a.b{font-weight:600;font-size:17px;border-radius:999px;letter-spacing:.005em;box-shadow:none}
+body.pro #cx{background:rgba(12,12,14,.5);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:14px}
+body.pro #cx .cxt{font-weight:600;font-size:19px;line-height:1.2;letter-spacing:-.01em}
+body.pro #cx .cxt small{font-weight:400;font-size:14px;opacity:.8}
+body.pro #ops button,body.pro #cx #ops button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:14px;min-height:48px;font-size:16px;font-weight:500;box-shadow:none}
+body.pro #ops button.v,body.pro #ops button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+body.pro #ops button.x{background:rgba(255,255,255,.05);color:rgba(255,255,255,.45);border-color:rgba(255,255,255,.2)}
+body.pro input:is([type=text],[type=tel],[type=email],[type=number]){font-weight:400;font-size:16px;border:1px solid #cfcfcf;border-radius:12px}
 </style><style id="as3">img.as3.as3{content:normal;width:min(62vw,264px)!important;height:auto!important;max-width:none!important;max-height:none!important;display:block;margin:0;opacity:1;filter:none!important;background:none!important;padding:0!important}.as3-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;max-width:none;margin:22px auto 0;padding:14px 8px 6px;border-top:1px solid rgba(140,125,117,.35);background:none}.as3-pe b{font:800 14px/1 Montserrat,Inter,system-ui,sans-serif;color:#fb6a03}html[data-tema=claro] .as3-pe b{color:#b84d00}footer{height:calc(56px + env(safe-area-inset-bottom))!important;gap:8px}</style></head><body>
 <div id="app"><div id="palco">
  <video id="v" playsinline webkit-playsinline preload="auto"></video><canvas id="cn" hidden></canvas>
@@ -377,7 +390,7 @@ async function inicia(){const M=window.CONVITE,q=new URLSearchParams(location.se
    /* convite do primeiro formato: um botão só, em meu.bt */
    if(!(C.meu.bts||[]).length){const b=C.meu.bt;C.meu.bts=[{id:'1',t:C.botao||'Toque e responda',s:b?b.s:Math.min(1.5,d/3),p:b?b.p:[.5,.76],a:'q'}];}const soLink=C.meu.bts.every(b=>b.a==='l');
    /* o vídeo toca do começo ao fim sem saltos; depois repete só o final, sem som */
-   C.cenas=[cn({fase:'botao',espera:Math.max(ini,Math.min(...C.meu.bts.map(b=>b.s)))}),...C.cenas.filter(x=>x.fase!=='sim'&&x.fase!=='baloes'&&(!soLink||x.fase==='ficha'||x.fase==='fim')).map(x=>cn({fase:x.fase,...(x.fase==='fim'?{fala:volta}:{})}))];$('app').classList.add('tela');if(soLink){$('barras').style.visibility='hidden';$('capa').querySelector('p').textContent='Ligue o som e toque nos botões do vídeo.';}}
+   C.cenas=[cn({fase:'botao',espera:Math.max(ini,Math.min(...C.meu.bts.map(b=>b.s)))}),...C.cenas.filter(x=>x.fase!=='sim'&&x.fase!=='baloes'&&(!soLink||x.fase==='ficha'||x.fase==='fim')).map(x=>cn({fase:x.fase,...(x.fase==='fim'?{fala:volta}:{})}))];if(C.vis==='pro'){document.body.classList.add('pro');const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';document.head.append(l);}$('app').classList.add('tela');if(soLink){$('barras').style.visibility='hidden';$('capa').querySelector('p').textContent='Ligue o som e toque nos botões do vídeo.';}}
   else if(C.meu&&C.cenas[0].fase==='sim'){const a=C.cenas[0],b=C.cenas[1],m=C.meu.m||(M.miras||{})[C.meu.u],s=m?m.s:a.espera*.5;if(s<a.espera-.3){C.cenas=[{...a,espera:Math.max(.3,s),volta:a.espera,sobre:1,mira:m},{...b,espera:b.fala<=a.espera?m&&m.f||a.espera:b.espera,volta:b.espera},...C.cenas.slice(2)];}}
   $('capa').querySelector('h1').textContent=c.capa||'Você recebeu um convite';document.title=c.festa.titulo;}
  else{C={...M,...M.videos[0],anivModelo:true};C.cenas=C.cenas.filter(x=>x.fase==='ficha'||x.fase==='fim'||C.fases.includes(x.fase==='qtds'?'itens':x.fase));}
