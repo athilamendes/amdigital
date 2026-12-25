@@ -93,7 +93,7 @@ details.qiD>summary{cursor:pointer;font-weight:800;color:var(--signal)}details.q
 #pgPop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:14px}#pgPop .in{background:var(--card);border-radius:18px;padding:14px;display:grid;gap:8px;width:min(420px,100%);max-height:94dvh;overflow:auto}#pgPop .pv{display:grid;place-items:center;min-height:120px}#pgPop .pv img{width:100%;max-height:58dvh;object-fit:contain;border-radius:12px}#pgPop .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px}#pgPop .row2 button{width:100%!important;margin:0!important}
 #tLista>div.tRow{grid-template-columns:44px minmax(0,1fr)!important;align-items:center}#tLista .tRow .tBts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}#tLista .tRow .tBts button{white-space:normal;font-size:12.5px;padding:8px 4px;margin:0}
 .cpB{display:block;text-align:center;margin:4px auto 2px}.bnc{vertical-align:middle}figcaption .bnc,.tx b .bnc,em .bnc{margin-right:3px}
-</style><style id="as3">img.as3.as3{content:normal;width:min(62vw,264px)!important;height:auto!important;max-width:none!important;max-height:none!important;display:block;margin:0;opacity:1;filter:none!important;background:none!important;padding:0!important}.as3-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;max-width:none;margin:22px auto 0;padding:14px 8px 6px;border-top:1px solid rgba(140,125,117,.35);background:none}.as3-pe b{font:800 14px/1 Montserrat,Inter,system-ui,sans-serif;color:#fb6a03}html[data-tema=claro] .as3-pe b{color:#b84d00}</style></head>
+</style><style id="as3">img.as3.as3{content:normal;width:min(82vw,320px)!important;height:auto!important;max-width:none!important;max-height:none!important;display:block;margin:0;opacity:1;filter:none!important;background:none!important;padding:0!important}.as3-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;max-width:none;margin:22px auto 0;padding:14px 8px 6px;border-top:1px solid rgba(140,125,117,.35);background:none}</style></head>
 <body>
 <div id="admTag" hidden>🛡️ Você é o <b>ADMINISTRADOR</b></div><header class="topo"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b>🏆 Painel Champions Mendes</b><div class="r"><button id="tema" type="button">☀️ Claro</button><button id="sair" hidden>Sair</button></div></header>
 <main>
@@ -301,12 +301,12 @@ details.qiD>summary{cursor:pointer;font-weight:800;color:var(--signal)}details.q
   </div>
 </section>
 </main>
-<footer class="rodape"><img class="as3" src="../../marca/assinatura-games.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"><span>@eitahlive</span></footer>
-<div class="aoT" id="aoT" hidden><div class="aoTop"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b id="aoTtit"></b><button class="gh sm" id="aoX" style="width:auto">✖</button></div><div class="aoMid" id="aoCorpo"></div><div class="aoBtns" id="aoCtl"></div><div class="aoRod">@eitahlive</div></div>
+<footer class="rodape"><img class="as3" src="../../marca/assinatura-games.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"></footer>
+<div class="aoT" id="aoT" hidden><div class="aoTop"><img src="../../marca/eitah-live-games.svg" alt="EITAH Live Games"><b id="aoTtit"></b><button class="gh sm" id="aoX" style="width:auto">✖</button></div><div class="aoMid" id="aoCorpo"></div><div class="aoBtns" id="aoCtl"></div><div class="aoRod"><img class="as3" style="margin:0 auto" src="../../marca/assinatura-games.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"></div></div>
 <div class="zoom" id="zoom" hidden><div><img id="zImg" alt=""><p id="zTxt"></p></div></div>
 
 <script src="../qrcode.js"></script>
-<script src="../comum.js?v=1224a"></script>
+<script src="../comum.js?v=1225a"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -949,7 +949,7 @@ function relatorio(L,fotosNome,ini,fim){const e=SF.esc,nm=u=>(TIME[u]||{}).n||'(
   sems.slice().reverse().forEach(w=>{h+='<h2>Semana '+SF.fmtSem(w)+'</h2>'+tab(SF.placar(L,TIME,w));});
   h+='<h2>📒 Todos os pontos (extrato)</h2><table><tr><th>Quando</th><th>Pessoa</th><th>O quê</th><th>Cliente</th><th>Pontos</th></tr>'+L.slice().sort((a,b)=>a.t-b.t).map(f=>'<tr><td>'+SF.quando(f.t)+'</td><td>'+e(nm(f.u))+'</td><td>'+e(TIPO_A[SF.tipo(f)]||f.tp||'')+(f.st==='nao'?' (recusada)':'')+'</td><td>'+e(f.cli||'')+'</td><td>'+(f.pts>0?'+':'')+(f.pts||0)+'</td></tr>').join('')+'</table>';
   h+='<h2>📸 Fotos</h2><div class="g">'+fotosNome.map(x=>'<figure><a href="'+e(x.nome)+'"><img loading="lazy" src="'+e(x.nome)+'" alt=""></a><figcaption><b>'+e(nm(x.f.u))+'</b><br>'+e(x.f.cli||'')+'<br>'+SF.quando(x.f.t)+'</figcaption></figure>').join('')+'</div>';
-  return h+'<footer>Abra este arquivo depois de descompactar o .zip para ver as fotos. EITAH Live Games · @eitahlive</footer></body></html>';}
+  return h+'<footer>Abra este arquivo depois de descompactar o .zip para ver as fotos. EITAH Live Games</footer></body></html>';}
 $('aBtn').onclick=async()=>{const b=$('aBtn');if(!MASTER||b.disabled)return;b.disabled=true;$('aOut').innerHTML='';$('aInfo').textContent='Lendo os dados…';
   try{const [fo,qr,gx]=await Promise.all([SF.S.get(R+'/fotos/'+C),SF.S.get(R+'/qr/'+C).catch(()=>null),SF.S.get(R+'/gx/'+C).catch(()=>null)]);
     const L=FOTOS.slice(),reais=Object.keys(fo||{}).map(id=>Object.assign({id},fo[id])).filter(f=>!/^[ho]$/.test(f.tg||f.tp)).sort((a,c)=>a.t-c.t);

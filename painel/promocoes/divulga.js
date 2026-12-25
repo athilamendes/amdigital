@@ -37,7 +37,7 @@ const DIVULGA=(()=>{
     /* seta para o QR Code */const sy=ty+(st?74:58),g=x.createLinearGradient(tx,0,tx+tl,0);g.addColorStop(0,'#ffa94d');g.addColorStop(1,'#ea7312');brilho('rgba(245,133,35,.7)',18);x.fillStyle=g;x.beginPath();for(const[a,b]of[[0,-20],[tl-62,-20],[tl-62,-42],[tl,0],[tl-62,42],[tl-62,20],[0,20]])x.lineTo(tx+a,sy+b);x.closePath();x.fill();fosco();
     x.fillStyle='#ffd9b0';cabe(per,700,st?56:52,tl);x.fillText(per,tx,py+ph-(st?48:32));
     /* rodapé com as 3 marcas EITAH */
-    const eh=st?116:92,ew=eh*ei.width/ei.height;x.fillStyle='#181311';x.fillRect(0,ry,W,rh);x.drawImage(ei,56,ry+(rh-eh)/2-(st?10:0),ew,eh);x.fillStyle='#fff';x.textAlign='right';fonte(700,46);x.fillText('@eitahlive',W-56,ry+rh/2+(st?6:16));
+    const eh=st?116:92,ew=eh*ei.width/ei.height;x.fillStyle='#181311';x.fillRect(0,ry,W,rh);x.drawImage(ei,(W-ew)/2,ry+(rh-eh)/2-(st?10:0),ew,eh);
     return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.94));
   }
   const nome=()=>`promocao-${CID}-${fmt}.jpg`;

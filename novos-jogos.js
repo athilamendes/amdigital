@@ -797,11 +797,10 @@ function glowSpr(col){if(glowCache[col])return glowCache[col];const s=document.c
 const glowAt=(c,col,x,y,r,a)=>{c.globalAlpha=a==null?1:a;c.drawImage(glowSpr(col),x-r,y-r,r*2,r*2);c.globalAlpha=1;};
 function poly(c,x,y,r,n,rot){c.beginPath();for(let i=0;i<n;i++){const a=rot+i*6.283/n;i?c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}c.closePath();}
 function star(c,x,y,r,rot){c.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,rr2=i%2?r*.45:r;i?c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2):c.moveTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2);}c.closePath();}
-const cssEsc=document.createElement('style');cssEsc.textContent=`/* computador (03/12): faixa EITAH + @eitahlive também durante a partida, e botão Claro/Escuro sem cobrir o Recomeçar */
+const cssEsc=document.createElement('style');cssEsc.textContent=`/* computador (03/12): faixa das marcas EITAH também durante a partida, e botão Claro/Escuro sem cobrir o Recomeçar */
 @media (min-width:701px){
   html body .stage.jogando>.zone:not(.top){display:flex!important;flex:none!important;align-items:center;justify-content:center;gap:10px;height:50px;min-height:0!important;padding:4px 0 0!important;margin:0!important}
-  html body .stage.jogando>.zone:not(.top) img.logo{width:264px!important}
-  .stage.jogando>.zone:not(.top)::after{content:'@eitahlive';font:800 15px/1 Montserrat,Inter,system-ui,sans-serif;color:var(--muted,#8a7d75)}
+  html body .stage.jogando>.zone:not(.top) img.logo{width:300px!important}
   body:has(#stage:not([hidden])) #eitah-tema-btn{right:max(176px,calc(env(safe-area-inset-right,0px) + 176px))!important}
 }
 .cv.neon{background:#07041a;box-shadow:0 0 0 1px rgba(34,232,255,.4),0 0 26px rgba(123,44,255,.45),inset 0 0 0 1px rgba(255,255,255,.04)}`;document.head.append(cssEsc);

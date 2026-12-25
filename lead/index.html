@@ -16,10 +16,10 @@ label{display:block;font-weight:800;font-size:13px;margin:16px 0 6px;color:var(-
 textarea{width:100%;min-height:180px;border-radius:12px;border:1px solid #3a3532;background:#262321;color:#fff;padding:10px;font:600 14px/1.4 Montserrat,sans-serif}
 #msg{min-height:20px;color:#7ee2a8;font-weight:800;font-size:14px;margin-top:10px}
 .err{padding:40px 0;text-align:center;color:var(--mut)}
-</style><style id="as3">img.as3.as3{content:normal;width:min(62vw,264px)!important;height:auto!important;max-width:none!important;max-height:none!important;display:block;margin:0;opacity:1;filter:none!important;background:none!important;padding:0!important}.as3-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;max-width:none;margin:22px auto 0;padding:14px 8px 6px;border-top:1px solid rgba(140,125,117,.35);background:none}.as3-pe b{font:800 14px/1 Montserrat,Inter,system-ui,sans-serif;color:#fb6a03}html[data-tema=claro] .as3-pe b{color:#b84d00}</style></head><body><main>
+</style><style id="as3">img.as3.as3{content:normal;width:min(82vw,320px)!important;height:auto!important;max-width:none!important;max-height:none!important;display:block;margin:0;opacity:1;filter:none!important;background:none!important;padding:0!important}.as3-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;max-width:none;margin:22px auto 0;padding:14px 8px 6px;border-top:1px solid rgba(140,125,117,.35);background:none}</style></head><body><main>
 <h1>Card do lead pro afiliado</h1>
 <div id="app"><p class="err">Carregando…</p></div>
-<footer class="as3-pe"><img class="as3" src="../marca/assinatura-shop.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"><b>@eitahlive</b></footer></main>
+<footer class="as3-pe"><img class="as3" src="../marca/assinatura-shop.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"></footer></main>
 <script>
 (function(){
 function b64dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new TextDecoder().decode(u);}
@@ -58,7 +58,7 @@ function cardLead(){var W=1080,F='Montserrat,-apple-system,"Segoe UI",Roboto,Ari
     g.fillStyle='#6b6460';font(28,800);txt('PRÓXIMO PASSO',bx,yy);yy+=54;g.fillStyle='#1C1A19';font(36,800);yy=wrap(D.p||'A definir',bx,yy,bw,46,3);
     if(D.d){g.fillStyle='#16804f';font(32,900);txt('Quando: '+fd(D.d),bx,yy+6);yy+=46;}
     var bottom=yy+30;
-    if(!dry){var fy=H-142;if(pe.naturalWidth)g.drawImage(pe,P,H-108,480,84);g.fillStyle='#FB6A03';font(30,800);g.fillText('Seguimos juntos!',P,fy);var sw=g.measureText('Seguimos juntos! ').width;g.fillStyle='#d8d0ca';font(26,600);g.fillText('Atualizado em '+fd(D.u||hoje()),P+sw,fy);g.textAlign='right';font(34,900);g.fillStyle='#fff';g.fillText('@eitahlive',W-P,H-38);g.textAlign='left';}
+    if(!dry){var fy=H-142;if(pe.naturalWidth)g.drawImage(pe,P,H-108,580,580*pe.naturalHeight/pe.naturalWidth);g.fillStyle='#FB6A03';font(30,800);g.fillText('Seguimos juntos!',P,fy);var sw=g.measureText('Seguimos juntos! ').width;g.fillStyle='#d8d0ca';font(26,600);g.fillText('Atualizado em '+fd(D.u||hoje()),P+sw,fy);}
     return bottom;}
   var H=Math.max(900,Math.ceil(pass(mc,0,true)+215));var cv=document.createElement('canvas');cv.width=W;cv.height=H;pass(cv.getContext('2d'),H,false);return cv;}
 var nome='lead-'+String(D.e).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-')+'.png';
