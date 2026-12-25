@@ -98,6 +98,7 @@ body.pro,body.pro button,body.pro a.b,body.pro input,body.pro textarea,body.pro 
 body.pro{font-weight:400}
 body.pro :is(h1,h2,h3){font-weight:700;letter-spacing:-.015em}
 body.pro button:not(.bv),body.pro a.b{font-weight:600;font-size:17px;border-radius:999px;letter-spacing:.005em;box-shadow:none}
+.cont{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:40px;font-size:15px;padding:6px 18px;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:s .3s}
 body.pro .fecha.verde{font-size:19px;min-height:56px;background:#111!important;color:#fff!important}
 body.pro #cx{background:rgba(12,12,14,.5);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:14px}
 body.pro #cx .cxt{font-weight:600;font-size:19px;line-height:1.2;letter-spacing:-.01em}
@@ -195,11 +196,14 @@ function simSobre(c){const m=c.mira,q=noQuadro(),L=128,A=78,s=el('button',{id:'s
 /* o botão sobre o vídeo: no toque ele explode e abre as perguntas, com o vídeo rolando */
 /* cada botão entra no seu segundo e no seu lugar (0 a 1 no quadro). a: q = abre as perguntas, r = marca uma resposta e segue, l = abre um link. Um botão só, sem link, vira o botão redondo */
 const COR={a:['#ffc53d','#10292b'],v:['#17a35b','#fff'],r:['#e8392d','#fff'],b:['#fff','#10292b']},linkOk=u=>/^https?:\/\/[^\s]+$/i.test(u||'');
-function botaoTela(){BOT.quadros();BOT.fontes(C.meu.bts.map(x=>x.st&&x.st.ff));const B=C.meu.bts,um=B.length===1&&B[0].a!=='l',c=C.cenas[cena];let foi=false;const L=B.map(x=>{const lk=x.a==='l',rd=x.f?x.f==='r':um,b=el(lk?'a':'button',{className:'bv'+(rd?' bum':'')+(lk?' lk':'')+(x.f==='t'?' f-t':''),textContent:x.t});if(lk){if(!linkOk(x.u))return null;b.href=x.u;b.target='_blank';b.rel='noopener';}
+function botaoTela(){BOT.quadros();BOT.fontes(C.meu.bts.map(x=>x.st&&x.st.ff));const B=C.meu.bts,um=B.length===1&&B[0].a!=='l',c=C.cenas[cena];let foi=false,marc=false,deu=false,cont=null;const L=B.map(x=>{const lk=x.a==='l',rd=x.f?x.f==='r':um,b=el(lk?'a':'button',{className:'bv'+(rd?' bum':'')+(lk?' lk':'')+(x.f==='t'?' f-t':''),textContent:x.t});if(lk){if(!linkOk(x.u))return null;b.href=x.u;b.target='_blank';b.rel='noopener';}
   b.style.cssText=BOT.css(x,um);b.insertAdjacentHTML('afterbegin',BOT.icone(x));b.hidden=true;jogo.append(b);
-  b.onclick=()=>{if(lk){som(620,.12);return;}if(foi)return;foi=true;if(x.a==='r')RES['0']=x.id;const r=[b.offsetLeft+b.offsetWidth/2+jogo.offsetLeft,b.offsetTop+b.offsetHeight/2+jogo.offsetTop];som(190,.35,'square',45);som(900,.25,'triangle',240);festa(...r,calmo?10:46);b.classList.add('estoura');for(const o of L)if(o&&o.b!==b)o.b.classList.add('some');setTimeout(segue,calmo?80:340);};return{b,x};});
- const poe=({b,x})=>{const q=noQuadro(),[X,Y]=q.p(...x.p),w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(q.x0+10,Math.min(q.x1-w-10,X-w/2))+'px';b.style.top=Math.max(q.y0+22,Math.min(q.y1-h-14,Y-h/2))+'px';};let deu=false;/* botão com hora para sumir (e) some nesse segundo; depois que o vídeo acaba ficam os que não somem (ou todos, se todos somem) */const fixo=B.every(x=>x.e);
- parar=anima(()=>{const t=v.currentTime;if(t>=c.fim-.12)deu=true;for(const o of L){if(!o||foi)continue;const ve=deu?!o.x.e||fixo:t>=o.x.s-.03&&(!o.x.e||t<o.x.e);if(ve&&o.b.hidden){o.b.hidden=false;poe(o);som(620,.12);}else if(!ve&&!o.b.hidden)o.b.hidden=true;}});}
+  b.onclick=()=>{if(lk){som(620,.12);return;}if(foi)return;
+   /* botão de resposta: só marca e o vídeo segue; as perguntas vêm quando o vídeo acaba ou no Continuar */
+   if(x.a==='r'&&!deu){RES['0']=x.id;marc=true;som(900,.2,'triangle',240);festa(b.offsetLeft+b.offsetWidth/2+jogo.offsetLeft,b.offsetTop+b.offsetHeight/2+jogo.offsetTop,calmo?8:26);for(const o of L)if(o&&!o.b.hidden&&o.x.a!=='l'){o.fim=true;o.b.classList.add(o.b===b?'estoura':'some');}if(!cont){cont=el('button',{className:'cont',textContent:'Continuar ›'});cont.onclick=()=>{if(!foi){foi=true;segue();}};jogo.append(cont);}return;}
+   foi=true;if(x.a==='r')RES['0']=x.id;const r=[b.offsetLeft+b.offsetWidth/2+jogo.offsetLeft,b.offsetTop+b.offsetHeight/2+jogo.offsetTop];som(190,.35,'square',45);som(900,.25,'triangle',240);festa(...r,calmo?10:46);b.classList.add('estoura');for(const o of L)if(o&&o.b!==b)o.b.classList.add('some');setTimeout(segue,calmo?80:340);};return{b,x};});
+ const poe=({b,x})=>{const q=noQuadro(),[X,Y]=q.p(...x.p),w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(q.x0+10,Math.min(q.x1-w-10,X-w/2))+'px';b.style.top=Math.max(q.y0+22,Math.min(q.y1-h-14,Y-h/2))+'px';};/* botão com hora para sumir (e) some nesse segundo; depois que o vídeo acaba ficam os que não somem (ou todos, se todos somem) */const fixo=B.every(x=>x.e);
+ parar=anima(()=>{const t=v.currentTime;if(t>=c.fim-.12)deu=true;if(deu&&marc&&!foi){foi=true;return segue();}for(const o of L){if(!o||foi||o.fim)continue;const ve=deu?!o.x.e||fixo:t>=o.x.s-.03&&(!o.x.e||t<o.x.e);if(ve&&o.b.hidden){o.b.hidden=false;poe(o);som(620,.12);}else if(!ve&&!o.b.hidden)o.b.hidden=true;}});}
 const segue=()=>vai(cena+1),fases={
  botao:botaoTela,
  /* 1: acertar o SIM, que foge tremendo; no segundo toque a pessoa confirma que tem certeza */
