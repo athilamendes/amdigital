@@ -147,8 +147,8 @@ body.pro input:is([type=text],[type=tel],[type=email],[type=number]){font-weight
  <section id="tela" hidden></section>
  <div id="capa"><h1>Você recebeu um convite</h1><p>Ligue o som e responda dentro do vídeo.</p><button id="play" disabled>Carregando 0%</button></div>
 </div><footer><img class="as3" src="../marca/assinatura-iguais.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"></footer></div>
-<script src="config.js?v=1225m1315"></script><script src="cena.js?v=1225m1315"></script><script src="itens.js?v=1225m1315"></script><script src="botoes.js?v=1225m1315"></script>
-<script src="perguntas.js?v=1225m1315"></script><script src="qrcode.js?v=1225m1315"></script>
+<script src="config.js?v=1225m1320"></script><script src="cena.js?v=1225m1320"></script><script src="itens.js?v=1225m1320"></script><script src="botoes.js?v=1225m1320"></script>
+<script src="perguntas.js?v=1225m1320"></script><script src="qrcode.js?v=1225m1320"></script>
 <script>{
 let C;const $=i=>document.getElementById(i),v=$('v'),jogo=$('jogo'),leg=$('leg'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e;};
@@ -193,9 +193,9 @@ let olho=null;function sobe(x){if(olho)olho.disconnect();olho=null;const P=$('pa
 function vai(i){if(parar)parar();parar=null;jogo.replaceChildren();titulo('');sobe($('fim').hidden?null:$('fim'));const corrido=cena>=0&&(C.cenas[i].tela?i>cena:C.cenas[cena].sobre&&v.currentTime<C.cenas[i].volta);cena=i;esperando=false;if(!corrido||!C.cenas[i].tela)v.muted=false;/* acertou o SIM no meio da fala: o vídeo segue, sem cortar a voz */if(!corrido)v.currentTime=C.cenas[i].fala+.02;v.play().catch(()=>{});[...$('barras').children].forEach((b,k)=>b.classList.toggle('ok',k<i));}
 function olha(){requestAnimationFrame(olha);if(cena<0||v.seeking)return;const c=C.cenas[cena],t=v.currentTime;
  if(!esperando){let s='';for(const[q,x]of C.cenas[cena].leg)if(t-c.fala>=q)s=x;if(leg.dataset.t!==s){leg.dataset.t=s;leg.replaceChildren(...(s?[el('span',{textContent:s})]:[]));}
-  if(t>=c.espera-.03){esperando=true;v.muted=!!c.mudo&&t>=(c.volta||0)-.03;leg.dataset.t='';leg.replaceChildren();fases[C.cenas[cena].fase]();}}
- else if(c.volta&&c.mudo&&!v.muted&&t>=c.volta)v.muted=true;
- if(t>=c.fim-.06||v.ended){if(c.gela){if(!v.paused)v.pause();}else{v.currentTime=(c.volta||c.espera)+.02;if(v.paused)v.play().catch(()=>{});}}}
+  if(t>=c.espera-.03){esperando=true;v.muted=!!c.mudo&&t>=(c.volta||0)-.03&&(!c.tela||!!window.RODOU);leg.dataset.t='';leg.replaceChildren();fases[C.cenas[cena].fase]();}}
+ else if(c.volta&&c.mudo&&!v.muted&&t>=c.volta&&(!c.tela||window.RODOU))v.muted=true;
+ if(t>=c.fim-.06||v.ended){if(c.gela){if(!v.paused)v.pause();}else{/* o som só some depois que o vídeo tocou inteiro uma vez */window.RODOU=true;if(c.mudo&&c.tela)v.muted=true;v.currentTime=(c.volta||c.espera)+.02;if(v.paused)v.play().catch(()=>{});}}}
 /* repete a cada quadro até a fase acabar */
 const anima=f=>{let vivo=true,u=performance.now();const q=n=>{if(!vivo)return;f(Math.min(.05,(n-u)/1000));u=n;requestAnimationFrame(q);};requestAnimationFrame(q);return()=>vivo=false;};
 
