@@ -20,4 +20,4 @@ window.CARDCONVITE=async function(d,base){
  x.fillStyle='rgba(255,255,255,.6)';x.font=`600 30px ${fam}`;x.fillText('@eitahlive',540,yb-22);
  x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=24;x.shadowOffsetY=8;x.fillStyle='#fff4dc';x.beginPath();x.roundRect(50,yb,980,hb,36);x.fill();x.restore();
  x.fillStyle='#10292b';cabe(d.evento,80,890);x.fillText(d.evento,540,yb+104);x.fillStyle='#33504f';ln.forEach((t,k)=>{cabe(t,46,890,600);x.fillText(t,540,yb+166+k*58);});x.fillStyle='#c2410c';const fr=(d.quando?'Clique no link e confirme presença':'Clique no link e assista')+'  ▶';cabe(fr,44,890);x.fillText(fr,540,yb+hb-34);
- x.fillStyle='#072a2d';x.fillRect(0,1264,1080,86);const l=await img('../marca/assinatura-video.svg'),h=74,w=h*l.width/l.height;x.drawImage(l,(1080-w)/2,1270,w,h);return c;};
+ x.fillStyle='#072a2d';x.fillRect(0,1264,1080,86);const l=await img('../marca/assinatura-iguais.svg'),w=900,h=w*l.height/l.width;x.drawImage(l,(1080-w)/2,1264+(86-h)/2,w,h);return c;};
