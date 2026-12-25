@@ -42,7 +42,7 @@ window.CONVITE={
  miras:{'almoco-nilo.mp4':{s:8.9,n:11.4,f:13.1,sim:[.2,.205],nao:[.83,.25],/* no modelo perguntas na tela: onde ele diz "marca aqui" */bts:[[8.9,[.2,.205]],[11.4,[.8,.25]],[13.1,[.45,.76]]]}},
  /* meu = vídeo do dono já nesta pasta (campos em meu-video.js); amb = quadro dele, usado no card e na capa */
  /* palavras da tela final; cada convite pode trocar as suas (campo tx) */
- textos:{t:'Tudo certo, {nome}!',c1:'EU ESTAREI LÁ!',c2:'EU CONFIRMEI',bf:'Eu já estou lá! Pôr minha foto',f1:'EU JÁ ESTOU LÁ!',bi:'Salvar ingresso',ba:'Pôr na agenda',bw:'Avisar no WhatsApp',s:'Pronto, até lá!'},
+ textos:{t:'Tudo certo, {nome}!',c1:'EU ESTAREI LÁ!',c2:'EU CONFIRMEI',bf:'Eu já estou lá! Pôr minha foto',f1:'EU JÁ ESTOU LÁ!',bi:'Salvar ingresso',ba:'Pôr na agenda',bw:'Avisar no WhatsApp',s:'Pronto, até lá!',ft:'Confirme sua presença',fb:'Confirmar: eu vou!',fn:'Não vou conseguir ir',fl:'Autorizo o uso destes dados só para falar comigo sobre este evento.'},
  /* vídeos que têm página própria de link (convite/v/<chave>/), com a capa como miniatura no WhatsApp. Gerar com provisorio/gera-previa-video.js */
  capas:['teste-de-uso','almoco-nilo'],
  prontos:{almoconilo:{modo:'tela',video:'meu',meu:{u:'almoco-nilo.mp4',b:5247242,d:22.45,p:[[14.8,22.4]],q:true},amb:'capa-almoco-nilo.jpg',
