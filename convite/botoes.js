@@ -25,10 +25,12 @@ window.BOT=(()=>{
   else{o.push(`background:rgba(${c>>16},${c>>8&255},${c&255},${n.op/100})`,`border:${px(n.bw)} solid ${n.bw?n.bd:'transparent'}`);if(!n.sh)o.push('box-shadow:none');if(n.bl)o.push('-webkit-backdrop-filter:blur(10px)','backdrop-filter:blur(10px)');
    if(n.rd)o.push(`width:${px(n.fs*6.6)}`,`height:${px(n.fs*6.6)}`,'border-radius:50%',`padding:${px(n.fs*.5)}`);else o.push(`border-radius:${px(n.r)}`,`padding:${px(n.fs*.4)} ${px(n.fs*.8)}`,`min-height:${px(n.fs*2.6)}`);}
   if(n.w&&!n.rd&&painel)o.push(`width:${n.w}%`,'max-width:none');
-  if(!painel){const e=n.an==='nada'?'':n.an==='pop'?'nasce .4s':`bt-${n.an} .45s backwards`,p=n.pu?`pulsa 1.3s ${e?'.45s':'0s'} ease-in-out infinite`:'';o.push(`--an:${[e,p].filter(x=>x).join(',')||'none'}`);}
+  if(!painel){const e=n.an==='nada'?'':n.an==='pop'?'nasce .55s':`bt-${n.an} .7s backwards`,p=n.pu?`pulsa 1.3s ${e?'.45s':'0s'} ease-in-out infinite`:'';o.push(`--an:${[e,p].filter(x=>x).join(',')||'none'}`);}
   return o.join(';');}
+ /* animação de entrada, para o painel mostrar o efeito no palco */
+ function entra(b,um){const n=norm(b,um);return n.an==='nada'?'none':n.an==='pop'?'bt-pop .55s':`bt-${n.an} .7s backwards`;}
  /* carrega só as fontes usadas */
  function fontes(L){const q=[...new Set(L)].filter(k=>FONTES[k]&&k!=='baloo'&&!document.querySelector(`link[data-bf="${k}"]`));for(const k of q){const l=document.createElement('link');l.rel='stylesheet';l.dataset.bf=k;l.href=`https://fonts.googleapis.com/css2?family=${FONTES[k][1]}&display=swap`;document.head.append(l);}}
- function quadros(){if(document.getElementById('bt-an'))return;const s=document.createElement('style');s.id='bt-an';s.textContent='@keyframes bt-fade{from{opacity:0}}@keyframes bt-sobe{from{opacity:0;translate:0 46px}}@keyframes bt-desce{from{opacity:0;translate:0 -46px}}@keyframes bt-esq{from{opacity:0;translate:-70px 0}}@keyframes bt-dir{from{opacity:0;translate:70px 0}}@keyframes bt-zoom{from{opacity:0;scale:2.4}}@keyframes bt-gira{from{opacity:0;rotate:-200deg;scale:.2}}';document.head.append(s);}
- return{COR,FONTES,ENTRA,PALETA,ESTILOS,ICONES,norm,css,icone,fontes,quadros,contraste};
+ function quadros(){if(document.getElementById('bt-an'))return;const s=document.createElement('style');s.id='bt-an';s.textContent='@keyframes bt-pop{from{scale:0}70%{scale:1.18}}@keyframes bt-fade{from{opacity:0}}@keyframes bt-sobe{from{opacity:0;translate:0 46px}}@keyframes bt-desce{from{opacity:0;translate:0 -46px}}@keyframes bt-esq{from{opacity:0;translate:-70px 0}}@keyframes bt-dir{from{opacity:0;translate:70px 0}}@keyframes bt-zoom{from{opacity:0;scale:2.4}}@keyframes bt-gira{from{opacity:0;rotate:-200deg;scale:.2}}';document.head.append(s);}
+ return{COR,FONTES,ENTRA,PALETA,ESTILOS,ICONES,norm,css,icone,entra,fontes,quadros,contraste};
 })();
