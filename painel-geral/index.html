@@ -191,7 +191,7 @@ const acBr=d=>d.slice(8,10)+'/'+d.slice(5,7);
 const acNum=n=>Number(n||0).toLocaleString('pt-BR');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function acNome(k){const n=AC.n[k];if(n)return n;if(k==='_portal')return 'Portal (cardápio)';const t=k.replace(/-/g,' ');return t.charAt(0).toUpperCase()+t.slice(1);}
-function acSoma(dias){let p=0,j=0;const g={};for(const d of dias){const v=AC.d[d];if(!v)continue;for(const k in v){const n=+v[k]||0;if(k==='_pessoas')p+=n;else{if(k!=='_portal')j+=n;g[k]=(g[k]||0)+n;}}}return{p,j,g};}
+function acSoma(dias){let p=0,j=0;const g={};for(const d of dias){const v=AC.d[d];if(!v)continue;for(const k in v){if(k.startsWith('v-'))continue;const n=+v[k]||0;if(k==='_pessoas')p+=n;else{if(k!=='_portal')j+=n;g[k]=(g[k]||0)+n;}}}return{p,j,g};}
 function acDias(p){const h=acHoje();if(!p)return Object.keys(AC.d);const r=[];for(let i=0;i<p;i++)r.push(acMenos(h,i));return r;}
 function acessos(){
   db.ref('acessos').once('value').then(s=>{const v=s.val()||{};AC={d:v.d||{},n:v.n||{}};acDesenha();}).catch(e=>{
