@@ -148,7 +148,7 @@ $('lista').onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return
 
 /* ---------- card do convite: título em cima, dados reais do evento embaixo ---------- */
 /* no computador, o compartilhar do sistema perde o texto e pode repetir a imagem: lá vai tudo numa cópia só: colar traz o card, colar com Shift traz só o texto (como em painel/promocoes) */
-const PC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!!window.ClipboardItem,TC=/Mac/.test(navigator.platform)?'⌘':'Ctrl';let CD=null;const texto=i=>{const c=EV[i].c;return `🎉 *${c.chamada||'Você vem?'}*\n${c.festa.titulo}${c.festa.quando?'\n🗓 '+c.festa.quando:''}${c.festa.onde?'\n📍 '+c.festa.onde:''}\nClique aqui e confirme sua presença 👇\n${SITE}?f=${i}`;};
+const PC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!!window.ClipboardItem,TC=/Mac/.test(navigator.platform)?'⌘':'Ctrl';let CD=null;const texto=i=>{const c=EV[i].c;return `🎉 *${c.chamada||'Você vem?'}*\n${c.festa.titulo}${c.festa.quando?'\n🗓 '+c.festa.quando:''}${c.festa.onde?'\n📍 '+c.festa.onde:''}\n${c.festa.quando?'Clique aqui e confirme sua presença':'Clique aqui e assista'} 👇\n${SITE}?f=${i}`;};
 const filmeDe=e=>{const V=M.videos.find(v=>v.id===e.c.video);if(!V||!V.filme)return null;const f=e.amb?{img:e.amb}:M.fundos.find(x=>x.id===e.c.fundo)||M.fundos[0];return{fundo:{...f,img:e.amb||SITE+f.img},aponta:SITE+V.aponta};};
 /* tudo o que aparece no card: se algo mudar com ele aberto, é montado de novo sozinho */
 const marcaCard=i=>{const e=EV[i],c=e.c;return JSON.stringify([c.chamada,c.festa,c.fundo,c.video,e.aniv,e.amb]);};let montando=null;
