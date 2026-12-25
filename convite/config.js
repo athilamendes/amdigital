@@ -44,7 +44,7 @@ window.CONVITE={
  /* palavras da tela final; cada convite pode trocar as suas (campo tx) */
  textos:{t:'Tudo certo, {nome}!',c1:'EU ESTAREI LÁ!',c2:'EU CONFIRMEI',bf:'Eu já estou lá! Pôr minha foto',f1:'EU JÁ ESTOU LÁ!',bi:'Salvar ingresso',ba:'Pôr na agenda',bw:'Avisar no WhatsApp',s:'Pronto, até lá!',ct:'Você recebeu um convite',cs:'Ligue o som e toque nos botões do vídeo.',cb:'Abrir o convite',ln:'Nome',lw:'WhatsApp com DDD',kc:'Seu card está pronto',kb:'Mandar no grupo',kp:'Toque e escolha o grupo no WhatsApp.',dq:'Quando',dn:'Onde',fx:'Concluir e sair',sq:'Se quiser, você ainda pode:',co:'Continuar ›',sp:'Sua presença está confirmada.',sv:'Ver o convite de novo',nt:'Que pena!',ns:'Se mudar de ideia, o convite continua valendo.',nf:'Ok, até a próxima!',nb:'Mudei de ideia: eu vou!',nd:'Obrigado! Até a próxima.',ft:'Confirme sua presença',fb:'Confirmar: eu vou!',fn:'Não vou conseguir ir',fl:'Autorizo o uso destes dados só para falar comigo sobre este evento.'},
  /* vídeos que têm página própria de link (convite/v/<chave>/), com a capa como miniatura no WhatsApp. Gerar com provisorio/gera-previa-video.js */
- capas:['teste-de-uso','almoco-nilo','cerimonialista','athila-cerimonial'],
+ capas:['teste-de-uso','almoco-nilo','cerimonialista','athila-cerimonial','wladson'],
  prontos:{almoconilo:{modo:'tela',video:'meu',meu:{u:'almoco-nilo.mp4',b:5247242,d:22.45,p:[[14.8,22.4]],q:true},amb:'capa-almoco-nilo.jpg',
   fases:[],chamada:'Você vem para o almoço?',pede:{zap:true,mail:false,qtd:false},
   festa:{titulo:'Almoço na Nilo Distribuidora',onde:'Nilo Distribuidora',data:'2026-12-28',hora:'11:30'}},
@@ -53,6 +53,8 @@ window.CONVITE={
  cerimonialista:{nome:'Vídeo novo: cerimonialista',modo:'tela',video:'meu',meu:{u:'cerimonialista.mp4',b:6141073,d:33.08,p:[[31.1,33]],q:true},amb:'capa-cerimonialista.jpg',
   fases:[],chamada:'Você vem?',pede:{zap:true,mail:false,qtd:false},festa:{titulo:'',onde:'',data:'',hora:''}},
  athilacerimonial:{nome:'Vídeo novo: Áthila cerimonial',modo:'tela',video:'meu',meu:{u:'athila-cerimonial.mp4',b:4854939,d:26.77,p:[[24.8,26.7]],q:true},amb:'capa-athila-cerimonial.jpg',
+  fases:[],chamada:'Você vem?',pede:{zap:true,mail:false,qtd:false},festa:{titulo:'',onde:'',data:'',hora:''}},
+ wladson:{nome:'Vídeo novo: Wladson',modo:'tela',video:'meu',meu:{u:'wladson.mp4',b:5447782,d:30.18,p:[[28.2,30.1]],q:true},amb:'capa-wladson.jpg',
   fases:[],chamada:'Você vem?',pede:{zap:true,mail:false,qtd:false},festa:{titulo:'',onde:'',data:'',hora:''}},
  reveillon:{video:'reveillon',fundo:'havai',
   itens:{texto:'Escolha os sabores',lista:[{k:'lagosta',n:'Lagosta',d:'lagosta',p:16},{k:'camarao',n:'Camarão',d:'camarao',p:14},{k:'queijo',n:'Queijo',d:'queijo',p:10},{k:'carne',n:'Carne',d:'carne',p:12}]},
