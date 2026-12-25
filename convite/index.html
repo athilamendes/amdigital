@@ -113,6 +113,11 @@ body.pro #cx .cxt{font-weight:600;font-size:19px;line-height:1.2;letter-spacing:
 body.pro #cx .cxt small{font-weight:400;font-size:14px;opacity:.8}
 body.pro #ops button,body.pro #cx #ops button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:14px;min-height:48px;font-size:16px;font-weight:500;box-shadow:none}
 body.pro #ops button.v,body.pro #ops button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+/* resposta marcada: verde com ✓ (a regra de cima perdia para a da caixa e a marcada ficava igual às outras) */
+#ops button[aria-pressed]::before{content:"";display:inline-block;width:.85em;height:.85em;border:2px solid currentColor;border-radius:4px;margin-right:.5em;vertical-align:-.1em;opacity:.7}
+#ops button[aria-pressed=true]::before{content:"✓";border:0;width:auto;height:auto;font-weight:900;opacity:1;vertical-align:0}
+body.pro #ops button:is(.v,[aria-pressed=true]),body.pro #cx #ops button:is(.v,[aria-pressed=true]),#cx #ops button:is(.v,[aria-pressed=true]){background:#17a35b;color:#fff;border-color:#fff;font-weight:700}
+body.pro #ops .td:not(:disabled),body.pro #cx #ops .td:not(:disabled){background:#fff;color:#111;border-color:#fff;font-weight:700}
 body.pro #ops button.x{background:rgba(255,255,255,.05);color:rgba(255,255,255,.45);border-color:rgba(255,255,255,.2)}
 body.pro input:is([type=text],[type=tel],[type=email],[type=number]){font-weight:400;font-size:16px;border:1px solid #cfcfcf;border-radius:12px}
 
@@ -142,8 +147,8 @@ body.pro input:is([type=text],[type=tel],[type=email],[type=number]){font-weight
  <section id="tela" hidden></section>
  <div id="capa"><h1>Você recebeu um convite</h1><p>Ligue o som e responda dentro do vídeo.</p><button id="play" disabled>Carregando 0%</button></div>
 </div><footer><img class="as3" src="../marca/assinatura-iguais.svg" alt="EITAH Live Shop, Games, Hub e Vídeo"></footer></div>
-<script src="config.js?v=1225m1235"></script><script src="cena.js?v=1225m1235"></script><script src="itens.js?v=1225m1235"></script><script src="botoes.js?v=1225m1235"></script>
-<script src="perguntas.js?v=1225m1235"></script><script src="qrcode.js?v=1225m1235"></script>
+<script src="config.js?v=1225m1300"></script><script src="cena.js?v=1225m1300"></script><script src="itens.js?v=1225m1300"></script><script src="botoes.js?v=1225m1300"></script>
+<script src="perguntas.js?v=1225m1300"></script><script src="qrcode.js?v=1225m1300"></script>
 <script>{
 let C;const $=i=>document.getElementById(i),v=$('v'),jogo=$('jogo'),leg=$('leg'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e;};
