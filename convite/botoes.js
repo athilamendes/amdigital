@@ -15,7 +15,7 @@ window.BOT=(()=>{
  /* junta o que foi escolhido com o padrão. um = é o único botão (vira redondo se ninguém escolheu o formato) */
  function norm(b,um){const s=b.st||{},k=COR[b.c]||COR.a,rd=b.f?b.f==='r':!!um,t=b.f==='t';
   return{rd,t,bg:hex(s.bg,k[0]),tx:hex(s.tx,t?hex(s.bg,k[0]):k[1]),bd:hex(s.bd,'#ffffff'),bw:num(s.bw,0,12,b.nb?0:rd?5:4),r:num(s.r,0,40,b.f==='q'?6:18),
-   fs:num(s.fs,10,90,t?(b.z==='p'?19:b.z==='g'?35:26):b.z==='p'?15:b.z==='g'?27:rd?21:20),ff:FONTES[s.ff]?s.ff:'baloo',op:num(s.op,0,100,100),sh:s.sh===0?0:1,an:ENTRA[s.an]?s.an:'pop',pu:s.pu===0?0:1,up:s.up?1:0,bl:s.bl?1:0,ls:num(s.ls,0,10,0),ic:ICONES[s.ic]?s.ic:''};}
+   fs:num(s.fs,10,90,t?(b.z==='p'?19:b.z==='g'?35:26):b.z==='p'?15:b.z==='g'?27:rd?21:20),ff:FONTES[s.ff]?s.ff:'baloo',op:num(s.op,0,100,100),sh:s.sh===0?0:1,an:ENTRA[s.an]?s.an:'pop',pu:s.pu===0?0:1,up:s.up?1:0,w:num(s.w,0,96,0),bl:s.bl?1:0,ls:num(s.ls,0,10,0),ic:ICONES[s.ic]?s.ic:''};}
  /* desenho do ícone, para pôr antes do texto */
  function icone(b){const k=b.st&&b.st.ic;return ICONES[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.15em;height:1.15em;flex:none;display:inline-block;vertical-align:-.22em">${ICONES[k][1]}</svg>`:'';}
  /* estilo em linha. painel = medidas acompanham o tamanho do vídeo pequeno (--e) e sem animação */
@@ -24,6 +24,7 @@ window.BOT=(()=>{
   if(n.t){o.push('background:none','border:0 solid transparent','box-shadow:none','padding:0','min-height:0');if(!n.sh)o.push('text-shadow:none');}
   else{o.push(`background:rgba(${c>>16},${c>>8&255},${c&255},${n.op/100})`,`border:${px(n.bw)} solid ${n.bw?n.bd:'transparent'}`);if(!n.sh)o.push('box-shadow:none');if(n.bl)o.push('-webkit-backdrop-filter:blur(10px)','backdrop-filter:blur(10px)');
    if(n.rd)o.push(`width:${px(n.fs*6.6)}`,`height:${px(n.fs*6.6)}`,'border-radius:50%',`padding:${px(n.fs*.5)}`);else o.push(`border-radius:${px(n.r)}`,`padding:${px(n.fs*.4)} ${px(n.fs*.8)}`,`min-height:${px(n.fs*2.6)}`);}
+  if(n.w&&!n.rd&&painel)o.push(`width:${n.w}%`,'max-width:none');
   if(!painel){const e=n.an==='nada'?'':n.an==='pop'?'nasce .4s':`bt-${n.an} .45s backwards`,p=n.pu?`pulsa 1.3s ${e?'.45s':'0s'} ease-in-out infinite`:'';o.push(`--an:${[e,p].filter(x=>x).join(',')||'none'}`);}
   return o.join(';');}
  /* carrega só as fontes usadas */

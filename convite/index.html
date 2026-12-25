@@ -98,6 +98,11 @@ body.pro,body.pro button,body.pro a.b,body.pro input,body.pro textarea,body.pro 
 body.pro{font-weight:400}
 body.pro :is(h1,h2,h3){font-weight:700;letter-spacing:-.015em}
 body.pro button:not(.bv),body.pro a.b{font-weight:600;font-size:17px;border-radius:999px;letter-spacing:.005em;box-shadow:none}
+body.transl .folha{background:color-mix(in srgb,var(--creme) var(--fo),transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+body.transl.pro .folha{background:color-mix(in srgb,#0c0c0e var(--fo),transparent);color:#fff;--tinta:#fff}
+body.transl.pro .folha :is(input[type=text],input[type=tel],input[type=email],input[type=number]){background:rgba(255,255,255,.92);color:#111}
+body.transl.pro .folha a:not(.b){color:#fff}
+.denovo{background:none;border:2px solid rgba(255,255,255,.7);color:#fff;min-height:48px;font-size:17px;margin:14px auto 0;padding:8px 22px}
 .cont{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:40px;font-size:15px;padding:6px 18px;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:s .3s}
 body.pro .fecha.verde{font-size:19px;min-height:56px;background:#111!important;color:#fff!important}
 body.pro #cx{background:rgba(12,12,14,.5);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:14px}
@@ -202,7 +207,7 @@ function botaoTela(){BOT.quadros();BOT.fontes(C.meu.bts.map(x=>x.st&&x.st.ff));c
    /* botão de resposta: só marca e o vídeo segue; as perguntas vêm quando o vídeo acaba ou no Continuar */
    if(x.a==='r'&&!deu){RES['0']=x.id;marc=true;som(900,.2,'triangle',240);festa(b.offsetLeft+b.offsetWidth/2+jogo.offsetLeft,b.offsetTop+b.offsetHeight/2+jogo.offsetTop,calmo?8:26);for(const o of L)if(o&&!o.b.hidden&&o.x.a!=='l'){o.fim=true;o.b.classList.add(o.b===b?'estoura':'some');}if(!cont){cont=el('button',{className:'cont',textContent:'Continuar ›'});cont.onclick=()=>{if(!foi){foi=true;segue();}};jogo.append(cont);}return;}
    foi=true;if(x.a==='r')RES['0']=x.id;const r=[b.offsetLeft+b.offsetWidth/2+jogo.offsetLeft,b.offsetTop+b.offsetHeight/2+jogo.offsetTop];som(190,.35,'square',45);som(900,.25,'triangle',240);festa(...r,calmo?10:46);b.classList.add('estoura');for(const o of L)if(o&&o.b!==b)o.b.classList.add('some');setTimeout(segue,calmo?80:340);};return{b,x};});
- const poe=({b,x})=>{const q=noQuadro(),[X,Y]=q.p(...x.p),w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(q.x0+10,Math.min(q.x1-w-10,X-w/2))+'px';b.style.top=Math.max(q.y0+22,Math.min(q.y1-h-14,Y-h/2))+'px';};/* botão com hora para sumir (e) some nesse segundo; depois que o vídeo acaba ficam os que não somem (ou todos, se todos somem) */const fixo=B.every(x=>x.e);
+ const poe=({b,x})=>{const q=noQuadro(),[X,Y]=q.p(...x.p);{const n=BOT.norm(x,um);if(n.w&&!n.rd){b.style.width=(q.x1-q.x0)*n.w/100+'px';b.style.maxWidth='none';}}const w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(q.x0+10,Math.min(q.x1-w-10,X-w/2))+'px';b.style.top=Math.max(q.y0+22,Math.min(q.y1-h-14,Y-h/2))+'px';};/* botão com hora para sumir (e) some nesse segundo; depois que o vídeo acaba ficam os que não somem (ou todos, se todos somem) */const fixo=B.every(x=>x.e);
  parar=anima(()=>{const t=v.currentTime;if(t>=c.fim-.12)deu=true;if(deu&&marc&&!foi){foi=true;return segue();}for(const o of L){if(!o||foi||o.fim)continue;const ve=deu?!o.x.e||fixo:t>=o.x.s-.03&&(!o.x.e||t<o.x.e);if(ve&&o.b.hidden){o.b.hidden=false;poe(o);som(620,.12);}else if(!ve&&!o.b.hidden)o.b.hidden=true;}});}
 const segue=()=>vai(cena+1),fases={
  botao:botaoTela,
@@ -301,7 +306,7 @@ function telaPedido(I){const P={...I.ped},o=el('div',{id:'muda'}),tot=el('p',{cl
 /* Sair: para o vídeo e tenta fechar a aba. O navegador só deixa fechar sozinho em alguns casos; nos outros fica a despedida, dizendo como fechar */
 const TX=k=>String(C.tx&&C.tx[k]||(window.CONVITE.textos||{})[k]||'');
 function sair(){v.pause();$('fim').hidden=true;titulo('');const pc=matchMedia('(hover:hover) and (pointer:fine)').matches,b=el('button',{className:'liso',textContent:C.ingresso?'Ver meu ingresso de novo':'Ver minha confirmação de novo'});b.onclick=()=>{$('tela').hidden=true;$('fim').hidden=false;$('fim').scrollTop=0;sobe($('fim'));v.play().catch(()=>{});};
- abre(el('div',{className:'tchau'},el('i',{textContent:'✓'}),el('h2',{textContent:TX('s')}),el('p',{textContent:'Sua presença está confirmada.'}),el('p',{className:'como',textContent:pc?`Para fechar, clique no X da aba ou aperte ${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} W.`:'Já pode fechar esta página e voltar para o WhatsApp.'})),b);try{window.close();}catch(e){}}
+ abre(el('div',{className:'tchau'},el('i',{textContent:'✓'}),el('h2',{textContent:TX('s')}),el('p',{textContent:'Sua presença está confirmada.'})),(()=>{const r=el('button',{className:'denovo',textContent:'Ver o convite de novo'});r.onclick=()=>location.reload();return r;})(),b);try{window.close();}catch(e){}}
 
 /* ---------- imagens: ingresso e foto na festa (tudo feito no aparelho, nada é enviado) ---------- */
 const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;}),memo={},pega=u=>memo[u]=memo[u]||img(u);
@@ -395,7 +400,7 @@ async function inicia(){const M=window.CONVITE,q=new URLSearchParams(location.se
    /* convite do primeiro formato: um botão só, em meu.bt */
    if(!(C.meu.bts||[]).length){const b=C.meu.bt;C.meu.bts=[{id:'1',t:C.botao||'Toque e responda',s:b?b.s:Math.min(1.5,d/3),p:b?b.p:[.5,.76],a:'q'}];}const soLink=C.meu.bts.every(b=>b.a==='l');
    /* o vídeo toca do começo ao fim sem saltos; depois repete só o final, sem som */
-   C.cenas=[cn({fase:'botao',espera:Math.max(ini,Math.min(...C.meu.bts.map(b=>b.s)))}),...C.cenas.filter(x=>x.fase!=='sim'&&x.fase!=='baloes'&&(!soLink||x.fase==='ficha'||x.fase==='fim')).map(x=>cn({fase:x.fase,...(x.fase==='fim'?{fala:volta}:{})}))];if(C.vis==='pro'){document.body.classList.add('pro');const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';document.head.append(l);}$('app').classList.add('tela');if(soLink){$('barras').style.visibility='hidden';$('capa').querySelector('p').textContent='Ligue o som e toque nos botões do vídeo.';}}
+   C.cenas=[cn({fase:'botao',espera:Math.max(ini,Math.min(...C.meu.bts.map(b=>b.s)))}),...C.cenas.filter(x=>x.fase!=='sim'&&x.fase!=='baloes'&&(!soLink||x.fase==='ficha'||x.fase==='fim')).map(x=>cn({fase:x.fase,...(x.fase==='fim'?{fala:volta}:{})}))];if(C.vis==='pro'){document.body.classList.add('pro');const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';document.head.append(l);}if(C.fo>=20&&C.fo<100){document.body.style.setProperty('--fo',C.fo+'%');document.body.classList.add('transl');}$('app').classList.add('tela');if(soLink){$('barras').style.visibility='hidden';$('capa').querySelector('p').textContent='Ligue o som e toque nos botões do vídeo.';}}
   else if(C.meu&&C.cenas[0].fase==='sim'){const a=C.cenas[0],b=C.cenas[1],m=C.meu.m||(M.miras||{})[C.meu.u],s=m?m.s:a.espera*.5;if(s<a.espera-.3){C.cenas=[{...a,espera:Math.max(.3,s),volta:a.espera,sobre:1,mira:m},{...b,espera:b.fala<=a.espera?m&&m.f||a.espera:b.espera,volta:b.espera},...C.cenas.slice(2)];}}
   $('capa').querySelector('h1').textContent=c.capa||'Você recebeu um convite';document.title=c.festa.titulo;}
  else{C={...M,...M.videos[0],anivModelo:true};C.cenas=C.cenas.filter(x=>x.fase==='ficha'||x.fase==='fim'||C.fases.includes(x.fase==='qtds'?'itens':x.fase));}
