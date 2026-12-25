@@ -15,7 +15,7 @@ window.BOT=(()=>{
  /* junta o que foi escolhido com o padrão. um = é o único botão (vira redondo se ninguém escolheu o formato) */
  function norm(b,um){const s=b.st||{},k=COR[b.c]||COR.a,rd=b.f?b.f==='r':!!um,t=b.f==='t';
   return{rd,t,bg:hex(s.bg,k[0]),tx:hex(s.tx,t?hex(s.bg,k[0]):k[1]),bd:hex(s.bd,'#ffffff'),bw:num(s.bw,0,12,b.nb?0:rd?5:4),r:num(s.r,0,40,b.f==='q'?6:18),
-   fs:num(s.fs,10,90,t?(b.z==='p'?19:b.z==='g'?35:26):b.z==='p'?15:b.z==='g'?27:rd?21:20),ff:FONTES[s.ff]?s.ff:'baloo',op:num(s.op,0,100,100),sh:s.sh===0?0:1,an:ENTRA[s.an]?s.an:'pop',pu:s.pu===0?0:1,up:s.up?1:0,w:num(s.w,0,100,0),h:num(s.h,0,100,0),bl:s.bl?1:0,ls:num(s.ls,0,10,0),ic:ICONES[s.ic]?s.ic:''};}
+   fs:num(s.fs,10,90,t?(b.z==='p'?19:b.z==='g'?35:26):b.z==='p'?15:b.z==='g'?27:rd?21:20),ff:FONTES[s.ff]?s.ff:'baloo',op:num(s.op,0,100,100),sh:s.sh===0?0:1,an:ENTRA[s.an]?s.an:'pop',pu:s.pu===0?0:1,up:s.up?1:0,w:num(s.w,0,100,0),h:num(s.h,0,120,0),bl:s.bl?1:0,ls:num(s.ls,0,10,0),ic:ICONES[s.ic]?s.ic:''};}
  /* desenho do ícone, para pôr antes do texto */
  function icone(b){const k=b.st&&b.st.ic;return ICONES[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.15em;height:1.15em;flex:none;display:inline-block;vertical-align:-.22em">${ICONES[k][1]}</svg>`:'';}
  /* estilo em linha. painel = medidas acompanham o tamanho do vídeo pequeno (--e) e sem animação */
