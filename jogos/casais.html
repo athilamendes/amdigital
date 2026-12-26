@@ -69,12 +69,14 @@ h1{font:400 clamp(50px,15.5vw,92px)/.86 "Bebas Neue",sans-serif;text-align:cente
 #sa-m{display:grid;grid-template-columns:1fr 1fr;gap:6px}#sa-m button{min-height:44px;border-radius:10px;background:var(--pa);border:2px solid var(--li);font-size:15px;font-weight:700}#sa-m .on{background:#5a2350;border-color:var(--am)}#sa-m button:disabled:not(.on){opacity:.5}
 #sa-l{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#sa-l>div{background:var(--pa);border-radius:10px;border-bottom:5px solid var(--c,var(--li));display:grid;justify-items:center;align-content:end;min-height:112px;padding-bottom:4px;overflow:hidden;text-align:center;font-size:15px;line-height:1.15}#sa-l canvas{width:72px;height:65px}#sa-l small{font-size:13px;color:var(--mu)}#sa-l .vz{align-content:center;color:var(--mu);opacity:.55;border-bottom-color:transparent}
 #sa-f{text-align:center;color:var(--am);min-height:22px}
+/* segurar o dedo não pode selecionar texto nem o rodapé no iPhone */
+body,body *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input{user-select:text;-webkit-user-select:text}
 #t-corre{padding:0;overflow:hidden;display:block;touch-action:none;user-select:none;-webkit-user-select:none}#t-corre>*{max-width:none}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hd{position:absolute;top:34px;left:0;right:0;padding:0 12px;display:flex;align-items:center;gap:10px;font-weight:800;text-shadow:0 1px 4px rgba(20,8,24,.9),0 0 2px rgba(20,8,24,.9);pointer-events:none}.hd b{font:400 46px/1 "Bebas Neue"}.hd span{font-size:17px}.hd button{pointer-events:auto;width:44px;height:44px;border-radius:10px;background:rgba(28,14,34,.72);font-size:18px}.hd .sp{flex:1}
 .av{position:absolute;top:88px;left:0;right:0;margin:auto;width:max-content!important;max-width:94%!important;padding:7px 14px;border-radius:10px;background:var(--am);color:#22141a;font-weight:900;font-size:17px}.av.buraco{background:var(--ro);color:#fff}.av.rampa{background:#1fae5b;color:#fff}
 .pd{position:absolute;bottom:14px;left:12px;right:12px;width:auto!important;display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:8px;align-items:end;max-width:900px!important;margin:auto}.pd button{height:88px;border-radius:16px;background:rgba(28,14,34,.78);border:3px solid rgba(255,255,255,.45);font-weight:900;font-size:17px;position:relative;overflow:hidden;touch-action:none;line-height:1.1;color:#fff}.pd .ap{transform:scale(.95);border-color:#fff}
 #b-ga{background:#1fae5b;height:108px;font-size:18px;padding:0}#b-fr{background:#c3263a}#b-tu{opacity:.75}#b-tu.on{opacity:1;border-color:var(--am)}#tb{position:absolute;left:0;bottom:0;height:12px;background:linear-gradient(90deg,#ff7a1a,var(--am))}
-#b-po{background:conic-gradient(#7a3cf0 var(--q,0deg),rgba(28,14,34,.8) 0)}#b-po i{display:block;font-style:normal;font-size:28px}#b-po small{font-size:13px;font-weight:800;text-shadow:0 1px 3px #000}#b-po.on{border-color:var(--am);animation:pu .8s infinite alternate}@keyframes pu{to{box-shadow:0 0 20px 4px #b98bff}}
+#b-po{background:conic-gradient(#7a3cf0 var(--q,0deg),rgba(28,14,34,.8) 0)}#b-po{overflow:visible;padding:0 2px}#po-b{position:absolute;bottom:calc(100% + 30px);left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--am);color:#22102b;font-size:16px;font-weight:900;padding:8px 12px;border-radius:12px;pointer-events:none}#po-b[hidden]{display:none}#po-b:after{content:'';position:absolute;top:99%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--am)}#po-b.ja{background:#7a3cf0;color:#fff}#po-b.ja:after{border-top-color:#7a3cf0}#b-po i{display:block;font-style:normal;font-size:24px;line-height:1.15}#b-po small{display:block;line-height:1.1;font-size:14px;font-weight:800;text-shadow:0 1px 3px #000}#b-po.on{border-color:var(--am);animation:pu .8s infinite alternate}@keyframes pu{to{box-shadow:0 0 20px 4px #b98bff}}
 .facil .pd{grid-template-columns:1fr 1fr 2fr}.facil #b-ga{display:none}.facil #b-tu{order:3;height:108px;font-size:24px;background:var(--la)}
 @media(max-height:620px){#i-c{height:27vh}#ve-c{height:26vh}.via i{height:36px}#t-ini{gap:7px}h1{font-size:50px}}
 @media(max-height:500px){#t-ve{overflow-y:auto}#ve-o{flex:none;overflow:visible}#ve-c{height:40vh}.pd{grid-template-columns:120px 120px 1fr 120px 150px;bottom:8px}.pd button,#b-ga{height:70px}#b-po{grid-column:4}#b-ga{grid-column:5}.facil .pd{grid-template-columns:120px 120px 1fr 220px}.facil #b-po{grid-column:2}.facil #b-tu{grid-column:4;height:74px}#b-fr{grid-column:1;grid-row:1}#b-tu{grid-column:2;grid-row:1}.av{top:46px}#i-c{height:26vh}h1{font-size:48px}}
@@ -91,7 +93,7 @@ h1{font:400 clamp(50px,15.5vw,92px)/.86 "Bebas Neue",sans-serif;text-align:cente
 <div class="tl" id="t-mo" hidden><div class="tp"><button class="bt" data-volta>Voltar</button><h2>Como vai ser?</h2></div><div id="mo-l"></div></div>
 <div class="tl" id="t-sa" hidden><div class="tp"><button class="bt" data-volta>Sair</button><h2>Sala da turma</h2><button class="bt" id="sa-v">Visual</button></div><div class="cd"><b id="sa-c"></b><button class="bt" id="sa-k">Copiar link</button></div><button class="bt z" id="sa-w">Convidar pelo WhatsApp</button><div id="sa-m"></div><div id="sa-l"></div><p id="sa-f" aria-live="polite"></p><button class="bt f" id="sa-g">Dar a largada</button></div>
 <div class="tl" id="t-corre" hidden><canvas id="cv"></canvas><div class="hd"><b id="h-p"></b><div><span id="h-t"></span><br><span id="h-v"></span></div><span id="h-e"></span><div class="sp"></div><button id="mudo" aria-label="Som">🔊</button><button id="sair" aria-label="Sair do rally">✕</button></div><div class="av" id="h-a" hidden></div>
-<div class="pd"><button id="b-fr">FREIO</button><button id="b-tu">TURBO<div id="tb"></div></button><button id="b-po"><i></i><small></small></button><button id="b-ga">ACELERA</button></div></div>
+<div class="pd"><button id="b-fr">FREIO</button><button id="b-tu">TURBO<div id="tb"></div></button><button id="b-po"><i></i><small></small><span id="po-b" hidden></span></button><button id="b-ga">ACELERA</button></div></div>
 <div class="tl" id="t-po" hidden><p id="po-t" aria-live="polite"></p><canvas id="po-v"></canvas><ol id="po-l"></ol><p id="po-r"></p><button class="bt f" id="po-b"></button><div class="ln"><button class="bt" id="po-c">Mandar no grupo</button><button class="bt" id="po-s"></button></div></div>
 <div id="cod" hidden><div><h2>Código da sala</h2><input id="cod-i" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="Código da sala"><div class="ln"><button class="bt" id="cod-n">Voltar</button><button class="bt f" id="cod-s">Entrar</button></div></div></div>
 <div id="aviso" role="status" hidden></div><footer id="rod"><img class="ass" alt="EITAH Live Shop, Games, Hub e Vídeo"></footer>
@@ -105,17 +107,18 @@ const FAM=[
  {id:'c',nome:'Rozier e Jamylle',cor:'#e30613',modelo:'h9',carro:6,placa:['clarus'],texto:''},
  {id:'r',nome:'Rodrigo e Alana',cor:'#1f5fd0',modelo:'wey',carro:10,placa:['romazi'],texto:''},
  {id:'j',nome:'Júnior e Ana Paula',cor:'#16a05a',modelo:'h9',carro:6,placa:['motul'],texto:'MOTUL'}];
+// cada família tem um poder só; a Ana Paula tem o dela (manda prender)
 const PODER={
- live:{n:'Live relâmpago',c:'Live',i:'📱',d:'Estrelas valem o dobro e vêm até você por 6 s',s:6},
- cofre:{n:'Cofre',i:'🔐',d:'O turbo não gasta por 4 s',s:4},
- epi:{n:'Escudo EPI',i:'🦺',d:'Nada derruba o seu carro por 8 s',s:8},
- choque:{n:'Choque de energia',c:'Choque',i:'⚡',d:'Velocidade máxima por 3,5 s',s:3.5},
- oleo:{n:'Óleo turbinado',i:'🛢️',d:'Desliza por lama e areia fofa por 6 s',s:6},
- prende:{n:'Manda prender',i:'⚖️',d:'Prende por 3 s quem está na sua frente',s:1}};
+ live:{n:'Estrelas em dobro',i:'🌟',d:'Por 6 segundos, cada estrela vale 2 e vem até o seu carro.',s:6},
+ epi:{n:'Escudo de proteção',i:'🛡️',d:'Por 8 segundos, nada derruba o seu carro.',s:8},
+ choque:{n:'Velocidade máxima',i:'⚡',d:'Por 3 segundos e meio, o carro dispara.',s:3.5},
+ oleo:{n:'Passa por lama e areia',i:'🛢️',d:'Por 6 segundos, lama e areia fofa não seguram o seu carro.',s:6},
+ prende:{n:'Manda prender',i:'⚖️',d:'Quem está na sua frente fica preso por 3 segundos.',s:1}};
+const dono=ch=>EL[ch].p==='prende'?'Poder da Ana Paula':EL[ch].par!==undefined?'Poder do casal':'Poder da família';
 /* n nome, f família, tam, par (cônjuge), p poder, v visual padrão [pele,cabelo,corCabelo,barba,óculos,roupa,cor,chapéu] */
 const EL=[
  {n:'Áthila',f:0,tam:'a',par:1,p:'live',v:[1,9,1,2,0,6,11,0]},
- {n:'Luciana',f:0,tam:'a',par:0,p:'cofre',v:[1,4,1,0,1,2,9,0]},
+ {n:'Luciana',f:0,tam:'a',par:0,p:'live',v:[1,4,1,0,1,2,9,0]},
  {n:'Júlia',f:0,tam:'a',p:'live',v:[1,6,2,0,0,3,4,0]},
  {n:'Pedro',f:0,tam:'a',p:'live',v:[1,1,1,0,0,0,2,1]},
  {n:'Arthur',f:0,tam:'j',p:'live',v:[1,3,1,0,0,2,0,0]},
@@ -351,7 +354,7 @@ function passo(p,P,dt,ev){ // ev(tipo,dado): sons e avisos
   if(p.cai>0){p.cai-=dt;p.v*=Math.pow(.02,dt);p.ang+=(ga-p.ang)*Math.min(1,dt*(p.cai<.5?12:0))+(p.cai>.5?dt*7.5:0);if(p.cai<=0){p.ang=ga;p.va=0;p.ef.volta=1.2;}}
   if(p.preso>0)p.preso-=dt;
   const gas=p.cai>0?0:fac&&!p.freio?1:p.gas,turbo=p.cai<=0&&p.usa&&p.turbo>0;
-  if(turbo){if(!has('cofre'))p.turbo=Math.max(0,p.turbo-dt*34);if(p.turbo<=0)p.usa=0;}
+  if(turbo){p.turbo=Math.max(0,p.turbo-dt*34);if(p.turbo<=0)p.usa=0;}
   const zona=!p.ar&&P.perigoEm(p.x),liso=has('oleo')||has('epi');
   let vm=VMAX*(fac?.97:1)*(turbo?1.38:1)*(has('choque')?1.5:1)*(has('oleo')?1.12:1),ac=turbo||has('choque')?620:330;
   if(zona&&!liso&&!has('choque')){if(zona.t==='lama'&&!turbo){vm=fac?250:175;ac*=.8;}if(zona.t==='fofa'){vm*=turbo?1:.72;ac*=p.v<130?.38:.8;}}
@@ -534,7 +537,7 @@ function pintaVe(){document.querySelectorAll('#ve-a button').forEach(b=>b.classL
   const po=PODER[EL[eu.ch].p];
   $('ve-o').innerHTML=aba==='roupa'?ops('Roupa','roupa',NROU,(n,i)=>TRAVA[i]&&!TRAVA[i][1]()?`🔒 ${n}<small>${TRAVA[i][2]}</small>`:n)+cor('Cor','cor',CORR)+ops('Cabeça','cha',NCHA)+ops('Óculos','ocu',NOCU):
    aba==='rosto'?cor('Pele','pele',PELE)+ops('Cabelo','cab',NCAB)+cor('Cor do cabelo','cabc',CORC)+ops('Barba','barba',NBAR):
-   cor('Cor do '+MODELO[FAM[EL[eu.ch].f].modelo],'carro',CORCAR)+ops('Modo criança','facil',['Desligado','Ligado'])+`<p class="nt">No modo criança o carro acelera sozinho e não capota. É só tocar no turbo.</p><div class="pw"><i>${po.i}</i><div><b>${po.n}</b><small>${po.d}</small></div></div>`;
+   cor('Cor do '+MODELO[FAM[EL[eu.ch].f].modelo],'carro',CORCAR)+ops('Modo criança','facil',['Desligado','Ligado'])+`<p class="nt">No modo criança o carro acelera sozinho e não capota. É só tocar no turbo.</p><div class="pw"><i>${po.i}</i><div><b>${dono(eu.ch)}: ${po.n}</b><small>${po.d} O botão carrega sozinho durante a corrida.</small></div></div>`;
   $('ve-o').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=+b.dataset.v;if(k==='roupa'&&TRAVA[v]&&!TRAVA[v][1]()){aviso(TRAVA[v][2]+' para liberar esta roupa');return;}eu[k]=v;salva();pintaVe();});}
 function desenhaVe(t){const c=$('ve-c'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);
   if(aba==='carro'){x.save();x.translate(W/2-4,H-34);x.scale(2.45,2.45);carro(x,eu,{rod:t*4,vento:.3+Math.sin(t*3)*.15,par:EL[eu.ch].par!==undefined?olho(EL[eu.ch].par):null});x.restore();}
@@ -573,7 +576,7 @@ function corrida(o){som();const P=Pista(o.seed);R={P,ini:o.ini,modo:o.modo,rod:o
   const e=Piloto(Object.assign({},eu),o.rod?SL.pid:'eu');e.par=EL[eu.ch].par!==undefined?olho(EL[eu.ch].par):null;R.eu=e;R.ps.push(e);
   (o.outros||[]).forEach(q=>{const p=Piloto(desempacota(q.c),q.pid);Object.assign(p,{tx:120,tv:0,talt:0,tang:0,longe:1,golpe:+((/^p(\d+)/.exec(q.b||'')||[])[1]||0),vis:performance.now()});R.ps.push(p);});
   (o.robos||[]).forEach((i,k)=>{const p=Piloto(olho(i),'r'+k+'xxxxx');p.robo=1;p.nivel=[.35,.62,.9][k%3];p.L.facil=0;R.ps.push(p);});
-  R.ps.forEach((p,i)=>{p.faixa=i;});$('mudo').textContent=mudo?'🔇':'🔊';const po=PODER[EL[eu.ch].p];$('b-po').querySelector('i').textContent=po.i;$('b-po').querySelector('small').textContent=po.c||po.n;document.body.classList.toggle('facil',!!eu.facil);abre('corre');mede();acum=0;ant=performance.now();if(o.rod)meu({st:'c'+o.rod,x:120,d:0,dir:0,s:0,b:'',g:'0'});}
+  R.ps.forEach((p,i)=>{p.faixa=i;});$('mudo').textContent=mudo?'🔇':'🔊';const po=PODER[EL[eu.ch].p];$('b-po').querySelector('i').textContent=po.i;$('b-po').querySelector('small').textContent=dono(eu.ch);$('b-po').setAttribute('aria-label',dono(eu.ch)+': '+po.n);document.body.classList.toggle('facil',!!eu.facil);abre('corre');mede();acum=0;ant=performance.now();if(o.rod)meu({st:'c'+o.rod,x:120,d:0,dir:0,s:0,b:'',g:'0'});}
 function solo(){const f=EL.map((e,i)=>i).filter(i=>i!==eu.ch),par=EL[eu.ch].par,L=[];if(par!==undefined)L.push(par);while(L.length<3){const i=f[Math.random()*f.length|0];if(!L.includes(i))L.push(i);}corrida({seed:1+Math.random()*1e6|0,ini:horaS()+3800,modo:'solo',robos:L});}
 function letreiro(t,s){R.let={t,a:performance.now(),s:s||1500};}
 function evento(k,d){const p=R.eu;(SOM[k]||(()=>{}))();if(k==='perfeito')letreiro('Pouso perfeito! + turbo',900);if(k==='capota'){letreiro('Capotou! Alinhe o carro no ar',1600);vib(300);}if(k==='buraco'){letreiro('Buraco! Freie antes dele',1300);vib(160);}if(k==='caixa')letreiro('Poder carregado!',900);if(k==='lama')letreiro('Lama! Segure o turbo',900);
@@ -624,6 +627,8 @@ function desenha(){const p=R.eu,P=R.P,t=(performance.now()-T0)/1000;cx.setTransf
 function hud(t){const p=R.eu,O=ordem(),pos=O.indexOf(p)+1,tp=Math.max(0,p.fim?p.fim/1000:R.t||0);
   $('h-p').textContent=pos+'º';$('h-t').textContent=tp.toFixed(1).replace('.',',')+' s';$('h-e').textContent='★ '+p.star;$('h-v').textContent=Math.round(Math.max(0,p.v)*.26)+' km/h';
   $('tb').style.width=p.turbo+'%';$('b-tu').classList.toggle('on',p.turbo>8);$('b-po').style.setProperty('--q',p.carga*360+'deg');$('b-po').classList.toggle('on',p.carga>=1);
+  // balão em cima do botão: diz o que o poder faz e quando dá para usar
+  {const k=EL[p.L.ch].p,po=PODER[k],u=k==='prende'?0:p.ef[k]||0,b=$('po-b'),x=p.fim?'':u>0?po.n+' · '+Math.ceil(u)+' s':p.carga>=1?'Toque: '+po.n:R.t<7?po.n+': carregando':'';if(b.textContent!==x){b.textContent=x;b.hidden=!x;}b.classList.toggle('ja',u>0);}
   // faixa de progresso com o rostinho de cada um
   const y=18,x0=16,w=W-32;cx.fillStyle='rgba(20,16,24,.4)';rr(cx,x0,y-3,w,6,3);cx.fill();cx.font='15px sans-serif';cx.textAlign='center';cx.fillText('🏁',x0+w,y+5);
   for(const q of R.ps.slice(1).concat(p)){const x=x0+w*Math.min(1,Math.max(0,q.x/CHEG));cx.save();cx.translate(x,y);elip(cx,0,0,q===p?13:10.5,q===p?13:10.5,q===p?'#fa1652':FAM[time(q)].cor);const k=q===p?.44:.35;cx.scale(k,k);cabeca(cx,q.L,.6,q.fim?'feliz':'ok',0,1);cx.restore();}
@@ -665,7 +670,7 @@ function capa(t){const c=$('i-c'),r=c.getBoundingClientRect(),d=Math.min(2,devic
   const du=u=>h*.76+Math.sin((u+t*70)/170)*12+Math.sin((u+t*70)/77)*5;x.beginPath();x.moveTo(0,h);for(let i=0;i<=w+9;i+=9)x.lineTo(i,du(i));x.lineTo(w,h);x.fillStyle='#f0ae6c';x.fill();x.lineWidth=5;x.strokeStyle='#ffdf9d';x.beginPath();for(let i=0;i<=w+9;i+=9)x.lineTo(i,du(i));x.stroke();
   const L=[0,6,10,15],k=Math.min(w/640,h/300),n=w<560?2:4,q=Math.floor(t/4)%2;for(let i=0;i<n;i++){const id=n===4?L[i]:L[(i+q*2)%4],X=w*(n===4?.13+i*.245:.27+i*.46),a=Math.atan((du(X+20)-du(X-20))/40);x.save();x.translate(X,du(X)+2);x.rotate(a);x.scale(k*(n===4?1:1.5),k*(n===4?1:1.5));carro(x,olho(id),{rod:t*7,vento:.5,s1:Math.sin(t*9+i)*1.5,s2:Math.cos(t*8+i)*1.5,par:olho(EL[id].par),hum:'feliz'});x.restore();}}
 /* ---- laço ---- */
-function laco(n){requestAnimationFrame(laco);const t=(n-T0)/1000;if(document.hidden)return;
+function laco(n){requestAnimationFrame(laco);const t=Math.max(0,n-T0)/1000;if(document.hidden)return;
   if(tela==='ini')capa(t);if(tela==='ve')desenhaVe(t);if(tela==='sa'&&(n/1000|0)!==laco.s){laco.s=n/1000|0;pintaSala();}
   if(tela==='po'&&R){const c=$('po-v'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(r.width){c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);desenhaPodio(x,r.width,r.height,t);}if((n/1000|0)!==laco.p){laco.p=n/1000|0;pintaPodio();}}
   if(tela==='corre'&&R){let d=Math.min(.25,(n-ant)/1000);ant=n;acum+=d;while(acum>=1/60){anda(1/60);acum-=1/60;if(!R)return;}desenha();}motor();}
