@@ -87,7 +87,7 @@ h1{font:400 clamp(50px,15.5vw,92px)/.86 "Bebas Neue",sans-serif;text-align:cente
 <ol class="via"><li class="on"><i>🚙</i>Rally</li><li><i>🪁</i>Praia</li><li><i>🏋️</i>Treino</li><li><i>🍣</i>Sushi</li><li><i>🍷</i>Vinho</li><li><i>🎤</i>Karaokê</li></ol>
 <button class="bt" id="i-eu"><b></b><small></small></button><button class="bt f" id="i-on">Desafiar a turma</button><div class="ln"><button class="bt" id="i-so">Treinar sozinho</button><button class="bt" id="i-en">Tenho um código</button></div></main>
 <div class="tl" id="t-ch" hidden><div class="tp"><button class="bt" data-volta>Voltar</button><h2>Quem é você?</h2></div><div id="ch-l"></div></div>
-<div class="tl" id="t-ve" hidden><div class="tp"><h2 id="ve-n"></h2><button class="bt" id="ve-t">Trocar pessoa</button></div><canvas id="ve-c" width="460" height="400"></canvas><div id="ve-a"><button data-a="roupa">Roupa</button><button data-a="rosto">Rosto</button><button data-a="carro">4x4</button></div><div id="ve-o"></div><button class="bt f" id="ve-k">Pronto</button></div>
+<div class="tl" id="t-ve" hidden><div class="tp"><h2 id="ve-n"></h2><button class="bt" id="ve-t">Trocar pessoa</button></div><canvas id="ve-c" width="460" height="400"></canvas><div id="ve-a"><button data-a="roupa">Roupa</button><button data-a="rosto">Rosto</button><button data-a="carro">Carro</button></div><div id="ve-o"></div><button class="bt f" id="ve-k">Pronto</button></div>
 <div class="tl" id="t-mo" hidden><div class="tp"><button class="bt" data-volta>Voltar</button><h2>Como vai ser?</h2></div><div id="mo-l"></div></div>
 <div class="tl" id="t-sa" hidden><div class="tp"><button class="bt" data-volta>Sair</button><h2>Sala da turma</h2><button class="bt" id="sa-v">Visual</button></div><div class="cd"><b id="sa-c"></b><button class="bt" id="sa-k">Copiar link</button></div><button class="bt z" id="sa-w">Convidar pelo WhatsApp</button><div id="sa-m"></div><div id="sa-l"></div><p id="sa-f" aria-live="polite"></p><button class="bt f" id="sa-g">Dar a largada</button></div>
 <div class="tl" id="t-corre" hidden><canvas id="cv"></canvas><div class="hd"><b id="h-p"></b><div><span id="h-t"></span><br><span id="h-v"></span></div><span id="h-e"></span><div class="sp"></div><button id="mudo" aria-label="Som">🔊</button><button id="sair" aria-label="Sair do rally">✕</button></div><div class="av" id="h-a" hidden></div>
@@ -101,10 +101,10 @@ const LOGOS={"maia": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAB9CAYA
    FAM: família (time). tam: a=adulto, j=jovem, k=criança (corpo menor e modo criança ligado de fábrica).
    Os rostos são provisórios: cada um acerta pele, cabelo, barba e óculos na tela "Meu visual". */
 const FAM=[
- {id:'a',nome:'Áthila e Luciana',cor:'#ff6a1f',carro:4,placa:['maia','eitah'],texto:''},
- {id:'c',nome:'Rozier e Jamylle',cor:'#e30613',carro:0,placa:['clarus'],texto:''},
- {id:'r',nome:'Rodrigo e Alana',cor:'#1f5fd0',carro:2,placa:['romazi'],texto:''},
- {id:'j',nome:'Júnior e Ana Paula',cor:'#16a05a',carro:3,placa:['motul'],texto:'MOTUL'}];
+ {id:'a',nome:'Áthila e Luciana',cor:'#ff6a1f',modelo:'tank',carro:5,placa:['maia','eitah'],texto:''},
+ {id:'c',nome:'Rozier e Jamylle',cor:'#e30613',modelo:'h9',carro:6,placa:['clarus'],texto:''},
+ {id:'r',nome:'Rodrigo e Alana',cor:'#1f5fd0',modelo:'wey',carro:10,placa:['romazi'],texto:''},
+ {id:'j',nome:'Júnior e Ana Paula',cor:'#16a05a',modelo:'h9',carro:6,placa:['motul'],texto:'MOTUL'}];
 const PODER={
  live:{n:'Live relâmpago',c:'Live',i:'📱',d:'Estrelas valem o dobro e vêm até você por 6 s',s:6},
  cofre:{n:'Cofre',i:'🔐',d:'O turbo não gasta por 4 s',s:4},
@@ -136,7 +136,8 @@ const EL=[
 const PELE=['#f6d3b8','#e9b68f','#cf9468','#a86c43','#744526'];
 const CORC=['#17120f','#3a2418','#6b4023','#c99a4b','#a23b1e','#9a9a9e'];
 const CORR=['#e8323c','#8a5a34','#1f6fe0','#17a35b','#ff7a1a','#ff5aa5','#7a3cf0','#ffd02e','#17c3c9','#22242c','#f4f4f4'];
-const CORCAR=['#d8202c','#f28c1e','#1f5fd0','#17914f','#ff6a1f','#f4f1e8','#23262e','#ffd02e','#7a3cf0','#12b5bd'];
+const CORCAR=['#d8202c','#f28c1e','#1f5fd0','#17914f','#ff6a1f','#f4f1e8','#23262e','#ffd02e','#7a3cf0','#12b5bd','#a88a55'];
+const FOSCO=10; // dourado fosco do Wey 07: sem brilho
 const NCAB=['Raspado','Curto','Ondulado','Topete','Liso longo','Cacheado','Rabo','Chanel','Coque'];
 const NROU=['Aventura','Praia','Academia','Kitesurf','Jantar','Show'];
 const NCHA=['Nada','Boné','Chapéu','Capacete','Bandana'];
@@ -237,33 +238,54 @@ function pessoa(c,x,y,k,L,o){o=o||{};const e=EL[L.ch],g=TAM[e.tam],t=o.t||0,p=PE
 function busto(c,x,y,k,L,hum){c.save();c.translate(x,y);c.scale(k,k);cabeloTras(c,L,0);c.save();c.translate(0,27);tronco(c,L);const mg=manga(L);for(const d of [-1,1])traco(c,[d*17,8,d*24,30],10,mg||PELE[L.pele]);c.restore();c.fillStyle=esc(PELE[L.pele],-.12);c.fillRect(-6,18,12,11);cabeca(c,L,0,hum||'ok',0,1);c.restore();}
 /* ---------- 4x4 ---------- (0,0)=chão entre as rodas; o carro olha para a direita, ~124 de comprimento */
 const LOGO={};
-function carro(c,L,o){o=o||{};const col=CORCAR[L.carro],e=esc(col,-.28),cl=esc(col,.32),fa=FAM[EL[L.ch].f],par=EL[L.ch].par,rod=o.rod||0,s1=o.s1||0,s2=o.s2||0;
-  // interior e banco
-  c.fillStyle='#2a2320';rr(c,-40,-60,62,24,5);c.fill();c.fillStyle='#4a3a30';rr(c,-43,-72,9,36,4);c.fill();rr(c,-12,-70,8,34,4);c.fill();
+/* carros de verdade da turma: desenho próprio de cada modelo, sem usar as logos das montadoras */
+const MODELO={tank:'Tank 300',h9:'Haval H9',wey:'Wey 07'};
+const CARRO={
+ // teto e colunas | corpo | janela (vão por onde se vê a turma)
+ tank:{corpo:[[-60,-53],[29,-53],[33,-61],[61,-59],[65,-55],[65,-25],[-60,-25]],teto:[[-60,-52],[-58,-111],[-54,-116],[17,-116],[23,-112],[37,-52]],vao:[[-53,-54],[-51,-106],[17,-106],[29,-54]],preto:1},
+ h9:{corpo:[[-65,-53],[31,-53],[35,-62],[63,-61],[67,-57],[67,-24],[-65,-24]],teto:[[-65,-52],[-64,-112],[-60,-117],[18,-117],[24,-113],[38,-52]],vao:[[-58,-54],[-57,-107],[18,-107],[30,-54]]},
+ wey:{corpo:[[-67,-52],[30,-53],[44,-59],[62,-52],[70,-42],[69,-20],[-68,-20],[-71,-40]],teto:[[-69,-46],[-64,-108],[-46,-116],[-14,-118],[14,-115],[50,-52]],vao:[[-61,-54],[-57,-101],[-42,-108],[-14,-110],[10,-107],[37,-54]],baixo:1}};
+function forma(c,P,r,mais){if(!mais)c.beginPath();const n=P.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];c.moveTo(...m(P[n-1],P[0]));for(let i=0;i<n;i++)c.arcTo(P[i][0],P[i][1],...m(P[i],P[(i+1)%n]),r);c.closePath();}
+function carro(c,L,o){o=o||{};const col=CORCAR[L.carro],fosco=L.carro===FOSCO,e=esc(col,-.28),cl=esc(col,fosco?.1:L.carro===6?.14:.32),fa=FAM[EL[L.ch].f],M=CARRO[fa.modelo],mo=fa.modelo,par=EL[L.ch].par,rod=o.rod||0,s1=o.s1||0,s2=o.s2||0,PR='#1d1f25',borda=L.carro===6?'rgba(255,255,255,.3)':'rgba(0,0,0,.35)';
+  // caçamba de dentro: vidro do outro lado, coluna e bancos
+  forma(c,M.vao,M.baixo?11:4);c.fillStyle=o.noite?'#3a3f55':'#7fa3b5';c.fill();c.fillStyle='#4a3a30';rr(c,-45,-76,9,30,4);c.fill();rr(c,-14,-74,8,28,4);c.fill();traco(c,[-15,-54,-15,-108],4,PR);
   // passageiro (o par) atrás, motorista na frente
   const gente=(L2,x,hum)=>{const g=.8*(TAM[EL[L2.ch].tam]*.35+.65);c.save();c.translate(x,-60+(1-g/.8)*14);c.scale(g,g);c.save();c.translate(2,-28);cabeloTras(c,L2,o.vento||0);c.restore();tronco(c,L2);traco(c,[14,10,24,20,34,14],8,manga(L2)||PELE[L2.pele]);elip(c,34,14,5,5,PELE[L2.pele]);c.fillStyle=esc(PELE[L2.pele],-.12);c.fillRect(-6,-8,12,10);c.translate(2,-28);c.rotate(o.balanco||0);cabeca(c,L2,.8,hum,o.vento||0,1);c.restore();};
-  c.save();if(par!==undefined&&!o.sozinho)gente(o.par||visual(par),-27,o.hum==='susto'?'susto':'feliz');gente(L,0,o.hum||'ok');c.restore();
-  // santantônio
-  traco(c,[-50,-40,-47,-106,8,-108],5,'#23252b');traco(c,[8,-108,36,-60],4.4,'#23252b');
-  c.fillStyle='rgba(190,235,255,.28)';c.beginPath();c.moveTo(12,-103);c.lineTo(35,-62);c.lineTo(27,-62);c.lineTo(8,-98);c.fill();
-  // faróis de teto
-  for(const x of [-34,-22,-10]){elip(c,x,-111,5,4.5,'#23252b');elip(c,x+1.5,-111,3,3,o.noite?'#fff6b8':'#f7e9a0');}
-  // estepe
-  c.fillStyle='#17181c';rr(c,-69,-66,11,34,5);c.fill();c.fillStyle='#8d929c';rr(c,-66,-56,5,14,2);c.fill();
+  c.save();if(par!==undefined&&!o.sozinho)gente(o.par||visual(par),-29,o.hum==='susto'?'susto':'feliz');gente(L,-3,o.hum||'ok');c.restore();
+  // teto e colunas por cima da turma (o vão fica aberto)
+  const pinta=(y0,y1)=>{const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,cl);g.addColorStop(.4,col);g.addColorStop(1,e);return g;};
+  forma(c,M.teto,M.baixo?14:4);forma(c,M.vao.slice().reverse(),M.baixo?11:4,1);c.fillStyle=pinta(-118,-50);c.fill();c.lineWidth=1.4;c.lineJoin='round';c.strokeStyle=borda;c.stroke();
+  // brilho do para-brisa
+  const v=M.vao[M.vao.length-1],w=M.vao[M.vao.length-2];c.fillStyle='rgba(215,240,255,.3)';c.beginPath();c.moveTo(w[0],w[1]);c.lineTo(v[0],v[1]);c.lineTo(v[0]-7,v[1]);c.lineTo(w[0]-5,w[1]+3);c.fill();
+  // rack de teto
+  if(mo==='wey')traco(c,[-46,-118.5,-20,-120.5,4,-119],2,'#c9ccd2');else{traco(c,[-50,-121,12,-121],2.6,PR);for(const x of [-48,-20,10])traco(c,[x,-121,x,-116],2.6,PR);}
+  // traseira: estepe do Tank, caixa de ferramentas do H9
+  if(mo==='tank'){c.fillStyle='#17181c';rr(c,-73,-84,13,40,5);c.fill();c.fillStyle=col;rr(c,-75,-76,5,24,2);c.fill();c.lineWidth=1;c.strokeStyle='rgba(0,0,0,.4)';c.stroke();}
+  if(mo==='h9'){c.fillStyle=col;rr(c,-72,-80,9,30,3);c.fill();c.lineWidth=1.2;c.strokeStyle=borda;c.stroke();}
   // carroceria
-  c.beginPath();c.moveTo(-58,-46);c.lineTo(20,-46);c.lineTo(27,-61);c.lineTo(57,-57);c.quadraticCurveTo(63,-55,63,-46);c.lineTo(63,-24);c.lineTo(-58,-22);c.closePath();const gr=c.createLinearGradient(0,-60,0,-20);gr.addColorStop(0,cl);gr.addColorStop(.4,col);gr.addColorStop(1,e);c.fillStyle=gr;c.fill();
-  c.lineWidth=1.8;c.strokeStyle='rgba(0,0,0,.35)';c.stroke();traco(c,[-24,-44,-24,-24],1.4,'rgba(0,0,0,.3)');traco(c,[22,-44,20,-25],1.4,'rgba(0,0,0,.3)');traco(c,[32,-56,56,-53],2,'rgba(255,255,255,.4)');
-  // snorkel, farol, para-choque
-  traco(c,[44,-57,43,-84,49,-86],3.6,'#23252b');elip(c,61,-46,4,6,'#fff3b0');c.fillStyle='#c62020';c.fillRect(-60,-42,4,9);
-  c.fillStyle='#2b2d34';rr(c,56,-31,14,10,3);c.fill();rr(c,-68,-29,14,8,3);c.fill();
-  if(o.noite){const f=c.createLinearGradient(64,0,210,0);f.addColorStop(0,'rgba(255,240,170,.5)');f.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=f;c.beginPath();c.moveTo(63,-49);c.lineTo(215,-74);c.lineTo(215,6);c.lineTo(63,-42);c.fill();}
-  // placa da empresa na porta
-  const im=fa.placa.map(k=>LOGO[k]).filter(i=>i&&i.naturalWidth);c.fillStyle='#fff';rr(c,-22,-43.5,42,17,3);c.fill();
-  if(im.length){const w=38/im.length;im.forEach((i,n)=>{const r=Math.min((w-2)/i.naturalWidth,14/i.naturalHeight),a=i.naturalWidth*r,b=i.naturalHeight*r;c.drawImage(i,-20+w*n+(w-a)/2,-35-b/2,a,b);});}
-  else if(fa.texto){c.fillStyle='#c8102e';c.font='900 11.5px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(fa.texto,-1,-34.6);c.textBaseline='alphabetic';}
+  forma(c,M.corpo,mo==='wey'?7:4);c.fillStyle=pinta(-62,-20);c.fill();c.lineWidth=1.8;c.strokeStyle=borda;c.stroke();
+  const vinco=L.carro===6?'rgba(255,255,255,.2)':'rgba(0,0,0,.28)';traco(c,[-24,-51,-24,-25],1.3,vinco);traco(c,[23,-51,22,-25],1.3,vinco);
+  if(!fosco)traco(c,[36,-58.5,58,-57],2,'rgba(255,255,255,.4)');
+  if(mo==='wey'){traco(c,[-66,-47,30,-48,66,-44],1.2,'rgba(255,255,255,.35)');traco(c,[-20,-23,24,-23],2,'#d9d3c2');for(const x of [-34,12])traco(c,[x,-48.5,x+8,-48.5],1.6,'rgba(0,0,0,.35)');
+    traco(c,[-70,-46,-60,-50],3.6,'#e02424');traco(c,[60,-51,69,-43],2.6,'#fff8d8');elip(c,66,-35,2.6,4.5,'#fff3b0');c.fillStyle='#2b2d34';rr(c,60,-27,11,7,3);c.fill();rr(c,-72,-27,10,7,3);c.fill();}
+  else{for(const x of [-35,10]){c.fillStyle=M.preto?PR:vinco;rr(c,x,-50,9,3,1.5);c.fill();}
+    c.fillStyle='#d42222';rr(c,mo==='h9'?-66:-61,-51,4,mo==='h9'?8:12,1);c.fill();if(mo==='h9'){rr(c,-66,-41,4,8,1);c.fill();}
+    // farol redondo, para-choque e estribo
+    const fx=mo==='h9'?64:62;if(mo==='h9'){c.fillStyle=PR;rr(c,fx-4,-55,7,16,2);c.fill();}elip(c,fx,-47,4.4,6.4,'#d7dbe2');elip(c,fx+.6,-47,3,4.8,'#fff3b0');
+    c.fillStyle=PR;rr(c,58,-33,14,12,3);c.fill();rr(c,-70,-32,14,11,3);c.fill();rr(c,-16,-25,36,5,2);c.fill();
+    if(mo==='tank'){c.fillStyle='#c62020';c.fillRect(68,-25,4,3);}}
+  // retrovisor
+  c.fillStyle=M.preto?PR:col;rr(c,25,-62,8,10,3);c.fill();c.lineWidth=1;c.strokeStyle=borda;c.stroke();
+  if(o.noite){const f=c.createLinearGradient(66,0,212,0);f.addColorStop(0,'rgba(255,240,170,.5)');f.addColorStop(1,'rgba(255,240,170,0)');c.fillStyle=f;c.beginPath();c.moveTo(66,-49);c.lineTo(217,-74);c.lineTo(217,6);c.lineTo(66,-42);c.fill();}
   // caixas de roda e rodas
-  for(const [x,s] of [[-37,s1],[40,s2]]){c.fillStyle='#1a1b20';c.beginPath();c.arc(x,-20,21,Math.PI,0);c.fill();c.save();c.translate(x,-18+s);
-    elip(c,0,0,18,18,'#17181c');c.rotate(rod);c.fillStyle='#2c2e36';for(let i=0;i<10;i++){c.rotate(Math.PI/5);c.fillRect(-2.4,-19,4.8,4);}elip(c,0,0,10.5,10.5,'#c9ced8');elip(c,0,0,8,8,'#7d838f');c.fillStyle='#e9edf3';for(let i=0;i<5;i++){c.rotate(Math.PI*.4);c.fillRect(-1.5,-9,3,9);}elip(c,0,0,3,3,'#2c2e36');c.restore();}
+  for(const [x,s] of [[-37,s1],[40,s2]]){if(M.preto){c.fillStyle=PR;c.beginPath();c.moveTo(x-25,-21);c.lineTo(x-18,-42);c.lineTo(x+18,-42);c.lineTo(x+25,-21);c.fill();}
+    c.fillStyle='#101116';c.beginPath();c.arc(x,-20,21,Math.PI,0);c.fill();c.save();c.translate(x,-18+s);elip(c,0,0,18,18,'#17181c');c.rotate(rod);
+    if(M.baixo){elip(c,0,0,14,14,'#3a3d46');c.fillStyle='#dfe2e8';for(let i=0;i<10;i++){c.rotate(Math.PI/5);c.fillRect(-1.1,-13.4,2.2,13);}elip(c,0,0,3.4,3.4,'#2c2e36');}
+    else{c.fillStyle='#2c2e36';for(let i=0;i<10;i++){c.rotate(Math.PI/5);c.fillRect(-2.4,-19,4.8,4);}elip(c,0,0,11.5,11.5,'#c9ced8');elip(c,0,0,9.4,9.4,'#4a4e59');c.fillStyle='#e9edf3';for(let i=0;i<(mo==='h9'?6:5);i++){c.rotate(Math.PI*2/(mo==='h9'?6:5));c.fillRect(-1.9,-10.5,3.8,10.5);}elip(c,0,0,3,3,'#2c2e36');}c.restore();}
+  // placa da empresa na porta
+  const im=fa.placa.map(k=>LOGO[k]).filter(i=>i&&i.naturalWidth);c.fillStyle='#fff';rr(c,-22,-45,42,17,3);c.fill();c.lineWidth=.8;c.strokeStyle='rgba(0,0,0,.25)';c.stroke();
+  if(im.length){const w=38/im.length;im.forEach((i,n)=>{const r=Math.min((w-2)/i.naturalWidth,14/i.naturalHeight),a=i.naturalWidth*r,b=i.naturalHeight*r;c.drawImage(i,-20+w*n+(w-a)/2,-36.5-b/2,a,b);});}
+  else if(fa.texto){c.fillStyle='#c8102e';c.font='900 11.5px Barlow,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(fa.texto,-1,-36.1);c.textBaseline='alphabetic';}
 }
 
 /* ---------- pista: a mesma semente faz a mesma duna em todos os celulares ---------- */
@@ -462,6 +484,8 @@ async function convida(){let s='';try{s=localStorage.getItem('amd-clis-casais')|
 const $=i=>document.getElementById(i),ls={g(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v;}catch(e){return d;}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let guard=ls.g('casais-eu',null),eu=guard&&guard.ch>=0&&guard.ch<EL.length?Object.assign(visual(guard.ch),guard):null,st=Object.assign({cor:0,vit:0,mel:0},ls.g('casais-st',{})),R=null,tela='ini',T0=performance.now();
 let looks=ls.g('casais-looks',{}); // visual acertado de cada personagem, por aparelho
+// 26/12: cada família ganhou o carro de verdade; quem já tinha escolhido cor recebe a nova uma vez
+if(!ls.g('casais-carros',0)){for(const k in looks)looks[k].carro=visual(+k).carro;ls.s('casais-looks',looks);if(eu){eu.carro=visual(eu.ch).carro;ls.s('casais-eu',eu);}ls.s('casais-carros',1);}
 const olho=i=>Object.assign(visual(i),looks[i]||{},{ch:i});
 /* ---- telas ---- */
 function abre(t){tela=t;document.querySelectorAll('.tl').forEach(e=>e.hidden=e.id!=='t-'+t);document.body.dataset.t=t;scrollTo(0,0);const e=$('t-'+t);if(e)e.scrollTop=0;}
@@ -490,7 +514,7 @@ function pintaVe(){document.querySelectorAll('#ve-a button').forEach(b=>b.classL
   const po=PODER[EL[eu.ch].p];
   $('ve-o').innerHTML=aba==='roupa'?ops('Roupa','roupa',NROU,(n,i)=>TRAVA[i]&&!TRAVA[i][1]()?`🔒 ${n}<small>${TRAVA[i][2]}</small>`:n)+cor('Cor','cor',CORR)+ops('Cabeça','cha',NCHA)+ops('Óculos','ocu',NOCU):
    aba==='rosto'?cor('Pele','pele',PELE)+ops('Cabelo','cab',NCAB)+cor('Cor do cabelo','cabc',CORC)+ops('Barba','barba',['Sem','Com']):
-   cor('Cor do 4x4','carro',CORCAR)+ops('Modo criança','facil',['Desligado','Ligado'])+`<p class="nt">No modo criança o carro acelera sozinho e não capota. É só tocar no turbo.</p><div class="pw"><i>${po.i}</i><div><b>${po.n}</b><small>${po.d}</small></div></div>`;
+   cor('Cor do '+MODELO[FAM[EL[eu.ch].f].modelo],'carro',CORCAR)+ops('Modo criança','facil',['Desligado','Ligado'])+`<p class="nt">No modo criança o carro acelera sozinho e não capota. É só tocar no turbo.</p><div class="pw"><i>${po.i}</i><div><b>${po.n}</b><small>${po.d}</small></div></div>`;
   $('ve-o').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=+b.dataset.v;if(k==='roupa'&&TRAVA[v]&&!TRAVA[v][1]()){aviso(TRAVA[v][2]+' para liberar esta roupa');return;}eu[k]=v;salva();pintaVe();});}
 function desenhaVe(t){const c=$('ve-c'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);
   if(aba==='carro'){x.save();x.translate(W/2-4,H-34);x.scale(2.45,2.45);carro(x,eu,{rod:t*4,vento:.3+Math.sin(t*3)*.15,par:EL[eu.ch].par!==undefined?olho(EL[eu.ch].par):null});x.restore();}
