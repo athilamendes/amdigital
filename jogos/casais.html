@@ -693,7 +693,9 @@ function apoiado3(c,m,u,o){const{U,C,Q,A:N}=m,B=Q+N+5,h=B*(1-.46*u),t=[-80,-m.F+
 /* boneco de frente com mãos e pés onde a fase mandar: mesma conta do desenhado, (0,0) = pescoço */
 function boneco3(c,m,o){const{U,C,Q,A:N,B}=m,J=B.J,z=91/((((J.t[0][1]+J.t[1][1])-(J.o[0][1]+J.o[1][1]))/2)*UC),s=UC*z,oy=(J.o[0][1]+J.o[1][1])/2,P=p=>[(p[0]-m.xm)*s,(p[1]-oy)*s+7],hy=(m.qy-oy)*s+7;
   for(const i of [0,1]){const h=P(J.q[i]),f=o.pes[i],a=[f[0],f[1]-(o.semPe?0:m.F*z-6)],j=dobra3(h,a,U*z,C*z,o.joe?o.joe[i]:[h[0]*1.6,(h[1]+a[1])/2]);if(!o.semPe){c.save();c.translate(a[0],a[1]);c.scale(s,s);c.drawImage(m.fr[i].t,-75,-40);c.restore();}peca3(c,m.pr[i].b,...j,...a,0,z);peca3(c,m.pr[i].a,...h,...j,0,z);}
-  const br=i=>{const a=P(J.o[i]),p=o.maos[i];braco3(c,m,i,0,a,dobra3(a,p,Q*z,N*z,o.cot?o.cot[i]:[a[0]+(i?8:-8),(a[1]+p[1])/2+6]),p,z);};
+  const br=i=>{const a=P(J.o[i]),p=o.maos[i],j=dobra3(a,p,Q*z,N*z,o.cot?o.cot[i]:[a[0]+(i?8:-8),(a[1]+p[1])/2+6]);
+    /* de perto aparece o vão entre a manga e o corpo: o.liga pinta a emenda por baixo, na cor do tecido */if(o.liga){const d=i?-1:1,b=[a[0]+d*3,a[1]+2],h=[j[0]+(p[0]-j[0])*.72,j[1]+(p[1]-j[1])*.72];tubo(c,b[0]+d*4,b[1]+3,7.2,...b,7.8,o.liga);tubo(c,...b,7.8,...j,5.8,o.liga);tubo(c,...j,5.8,...h,4.4,o.liga);}
+    braco3(c,m,i,0,a,j,p,z);};
   if(o.tras)br(0);c.save();c.translate(0,hy);c.scale(z,z);c.drawImage(m.tr,-m.xm*UC,-m.qy*UC,B.w*UC,B.h*UC);c.restore();if(o.meio)o.meio(c);if(!o.tras)br(0);
   c.save();c.translate((B.gx-m.xm)*s,(m.hy-oy)*s+9);c.rotate(o.gira||0);c.translate((m.hx-B.gx)*s,-2-23*m.hs*s);c.scale(m.hs*s,m.hs*s);cabeca(c,m.L,o.vira||0,o.hum||'ok',o.vento||0,1);c.restore();br(1);}
 
@@ -1069,7 +1071,7 @@ JOGO.vinho={dur:150,dica:()=>EL[eu.ch].tam!=='a'?'Responda ao Júnior e ganhe su
  /* o Júnior: segura a garrafa junto do peito (e = 0) ou serve na taça que está em gx,topo (e = 1) */
  junior(c,bx,by,k,gx,topo,hb,e,nega,t){const f=R.f;
   const ap={x:27+Math.sin(t*1.3)*1.2,y:27,a:.1},ae=1.98,m2={x:(gx-3-bx)/k,y:(topo-7-by)/k},sv={x:m2.x-Math.sin(ae)*hb*.62,y:m2.y+Math.cos(ae)*hb*.62,a:ae},g={x:ap.x+(sv.x-ap.x)*e,y:ap.y+(sv.y-ap.y)*e-Math.sin(e*Math.PI)*8,a:ap.a+(sv.a-ap.a)*e};
-  c.save();c.translate(bx,by+Math.sin(t*2.1)*.8);c.scale(k,k);boneco(c,f.S,{pes:[[-13,98],[13,98]],semPe:1,maos:[f.res&&!f.ok?[-34,-8]:e>.2?[-20,30]:[-24,33],[g.x,g.y]],cot:[f.res&&!f.ok?[-35,16]:[-33,20],[17+(g.x-17)*.5+4,Math.max(14,(7+g.y)/2+12)]],gira:nega*.12,hum:'feliz',
+  c.save();c.translate(bx,by+Math.sin(t*2.1)*.8);c.scale(k,k);boneco(c,f.S,{pes:[[-13,98],[13,98]],semPe:1,maos:[f.res&&!f.ok?[-34,-8]:e>.2?[-20,30]:[-24,33],[g.x,g.y]],cot:[f.res&&!f.ok?[-35,16]:[-33,20],e>.5?[40,-6]:[17+(g.x-17)*.5+4,Math.max(14,(7+g.y)/2+12)]],liga:'#222a42',gira:nega*.12,hum:'feliz',
     meio(c){/* avental de sommelier e pano no braço */c.fillStyle='#15151b';c.beginPath();c.moveTo(-10,14);c.lineTo(10,14);c.lineTo(16,46);c.lineTo(-16,46);c.fill();traco(c,[-10,14,-8,-1],2,'#15151b');traco(c,[10,14,8,-1],2,'#15151b');c.fillStyle='#c79a3e';elip(c,-6,20,2,2,'#d9b25a');c.save();c.translate(g.x,g.y);c.rotate(g.a);c.translate(0,hb*.38);JOGO.vinho.garrafa(c,hb);c.restore();}});
    c.fillStyle='#fff';if(e<.2&&!(f.res&&!f.ok)){c.save();c.translate(-29,22);c.rotate(.2);rr(c,-7,-3,14,24,2);c.fill();c.fillStyle='rgba(180,170,160,.5)';c.fillRect(-2,-2,2,22);c.restore();}c.restore();},
  /* onde sobem os pontos: entre o Júnior e a taça */
