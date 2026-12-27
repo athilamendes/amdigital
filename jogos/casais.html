@@ -697,7 +697,7 @@ function boneco3(c,m,o){const{U,C,Q,A:N,B}=m,J=B.J,z=91/((((J.t[0][1]+J.t[1][1])
     /* de perto aparece o vão entre a manga e o corpo: o.liga pinta a emenda por baixo, na cor do tecido */if(o.liga){const d=i?-1:1,b=[a[0]+d*3,a[1]+2],h=[j[0]+(p[0]-j[0])*.72,j[1]+(p[1]-j[1])*.72];tubo(c,b[0]+d*4,b[1]+3,7.2,...b,7.8,o.liga);tubo(c,...b,7.8,...j,5.8,o.liga);tubo(c,...j,5.8,...h,4.4,o.liga);}
     braco3(c,m,i,0,a,j,p,z);};
   if(o.tras)br(0);c.save();c.translate(0,hy);c.scale(z,z);c.drawImage(m.tr,-m.xm*UC,-m.qy*UC,B.w*UC,B.h*UC);c.restore();if(o.meio)o.meio(c);if(!o.tras)br(0);
-  c.save();c.translate((B.gx-m.xm)*s,(m.hy-oy)*s+9);c.rotate(o.gira||0);c.translate((m.hx-B.gx)*s,-2-23*m.hs*s);c.scale(m.hs*s,m.hs*s);cabeca(c,m.L,o.vira||0,o.hum||'ok',o.vento||0,1);c.restore();br(1);}
+  c.save();c.translate((B.gx-m.xm)*s,(m.hy-oy)*s+9);c.rotate(o.gira||0);c.translate((m.hx-B.gx)*s,-2-23*m.hs*s);c.scale(m.hs*s,m.hs*s);cabeca(c,m.L,o.vira||0,o.hum||'ok',o.vento||0,1);c.restore();br(1);if(o.frente)o.frente(c);}
 
 /* ---------- fases da viagem: o que é comum a todas menos o rally ----------
    Cada fase dura um tempo fixo e vale pontos. Todo mundo joga ao mesmo tempo, com o mesmo sorteio (semente), e vê os outros ao vivo.
@@ -1068,18 +1068,22 @@ JOGO.vinho={dur:150,dica:()=>EL[eu.ch].tam!=='a'?'Responda ao Júnior e ganhe su
  /* garrafa em pé com o fundo em (0,0); h = altura */
  garrafa(c,h){const f=R.f;if(f.suco){const w=h*.2;c.fillStyle='rgba(235,245,255,.3)';rr(c,-w,-h*.72,w*2,h*.72,w*.4);c.fill();c.fillStyle=f.V.c;rr(c,-w*.86,-h*.62,w*1.72,h*.6,w*.3);c.fill();c.fillStyle='rgba(235,245,255,.5)';c.fillRect(-w*.42,-h*.94,w*.84,h*.24);c.fillStyle='#17a35b';rr(c,-w*.5,-h,w,h*.09,3);c.fill();c.fillStyle='#fff6e0';c.fillRect(-w*.86,-h*.46,w*1.72,h*.24);txt(c,'SUCO',0,-h*.31,h*.1,'#17914f');c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-w*.7,-h*.6,w*.2,h*.55);return h;}
   const g=ARTE.ga[f.V.g],e=h/460;if(FIG.ga[f.V.g].naturalWidth)c.drawImage(FIG.ga[f.V.g],-g.w*e/2,-g.h*e,g.w*e,g.h*e);return g.h*e;},
- /* o Júnior: segura a garrafa junto do peito (e = 0) ou serve na taça que está em gx,topo (e = 1) */
- junior(c,bx,by,k,gx,topo,hb,e,nega,t){const f=R.f;
-  const ap={x:27+Math.sin(t*1.3)*1.2,y:27,a:.1},ae=1.98,m2={x:(gx-3-bx)/k,y:(topo-7-by)/k},sv={x:m2.x-Math.sin(ae)*hb*.62,y:m2.y+Math.cos(ae)*hb*.62,a:ae},g={x:ap.x+(sv.x-ap.x)*e,y:ap.y+(sv.y-ap.y)*e-Math.sin(e*Math.PI)*8,a:ap.a+(sv.a-ap.a)*e};
-  c.save();c.translate(bx,by+Math.sin(t*2.1)*.8);c.scale(k,k);boneco(c,f.S,{pes:[[-13,98],[13,98]],semPe:1,maos:[f.res&&!f.ok?[-34,-8]:e>.2?[-20,30]:[-24,33],[g.x,g.y]],cot:[f.res&&!f.ok?[-35,16]:[-33,20],e>.5?[40,-6]:[17+(g.x-17)*.5+4,Math.max(14,(7+g.y)/2+12)]],liga:'#222a42',gira:nega*.12,hum:'feliz',
-    meio(c){/* avental de sommelier e pano no braço */c.fillStyle='#15151b';c.beginPath();c.moveTo(-10,14);c.lineTo(10,14);c.lineTo(16,46);c.lineTo(-16,46);c.fill();traco(c,[-10,14,-8,-1],2,'#15151b');traco(c,[10,14,8,-1],2,'#15151b');c.fillStyle='#c79a3e';elip(c,-6,20,2,2,'#d9b25a');c.save();c.translate(g.x,g.y);c.rotate(g.a);c.translate(0,hb*.38);JOGO.vinho.garrafa(c,hb);c.restore();}});
-   c.fillStyle='#fff';if(e<.2&&!(f.res&&!f.ok)){c.save();c.translate(-29,22);c.rotate(.2);rr(c,-7,-3,14,24,2);c.fill();c.fillStyle='rgba(180,170,160,.5)';c.fillRect(-2,-2,2,22);c.restore();}c.restore();},
+ /* o Júnior: segura a garrafa ao lado do peito (e = 0) ou serve na taça que está em gx,topo (e = 1).
+    A mão fica sempre presa à garrafa: a palma passa por trás e os dedos fecham na frente. O outro braço vai para trás, como sommelier */
+ junior(c,bx,by,k,gx,topo,hb,e,nega,t){const f=R.f,nao=f.res&&!f.ok,PG=.36,ae=1.9;
+  const r={x:29+Math.sin(t*1.3)*.7,y:15,a:.2},bico={x:(gx-2-bx)/k,y:(topo-3-by)/k},s={x:bico.x-Math.sin(ae)*hb*(1-PG),y:bico.y+Math.cos(ae)*hb*(1-PG),a:ae},g={x:r.x+(s.x-r.x)*e,y:r.y+(s.y-r.y)*e,a:r.a+(s.a-r.a)*e};
+  /* punho: sempre do lado de baixo da garrafa; em pé é o lado do corpo, deitada é o outro */const la=-9+16*suave(Math.max(0,Math.min(1,e*2-.3))),ld=la<0?-1:1,pu=[g.x+Math.cos(g.a)*la,g.y+Math.sin(g.a)*la+(1-e)*3];
+  c.save();c.translate(bx,by+Math.sin(t*2.1)*.8);c.scale(k,k);boneco(c,f.S,{pes:[[-13,98],[13,98]],semPe:1,tras:!nao,maos:[nao?[-34,-8]:[-10,36],pu],cot:[nao?[-35,16]:[-32,28],e>.4?[g.x+22,g.y+26]:[14,38]],liga:'#222a42',gira:nega*.12,hum:'feliz',
+    meio(c){/* avental de sommelier */c.fillStyle='#15151b';c.beginPath();c.moveTo(-10,14);c.lineTo(10,14);c.lineTo(16,46);c.lineTo(-16,46);c.fill();traco(c,[-10,14,-8,-1],2,'#15151b');traco(c,[10,14,8,-1],2,'#15151b');elip(c,-6,20,2,2,'#d9b25a');},
+    frente(c){c.save();c.translate(g.x,g.y);c.rotate(g.a);c.save();c.translate(0,hb*PG);JOGO.vinho.garrafa(c,hb);c.restore();
+     /* dedos fechados na garrafa */const w=hb*(f.suco?.19:.135);c.scale(ld,1);c.lineCap='round';for(let i=0;i<4;i++){const y=-5.4+i*3.5,l=i===3?.1:i?-.12:0;traco(c,[-w-.2,y+.5,w*l,y+.9],3.9,'#a8674a');traco(c,[-w-.2,y,w*l,y+.3],3.3,'#dd9c7b');}
+     c.restore();}});c.restore();},
  /* onde sobem os pontos: entre o Júnior e a taça */
  onde(){return H<500?[W*.6,H*.36]:[W*.54,H*.56];},
  /* quem acerta ganha a tela inteira: só o Júnior, a taça bem grande e o desafio de parar na linha */
- palco(c,t){const f=R.f,b=H<500,V=f.V,ty=b?H-20:H-134,x0=b?W*.34:0,lw=b?Math.min(W*.5,H*1.15):Math.min(W,520),T=TACA[f.suco?3:V.t],alto=ty-(b?66:222),lm=Math.max(...[0,.2,.4,.6,.8,1].map(T.l)),Z=Math.min(2.9,alto*(b?.74:.8)/(T.pe+T.h),lw*.17/lm,218/(T.pe+T.h)*Math.max(1,lw/400)),gx=x0+(b?0:(W-lw)/2)+lw*.76,gy=ty+(b?9:16),topo=gy-(T.pe+T.h)*Z,k=Math.min(3.2,alto/(b?92:86),lw/128),bx=x0+(b?0:(W-lw)/2)+lw*.33,by=ty-42*k,e=suave(Math.max(0,Math.min(1,f.par?1-(f.res-f.par)/.5:(f.res-f.esp+.9)/.9)));
+ palco(c,t){const f=R.f,b=H<500,V=f.V,ty=b?H-20:H-186,x0=b?W*.34:0,lw=b?Math.min(W*.5,H*1.15):Math.min(W,520),T=TACA[f.suco?3:V.t],alto=ty-(b?66:210),lm=Math.max(...[0,.2,.4,.6,.8,1].map(T.l)),k=Math.min(3.2,alto/(b?92:86),lw/118),by=ty-42*k,gy=ty+(b?9:66),Z=Math.min(2.9,(gy-by+15*k)/(T.pe+T.h),lw*.2/lm),gx=x0+(b?0:(W-lw)/2)+lw*.77,topo=gy-(T.pe+T.h)*Z,bx=gx-62*k,e=suave(Math.max(0,Math.min(1,f.par?1-(f.res-f.par)/.5:(f.res-f.esp+.9)/.9)));
   cobre(c,FIG.adega,0,0,W,ty+20,.5,.25);const vg=c.createRadialGradient(x0+lw*.55,ty*.62,30,x0+lw*.55,ty*.62,Math.max(W,ty)*.75);vg.addColorStop(0,'rgba(255,190,110,.2)');vg.addColorStop(1,'rgba(12,5,6,.86)');c.fillStyle=vg;c.fillRect(0,0,W,ty+20);
-  this.junior(c,bx,by,k,gx,topo,74,e,0,t);
+  this.junior(c,bx,by,k,gx,topo,54,e,0,t);
   const q=c.createLinearGradient(0,ty,0,H);q.addColorStop(0,'#7a4826');q.addColorStop(.14,'#5a321b');q.addColorStop(1,'#24120a');c.fillStyle=q;c.fillRect(0,ty,W,H-ty);c.fillStyle='rgba(255,205,140,.45)';c.fillRect(0,ty,W,2.5);
   elip(c,gx,gy-1,34*Z,6*Z,'rgba(10,4,2,.45)');if(e>.96&&f.niv>0&&!f.par){c.lineCap='round';traco(c,[gx-2,topo-5,gx-1,topo+14,gx,gy-(T.pe+f.niv*T.h)*Z],3.6*Z,V.c);}
   c.save();c.translate(gx,gy);c.scale(Z,Z);this.copo(c,T,V.c,f.niv,t,V.t===1);c.restore();
@@ -1099,7 +1103,7 @@ JOGO.vinho={dur:150,dica:()=>EL[eu.ch].tam!=='a'?'Responda ao Júnior e ganhe su
   // convidados atrás da mesa, cada um com a taça que o Júnior encheu
   const xg=i=>lugar(i,n,vao,0,larg);O.forEach((q,i)=>{const x=xg(i),pu=q.pulo>0?Math.abs(Math.sin(q.pulo*7))*8:0;pessoa(c,x,ty+62*kg-pu,kg,q.L,{t:t+i,pose:'cintura',hum:q.pulo>0?'feliz':'ok'});});
   // o Júnior: segura a garrafa junto do peito; quem acerta, ele serve
-  const T=TACA[f.suco?3:V.t],Z=Math.min(1.12,k*.72),gx=larg*(b?.8:.76),gy=mesa+(b?4:6),topo=gy-(T.pe+T.h)*Z,hb=b?66:74,e=0,nega=f.res&&!f.ok?Math.sin(f.res*11)*Math.max(0,1-f.res/1.6):0;
+  const T=TACA[f.suco?3:V.t],Z=Math.min(1.12,k*.72),gx=larg*(b?.8:.76),gy=mesa+(b?4:6),topo=gy-(T.pe+T.h)*Z,hb=54,e=0,nega=f.res&&!f.ok?Math.sin(f.res*11)*Math.max(0,1-f.res/1.6):0;
   this.junior(c,bx,by,k,gx,topo,hb,e,nega,t);
   // mesa de madeira com brilho
   let q=c.createLinearGradient(0,ty,0,mesa+40);q.addColorStop(0,'#7a4826');q.addColorStop(.12,'#5a321b');q.addColorStop(1,'#2c170d');c.fillStyle=q;c.fillRect(0,ty,W,H-ty);c.fillStyle='rgba(255,205,140,.4)';c.fillRect(0,ty,W,2);c.strokeStyle='rgba(20,8,4,.35)';c.lineWidth=1;for(let i=0;i<7;i++){c.beginPath();c.moveTo(0,ty+7+i*i*2.2);c.bezierCurveTo(W*.3,ty+4+i*i*2.4,W*.7,ty+11+i*i*2,W,ty+6+i*i*2.3);c.stroke();}
