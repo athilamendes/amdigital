@@ -73,15 +73,15 @@ $('csv').onclick=()=>{const q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v
 /* ---------- card do ranking (pedido do Áthila, 24/12): parcial até o prazo e resultado final depois. Fundos em card/ (gerador: natal/fonte/card-parcial.js); só nome, loja e pontos, que já são públicos ---------- */
 const LINK='https://athilamendes.github.io/amdigital/m/desafio-de-natal-do-athilinha.html';
 /* arruma o que a pessoa digitou: iniciais maiúsculas, siglas curtas de loja mantidas e Áthila sempre com acento */
-const bonito=(t,loja)=>{t=String(t||'').replace(/\s+/g,' ').trim();const g=t===t.toUpperCase();return t.split(' ').map((p,i)=>/^(d[aeo]s?|e)$/i.test(p)&&i?p.toLowerCase():/^epis?$/i.test(p)?'EPI'+(p.length>3?'s':''):loja&&g&&p.length<4?p:(g?p.toLowerCase():p).replace(/(^|[.\-/(])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())).join(' ').replace(/(^|[^\p{L}])[AÁ]th?ila(?!\p{L})/giu,'$1Áthila');};
-const CD={n:10,f:'feed'},imgs={},fundo=n=>imgs[n]||(imgs[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete imgs[n];no();};i.src='card/'+n+'.jpg';}));
+const bonito=(t,loja)=>{t=String(t||'').replace(/\s+/g,' ').trim();const g=t===t.toUpperCase();return t.split(' ').map((p,i)=>/^(d[aeo]s?|e)$/i.test(p)&&i?p.toLowerCase():/^epis?$/i.test(p)?'EPI'+(p.length>3?'s':''):loja&&g&&p.length<4?p:/^[^aeiouáéíóúâêôãõ\W\d]{2}$/i.test(p)?p.toUpperCase():(g?p.toLowerCase():p).replace(/(^|[.\-/(])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())).join(' ').replace(/(^|[^\p{L}])[AÁ]th?ila(?!\p{L})/giu,'$1Áthila').replace(/^comer\p{L}* maia$/iu,'Comercial Maia').replace(/ mro$/i,' MRO');};
+const CD={n:Date.now()>FIM?20:10,f:'feed'},imgs={},fundo=n=>imgs[n]||(imgs[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete imgs[n];no();};i.src='card/'+n+'.jpg';}));
 async function arte(n,fmt,quando){const st=fmt==='story',W=1080,H=st?1920:1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),fim=Date.now()>FIM;
   const [bg]=await Promise.all([fundo(fmt),document.fonts.load('40px NatB','ÁÇ1'),document.fonts.load('30px NatT','áç1')]);x.drawImage(bg,0,0);x.textBaseline='alphabetic';
   const T=(t,px,py,tam,cor,f='NatB',al='left',mx)=>{t=String(t);const ini=tam;x.font=tam+'px '+f+',sans-serif';if(mx&&x.measureText(t).width>mx){while(tam>ini*.8&&x.measureText(t).width>mx){tam--;x.font=tam+'px '+f+',sans-serif';}while(t.length>2&&x.measureText(t).width>mx)t=t.replace(/…$/,'').slice(0,-1).trimEnd()+'…';}x.fillStyle=cor;x.textAlign=al;x.fillText(t,px,py);};
   /* título à direita do Athilinha */
   const cx=st?700:690,y0=st?330:178;T('NATAL PREMIADO',cx,y0,st?92:82,'#fff','NatB','center');T(fim?'RESULTADO FINAL':'RANKING PARCIAL',cx,y0+(st?130:112),st?132:116,'#ffd23f','NatB','center');
   T(fim?'Encerrado em 29/12, às 23h59':'Atualizado em '+quando,cx,y0+(st?186:158),st?36:32,'#fff','NatT','center');
-  T('20 prêmios de M$ 50 no Pix',cx,y0+(st?238:204),st?38:34,'#fff','NatT','center');
+  T(fim&&n===20?'Os 20 ganhadores: M$ 50 no Pix cada':'20 prêmios de M$ 50 no Pix',cx,y0+(st?238:204),st?38:34,'#fff','NatT','center');
   /* lista: uma coluna até 10, duas com 20; linhas finas, sem caixas */
   const L=G.slice(0,n),col=n>10?2:1,li=Math.ceil(n/col),top=st?700:446,bot=st?1500:1140,h=Math.min((bot-top)/li,st?150:130),oy=top+((bot-top)-h*li)/2,mg=48,gap=44,lw=(W-2*mg-gap*(col-1))/col;
   L.forEach((g,i)=>{const X=mg+Math.floor(i/li)*(lw+gap),Y=oy+(i%li)*h,tn=Math.min(h*.5,col>1?34:54),tl=Math.min(h*.3,col>1?23:32),cor=['#ffd23f','#dfe6f2','#f0a45d'][i]||'#fff';
