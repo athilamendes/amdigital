@@ -288,7 +288,7 @@ $('login').onclick=()=>{$('lerr').textContent='';auth.signInWithPopup(new fireba
     e.code==='auth/operation-not-allowed'?'Falta ativar o login Google no Firebase (Authentication > Método de login > Google).':'Não deu para entrar: '+(e.message||e.code);});};
 $('sair').onclick=()=>auth.signOut();
 $('atual').onclick=()=>carrega();
-auth.onAuthStateChanged(u=>{$('entrar').hidden=!!u;$('app').hidden=!u;if(u){$('quem').textContent='Conectado como '+(u.displayName||u.email);carrega();}});
+auth.onAuthStateChanged(u=>{$('entrar').hidden=!!u;$('app').hidden=!u;if(u){$('quem').textContent='Conectado como '+(u.displayName||u.email);firebase.database().ref('internas/cod').once('value').then(()=>{try{localStorage.setItem('amd-dono','1');}catch(e){}}).catch(()=>{});carrega();}});
 function carrega(){$('mC').textContent='Carregando…';
   db.ref('contatos').once('value').then(s=>{C=Object.entries(s.val()||{}).map(([id,v])=>Object.assign({id},v)).sort((a,b)=>(b.t||0)-(a.t||0));tudo();})
     .catch(e=>{$('mC').innerHTML='<span class="err">Sem permissão para ver os contatos. Confira se entrou com a conta certa e se colou as regras novas no Firebase.</span>';});
